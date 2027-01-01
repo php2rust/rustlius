@@ -1,0 +1,19 @@
+# Upstream: Resources/config/commands.php
+
+services:
+    liip_imagine.command.cache_remove:
+        class: Liip\ImagineBundle\Command\RemoveCacheCommand
+        arguments:
+            - '@liip_imagine.cache.manager'
+            - '@liip_imagine.filter.manager'
+            - '@liip_imagine.service.filter'
+        tags:
+            - { name: console.command, command: 'liip:imagine:cache:remove', alias: 'imagine:del' }
+    liip_imagine.command.cache_resolve:
+        class: Liip\ImagineBundle\Command\ResolveCacheCommand
+        arguments:
+            - '@liip_imagine.cache.manager'
+            - '@liip_imagine.filter.manager'
+            - '@liip_imagine.service.filter'
+        tags:
+            - { name: console.command, command: 'liip:imagine:cache:resolve', alias: 'imagine:get' }

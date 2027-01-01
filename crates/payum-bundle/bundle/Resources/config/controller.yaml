@@ -1,0 +1,49 @@
+# Upstream: controller.php
+
+services:
+    Payum\Bundle\PayumBundle\Controller\PayumController:
+        abstract: true
+        arguments:
+            - '@payum'
+    Payum\Bundle\PayumBundle\Controller\AuthorizeController:
+        parent: Payum\Bundle\PayumBundle\Controller\PayumController
+        public: true
+        autowire: true
+        tags:
+            - container.service_subscriber
+    Payum\Bundle\PayumBundle\Controller\CancelController:
+        parent: Payum\Bundle\PayumBundle\Controller\PayumController
+        public: true
+        autowire: true
+        tags:
+            - container.service_subscriber
+    Payum\Bundle\PayumBundle\Controller\CaptureController:
+        parent: Payum\Bundle\PayumBundle\Controller\PayumController
+        public: true
+        autowire: true
+        tags:
+            - container.service_subscriber
+    Payum\Bundle\PayumBundle\Controller\NotifyController:
+        parent: Payum\Bundle\PayumBundle\Controller\PayumController
+        public: true
+        autowire: true
+        tags:
+            - container.service_subscriber
+    Payum\Bundle\PayumBundle\Controller\PayoutController:
+        parent: Payum\Bundle\PayumBundle\Controller\PayumController
+        public: true
+        autowire: true
+        tags:
+            - container.service_subscriber
+    Payum\Bundle\PayumBundle\Controller\RefundController:
+        parent: Payum\Bundle\PayumBundle\Controller\PayumController
+        public: true
+        autowire: true
+        tags:
+            - container.service_subscriber
+    Payum\Bundle\PayumBundle\Controller\SyncController:
+        parent: Payum\Bundle\PayumBundle\Controller\PayumController
+        public: true
+        autowire: true
+        tags:
+            - container.service_subscriber

@@ -1,0 +1,29 @@
+# Upstream: Resources/config/token_extractor.php
+
+services:
+    lexik_jwt_authentication.extractor.chain_extractor:
+        class: Lexik\Bundle\JWTAuthenticationBundle\TokenExtractor\ChainTokenExtractor
+        arguments:
+            - {}
+    lexik_jwt_authentication.extractor.authorization_header_extractor:
+        class: Lexik\Bundle\JWTAuthenticationBundle\TokenExtractor\AuthorizationHeaderTokenExtractor
+        arguments:
+            - ''
+            - ''
+    lexik_jwt_authentication.extractor.query_parameter_extractor:
+        class: Lexik\Bundle\JWTAuthenticationBundle\TokenExtractor\QueryParameterTokenExtractor
+        arguments:
+            - ''
+    lexik_jwt_authentication.extractor.cookie_extractor:
+        class: Lexik\Bundle\JWTAuthenticationBundle\TokenExtractor\CookieTokenExtractor
+        arguments:
+            - ''
+    lexik_jwt_authentication.extractor.split_cookie_extractor:
+        class: Lexik\Bundle\JWTAuthenticationBundle\TokenExtractor\SplitCookieExtractor
+        arguments:
+            - {}
+    lexik_jwt_authentication.security.jwt_user_provider:
+        class: Lexik\Bundle\JWTAuthenticationBundle\Security\User\JWTUserProvider
+        arguments:
+            - ''
+    Lexik\Bundle\JWTAuthenticationBundle\TokenExtractor\TokenExtractorInterface: '@lexik_jwt_authentication.extractor.chain_extractor'

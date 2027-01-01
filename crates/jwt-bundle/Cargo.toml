@@ -1,0 +1,22 @@
+[package]
+name = "php2rs-shop-jwt-bundle"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+# Not published before the owner's decision.
+publish = false
+description = "Port of lexik/jwt-authentication-bundle: sign in with a JSON Web Token"
+
+[lib]
+name = "jwt_bundle"
+
+[lints]
+workspace = true
+
+[dependencies]
+include_dir.workspace = true
+package_bundle.workspace = true
+php2rs-compatibility-tools.workspace = true
+symfony-config.workspace = true
+symfony-dependency-injection.workspace = true
+symfony-security-bundle.workspace = true

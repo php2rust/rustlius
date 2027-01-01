@@ -14,12 +14,13 @@ pub mod files;
 pub mod pass;
 pub mod registry;
 pub mod validation;
+pub mod value;
 
 use std::marker::PhantomData;
 use std::sync::Arc;
 
 use include_dir::Dir;
-use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_config::definition::builder::TreeBuilder;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result;
@@ -63,6 +64,14 @@ pub trait Package: Send + Sync + 'static {
 
     /// `Configuration::getConfigTreeBuilder()`.
     fn configuration() -> std::result::Result<TreeBuilder, symfony_config::Error>;
+
+    /// `Extension::getConfiguration()`: [`Self::configuration`], when it
+    /// does not depend on what the application wrote.
+    fn configuration_of(
+        _configs: &[Value],
+    ) -> std::result::Result<TreeBuilder, symfony_config::Error> {
+        Self::configuration()
+    }
 
     /// `Extension::load()` with the processed configuration.
     fn load(config: &PhpArray, services: &Services<'_>) -> Result<()>;

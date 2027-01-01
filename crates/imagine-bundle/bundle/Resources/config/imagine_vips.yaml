@@ -1,0 +1,7 @@
+# Upstream: Resources/config/imagine_vips.php
+
+services:
+    liip_imagine.vips:
+        class: Imagine\Vips\Imagine
+        calls:
+            - { setMetadataReader: ['@liip_imagine.meta_data.reader'] }

@@ -1,0 +1,16 @@
+# Upstream: Resources/config/lcobucci.php
+
+services:
+    lexik_jwt_authentication.encoder.lcobucci:
+        class: Lexik\Bundle\JWTAuthenticationBundle\Encoder\LcobucciJWTEncoder
+        arguments:
+            - '@lexik_jwt_authentication.jws_provider.lcobucci'
+    lexik_jwt_authentication.jws_provider.lcobucci:
+        class: Lexik\Bundle\JWTAuthenticationBundle\Services\JWSProvider\LcobucciJWSProvider
+        arguments:
+            - '@lexik_jwt_authentication.key_loader.raw'
+            - '%lexik_jwt_authentication.encoder.signature_algorithm%'
+            - '%lexik_jwt_authentication.token_ttl%'
+            - '%lexik_jwt_authentication.clock_skew%'
+            - '%lexik_jwt_authentication.allow_no_expiration%'
+    Lexik\Bundle\JWTAuthenticationBundle\Services\JWSProvider\JWSProviderInterface: '@lexik_jwt_authentication.jws_provider.lcobucci'

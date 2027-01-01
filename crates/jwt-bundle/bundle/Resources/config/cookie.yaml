@@ -1,0 +1,16 @@
+# Upstream: Resources/config/cookie.php
+
+services:
+    lexik_jwt_authentication.cookie_provider:
+        class: Lexik\Bundle\JWTAuthenticationBundle\Security\Http\Cookie\JWTCookieProvider
+        abstract: true
+        arguments:
+            - ~
+            - ~
+            - ''
+            - ''
+            - ~
+            - ''
+            - ''
+            - ~
+            - false

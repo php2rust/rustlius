@@ -248,7 +248,7 @@ $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory
 $paths = array_map(strval(...), iterator_to_array($files, false));
 sort($paths);
 foreach ($paths as $path) {
-    if (!str_ends_with($path, '.php') || !str_contains($code = file_get_contents($path), 'ContainerConfigurator $')) {
+    if (!str_ends_with($path, '.php') || !preg_match('/Container(?:Configurator|Builder) \$/', $code = file_get_contents($path))) {
         continue;
     }
     $name = substr($path, strlen(rtrim($directory, '/')) + 1);

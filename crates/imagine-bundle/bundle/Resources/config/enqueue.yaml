@@ -1,0 +1,13 @@
+# Upstream: Resources/config/enqueue.php
+
+services:
+    liip_imagine.async.resolve_cache_processor:
+        class: Liip\ImagineBundle\Async\ResolveCacheProcessor
+        public: true
+        arguments:
+            - '@liip_imagine.filter.manager'
+            - '@liip_imagine.service.filter'
+            - '@Enqueue\Client\ProducerInterface'
+        tags:
+            - enqueue.command_subscriber
+            - enqueue.transport.processor

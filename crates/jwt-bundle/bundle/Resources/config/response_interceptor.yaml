@@ -1,0 +1,21 @@
+# Upstream: Resources/config/response_interceptor.php
+
+services:
+    lexik_jwt_authentication.handler.authentication_success:
+        class: Lexik\Bundle\JWTAuthenticationBundle\Security\Http\Authentication\AuthenticationSuccessHandler
+        arguments:
+            - '@lexik_jwt_authentication.jwt_manager'
+            - '@event_dispatcher'
+            - {}
+            - true
+        tags:
+            - { name: monolog.logger, channel: security }
+    lexik_jwt_authentication.handler.authentication_failure:
+        class: Lexik\Bundle\JWTAuthenticationBundle\Security\Http\Authentication\AuthenticationFailureHandler
+        arguments:
+            - '@event_dispatcher'
+            - '@?translator'
+        tags:
+            - { name: monolog.logger, channel: security }
+    Lexik\Bundle\JWTAuthenticationBundle\Security\Http\Authentication\AuthenticationSuccessHandler: '@lexik_jwt_authentication.handler.authentication_success'
+    Lexik\Bundle\JWTAuthenticationBundle\Security\Http\Authentication\AuthenticationFailureHandler: '@lexik_jwt_authentication.handler.authentication_failure'

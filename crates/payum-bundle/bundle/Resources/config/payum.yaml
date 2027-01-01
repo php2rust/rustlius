@@ -1,0 +1,83 @@
+# Upstream: payum.php
+
+parameters:
+    payum.capture_path: payum_capture_do
+    payum.notify_path: payum_notify_do
+    payum.authorize_path: payum_authorize_do
+    payum.refund_path: payum_refund_do
+    payum.cancel_path: payum_cancel_do
+    payum.payout_path: payum_payout_do
+services:
+    payum.builder:
+        class: Payum\Core\PayumBuilder
+        calls:
+            - { setMainRegistry: ['@payum.static_registry'] }
+            - { setHttpRequestVerifier: ['@payum.http_request_verifier_builder'] }
+            - { setTokenFactory: ['@payum.token_factory_builder'] }
+            - { setTokenStorage: ['@payum.security.token_storage'] }
+            - { setGenericTokenFactoryPaths: [{ capture: '%payum.capture_path%', notify: '%payum.notify_path%', authorize: '%payum.authorize_path%', refund: '%payum.refund_path%', cancel: '%payum.cancel_path%', payout: '%payum.payout_path%' }] }
+            - { setCoreGatewayFactory: ['@payum.core_gateway_factory_builder'] }
+    payum:
+        class: Payum\Core\Payum
+        public: true
+        lazy: true
+        factory:
+            - '@payum.builder'
+            - getPayum
+    payum.static_registry:
+        class: Payum\Bundle\PayumBundle\ContainerAwareRegistry
+        public: true
+        arguments:
+            - {}
+            - {}
+            - {}
+            - '@service_container'
+    payum.converter.reply_to_http_response:
+        class: Payum\Bundle\PayumBundle\ReplyToSymfonyResponseConverter
+        public: true
+    payum.listener.reply_to_http_response:
+        class: Payum\Bundle\PayumBundle\EventListener\ReplyToHttpResponseListener
+        public: true
+        arguments:
+            - '@payum.converter.reply_to_http_response'
+        tags:
+            - { name: kernel.event_listener, event: kernel.exception, method: onKernelException, priority: 128 }
+    payum.security.token_storage:
+        abstract: true
+    payum.extension.storage.prototype:
+        class: Payum\Core\Extension\StorageExtension
+        abstract: true
+        arguments:
+            - ~
+    payum.extension.logger:
+        class: Payum\Core\Bridge\Psr\Log\LoggerExtension
+        public: true
+        arguments:
+            - '@?logger'
+        tags:
+            - { name: monolog.logger, channel: payum }
+            - { name: payum.extension, all: true, alias: psr_logger }
+    payum.token_factory_builder:
+        class: Payum\Bundle\PayumBundle\Builder\TokenFactoryBuilder
+        arguments:
+            - '@router'
+    payum.http_request_verifier_builder:
+        class: Payum\Bundle\PayumBundle\Builder\HttpRequestVerifierBuilder
+    payum.core_gateway_factory_builder:
+        class: Payum\Bundle\PayumBundle\Builder\CoreGatewayFactoryBuilder
+        arguments:
+            - '@service_container'
+    payum.action.obtain_credit_card_builder:
+        class: Payum\Bundle\PayumBundle\Builder\ObtainCreditCardActionBuilder
+        public: true
+        arguments:
+            - '@form.factory'
+            - '@request_stack'
+    payum.action.get_http_request:
+        class: Payum\Bundle\PayumBundle\Action\GetHttpRequestAction
+        public: true
+        calls:
+            - { setHttpRequestStack: ['@request_stack'] }
+    Payum\Core\Payum:
+        alias: payum
+        public: true

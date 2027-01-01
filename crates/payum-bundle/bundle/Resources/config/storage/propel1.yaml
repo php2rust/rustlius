@@ -1,0 +1,9 @@
+# Upstream: storage/propel1.php
+
+services:
+    payum.storage.propel1:
+        class: Payum\Core\Bridge\Propel\Storage\Propel1Storage
+        abstract: true
+        public: true
+        arguments:
+            - ~

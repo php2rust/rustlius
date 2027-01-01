@@ -1,0 +1,17 @@
+# Upstream: debug.php
+
+services:
+    payum.extension.log_executed_actions:
+        class: Payum\Core\Bridge\Psr\Log\LogExecutedActionsExtension
+        public: true
+        arguments:
+            - '@?logger'
+        tags:
+            - { name: monolog.logger, channel: payum }
+            - { name: payum.extension, all: true, alias: log_executed_actions }
+    payum.profiler.payum_collector:
+        class: Payum\Bundle\PayumBundle\Profiler\PayumCollector
+        public: true
+        tags:
+            - { name: payum.extension, all: true, alias: profile_collector, prepend: true }
+            - { name: data_collector, template: '@Payum/Profiler/payum.html.twig', id: payum }

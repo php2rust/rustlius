@@ -1,0 +1,18 @@
+# Upstream: storage/doctrine.mongodb.php
+
+parameters:
+    payum.storage.doctrine.mongodb.class: Payum\Core\Bridge\Doctrine\Storage\DoctrineStorage
+services:
+    payum.storage.doctrine.mongodb:
+        class: '%payum.storage.doctrine.mongodb.class%'
+        abstract: true
+        public: true
+        arguments:
+            - '@payum.document_manager'
+            - ~
+    payum.document_manager:
+        class: Doctrine\ODM\MongoDB\DocumentManager
+        public: true
+        factory:
+            - '@doctrine_mongodb'
+            - getManager

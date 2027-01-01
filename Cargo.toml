@@ -44,6 +44,9 @@ flysystem_bundle = { package = "php2rs-shop-flysystem-bundle", path = "crates/fl
 grid_bundle = { package = "php2rs-shop-grid-bundle", path = "crates/grid-bundle" }
 theme_bundle = { package = "php2rs-shop-theme-bundle", path = "crates/theme-bundle" }
 encore_bundle = { package = "php2rs-shop-encore-bundle", path = "crates/encore-bundle" }
+jwt_bundle = { package = "php2rs-shop-jwt-bundle", path = "crates/jwt-bundle" }
+imagine_bundle = { package = "php2rs-shop-imagine-bundle", path = "crates/imagine-bundle" }
+payum_bundle = { package = "php2rs-shop-payum-bundle", path = "crates/payum-bundle" }
 resource_bundle = { package = "php2rs-shop-resource-bundle", path = "crates/resource-bundle" }
 rstest = { version = "0.29.1", default-features = false }
 serde_json = { version = "1.0.154", features = ["unbounded_depth"] }

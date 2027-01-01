@@ -1,0 +1,13 @@
+# Upstream: Resources/config/key_loader.php
+
+services:
+    lexik_jwt_authentication.key_loader.abstract:
+        abstract: true
+        arguments:
+            - ''
+            - ''
+            - '%lexik_jwt_authentication.pass_phrase%'
+            - {}
+    lexik_jwt_authentication.key_loader.raw:
+        parent: lexik_jwt_authentication.key_loader.abstract
+        class: Lexik\Bundle\JWTAuthenticationBundle\Services\KeyLoader\RawKeyLoader

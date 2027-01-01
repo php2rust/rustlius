@@ -1,0 +1,42 @@
+# Upstream: Resources/config/console.php
+
+services:
+    lexik_jwt_authentication.check_config_command:
+        class: Lexik\Bundle\JWTAuthenticationBundle\Command\CheckConfigCommand
+        arguments:
+            - '@lexik_jwt_authentication.key_loader'
+            - '%lexik_jwt_authentication.encoder.signature_algorithm%'
+        tags:
+            - { name: console.command, command: 'lexik:jwt:check-config' }
+    lexik_jwt_authentication.migrate_config_command:
+        class: Lexik\Bundle\JWTAuthenticationBundle\Command\MigrateConfigCommand
+        arguments:
+            - '@lexik_jwt_authentication.key_loader'
+            - '%lexik_jwt_authentication.pass_phrase%'
+            - '%lexik_jwt_authentication.encoder.signature_algorithm%'
+        tags:
+            - { name: console.command, command: 'lexik:jwt:migrate-config' }
+    lexik_jwt_authentication.enable_encryption_config_command:
+        class: Lexik\Bundle\JWTAuthenticationBundle\Command\EnableEncryptionConfigCommand
+        arguments:
+            - '@?Jose\Component\Core\AlgorithmManagerFactory'
+        tags:
+            - { name: console.command, command: 'lexik:jwt:enable-encryption' }
+    lexik_jwt_authentication.generate_token_command:
+        class: Lexik\Bundle\JWTAuthenticationBundle\Command\GenerateTokenCommand
+        public: true
+        arguments:
+            - '@lexik_jwt_authentication.jwt_manager'
+            - {}
+        tags:
+            - { name: console.command, command: 'lexik:jwt:generate-token' }
+    lexik_jwt_authentication.generate_keypair_command:
+        class: Lexik\Bundle\JWTAuthenticationBundle\Command\GenerateKeyPairCommand
+        arguments:
+            - '@filesystem'
+            - ''
+            - ''
+            - ''
+            - ''
+        tags:
+            - { name: console.command, command: 'lexik:jwt:generate-keypair' }

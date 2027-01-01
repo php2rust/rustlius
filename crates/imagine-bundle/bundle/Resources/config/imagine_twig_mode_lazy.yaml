@@ -1,0 +1,15 @@
+# Upstream: Resources/config/imagine_twig_mode_lazy.php
+
+services:
+    liip_imagine.templating.filter_extension:
+        class: Liip\ImagineBundle\Templating\LazyFilterExtension
+        tags:
+            - twig.extension
+    liip_imagine.templating.filter_runtime:
+        class: Liip\ImagineBundle\Templating\LazyFilterRuntime
+        arguments:
+            - '@liip_imagine.cache.manager'
+            - ~
+            - ~
+        tags:
+            - twig.runtime

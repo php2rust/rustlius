@@ -1,0 +1,9 @@
+# Upstream: Resources/config/imagine_twig_mode_legacy.php
+
+services:
+    liip_imagine.templating.filter_extension:
+        class: Liip\ImagineBundle\Templating\FilterExtension
+        arguments:
+            - '@liip_imagine.cache.manager'
+        tags:
+            - twig.extension

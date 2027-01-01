@@ -1,0 +1,469 @@
+# Upstream: Resources/config/imagine.php
+
+parameters:
+    liip_imagine.jpegoptim.binary: /usr/bin/jpegoptim
+    liip_imagine.jpegoptim.stripAll: true
+    liip_imagine.jpegoptim.max: ~
+    liip_imagine.jpegoptim.progressive: true
+    liip_imagine.jpegoptim.tempDir: ~
+    liip_imagine.optipng.binary: /usr/bin/optipng
+    liip_imagine.optipng.level: 7
+    liip_imagine.optipng.stripAll: true
+    liip_imagine.optipng.tempDir: ~
+    liip_imagine.pngquant.binary: /usr/bin/pngquant
+    liip_imagine.mozjpeg.binary: /opt/mozjpeg/bin/cjpeg
+    liip_imagine.cwebp.binary: /usr/bin/cwebp
+    liip_imagine.cwebp.tempDir: ~
+    liip_imagine.cwebp.q: 75
+    liip_imagine.cwebp.alphaQ: 100
+    liip_imagine.cwebp.m: 4
+    liip_imagine.cwebp.alphaFilter: fast
+    liip_imagine.cwebp.alphaMethod: 1
+    liip_imagine.cwebp.exact: false
+    liip_imagine.cwebp.metadata:
+        - none
+services:
+    liip_imagine.factory.config.filter.argument.point:
+        class: Liip\ImagineBundle\Factory\Config\Filter\Argument\PointFactory
+    liip_imagine.factory.config.filter.argument.size:
+        class: Liip\ImagineBundle\Factory\Config\Filter\Argument\SizeFactory
+    liip_imagine.factory.config.stack:
+        class: Liip\ImagineBundle\Factory\Config\StackFactory
+    liip_imagine.factory.config.filter.auto_rotate:
+        class: Liip\ImagineBundle\Factory\Config\Filter\AutoRotateFactory
+    liip_imagine.factory.config.filter.background:
+        class: Liip\ImagineBundle\Factory\Config\Filter\BackgroundFactory
+        arguments:
+            - '@liip_imagine.factory.config.filter.argument.size'
+    liip_imagine.factory.config.filter.crop:
+        class: Liip\ImagineBundle\Factory\Config\Filter\CropFactory
+        arguments:
+            - '@liip_imagine.factory.config.filter.argument.size'
+            - '@liip_imagine.factory.config.filter.argument.point'
+    liip_imagine.factory.config.filter.downscale:
+        class: Liip\ImagineBundle\Factory\Config\Filter\DownscaleFactory
+        arguments:
+            - '@liip_imagine.factory.config.filter.argument.size'
+    liip_imagine.factory.config.filter.flip:
+        class: Liip\ImagineBundle\Factory\Config\Filter\FlipFactory
+    liip_imagine.factory.config.filter.grayscale:
+        class: Liip\ImagineBundle\Factory\Config\Filter\GrayscaleFactory
+    liip_imagine.factory.config.filter.interlace:
+        class: Liip\ImagineBundle\Factory\Config\Filter\InterlaceFactory
+    liip_imagine.factory.config.filter.paste:
+        class: Liip\ImagineBundle\Factory\Config\Filter\PasteFactory
+        arguments:
+            - '@liip_imagine.factory.config.filter.argument.point'
+    liip_imagine.factory.config.filter.relative_resize:
+        class: Liip\ImagineBundle\Factory\Config\Filter\RelativeResizeFactory
+    liip_imagine.factory.config.filter.resize:
+        class: Liip\ImagineBundle\Factory\Config\Filter\ResizeFactory
+        arguments:
+            - '@liip_imagine.factory.config.filter.argument.size'
+    liip_imagine.factory.config.filter.rotate:
+        class: Liip\ImagineBundle\Factory\Config\Filter\RotateFactory
+    liip_imagine.factory.config.filter.scale:
+        class: Liip\ImagineBundle\Factory\Config\Filter\ScaleFactory
+        arguments:
+            - '@liip_imagine.factory.config.filter.argument.size'
+    liip_imagine.factory.config.filter.strip:
+        class: Liip\ImagineBundle\Factory\Config\Filter\StripFactory
+    liip_imagine.factory.config.filter.thumbnail:
+        class: Liip\ImagineBundle\Factory\Config\Filter\ThumbnailFactory
+        arguments:
+            - '@liip_imagine.factory.config.filter.argument.size'
+    liip_imagine.factory.config.filter.upscale:
+        class: Liip\ImagineBundle\Factory\Config\Filter\UpscaleFactory
+        arguments:
+            - '@liip_imagine.factory.config.filter.argument.size'
+    liip_imagine.factory.config.filter.watermark:
+        class: Liip\ImagineBundle\Factory\Config\Filter\WatermarkFactory
+    liip_imagine.config.filter_factory_collection:
+        class: Liip\ImagineBundle\Config\FilterFactoryCollection
+        arguments:
+            - '@liip_imagine.factory.config.filter.auto_rotate'
+            - '@liip_imagine.factory.config.filter.background'
+            - '@liip_imagine.factory.config.filter.crop'
+            - '@liip_imagine.factory.config.filter.downscale'
+            - '@liip_imagine.factory.config.filter.flip'
+            - '@liip_imagine.factory.config.filter.grayscale'
+            - '@liip_imagine.factory.config.filter.interlace'
+            - '@liip_imagine.factory.config.filter.paste'
+            - '@liip_imagine.factory.config.filter.relative_resize'
+            - '@liip_imagine.factory.config.filter.resize'
+            - '@liip_imagine.factory.config.filter.rotate'
+            - '@liip_imagine.factory.config.filter.scale'
+            - '@liip_imagine.factory.config.filter.strip'
+            - '@liip_imagine.factory.config.filter.thumbnail'
+            - '@liip_imagine.factory.config.filter.upscale'
+            - '@liip_imagine.factory.config.filter.watermark'
+    liip_imagine.config.stack_builder:
+        class: Liip\ImagineBundle\Config\StackBuilder
+        arguments:
+            - '@liip_imagine.factory.config.stack'
+            - '@liip_imagine.config.filter_factory_collection'
+    liip_imagine.config.stack_collection:
+        class: Liip\ImagineBundle\Config\StackCollection
+        public: true
+        arguments:
+            - '@liip_imagine.config.stack_builder'
+            - '%liip_imagine.filter_sets%'
+    liip_imagine.filter.manager:
+        class: Liip\ImagineBundle\Imagine\Filter\FilterManager
+        public: true
+        arguments:
+            - '@liip_imagine.filter.configuration'
+            - '@liip_imagine'
+            - '@liip_imagine.binary.mime_type_guesser'
+            - '@?event_dispatcher'
+    liip_imagine.data.manager:
+        class: Liip\ImagineBundle\Imagine\Data\DataManager
+        public: true
+        arguments:
+            - '@liip_imagine.binary.mime_type_guesser'
+            - '@liip_imagine.extension_guesser'
+            - '@liip_imagine.filter.configuration'
+            - '%liip_imagine.binary.loader.default%'
+            - '%liip_imagine.default_image%'
+    liip_imagine.cache.manager:
+        class: Liip\ImagineBundle\Imagine\Cache\CacheManager
+        public: true
+        arguments:
+            - '@liip_imagine.filter.configuration'
+            - '@router'
+            - '@liip_imagine.cache.signer'
+            - '@event_dispatcher'
+            - '%liip_imagine.cache.resolver.default%'
+            - '%liip_imagine.webp.generate%'
+    liip_imagine.filter.configuration:
+        class: Liip\ImagineBundle\Imagine\Filter\FilterConfiguration
+        arguments:
+            - '%liip_imagine.filter_sets%'
+    liip_imagine.service.filter:
+        class: Liip\ImagineBundle\Service\FilterService
+        arguments:
+            - '@liip_imagine.data.manager'
+            - '@liip_imagine.filter.manager'
+            - '@liip_imagine.cache.manager'
+            - '%liip_imagine.webp.generate%'
+            - '%liip_imagine.webp.options%'
+            - '@?logger'
+    liip_imagine.controller.config:
+        class: Liip\ImagineBundle\Config\Controller\ControllerConfig
+        arguments:
+            - ''
+            - true
+    Liip\ImagineBundle\Controller\ImagineController:
+        public: true
+        arguments:
+            - '@liip_imagine.service.filter'
+            - '@liip_imagine.data.manager'
+            - '@liip_imagine.cache.signer'
+            - '@liip_imagine.controller.config'
+            - '@?logger'
+    liip_imagine.meta_data.reader:
+        class: Imagine\Image\Metadata\ExifMetadataReader
+    liip_imagine.gd:
+        class: Imagine\Gd\Imagine
+        calls:
+            - { setMetadataReader: ['@liip_imagine.meta_data.reader'] }
+    liip_imagine.imagick:
+        class: Imagine\Imagick\Imagine
+        calls:
+            - { setMetadataReader: ['@liip_imagine.meta_data.reader'] }
+    liip_imagine.gmagick:
+        class: Imagine\Gmagick\Imagine
+        calls:
+            - { setMetadataReader: ['@liip_imagine.meta_data.reader'] }
+    liip_imagine.filter.loader.relative_resize:
+        class: Liip\ImagineBundle\Imagine\Filter\Loader\RelativeResizeFilterLoader
+        tags:
+            - { name: liip_imagine.filter.loader, loader: relative_resize }
+    liip_imagine.filter.loader.resize:
+        class: Liip\ImagineBundle\Imagine\Filter\Loader\ResizeFilterLoader
+        tags:
+            - { name: liip_imagine.filter.loader, loader: resize }
+    liip_imagine.filter.loader.thumbnail:
+        class: Liip\ImagineBundle\Imagine\Filter\Loader\ThumbnailFilterLoader
+        tags:
+            - { name: liip_imagine.filter.loader, loader: thumbnail }
+    liip_imagine.filter.loader.crop:
+        class: Liip\ImagineBundle\Imagine\Filter\Loader\CropFilterLoader
+        tags:
+            - { name: liip_imagine.filter.loader, loader: crop }
+    liip_imagine.filter.loader.grayscale:
+        class: Liip\ImagineBundle\Imagine\Filter\Loader\GrayscaleFilterLoader
+        public: true
+        tags:
+            - { name: liip_imagine.filter.loader, loader: grayscale }
+    liip_imagine.filter.loader.paste_image:
+        class: Liip\ImagineBundle\Imagine\Filter\Loader\PasteFilterLoader
+        arguments:
+            - '@liip_imagine'
+            - '%kernel.project_dir%'
+        tags:
+            - { name: liip_imagine.filter.loader, loader: paste_image }
+    liip_imagine.filter.loader.paste:
+        class: Liip\ImagineBundle\Imagine\Filter\Loader\PasteFilterLoader
+        arguments:
+            - '@liip_imagine'
+            - '%kernel.root_dir%'
+        tags:
+            - { name: liip_imagine.filter.loader, loader: paste }
+    liip_imagine.filter.loader.watermark:
+        class: Liip\ImagineBundle\Imagine\Filter\Loader\WatermarkFilterLoader
+        arguments:
+            - '@liip_imagine'
+            - '%kernel.root_dir%'
+        tags:
+            - { name: liip_imagine.filter.loader, loader: watermark }
+    liip_imagine.filter.loader.watermark_image:
+        class: Liip\ImagineBundle\Imagine\Filter\Loader\WatermarkFilterLoader
+        arguments:
+            - '@liip_imagine'
+            - '%kernel.project_dir%'
+        tags:
+            - { name: liip_imagine.filter.loader, loader: watermark_image }
+    liip_imagine.filter.loader.background:
+        class: Liip\ImagineBundle\Imagine\Filter\Loader\BackgroundFilterLoader
+        arguments:
+            - '@liip_imagine'
+        tags:
+            - { name: liip_imagine.filter.loader, loader: background }
+    liip_imagine.filter.loader.strip:
+        class: Liip\ImagineBundle\Imagine\Filter\Loader\StripFilterLoader
+        tags:
+            - { name: liip_imagine.filter.loader, loader: strip }
+    liip_imagine.filter.loader.scale:
+        class: Liip\ImagineBundle\Imagine\Filter\Loader\ScaleFilterLoader
+        tags:
+            - { name: liip_imagine.filter.loader, loader: scale }
+    liip_imagine.filter.loader.upscale:
+        class: Liip\ImagineBundle\Imagine\Filter\Loader\UpscaleFilterLoader
+        tags:
+            - { name: liip_imagine.filter.loader, loader: upscale }
+    liip_imagine.filter.loader.downscale:
+        class: Liip\ImagineBundle\Imagine\Filter\Loader\DownscaleFilterLoader
+        public: true
+        tags:
+            - { name: liip_imagine.filter.loader, loader: downscale }
+    liip_imagine.filter.loader.auto_rotate:
+        class: Liip\ImagineBundle\Imagine\Filter\Loader\AutoRotateFilterLoader
+        tags:
+            - { name: liip_imagine.filter.loader, loader: auto_rotate }
+    liip_imagine.filter.loader.rotate:
+        class: Liip\ImagineBundle\Imagine\Filter\Loader\RotateFilterLoader
+        public: true
+        tags:
+            - { name: liip_imagine.filter.loader, loader: rotate }
+    liip_imagine.filter.loader.flip:
+        class: Liip\ImagineBundle\Imagine\Filter\Loader\FlipFilterLoader
+        public: true
+        tags:
+            - { name: liip_imagine.filter.loader, loader: flip }
+    liip_imagine.filter.loader.interlace:
+        class: Liip\ImagineBundle\Imagine\Filter\Loader\InterlaceFilterLoader
+        public: true
+        tags:
+            - { name: liip_imagine.filter.loader, loader: interlace }
+    liip_imagine.filter.loader.resample:
+        class: Liip\ImagineBundle\Imagine\Filter\Loader\ResampleFilterLoader
+        public: true
+        arguments:
+            - '@liip_imagine'
+        tags:
+            - { name: liip_imagine.filter.loader, loader: resample }
+    liip_imagine.filter.loader.fixed:
+        class: Liip\ImagineBundle\Imagine\Filter\Loader\FixedFilterLoader
+        public: true
+        tags:
+            - { name: liip_imagine.filter.loader, loader: fixed }
+    liip_imagine.binary.loader.prototype.filesystem:
+        class: Liip\ImagineBundle\Binary\Loader\FileSystemLoader
+        arguments:
+            - '@liip_imagine.mime_type_guesser'
+            - '@liip_imagine.extension_guesser'
+            - ''
+    liip_imagine.binary.loader.prototype.stream:
+        class: Liip\ImagineBundle\Binary\Loader\StreamLoader
+        arguments:
+            - ''
+            - ''
+    liip_imagine.binary.loader.prototype.flysystem2:
+        class: Liip\ImagineBundle\Binary\Loader\FlysystemV2Loader
+        abstract: true
+        arguments:
+            - '@liip_imagine.extension_guesser'
+            - ''
+    liip_imagine.binary.loader.prototype.chain:
+        class: Liip\ImagineBundle\Binary\Loader\ChainLoader
+        abstract: true
+        arguments:
+            - ''
+    liip_imagine.binary.locator.filesystem:
+        class: Liip\ImagineBundle\Binary\Locator\FileSystemLocator
+        shared: false
+        arguments:
+            - ''
+            - ''
+        tags:
+            - { name: liip_imagine.binary.locator, shared: false }
+    liip_imagine.binary.locator.asset_mapper:
+        class: Liip\ImagineBundle\Binary\Locator\AssetMapperLocator
+        abstract: true
+        arguments:
+            - ''
+        tags:
+            - { name: liip_imagine.binary.locator, shared: true }
+    liip_imagine.binary.locator.filesystem_insecure:
+        class: Liip\ImagineBundle\Binary\Locator\FileSystemInsecureLocator
+        shared: false
+        arguments:
+            - ''
+            - ''
+        tags:
+            - { name: liip_imagine.binary.locator, shared: false }
+    liip_imagine.cache.resolver.prototype.web_path:
+        class: Liip\ImagineBundle\Imagine\Cache\Resolver\WebPathResolver
+        abstract: true
+        public: true
+        arguments:
+            - '@filesystem'
+            - '@router.request_context'
+            - ''
+            - ''
+    liip_imagine.cache.resolver.prototype.aws_s3:
+        class: Liip\ImagineBundle\Imagine\Cache\Resolver\AwsS3Resolver
+        abstract: true
+        public: true
+        arguments:
+            - ''
+            - ''
+            - ''
+            - ''
+            - ''
+    liip_imagine.cache.resolver.prototype.cache:
+        class: Liip\ImagineBundle\Imagine\Cache\Resolver\CacheResolver
+        abstract: true
+        public: true
+        arguments:
+            - ''
+            - ''
+    liip_imagine.cache.resolver.prototype.flysystem2:
+        class: Liip\ImagineBundle\Imagine\Cache\Resolver\FlysystemV2Resolver
+        abstract: true
+        public: true
+        arguments:
+            - ''
+            - '@router.request_context'
+            - ''
+            - ''
+            - ''
+    liip_imagine.cache.resolver.prototype.format_extension:
+        class: Liip\ImagineBundle\Imagine\Cache\Resolver\FormatExtensionResolver
+        abstract: true
+        public: true
+        arguments:
+            - ''
+            - '@liip_imagine.filter.configuration'
+    liip_imagine.cache.resolver.prototype.proxy:
+        class: Liip\ImagineBundle\Imagine\Cache\Resolver\ProxyResolver
+        abstract: true
+        public: true
+        arguments:
+            - ''
+            - ''
+    liip_imagine.cache.resolver.prototype.psr_cache:
+        class: Liip\ImagineBundle\Imagine\Cache\Resolver\PsrCacheResolver
+        abstract: true
+        public: true
+        arguments:
+            - ''
+            - ''
+    liip_imagine.cache.resolver.no_cache_web_path:
+        class: Liip\ImagineBundle\Imagine\Cache\Resolver\NoCacheWebPathResolver
+        public: true
+        arguments:
+            - '@router.request_context'
+        tags:
+            - { name: liip_imagine.cache.resolver, resolver: no_cache }
+    liip_imagine.form.type.image:
+        class: Liip\ImagineBundle\Form\Type\ImageType
+        tags:
+            - { name: form.type, alias: liip_imagine_image }
+    liip_imagine.mime_type_guesser:
+        class: Symfony\Component\HttpFoundation\File\MimeType\MimeTypeGuesserInterface
+        factory:
+            - Symfony\Component\HttpFoundation\File\MimeType\MimeTypeGuesser
+            - getInstance
+    liip_imagine.extension_guesser:
+        class: Symfony\Component\HttpFoundation\File\MimeType\ExtensionGuesserInterface
+        factory:
+            - Symfony\Component\HttpFoundation\File\MimeType\ExtensionGuesser
+            - getInstance
+    liip_imagine.binary.mime_type_guesser:
+        class: Liip\ImagineBundle\Binary\SimpleMimeTypeGuesser
+        arguments:
+            - '@liip_imagine.mime_type_guesser'
+    liip_imagine.cache.signer:
+        class: Liip\ImagineBundle\Imagine\Cache\Signer
+        public: true
+        arguments:
+            - '%kernel.secret%'
+    liip_imagine.filter.post_processor.jpegoptim:
+        class: Liip\ImagineBundle\Imagine\Filter\PostProcessor\JpegOptimPostProcessor
+        arguments:
+            - '%liip_imagine.jpegoptim.binary%'
+            - '%liip_imagine.jpegoptim.stripAll%'
+            - '%liip_imagine.jpegoptim.max%'
+            - '%liip_imagine.jpegoptim.progressive%'
+            - '%liip_imagine.jpegoptim.tempDir%'
+        tags:
+            - { name: liip_imagine.filter.post_processor, post_processor: jpegoptim }
+    liip_imagine.filter.post_processor.optipng:
+        class: Liip\ImagineBundle\Imagine\Filter\PostProcessor\OptiPngPostProcessor
+        arguments:
+            - '%liip_imagine.optipng.binary%'
+            - '%liip_imagine.optipng.level%'
+            - '%liip_imagine.optipng.stripAll%'
+            - '%liip_imagine.optipng.tempDir%'
+        tags:
+            - { name: liip_imagine.filter.post_processor, post_processor: optipng }
+    liip_imagine.filter.post_processor.pngquant:
+        class: Liip\ImagineBundle\Imagine\Filter\PostProcessor\PngquantPostProcessor
+        arguments:
+            - '%liip_imagine.pngquant.binary%'
+        tags:
+            - { name: liip_imagine.filter.post_processor, post_processor: pngquant }
+    liip_imagine.filter.post_processor.mozjpeg:
+        class: Liip\ImagineBundle\Imagine\Filter\PostProcessor\MozJpegPostProcessor
+        arguments:
+            - '%liip_imagine.mozjpeg.binary%'
+        tags:
+            - { name: liip_imagine.filter.post_processor, post_processor: mozjpeg }
+    liip_imagine.filter.post_processor.cwebp:
+        class: Liip\ImagineBundle\Imagine\Filter\PostProcessor\CwebpPostProcessor
+        arguments:
+            - '%liip_imagine.cwebp.binary%'
+            - '%liip_imagine.cwebp.tempDir%'
+            - '%liip_imagine.cwebp.q%'
+            - '%liip_imagine.cwebp.alphaQ%'
+            - '%liip_imagine.cwebp.m%'
+            - '%liip_imagine.cwebp.alphaFilter%'
+            - '%liip_imagine.cwebp.alphaMethod%'
+            - '%liip_imagine.cwebp.exact%'
+            - '%liip_imagine.cwebp.metadata%'
+        tags:
+            - { name: liip_imagine.filter.post_processor, post_processor: cwebp }
+    Liip\ImagineBundle\Config\FilterFactoryCollection: '@liip_imagine.config.filter_factory_collection'
+    Liip\ImagineBundle\Config\StackBuilder: '@liip_imagine.config.stack_builder'
+    Liip\ImagineBundle\Config\StackCollection: '@liip_imagine.config.stack_collection'
+    Liip\ImagineBundle\Imagine\Filter\FilterManager: '@liip_imagine.filter.manager'
+    Liip\ImagineBundle\Imagine\Data\DataManager: '@liip_imagine.data.manager'
+    Liip\ImagineBundle\Imagine\Cache\CacheManager: '@liip_imagine.cache.manager'
+    Liip\ImagineBundle\Service\FilterService: '@liip_imagine.service.filter'
+    liip_imagine.controller:
+        alias: Liip\ImagineBundle\Controller\ImagineController
+        public: true
+    liip_imagine: '@liip_imagine.gd'
+    Imagine\Image\ImagineInterface: '@liip_imagine'

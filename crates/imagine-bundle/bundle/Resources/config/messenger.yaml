@@ -1,0 +1,10 @@
+# Upstream: Resources/config/messenger.php
+
+services:
+    liip_imagine.messenger.warmup_cache_processor:
+        class: Liip\ImagineBundle\Message\Handler\WarmupCacheHandler
+        arguments:
+            - '@liip_imagine.filter.manager'
+            - '@liip_imagine.service.filter'
+        tags:
+            - { name: messenger.message_handler, handles: Liip\ImagineBundle\Message\WarmupCache }

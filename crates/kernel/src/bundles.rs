@@ -19,7 +19,9 @@ use encore_bundle::WebpackEncoreBundle;
 use fixtures_bundle::SyliusFixturesBundle;
 use flysystem_bundle::FlysystemBundle;
 use grid_bundle::SyliusGridBundle;
+use imagine_bundle::ImagineBundle;
 use inventory_bundle::SyliusInventoryBundle;
+use jwt_bundle::JwtAuthenticationBundle;
 use locale_bundle::SyliusLocaleBundle;
 use mailer_bundle::SyliusMailerBundle;
 use menu_bundle::KnpMenuBundle;
@@ -30,6 +32,7 @@ use order_bundle::SyliusOrderBundle;
 use package_bundle::{Package, PackageBundle};
 use pagerfanta_bundle::BabDevPagerfantaBundle;
 use payment_bundle::SyliusPaymentBundle;
+use payum_bundle::PayumBundle;
 use php2rs_compatibility_tools::value::Value;
 use product_bundle::SyliusProductBundle;
 use promotion_bundle::SyliusPromotionBundle;
@@ -127,6 +130,9 @@ pub fn ported(class: &str, platform: &Platform) -> Option<Arc<dyn BundleInterfac
         SyliusGridBundle::CLASS => Arc::new(PackageBundle::<SyliusGridBundle>::new()),
         SyliusThemeBundle::CLASS => Arc::new(PackageBundle::<SyliusThemeBundle>::new()),
         WebpackEncoreBundle::CLASS => Arc::new(PackageBundle::<WebpackEncoreBundle>::new()),
+        JwtAuthenticationBundle::CLASS => Arc::new(PackageBundle::<JwtAuthenticationBundle>::new()),
+        ImagineBundle::CLASS => Arc::new(PackageBundle::<ImagineBundle>::new()),
+        PayumBundle::CLASS => Arc::new(PackageBundle::<PayumBundle>::new()),
         _ => return None,
     })
 }

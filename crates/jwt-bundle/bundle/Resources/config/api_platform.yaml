@@ -1,0 +1,12 @@
+# Upstream: Resources/config/api_platform.php
+
+services:
+    lexik_jwt_authentication.api_platform.openapi.factory:
+        class: Lexik\Bundle\JWTAuthenticationBundle\OpenApi\OpenApiFactory
+        decorates: api_platform.openapi.factory
+        decoration_on_invalid: ignore
+        arguments:
+            - '@lexik_jwt_authentication.api_platform.openapi.factory.inner'
+            - ''
+            - ''
+            - ''

@@ -15,19 +15,26 @@ use symfony_dependency_injection::extension::{Extension, ExtensionInterface};
 use crate::Package;
 use crate::files::{self, Services};
 
-/// The `Configuration` of the package `P`.
+/// The `Configuration` of the package `P` for what the application wrote.
 #[derive(Debug)]
-pub struct PackageConfiguration<P>(PhantomData<fn() -> P>);
+pub struct PackageConfiguration<P> {
+    configs: Vec<Value>,
+    package: PhantomData<fn() -> P>,
+}
 
-impl<P: Package> Default for PackageConfiguration<P> {
-    fn default() -> Self {
-        Self(PhantomData)
+impl<P: Package> PackageConfiguration<P> {
+    /// The configuration for `configs`.
+    pub fn new(configs: &[Value]) -> Self {
+        Self {
+            configs: configs.to_vec(),
+            package: PhantomData,
+        }
     }
 }
 
 impl<P: Package> ConfigurationInterface for PackageConfiguration<P> {
     fn get_config_tree_builder(&self) -> std::result::Result<TreeBuilder, ConfigError> {
-        P::configuration()
+        P::configuration_of(&self.configs)
     }
 }
 
@@ -35,7 +42,7 @@ impl<P: Package> ConfigurationInterface for PackageConfiguration<P> {
 #[derive(Debug)]
 pub struct PackageExtension<P> {
     base: Extension,
-    configuration: PackageConfiguration<P>,
+    package: PhantomData<fn() -> P>,
 }
 
 impl<P: Package> Default for PackageExtension<P> {
@@ -49,14 +56,14 @@ impl<P: Package> PackageExtension<P> {
     pub fn new() -> Self {
         Self {
             base: Extension::new(P::EXTENSION),
-            configuration: PackageConfiguration::default(),
+            package: PhantomData,
         }
     }
 
     /// `processConfiguration(new Configuration(), $configs)`.
     pub fn process(&self, configs: &[Value]) -> Result<PhpArray> {
         self.base
-            .process_configuration(&self.configuration, configs)
+            .process_configuration(&PackageConfiguration::<P>::new(configs), configs)
     }
 }
 
@@ -93,9 +100,9 @@ impl<P: Package> ExtensionInterface for PackageExtension<P> {
 
     fn get_configuration(
         &self,
-        _config: &[Value],
+        config: &[Value],
         _container: &ContainerBuilder,
     ) -> Option<Box<dyn ConfigurationInterface>> {
-        Some(Box::new(PackageConfiguration::<P>::default()))
+        Some(Box::new(PackageConfiguration::<P>::new(config)))
     }
 }

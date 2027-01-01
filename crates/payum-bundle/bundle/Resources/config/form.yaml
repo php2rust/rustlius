@@ -1,0 +1,36 @@
+# Upstream: form.php
+
+parameters:
+    payum.available_gateway_factories: {}
+services:
+    payum.form.type.credit_card_expiration_date:
+        class: Payum\Bundle\PayumBundle\Form\Type\CreditCardExpirationDateType
+        public: true
+        tags:
+            - form.type
+    payum.form.type.credit_card:
+        class: Payum\Bundle\PayumBundle\Form\Type\CreditCardType
+        public: true
+        tags:
+            - form.type
+    payum.form.type.gateway_config:
+        class: Payum\Bundle\PayumBundle\Form\Type\GatewayConfigType
+        public: true
+        arguments:
+            - '@payum'
+        tags:
+            - form.type
+    payum.form.type.gateway_factories_choice:
+        class: Payum\Bundle\PayumBundle\Form\Type\GatewayFactoriesChoiceType
+        public: true
+        arguments:
+            - '%payum.available_gateway_factories%'
+        tags:
+            - form.type
+    payum.form.extension.gateway_factories_choice:
+        class: Payum\Bundle\PayumBundle\Form\Extension\GatewayFactoriesChoiceTypeExtension
+        public: true
+        arguments:
+            - '@payum'
+        tags:
+            - { name: form.type_extension, extended_type: Payum\Bundle\PayumBundle\Form\Type\GatewayFactoriesChoiceType }

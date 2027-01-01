@@ -1,0 +1,20 @@
+# Upstream: Resources/config/jwt_manager.php
+
+services:
+    lexik_jwt_authentication.jwt_manager:
+        class: Lexik\Bundle\JWTAuthenticationBundle\Services\JWTManager
+        public: true
+        arguments:
+            - '@lexik_jwt_authentication.encoder'
+            - '@event_dispatcher'
+            - '%lexik_jwt_authentication.user_id_claim%'
+            - '@lexik_jwt_authentication.payload_enrichment'
+    lexik_jwt_authentication.payload_enrichment.random_jti_enrichment:
+        class: Lexik\Bundle\JWTAuthenticationBundle\Services\PayloadEnrichment\RandomJtiEnrichment
+        tags:
+            - { name: lexik_jwt_authentication.payload_enrichment, priority: 0 }
+    lexik_jwt_authentication.payload_enrichment:
+        class: Lexik\Bundle\JWTAuthenticationBundle\Services\PayloadEnrichment\ChainEnrichment
+        arguments:
+            - {}
+    Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface: '@lexik_jwt_authentication.jwt_manager'

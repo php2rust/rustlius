@@ -1,0 +1,14 @@
+# Upstream: Resources/config/web_token_issuance.php
+
+services:
+    lexik_jwt_authentication.access_token_builder:
+        class: Lexik\Bundle\JWTAuthenticationBundle\Services\WebToken\AccessTokenBuilder
+        arguments:
+            - '@Symfony\Contracts\EventDispatcher\EventDispatcherInterface'
+            - '@Jose\Bundle\JoseFramework\Services\JWSBuilderFactory'
+            - '@?Jose\Bundle\JoseFramework\Services\JWEBuilderFactory'
+            - ''
+            - ''
+            - ~
+            - ~
+            - ~

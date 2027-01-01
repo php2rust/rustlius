@@ -1,0 +1,13 @@
+# Upstream: storage/filesystem.php
+
+parameters:
+    payum.storage.filesystem.class: Payum\Core\Storage\FilesystemStorage
+services:
+    payum.storage.filesystem.prototype:
+        class: '%payum.storage.filesystem.class%'
+        abstract: true
+        public: true
+        arguments:
+            - ~
+            - ~
+            - ~

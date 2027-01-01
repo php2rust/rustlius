@@ -1,0 +1,46 @@
+# Upstream: Resources/config/web_token_verification.php
+
+services:
+    lexik_jwt_authentication.access_token_loader:
+        class: Lexik\Bundle\JWTAuthenticationBundle\Services\WebToken\AccessTokenLoader
+        arguments:
+            - '@Jose\Bundle\JoseFramework\Services\JWSLoaderFactory'
+            - '@?Jose\Bundle\JoseFramework\Services\JWELoaderFactory'
+            - '@Jose\Bundle\JoseFramework\Services\ClaimCheckerManagerFactory'
+            - {}
+            - {}
+            - {}
+            - {}
+            - ''
+            - false
+            - {}
+            - {}
+            - {}
+            - ~
+    lexik_jwt_authentication.web_token.iat_validator:
+        class: Jose\Component\Checker\IssuedAtChecker
+        arguments:
+            $allowedTimeDrift: '%lexik_jwt_authentication.clock_skew%'
+            $protectedHeaderOnly: true
+            $clock: '@Psr\Clock\ClockInterface'
+        tags:
+            - { name: jose.checker.claim, alias: iat_with_clock_skew }
+            - { name: jose.checker.header, alias: iat_with_clock_skew }
+    lexik_jwt_authentication.web_token.exp_validator:
+        class: Jose\Component\Checker\ExpirationTimeChecker
+        arguments:
+            $allowedTimeDrift: '%lexik_jwt_authentication.clock_skew%'
+            $protectedHeaderOnly: true
+            $clock: '@Psr\Clock\ClockInterface'
+        tags:
+            - { name: jose.checker.claim, alias: exp_with_clock_skew }
+            - { name: jose.checker.header, alias: exp_with_clock_skew }
+    lexik_jwt_authentication.web_token.nbf_validator:
+        class: Jose\Component\Checker\NotBeforeChecker
+        arguments:
+            $allowedTimeDrift: '%lexik_jwt_authentication.clock_skew%'
+            $protectedHeaderOnly: true
+            $clock: '@Psr\Clock\ClockInterface'
+        tags:
+            - { name: jose.checker.claim, alias: nbf_with_clock_skew }
+            - { name: jose.checker.header, alias: nbf_with_clock_skew }

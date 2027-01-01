@@ -1,0 +1,12 @@
+# Upstream: storage/doctrine.orm.php
+
+parameters:
+    payum.storage.doctrine.orm.class: Payum\Core\Bridge\Doctrine\Storage\DoctrineStorage
+services:
+    payum.storage.doctrine.orm:
+        class: '%payum.storage.doctrine.orm.class%'
+        abstract: true
+        arguments:
+            - '@payum.entity_manager'
+            - ~
+    payum.entity_manager: '@doctrine.orm.default_entity_manager'

@@ -16,7 +16,7 @@ use symfony_dependency_injection::loader::{YamlFileLoader, from_config_error};
 use symfony_finder::embedded;
 
 /// The address of `path`, which is below `vendor/`.
-pub(crate) fn url(path: &str) -> String {
+pub fn url(path: &str) -> String {
     format!("{}://{path}", embedded::SCHEME)
 }
 

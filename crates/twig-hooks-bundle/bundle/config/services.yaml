@@ -1,7 +1,7 @@
 # Upstream: config/services.php
 
 imports:
-    - { resource: '/tmp/sylius/core/vendor/sylius/twig-hooks/config/services/*.yaml' }
+    - { resource: 'services/*.yaml' }
 
 services:
     sylius_twig_hooks.provider.default_context:

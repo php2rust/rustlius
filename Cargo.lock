@@ -4816,6 +4816,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-shop-imagine-bundle"
+version = "0.1.0"
+dependencies = [
+ "include_dir",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-config",
+ "php2rs-rustfony-dependency-injection",
+ "php2rs-rustfony-deprecation-contracts",
+ "php2rs-shop-package-bundle",
+]
+
+[[package]]
 name = "php2rs-shop-inventory-bundle"
 version = "0.1.0"
 dependencies = [
@@ -4825,6 +4837,18 @@ dependencies = [
  "php2rs-rustfony-dependency-injection",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
+]
+
+[[package]]
+name = "php2rs-shop-jwt-bundle"
+version = "0.1.0"
+dependencies = [
+ "include_dir",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-config",
+ "php2rs-rustfony-dependency-injection",
+ "php2rs-rustfony-security-bundle",
+ "php2rs-shop-package-bundle",
 ]
 
 [[package]]
@@ -4855,7 +4879,9 @@ dependencies = [
  "php2rs-shop-fixtures-bundle",
  "php2rs-shop-flysystem-bundle",
  "php2rs-shop-grid-bundle",
+ "php2rs-shop-imagine-bundle",
  "php2rs-shop-inventory-bundle",
+ "php2rs-shop-jwt-bundle",
  "php2rs-shop-locale-bundle",
  "php2rs-shop-mailer-bundle",
  "php2rs-shop-menu-bundle",
@@ -4866,6 +4892,7 @@ dependencies = [
  "php2rs-shop-package-bundle",
  "php2rs-shop-pagerfanta-bundle",
  "php2rs-shop-payment-bundle",
+ "php2rs-shop-payum-bundle",
  "php2rs-shop-product-bundle",
  "php2rs-shop-promotion-bundle",
  "php2rs-shop-resource-bundle",
@@ -5004,6 +5031,17 @@ dependencies = [
  "php2rs-rustfony-deprecation-contracts",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
+]
+
+[[package]]
+name = "php2rs-shop-payum-bundle"
+version = "0.1.0"
+dependencies = [
+ "include_dir",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-config",
+ "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-package-bundle",
 ]
 
 [[package]]

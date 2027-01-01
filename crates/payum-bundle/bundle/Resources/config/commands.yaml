@@ -1,0 +1,27 @@
+# Upstream: commands.php
+
+services:
+    payum.command.create_capture_token:
+        class: Payum\Bundle\PayumBundle\Command\CreateCaptureTokenCommand
+        arguments:
+            - '@payum'
+        tags:
+            - console.command
+    payum.command.create_notify_token:
+        class: Payum\Bundle\PayumBundle\Command\CreateNotifyTokenCommand
+        arguments:
+            - '@payum'
+        tags:
+            - console.command
+    payum.command.debug_gateway:
+        class: Payum\Bundle\PayumBundle\Command\DebugGatewayCommand
+        arguments:
+            - '@payum'
+        tags:
+            - console.command
+    payum.command.status:
+        class: Payum\Bundle\PayumBundle\Command\StatusCommand
+        arguments:
+            - '@payum'
+        tags:
+            - console.command
