@@ -94,6 +94,12 @@ pub fn is_thrown(thrown: &Thrown, classes: &[&str]) -> bool {
     classes.iter().any(|class| exception::is_a(thrown, class))
 }
 
+/// Keeps the classes and interfaces above each exception of the libraries,
+/// for [`is_thrown`].
+pub fn register_exceptions(above: std::collections::HashMap<String, Vec<String>>) {
+    exception::register_exceptions(above);
+}
+
 /// The exception object that a `catch` gets.
 pub fn caught(thrown: Thrown) -> Value {
     exception::caught(thrown)
@@ -420,10 +426,16 @@ pub fn array_unique(arguments: &[&Value]) -> Outcome {
     Ok(result.into())
 }
 
-/// `implode()`.
+/// `implode()`; with the array alone, there is no separator.
 pub fn implode(arguments: &[&Value]) -> Outcome {
-    let separator = ops::to_string(argument(arguments, 0))?;
-    let parts = array(argument(arguments, 1))?
+    let (separator, parts) = match arguments {
+        [parts] => (PhpString::default(), *parts),
+        _ => (
+            ops::to_string(argument(arguments, 0))?,
+            argument(arguments, 1),
+        ),
+    };
+    let parts = array(parts)?
         .values()
         .map(|value| ops::to_string(value).map(|text| text.as_bytes().to_vec()))
         .collect::<Outcome<Vec<_>>>()?;

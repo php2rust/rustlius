@@ -2,7 +2,8 @@
 //! an object with its own properties and methods, and one that a port throws
 //! is the object [`Caught`].
 
-use std::sync::{Arc, Once};
+use std::collections::HashMap;
+use std::sync::{Arc, Once, PoisonError, RwLock};
 
 use php2rs_compatibility_tools::value::object::is_instance;
 use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value, ops};
@@ -79,6 +80,22 @@ fn declare() {
 #[derive(Debug)]
 pub struct Caught(Thrown);
 
+/// The classes and interfaces above the exceptions of the libraries.
+static ABOVE: RwLock<Option<HashMap<String, Vec<String>>>> = RwLock::new(None);
+
+/// Keeps the classes and interfaces above each exception of the libraries.
+pub fn register_exceptions(above: HashMap<String, Vec<String>>) {
+    *ABOVE.write().unwrap_or_else(PoisonError::into_inner) = Some(above);
+}
+
+/// Whether the exception `class` of a library is a `parent`; `None` for an
+/// exception that is not known.
+fn is_below(class: &str, parent: &str) -> Option<bool> {
+    let above = ABOVE.read().unwrap_or_else(PoisonError::into_inner);
+    let above = above.as_ref()?.get(class)?;
+    Some(above.iter().any(|known| known.eq_ignore_ascii_case(parent)))
+}
+
 /// The object of `thrown`.
 pub fn caught(thrown: Thrown) -> Value {
     match thrown.object.clone() {
@@ -109,8 +126,8 @@ pub fn is_a(thrown: &Thrown, class: &str) -> bool {
     if php_reflection::class_info(&thrown.class).is_some() {
         return php_reflection::is_a(&thrown.class, class);
     }
-    // A class of a port that the table does not know.
-    class == "Exception"
+    // `Exception` is also above a class of a port that no table knows.
+    is_below(&thrown.class, class).unwrap_or(class == "Exception")
 }
 
 impl PhpObject for Caught {

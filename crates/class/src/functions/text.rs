@@ -407,8 +407,26 @@ pub fn max(arguments: &[&Value]) -> Outcome {
     extreme(arguments, Ordering::Greater)
 }
 
-/// `range()` of whole numbers in steps of one.
+/// The first byte of a text that is not a number.
+fn letter(value: &Value) -> Option<u8> {
+    let Value::String(text) = value else {
+        return None;
+    };
+    let first = *text.as_bytes().first()?;
+    (!first.is_ascii_digit()).then_some(first)
+}
+
+/// `range()` of whole numbers or of letters, in steps of one.
 pub fn range(arguments: &[&Value]) -> Outcome {
+    if let [Some(from), Some(to)] = [0, 1].map(|index| letter(argument(arguments, index))) {
+        let letters: Vec<u8> = if from <= to {
+            (from..=to).collect()
+        } else {
+            (to..=from).rev().collect()
+        };
+        let letters = letters.into_iter().map(|letter| vec![letter].into());
+        return Ok(PhpArray::list(letters.map(|letter: PhpString| letter.into())).into());
+    }
     let [from, to] = [0, 1].map(|index| ops::to_int(argument(arguments, index)));
     let numbers: Vec<i64> = if from <= to {
         (from..=to).collect()

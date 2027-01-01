@@ -42,6 +42,7 @@ pub struct ShopKernel {
 /// Registers the models, which the entity manager looks for by name.
 fn declare_models() {
     orm_object::declare();
+    symfony_objects::declare();
     shop_core::declare();
     currency::declare();
     inventory::declare();

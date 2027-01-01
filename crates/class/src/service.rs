@@ -1,5 +1,6 @@
 //! Gives the classes of the shop to a service container.
 
+use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock};
 
 use php2rs_compatibility_tools::value::reflection::ParameterKind;
@@ -38,8 +39,28 @@ pub fn use_container_classes(classes: Arc<ClassRegistry>) {
         .unwrap_or_else(PoisonError::into_inner) = Some(classes);
 }
 
-/// `new $class(...$arguments)` of a class that only the container knows.
+/// The constructors without arguments of the classes of ports.
+static CONSTRUCTORS: RwLock<BTreeMap<&str, fn() -> Value>> = RwLock::new(BTreeMap::new());
+
+/// Gives `new $class()` of a class that a port has only as a Rust type.
+pub fn register_constructor(class: &'static str, constructor: fn() -> Value) {
+    CONSTRUCTORS
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(class, constructor);
+}
+
+/// `new $class(...$arguments)` of a class of a port, or of one that only
+/// the container knows.
 pub(crate) fn construct(class: &str, arguments: &[Value]) -> Option<Outcome> {
+    let constructor = CONSTRUCTORS
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(class)
+        .copied();
+    if let Some(constructor) = constructor {
+        return Some(Ok(constructor()));
+    }
     let classes = CONTAINER_CLASSES
         .read()
         .unwrap_or_else(PoisonError::into_inner)

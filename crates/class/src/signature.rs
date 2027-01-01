@@ -137,7 +137,7 @@ fn variable(text: &str, names: &Names) -> (Option<String>, String, Option<Value>
         None => (text, None),
     };
     let (kind, name) = declared.split_once('$').unwrap_or(("", declared));
-    let kind = kind.trim().trim_end_matches("...");
+    let kind = kind.trim().trim_end_matches("...").trim_end();
     (
         (!kind.is_empty()).then(|| resolve(kind, names)),
         name.trim().to_owned(),

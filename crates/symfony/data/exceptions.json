@@ -1,0 +1,3512 @@
+{
+    "Doctrine\\Common\\CommonException": [
+        "Exception"
+    ],
+    "Doctrine\\Common\\DataFixtures\\Exception\\CircularReferenceException": [
+        "LogicException",
+        "Exception"
+    ],
+    "Doctrine\\Common\\Proxy\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\Common\\Proxy\\Exception\\ProxyException"
+    ],
+    "Doctrine\\Common\\Proxy\\Exception\\OutOfBoundsException": [
+        "OutOfBoundsException",
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Common\\Proxy\\Exception\\ProxyException"
+    ],
+    "Doctrine\\Common\\Proxy\\Exception\\UnexpectedValueException": [
+        "UnexpectedValueException",
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Common\\Proxy\\Exception\\ProxyException"
+    ],
+    "Doctrine\\DBAL\\ArrayParameters\\Exception\\MissingNamedParameter": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\ArrayParameters\\Exception"
+    ],
+    "Doctrine\\DBAL\\ArrayParameters\\Exception\\MissingPositionalParameter": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\ArrayParameters\\Exception"
+    ],
+    "Doctrine\\DBAL\\Cache\\CacheException": [
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Cache\\Exception\\NoCacheKey": [
+        "Doctrine\\DBAL\\Cache\\CacheException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Cache\\Exception\\NoResultDriverConfigured": [
+        "Doctrine\\DBAL\\Cache\\CacheException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\ConnectionException": [
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\AbstractException": [
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\AbstractSQLServerDriver\\Exception\\PortWithoutHost": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\Exception\\IdentityColumnsNotSupported": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\Exception\\NoIdentityValue": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\IBMDB2\\Exception\\CannotCopyStreamToStream": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\IBMDB2\\Exception\\CannotCreateTemporaryFile": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\IBMDB2\\Exception\\ConnectionError": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\IBMDB2\\Exception\\ConnectionFailed": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\IBMDB2\\Exception\\PrepareFailed": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\IBMDB2\\Exception\\StatementError": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\Mysqli\\Exception\\ConnectionError": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\Mysqli\\Exception\\ConnectionFailed": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\Mysqli\\Exception\\FailedReadingStreamOffset": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\Mysqli\\Exception\\HostRequired": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\Mysqli\\Exception\\InvalidCharset": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\Mysqli\\Exception\\InvalidOption": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\Mysqli\\Exception\\NonStreamResourceUsedAsLargeObject": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\Mysqli\\Exception\\StatementError": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\OCI8\\Exception\\ConnectionFailed": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\OCI8\\Exception\\Error": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\OCI8\\Exception\\InvalidConfiguration": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\OCI8\\Exception\\UnknownParameterIndex": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\PDO\\Exception": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\PDO\\Exception\\InvalidConfiguration": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\PgSQL\\Exception": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\PgSQL\\Exception\\UnexpectedValue": [
+        "UnexpectedValueException",
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\PgSQL\\Exception\\UnknownParameter": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\SQLSrv\\Exception\\Error": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Driver\\SQLite3\\Exception": [
+        "Doctrine\\DBAL\\Driver\\AbstractException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\CommitFailedRollbackOnly": [
+        "Doctrine\\DBAL\\ConnectionException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\ConnectionException": [
+        "Doctrine\\DBAL\\Exception\\DriverException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\ConnectionLost": [
+        "Doctrine\\DBAL\\Exception\\ConnectionException",
+        "Doctrine\\DBAL\\Exception\\DriverException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\ConstraintViolationException": [
+        "Doctrine\\DBAL\\Exception\\ServerException",
+        "Doctrine\\DBAL\\Exception\\DriverException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\DatabaseDoesNotExist": [
+        "Doctrine\\DBAL\\Exception\\DatabaseObjectNotFoundException",
+        "Doctrine\\DBAL\\Exception\\ServerException",
+        "Doctrine\\DBAL\\Exception\\DriverException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\DatabaseObjectExistsException": [
+        "Doctrine\\DBAL\\Exception\\ServerException",
+        "Doctrine\\DBAL\\Exception\\DriverException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\DatabaseObjectNotFoundException": [
+        "Doctrine\\DBAL\\Exception\\ServerException",
+        "Doctrine\\DBAL\\Exception\\DriverException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\DatabaseRequired": [
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\DeadlockException": [
+        "Doctrine\\DBAL\\Exception\\ServerException",
+        "Doctrine\\DBAL\\Exception\\DriverException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception",
+        "Doctrine\\DBAL\\Exception",
+        "Doctrine\\DBAL\\Exception\\RetryableException"
+    ],
+    "Doctrine\\DBAL\\Exception\\DriverException": [
+        "Exception",
+        "Doctrine\\DBAL\\Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\DriverRequired": [
+        "Doctrine\\DBAL\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\ForeignKeyConstraintViolationException": [
+        "Doctrine\\DBAL\\Exception\\ConstraintViolationException",
+        "Doctrine\\DBAL\\Exception\\ServerException",
+        "Doctrine\\DBAL\\Exception\\DriverException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\InvalidColumnDeclaration": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\InvalidColumnIndex": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\InvalidColumnType": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\InvalidDriverClass": [
+        "Doctrine\\DBAL\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\InvalidFieldNameException": [
+        "Doctrine\\DBAL\\Exception\\ServerException",
+        "Doctrine\\DBAL\\Exception\\DriverException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\InvalidWrapperClass": [
+        "Doctrine\\DBAL\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\LockWaitTimeoutException": [
+        "Doctrine\\DBAL\\Exception\\ServerException",
+        "Doctrine\\DBAL\\Exception\\DriverException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception",
+        "Doctrine\\DBAL\\Exception",
+        "Doctrine\\DBAL\\Exception\\RetryableException"
+    ],
+    "Doctrine\\DBAL\\Exception\\MalformedDsnException": [
+        "Doctrine\\DBAL\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\NoActiveTransaction": [
+        "Doctrine\\DBAL\\ConnectionException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\NoKeyValue": [
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\NonUniqueFieldNameException": [
+        "Doctrine\\DBAL\\Exception\\ServerException",
+        "Doctrine\\DBAL\\Exception\\DriverException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\NotNullConstraintViolationException": [
+        "Doctrine\\DBAL\\Exception\\ConstraintViolationException",
+        "Doctrine\\DBAL\\Exception\\ServerException",
+        "Doctrine\\DBAL\\Exception\\DriverException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\ParseError": [
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\ReadOnlyException": [
+        "Doctrine\\DBAL\\Exception\\ServerException",
+        "Doctrine\\DBAL\\Exception\\DriverException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\SavepointsNotSupported": [
+        "Doctrine\\DBAL\\ConnectionException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\SchemaDoesNotExist": [
+        "Doctrine\\DBAL\\Exception\\DatabaseObjectNotFoundException",
+        "Doctrine\\DBAL\\Exception\\ServerException",
+        "Doctrine\\DBAL\\Exception\\DriverException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\ServerException": [
+        "Doctrine\\DBAL\\Exception\\DriverException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\SyntaxErrorException": [
+        "Doctrine\\DBAL\\Exception\\ServerException",
+        "Doctrine\\DBAL\\Exception\\DriverException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception",
+        "Doctrine\\DBAL\\Driver\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\TableExistsException": [
+        "Doctrine\\DBAL\\Exception\\DatabaseObjectExistsException",
+        "Doctrine\\DBAL\\Exception\\ServerException",
+        "Doctrine\\DBAL\\Exception\\DriverException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\TableNotFoundException": [
+        "Doctrine\\DBAL\\Exception\\DatabaseObjectNotFoundException",
+        "Doctrine\\DBAL\\Exception\\ServerException",
+        "Doctrine\\DBAL\\Exception\\DriverException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\TransactionRolledBack": [
+        "Doctrine\\DBAL\\Exception\\DriverException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\UniqueConstraintViolationException": [
+        "Doctrine\\DBAL\\Exception\\ConstraintViolationException",
+        "Doctrine\\DBAL\\Exception\\ServerException",
+        "Doctrine\\DBAL\\Exception\\DriverException",
+        "Exception",
+        "Doctrine\\DBAL\\Driver\\Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Exception\\UnknownDriver": [
+        "Doctrine\\DBAL\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Platforms\\Exception\\InvalidPlatformVersion": [
+        "Exception",
+        "Doctrine\\DBAL\\Platforms\\Exception\\PlatformException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Platforms\\Exception\\NoColumnsSpecifiedForTable": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Platforms\\Exception\\PlatformException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Platforms\\Exception\\NotSupported": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Platforms\\Exception\\PlatformException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Query\\Exception\\NonUniqueAlias": [
+        "Doctrine\\DBAL\\Query\\QueryException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Query\\Exception\\UnknownAlias": [
+        "Doctrine\\DBAL\\Query\\QueryException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Query\\QueryException": [
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\SQL\\Parser\\Exception\\RegularExpressionError": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\DBAL\\SQL\\Parser\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Collections\\Exception\\ObjectAlreadyExists": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\Collections\\Exception",
+        "Doctrine\\DBAL\\Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException"
+    ],
+    "Doctrine\\DBAL\\Schema\\Collections\\Exception\\ObjectDoesNotExist": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\Collections\\Exception",
+        "Doctrine\\DBAL\\Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\ColumnAlreadyExists": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\ColumnDoesNotExist": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\ForeignKeyDoesNotExist": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\ImproperlyQualifiedName": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\IncomparableNames": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\IndexAlreadyExists": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\IndexDoesNotExist": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\IndexNameInvalid": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\InvalidColumnDefinition": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\InvalidForeignKeyConstraintDefinition": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\InvalidIdentifier": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\InvalidIndexDefinition": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\InvalidName": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\InvalidPrimaryKeyConstraintDefinition": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\InvalidSchemaModification": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\InvalidSequenceDefinition": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\InvalidState": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\InvalidTableDefinition": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\InvalidTableModification": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\InvalidTableName": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\InvalidUniqueConstraintDefinition": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\InvalidViewDefinition": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\NamespaceAlreadyExists": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\NotImplemented": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\PrimaryKeyAlreadyExists": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\SequenceAlreadyExists": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\SequenceDoesNotExist": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\TableAlreadyExists": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\TableDoesNotExist": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\UniqueConstraintDoesNotExist": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\UnknownColumnOption": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\UnsupportedName": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Exception\\UnsupportedSchema": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\SchemaException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Name\\Parser\\Exception\\ExpectedDot": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\Name\\Parser\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Name\\Parser\\Exception\\ExpectedNextIdentifier": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\Name\\Parser\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Name\\Parser\\Exception\\InvalidName": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\Name\\Parser\\Exception"
+    ],
+    "Doctrine\\DBAL\\Schema\\Name\\Parser\\Exception\\UnableToParseIdentifier": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\DBAL\\Schema\\Name\\Parser\\Exception"
+    ],
+    "Doctrine\\DBAL\\Types\\ConversionException": [
+        "Exception",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Types\\Exception\\InvalidFormat": [
+        "Doctrine\\DBAL\\Types\\ConversionException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception",
+        "Doctrine\\DBAL\\Types\\Exception\\TypesException"
+    ],
+    "Doctrine\\DBAL\\Types\\Exception\\InvalidType": [
+        "Doctrine\\DBAL\\Types\\ConversionException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception",
+        "Doctrine\\DBAL\\Types\\Exception\\TypesException"
+    ],
+    "Doctrine\\DBAL\\Types\\Exception\\SerializationFailed": [
+        "Doctrine\\DBAL\\Types\\ConversionException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception",
+        "Doctrine\\DBAL\\Types\\Exception\\TypesException"
+    ],
+    "Doctrine\\DBAL\\Types\\Exception\\TypeAlreadyRegistered": [
+        "Exception",
+        "Doctrine\\DBAL\\Types\\Exception\\TypesException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Types\\Exception\\TypeArgumentCountError": [
+        "Exception",
+        "Doctrine\\DBAL\\Types\\Exception\\TypesException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Types\\Exception\\TypeNotFound": [
+        "Exception",
+        "Doctrine\\DBAL\\Types\\Exception\\TypesException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Types\\Exception\\TypeNotRegistered": [
+        "Exception",
+        "Doctrine\\DBAL\\Types\\Exception\\TypesException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Types\\Exception\\TypesAlreadyExists": [
+        "Exception",
+        "Doctrine\\DBAL\\Types\\Exception\\TypesException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Types\\Exception\\UnknownColumnType": [
+        "Exception",
+        "Doctrine\\DBAL\\Types\\Exception\\TypesException",
+        "Doctrine\\DBAL\\Exception"
+    ],
+    "Doctrine\\DBAL\\Types\\Exception\\ValueNotConvertible": [
+        "Doctrine\\DBAL\\Types\\ConversionException",
+        "Exception",
+        "Doctrine\\DBAL\\Exception",
+        "Doctrine\\DBAL\\Types\\Exception\\TypesException"
+    ],
+    "Doctrine\\Instantiator\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\Instantiator\\Exception\\ExceptionInterface"
+    ],
+    "Doctrine\\Instantiator\\Exception\\UnexpectedValueException": [
+        "UnexpectedValueException",
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Instantiator\\Exception\\ExceptionInterface"
+    ],
+    "Doctrine\\Migrations\\Configuration\\Connection\\Exception\\ConnectionNotSpecified": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Configuration\\Connection\\Exception\\LoaderException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Configuration\\Connection\\Exception\\FileNotFound": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Configuration\\Connection\\Exception\\LoaderException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Configuration\\Connection\\Exception\\InvalidConfiguration": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Configuration\\Connection\\Exception\\LoaderException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Configuration\\EntityManager\\Exception\\FileNotFound": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Configuration\\EntityManager\\Exception\\LoaderException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Configuration\\EntityManager\\Exception\\InvalidConfiguration": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Configuration\\EntityManager\\Exception\\LoaderException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Configuration\\Exception\\FileNotFound": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Configuration\\Exception\\ConfigurationException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Configuration\\Exception\\FrozenConfiguration": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Configuration\\Exception\\ConfigurationException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Configuration\\Exception\\InvalidLoader": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Configuration\\Exception\\ConfigurationException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Configuration\\Exception\\UnknownConfigurationValue": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Configuration\\Exception\\ConfigurationException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Configuration\\Migration\\Exception\\InvalidConfigurationFormat": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Configuration\\Exception\\ConfigurationException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Configuration\\Migration\\Exception\\InvalidConfigurationKey": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Configuration\\Exception\\ConfigurationException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Configuration\\Migration\\Exception\\JsonNotValid": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Configuration\\Exception\\ConfigurationException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Configuration\\Migration\\Exception\\MissingConfigurationFile": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Configuration\\Exception\\ConfigurationException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Configuration\\Migration\\Exception\\XmlNotValid": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Configuration\\Exception\\ConfigurationException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Configuration\\Migration\\Exception\\YamlNotAvailable": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Configuration\\Exception\\ConfigurationException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Configuration\\Migration\\Exception\\YamlNotValid": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Configuration\\Exception\\ConfigurationException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Exception\\AbortMigration": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Migrations\\Exception\\ControlException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Exception\\AlreadyAtVersion": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Exception\\DuplicateMigrationVersion": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Exception\\FrozenDependencies": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Exception\\DependencyException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Exception\\FrozenMigration": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Exception\\IrreversibleMigration": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Exception\\MetadataStorageError": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Exception\\MigrationClassNotFound": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Exception\\MigrationConfigurationConflict": [
+        "UnexpectedValueException",
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Exception\\MigrationNotAvailable": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Exception\\MigrationNotExecuted": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Exception\\MissingDependency": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Migrations\\Exception\\DependencyException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Exception\\NoMigrationsFoundWithCriteria": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Exception\\NoMigrationsToExecute": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Exception\\NoTablesFound": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Exception\\PlanAlreadyExecuted": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Exception\\RollupFailed": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Exception\\SkipMigration": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Migrations\\Exception\\ControlException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Exception\\UnknownMigrationVersion": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Finder\\Exception\\InvalidDirectory": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Finder\\Exception\\FinderException"
+    ],
+    "Doctrine\\Migrations\\Finder\\Exception\\NameIsReserved": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Finder\\Exception\\FinderException"
+    ],
+    "Doctrine\\Migrations\\Generator\\Exception\\InvalidTemplateSpecified": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Generator\\Exception\\GeneratorException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Generator\\Exception\\NoChangesDetected": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Migrations\\Generator\\Exception\\GeneratorException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Provider\\Exception\\NoMappingFound": [
+        "UnexpectedValueException",
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Migrations\\Provider\\Exception\\ProviderException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Query\\Exception\\InvalidArguments": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Tools\\Console\\Exception\\DependenciesNotSatisfied": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Tools\\Console\\Exception\\ConsoleException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Tools\\Console\\Exception\\DirectoryDoesNotExist": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Tools\\Console\\Exception\\ConsoleException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Tools\\Console\\Exception\\FileTypeNotSupported": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Tools\\Console\\Exception\\ConsoleException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Tools\\Console\\Exception\\InvalidOptionUsage": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Tools\\Console\\Exception\\ConsoleException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Tools\\Console\\Exception\\SchemaDumpRequiresNoMigrations": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\Migrations\\Tools\\Console\\Exception\\ConsoleException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Tools\\Console\\Exception\\VersionAlreadyExists": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Tools\\Console\\Exception\\ConsoleException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\Migrations\\Tools\\Console\\Exception\\VersionDoesNotExist": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\Migrations\\Tools\\Console\\Exception\\ConsoleException",
+        "Doctrine\\Migrations\\Exception\\MigrationException"
+    ],
+    "Doctrine\\ORM\\Cache\\CacheException": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Cache\\Exception\\CacheException": [
+        "Doctrine\\ORM\\Cache\\CacheException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Cache\\Exception\\CannotUpdateReadOnlyCollection": [
+        "Doctrine\\ORM\\Cache\\Exception\\CacheException",
+        "Doctrine\\ORM\\Cache\\CacheException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Cache\\Exception\\CannotUpdateReadOnlyEntity": [
+        "Doctrine\\ORM\\Cache\\Exception\\CacheException",
+        "Doctrine\\ORM\\Cache\\CacheException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Cache\\Exception\\FeatureNotImplemented": [
+        "Doctrine\\ORM\\Cache\\Exception\\CacheException",
+        "Doctrine\\ORM\\Cache\\CacheException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Cache\\Exception\\NonCacheableEntity": [
+        "Doctrine\\ORM\\Cache\\Exception\\CacheException",
+        "Doctrine\\ORM\\Cache\\CacheException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Cache\\Exception\\NonCacheableEntityAssociation": [
+        "Doctrine\\ORM\\Cache\\Exception\\CacheException",
+        "Doctrine\\ORM\\Cache\\CacheException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Cache\\LockException": [
+        "Doctrine\\ORM\\Cache\\Exception\\CacheException",
+        "Doctrine\\ORM\\Cache\\CacheException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\EntityNotFoundException": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Exception\\DuplicateFieldException": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Exception\\EntityIdentityCollisionException": [
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Exception\\EntityManagerClosed": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ManagerException"
+    ],
+    "Doctrine\\ORM\\Exception\\EntityMissingAssignedId": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Exception\\InvalidEntityRepository": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ConfigurationException",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Exception\\InvalidHydrationMode": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ManagerException"
+    ],
+    "Doctrine\\ORM\\Exception\\MissingIdentifierField": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ManagerException"
+    ],
+    "Doctrine\\ORM\\Exception\\MissingMappingDriverImplementation": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ManagerException"
+    ],
+    "Doctrine\\ORM\\Exception\\MultipleSelectorsFoundException": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Exception\\NoMatchingPropertyException": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Exception\\NotSupported": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Exception\\PersisterException": [
+        "Doctrine\\ORM\\Persisters\\PersisterException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Exception\\UnexpectedAssociationValue": [
+        "Doctrine\\ORM\\Cache\\Exception\\CacheException",
+        "Doctrine\\ORM\\Cache\\CacheException",
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Exception\\UnrecognizedIdentifierFields": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ManagerException"
+    ],
+    "Doctrine\\ORM\\Internal\\Hydration\\HydrationException": [
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Internal\\TopologicalSort\\CycleDetectedException": [
+        "RuntimeException",
+        "Exception"
+    ],
+    "Doctrine\\ORM\\Mapping\\Exception\\InvalidCustomGenerator": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Mapping\\Exception\\UnknownGeneratorType": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Mapping\\MappingException": [
+        "Doctrine\\Persistence\\Mapping\\MappingException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\NoResultException": [
+        "Doctrine\\ORM\\UnexpectedResultException",
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\NonUniqueResultException": [
+        "Doctrine\\ORM\\UnexpectedResultException",
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\ORMInvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception"
+    ],
+    "Doctrine\\ORM\\OptimisticLockException": [
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Persisters\\Exception\\CantUseInOperatorOnCompositeKeys": [
+        "Doctrine\\ORM\\Exception\\PersisterException",
+        "Doctrine\\ORM\\Persisters\\PersisterException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Persisters\\Exception\\InvalidOrientation": [
+        "Doctrine\\ORM\\Exception\\PersisterException",
+        "Doctrine\\ORM\\Persisters\\PersisterException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Persisters\\Exception\\UnrecognizedField": [
+        "Doctrine\\ORM\\Exception\\PersisterException",
+        "Doctrine\\ORM\\Persisters\\PersisterException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Persisters\\PersisterException": [
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\PessimisticLockException": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Query\\AST\\ASTException": [
+        "Doctrine\\ORM\\Query\\QueryException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Query\\Filter\\FilterException": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Query\\QueryException": [
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Repository\\Exception\\InvalidFindByCall": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\RepositoryException",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Repository\\Exception\\InvalidMagicMethodCall": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\RepositoryException",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Tools\\Console\\EntityManagerProvider\\UnknownManagerException": [
+        "OutOfBoundsException",
+        "RuntimeException",
+        "Exception"
+    ],
+    "Doctrine\\ORM\\Tools\\Exception\\MissingColumnException": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Tools\\Exception\\NotSupported": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\SchemaToolException"
+    ],
+    "Doctrine\\ORM\\Tools\\Pagination\\Exception\\RowNumberOverFunctionNotEnabled": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\Tools\\ToolsException": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\TransactionRequiredException": [
+        "LogicException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\ORM\\UnexpectedResultException": [
+        "RuntimeException",
+        "Exception",
+        "Doctrine\\ORM\\Exception\\ORMException"
+    ],
+    "Doctrine\\Persistence\\Mapping\\MappingException": [
+        "Exception"
+    ],
+    "League\\FlysystemBundle\\Exception\\MissingPackageException": [
+        "RuntimeException",
+        "Exception"
+    ],
+    "League\\Uri\\Exceptions\\ConversionFailed": [
+        "League\\Uri\\Exceptions\\SyntaxError",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "League\\Uri\\Contracts\\UriException"
+    ],
+    "League\\Uri\\Exceptions\\MissingFeature": [
+        "RuntimeException",
+        "Exception",
+        "League\\Uri\\Contracts\\UriException"
+    ],
+    "League\\Uri\\Exceptions\\OffsetOutOfBounds": [
+        "League\\Uri\\Exceptions\\SyntaxError",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "League\\Uri\\Contracts\\UriException"
+    ],
+    "League\\Uri\\Exceptions\\SyntaxError": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "League\\Uri\\Contracts\\UriException"
+    ],
+    "Symfony\\Component\\Asset\\Exception\\AssetNotFoundException": [
+        "Symfony\\Component\\Asset\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Asset\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Asset\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Asset\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Asset\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Asset\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Asset\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Asset\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\BrowserKit\\Exception\\BadMethodCallException": [
+        "BadMethodCallException",
+        "BadFunctionCallException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\BrowserKit\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\BrowserKit\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\BrowserKit\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\BrowserKit\\Exception\\JsonException": [
+        "JsonException",
+        "Exception",
+        "Symfony\\Component\\BrowserKit\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\BrowserKit\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\BrowserKit\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\BrowserKit\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\BrowserKit\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\BrowserKit\\Exception\\UnexpectedValueException": [
+        "UnexpectedValueException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\BrowserKit\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Config\\Definition\\Exception\\DuplicateKeyException": [
+        "Symfony\\Component\\Config\\Definition\\Exception\\InvalidConfigurationException",
+        "Symfony\\Component\\Config\\Definition\\Exception\\Exception",
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\Config\\Definition\\Exception\\Exception": [
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\Config\\Definition\\Exception\\ForbiddenOverwriteException": [
+        "Symfony\\Component\\Config\\Definition\\Exception\\InvalidConfigurationException",
+        "Symfony\\Component\\Config\\Definition\\Exception\\Exception",
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\Config\\Definition\\Exception\\InvalidConfigurationException": [
+        "Symfony\\Component\\Config\\Definition\\Exception\\Exception",
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\Config\\Definition\\Exception\\InvalidDefinitionException": [
+        "Symfony\\Component\\Config\\Definition\\Exception\\Exception",
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\Config\\Definition\\Exception\\InvalidTypeException": [
+        "Symfony\\Component\\Config\\Definition\\Exception\\InvalidConfigurationException",
+        "Symfony\\Component\\Config\\Definition\\Exception\\Exception",
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\Config\\Definition\\Exception\\UnsetKeyException": [
+        "Symfony\\Component\\Config\\Definition\\Exception\\Exception",
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\Config\\Exception\\FileLoaderImportCircularReferenceException": [
+        "Symfony\\Component\\Config\\Exception\\LoaderLoadException",
+        "Exception"
+    ],
+    "Symfony\\Component\\Config\\Exception\\FileLocatorFileNotFoundException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception"
+    ],
+    "Symfony\\Component\\Config\\Exception\\LoaderLoadException": [
+        "Exception"
+    ],
+    "Symfony\\Component\\Config\\Exception\\LogicException": [
+        "LogicException",
+        "Exception"
+    ],
+    "Symfony\\Component\\Config\\Util\\Exception\\InvalidXmlException": [
+        "Symfony\\Component\\Config\\Util\\Exception\\XmlParsingException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception"
+    ],
+    "Symfony\\Component\\Config\\Util\\Exception\\XmlParsingException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception"
+    ],
+    "Symfony\\Component\\Console\\ArgumentResolver\\Exception\\NearMissValueResolverException": [
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\Console\\ArgumentResolver\\Exception\\ResolverNotFoundException": [
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\Console\\Exception\\CommandNotFoundException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Console\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Console\\Exception\\InputValidationFailedException": [
+        "Symfony\\Component\\Console\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Console\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Console\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Console\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Console\\Exception\\InvalidFileException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Console\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Console\\Exception\\InvalidOptionException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Console\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Console\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Console\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Console\\Exception\\MissingInputException": [
+        "Symfony\\Component\\Console\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Console\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Console\\Exception\\NamespaceNotFoundException": [
+        "Symfony\\Component\\Console\\Exception\\CommandNotFoundException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Console\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Console\\Exception\\RunCommandFailedException": [
+        "Symfony\\Component\\Console\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Console\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Console\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Console\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Console\\Exception\\UnexpectedArgumentException": [
+        "Symfony\\Component\\Console\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Console\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\CssSelector\\Exception\\ExpressionErrorException": [
+        "Symfony\\Component\\CssSelector\\Exception\\ParseException",
+        "Exception",
+        "Symfony\\Component\\CssSelector\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\CssSelector\\Exception\\InternalErrorException": [
+        "Symfony\\Component\\CssSelector\\Exception\\ParseException",
+        "Exception",
+        "Symfony\\Component\\CssSelector\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\CssSelector\\Exception\\ParseException": [
+        "Exception",
+        "Symfony\\Component\\CssSelector\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\CssSelector\\Exception\\SyntaxErrorException": [
+        "Symfony\\Component\\CssSelector\\Exception\\ParseException",
+        "Exception",
+        "Symfony\\Component\\CssSelector\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\DependencyInjection\\Exception\\AutoconfigureFailedException": [
+        "Symfony\\Component\\DependencyInjection\\Exception\\AutowiringFailedException",
+        "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\DependencyInjection\\Exception\\ExceptionInterface",
+        "Psr\\Container\\ContainerExceptionInterface"
+    ],
+    "Symfony\\Component\\DependencyInjection\\Exception\\AutowiringFailedException": [
+        "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Psr\\Container\\ContainerExceptionInterface",
+        "Symfony\\Component\\DependencyInjection\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\DependencyInjection\\Exception\\BadMethodCallException": [
+        "BadMethodCallException",
+        "BadFunctionCallException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\DependencyInjection\\Exception\\ExceptionInterface",
+        "Psr\\Container\\ContainerExceptionInterface"
+    ],
+    "Symfony\\Component\\DependencyInjection\\Exception\\EmptyParameterValueException": [
+        "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\DependencyInjection\\Exception\\ExceptionInterface",
+        "Psr\\Container\\ContainerExceptionInterface",
+        "Psr\\Container\\NotFoundExceptionInterface"
+    ],
+    "Symfony\\Component\\DependencyInjection\\Exception\\EnvNotFoundException": [
+        "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Psr\\Container\\ContainerExceptionInterface",
+        "Symfony\\Component\\DependencyInjection\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\DependencyInjection\\Exception\\EnvParameterException": [
+        "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Psr\\Container\\ContainerExceptionInterface",
+        "Symfony\\Component\\DependencyInjection\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\DependencyInjection\\Exception\\ExceptionInterface",
+        "Psr\\Container\\ContainerExceptionInterface"
+    ],
+    "Symfony\\Component\\DependencyInjection\\Exception\\InvalidParameterTypeException": [
+        "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Psr\\Container\\ContainerExceptionInterface",
+        "Symfony\\Component\\DependencyInjection\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\DependencyInjection\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\DependencyInjection\\Exception\\ExceptionInterface",
+        "Psr\\Container\\ContainerExceptionInterface"
+    ],
+    "Symfony\\Component\\DependencyInjection\\Exception\\OutOfBoundsException": [
+        "OutOfBoundsException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\DependencyInjection\\Exception\\ExceptionInterface",
+        "Psr\\Container\\ContainerExceptionInterface"
+    ],
+    "Symfony\\Component\\DependencyInjection\\Exception\\ParameterCircularReferenceException": [
+        "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Psr\\Container\\ContainerExceptionInterface",
+        "Symfony\\Component\\DependencyInjection\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\DependencyInjection\\Exception\\ParameterNotFoundException": [
+        "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\DependencyInjection\\Exception\\ExceptionInterface",
+        "Psr\\Container\\ContainerExceptionInterface",
+        "Psr\\Container\\NotFoundExceptionInterface"
+    ],
+    "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\DependencyInjection\\Exception\\ExceptionInterface",
+        "Psr\\Container\\ContainerExceptionInterface"
+    ],
+    "Symfony\\Component\\DependencyInjection\\Exception\\ServiceCircularReferenceException": [
+        "Symfony\\Component\\DependencyInjection\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Psr\\Container\\ContainerExceptionInterface",
+        "Symfony\\Component\\DependencyInjection\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\DependencyInjection\\Exception\\ServiceNotFoundException": [
+        "Symfony\\Component\\DependencyInjection\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\DependencyInjection\\Exception\\ExceptionInterface",
+        "Psr\\Container\\ContainerExceptionInterface",
+        "Psr\\Container\\NotFoundExceptionInterface"
+    ],
+    "Symfony\\Component\\Dotenv\\Exception\\FormatException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Dotenv\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Dotenv\\Exception\\PathException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Dotenv\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Dotenv\\Exception\\VariableCircularReferenceException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Dotenv\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\ErrorHandler\\Error\\ClassNotFoundError": [
+        "Error"
+    ],
+    "Symfony\\Component\\ErrorHandler\\Error\\FatalError": [
+        "Error"
+    ],
+    "Symfony\\Component\\ErrorHandler\\Error\\MaxExecutionTimeError": [
+        "Symfony\\Component\\ErrorHandler\\Error\\FatalError",
+        "Error"
+    ],
+    "Symfony\\Component\\ErrorHandler\\Error\\OutOfMemoryError": [
+        "Symfony\\Component\\ErrorHandler\\Error\\FatalError",
+        "Error"
+    ],
+    "Symfony\\Component\\ErrorHandler\\Error\\UndefinedFunctionError": [
+        "Error"
+    ],
+    "Symfony\\Component\\ErrorHandler\\Error\\UndefinedMethodError": [
+        "Error"
+    ],
+    "Symfony\\Component\\ExpressionLanguage\\Exception\\BadMethodCallException": [
+        "BadMethodCallException",
+        "BadFunctionCallException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\ExpressionLanguage\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\ExpressionLanguage\\Exception\\DivisionByZeroError": [
+        "DivisionByZeroError",
+        "ArithmeticError",
+        "Error",
+        "Symfony\\Component\\ExpressionLanguage\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\ExpressionLanguage\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\ExpressionLanguage\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\ExpressionLanguage\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\ExpressionLanguage\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\ExpressionLanguage\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\ExpressionLanguage\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\ExpressionLanguage\\Exception\\TypeError": [
+        "TypeError",
+        "Error",
+        "Symfony\\Component\\ExpressionLanguage\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\ExpressionLanguage\\SyntaxError": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\ExpressionLanguage\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Filesystem\\Exception\\FileNotFoundException": [
+        "Symfony\\Component\\Filesystem\\Exception\\IOException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Filesystem\\Exception\\ExceptionInterface",
+        "Symfony\\Component\\Filesystem\\Exception\\IOExceptionInterface"
+    ],
+    "Symfony\\Component\\Filesystem\\Exception\\IOException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Filesystem\\Exception\\IOExceptionInterface",
+        "Symfony\\Component\\Filesystem\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Filesystem\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Filesystem\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Filesystem\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Filesystem\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Finder\\Exception\\AccessDeniedException": [
+        "UnexpectedValueException",
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception"
+    ],
+    "Symfony\\Component\\Form\\Exception\\AccessException": [
+        "Symfony\\Component\\Form\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Form\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Form\\Exception\\AlreadySubmittedException": [
+        "Symfony\\Component\\Form\\Exception\\LogicException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Form\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Form\\Exception\\BadMethodCallException": [
+        "BadMethodCallException",
+        "BadFunctionCallException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Form\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Form\\Exception\\ErrorMappingException": [
+        "Symfony\\Component\\Form\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Form\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Form\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Form\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Form\\Exception\\InvalidConfigurationException": [
+        "Symfony\\Component\\Form\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Form\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Form\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Form\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Form\\Exception\\OutOfBoundsException": [
+        "OutOfBoundsException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Form\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Form\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Form\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Form\\Exception\\StringCastException": [
+        "Symfony\\Component\\Form\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Form\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Form\\Exception\\TransformationFailedException": [
+        "Symfony\\Component\\Form\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Form\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Form\\Exception\\UnexpectedTypeException": [
+        "Symfony\\Component\\Form\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Form\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Form\\Extension\\Core\\DataMapper\\MissingConstructorArgumentsException": [
+        "Symfony\\Component\\Form\\Exception\\TransformationFailedException",
+        "Symfony\\Component\\Form\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Form\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpClient\\Exception\\ChunkCacheItemNotFoundException": [
+        "Symfony\\Component\\HttpClient\\Exception\\TransportException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Contracts\\HttpClient\\Exception\\ExceptionInterface",
+        "Symfony\\Contracts\\HttpClient\\Exception\\TransportExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpClient\\Exception\\ClientException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Contracts\\HttpClient\\Exception\\ClientExceptionInterface",
+        "Symfony\\Contracts\\HttpClient\\Exception\\ExceptionInterface",
+        "Symfony\\Contracts\\HttpClient\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpClient\\Exception\\EventSourceException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Contracts\\HttpClient\\Exception\\DecodingExceptionInterface",
+        "Symfony\\Contracts\\HttpClient\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpClient\\Exception\\HarEntryNotFoundException": [
+        "Symfony\\Component\\HttpClient\\Exception\\TransportException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Contracts\\HttpClient\\Exception\\ExceptionInterface",
+        "Symfony\\Contracts\\HttpClient\\Exception\\TransportExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpClient\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Contracts\\HttpClient\\Exception\\TransportExceptionInterface",
+        "Symfony\\Contracts\\HttpClient\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpClient\\Exception\\JsonException": [
+        "JsonException",
+        "Exception",
+        "Symfony\\Contracts\\HttpClient\\Exception\\DecodingExceptionInterface",
+        "Symfony\\Contracts\\HttpClient\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpClient\\Exception\\RedirectionException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Contracts\\HttpClient\\Exception\\RedirectionExceptionInterface",
+        "Symfony\\Contracts\\HttpClient\\Exception\\ExceptionInterface",
+        "Symfony\\Contracts\\HttpClient\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpClient\\Exception\\ServerException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Contracts\\HttpClient\\Exception\\ServerExceptionInterface",
+        "Symfony\\Contracts\\HttpClient\\Exception\\ExceptionInterface",
+        "Symfony\\Contracts\\HttpClient\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpClient\\Exception\\TimeoutException": [
+        "Symfony\\Component\\HttpClient\\Exception\\TransportException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Contracts\\HttpClient\\Exception\\TransportExceptionInterface",
+        "Symfony\\Contracts\\HttpClient\\Exception\\ExceptionInterface",
+        "Symfony\\Contracts\\HttpClient\\Exception\\TimeoutExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpClient\\Exception\\TransportException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Contracts\\HttpClient\\Exception\\TransportExceptionInterface",
+        "Symfony\\Contracts\\HttpClient\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpFoundation\\Exception\\BadRequestException": [
+        "Symfony\\Component\\HttpFoundation\\Exception\\UnexpectedValueException",
+        "UnexpectedValueException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpFoundation\\Exception\\RequestExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpFoundation\\Exception\\ConflictingHeadersException": [
+        "Symfony\\Component\\HttpFoundation\\Exception\\UnexpectedValueException",
+        "UnexpectedValueException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpFoundation\\Exception\\RequestExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpFoundation\\Exception\\ExpiredSignedUriException": [
+        "Symfony\\Component\\HttpFoundation\\Exception\\SignedUriException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpFoundation\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpFoundation\\Exception\\JsonException": [
+        "Symfony\\Component\\HttpFoundation\\Exception\\UnexpectedValueException",
+        "UnexpectedValueException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpFoundation\\Exception\\RequestExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpFoundation\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\HttpFoundation\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpFoundation\\Exception\\SessionNotFoundException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\HttpFoundation\\Exception\\RequestExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpFoundation\\Exception\\SignedUriException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpFoundation\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpFoundation\\Exception\\SuspiciousOperationException": [
+        "Symfony\\Component\\HttpFoundation\\Exception\\UnexpectedValueException",
+        "UnexpectedValueException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpFoundation\\Exception\\RequestExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpFoundation\\Exception\\UnexpectedValueException": [
+        "UnexpectedValueException",
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\HttpFoundation\\Exception\\UnsignedUriException": [
+        "Symfony\\Component\\HttpFoundation\\Exception\\SignedUriException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpFoundation\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpFoundation\\Exception\\UnverifiedSignedUriException": [
+        "Symfony\\Component\\HttpFoundation\\Exception\\SignedUriException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpFoundation\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpFoundation\\File\\Exception\\AccessDeniedException": [
+        "Symfony\\Component\\HttpFoundation\\File\\Exception\\FileException",
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\HttpFoundation\\File\\Exception\\CannotWriteFileException": [
+        "Symfony\\Component\\HttpFoundation\\File\\Exception\\FileException",
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\HttpFoundation\\File\\Exception\\ExtensionFileException": [
+        "Symfony\\Component\\HttpFoundation\\File\\Exception\\FileException",
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\HttpFoundation\\File\\Exception\\FileException": [
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\HttpFoundation\\File\\Exception\\FileNotFoundException": [
+        "Symfony\\Component\\HttpFoundation\\File\\Exception\\FileException",
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\HttpFoundation\\File\\Exception\\FormSizeFileException": [
+        "Symfony\\Component\\HttpFoundation\\File\\Exception\\FileException",
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\HttpFoundation\\File\\Exception\\IniSizeFileException": [
+        "Symfony\\Component\\HttpFoundation\\File\\Exception\\FileException",
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\HttpFoundation\\File\\Exception\\NoFileException": [
+        "Symfony\\Component\\HttpFoundation\\File\\Exception\\FileException",
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\HttpFoundation\\File\\Exception\\NoTmpDirFileException": [
+        "Symfony\\Component\\HttpFoundation\\File\\Exception\\FileException",
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\HttpFoundation\\File\\Exception\\PartialFileException": [
+        "Symfony\\Component\\HttpFoundation\\File\\Exception\\FileException",
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\HttpFoundation\\File\\Exception\\UnexpectedTypeException": [
+        "Symfony\\Component\\HttpFoundation\\File\\Exception\\FileException",
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\HttpFoundation\\File\\Exception\\UploadException": [
+        "Symfony\\Component\\HttpFoundation\\File\\Exception\\FileException",
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\AccessDeniedHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\BadRequestHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\ConcurrentRequestHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\ConflictHttpException",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\ConflictHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\ContentTooLargeHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\ControllerDoesNotReturnResponseException": [
+        "LogicException",
+        "Exception"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\ExpectationFailedHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\FailedDependencyHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\GoneHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\HttpException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\InvalidMetadataException": [
+        "LogicException",
+        "Exception"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\LengthRequiredHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\LockedHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\MethodNotAllowedHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\NearMissValueResolverException": [
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\NotAcceptableHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\NotImplementedHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\PaymentRequiredHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\PreconditionFailedHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\PreconditionRequiredHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\RangeNotSatisfiableHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\RequestTimeoutHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\ResolverNotFoundException": [
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\ServiceUnavailableHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\TooEarlyHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\TooManyRequestsHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\UnauthorizedHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\UnavailableForLegalReasonsHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\UnexpectedSessionUsageException": [
+        "LogicException",
+        "Exception"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\UnprocessableEntityHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\Exception\\UnsupportedMediaTypeHttpException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\HttpKernel\\HttpCache\\CacheWasLockedException": [
+        "Exception"
+    ],
+    "Symfony\\Component\\Intl\\Exception\\BadMethodCallException": [
+        "BadMethodCallException",
+        "BadFunctionCallException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Intl\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Intl\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Intl\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Intl\\Exception\\MissingResourceException": [
+        "Symfony\\Component\\Intl\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Intl\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Intl\\Exception\\OutOfBoundsException": [
+        "OutOfBoundsException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Intl\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Intl\\Exception\\ResourceBundleNotFoundException": [
+        "Symfony\\Component\\Intl\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Intl\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Intl\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Intl\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Intl\\Exception\\UnexpectedTypeException": [
+        "Symfony\\Component\\Intl\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Intl\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Mailer\\Exception\\HttpTransportException": [
+        "Symfony\\Component\\Mailer\\Exception\\TransportException",
+        "Symfony\\Component\\Mailer\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Mailer\\Exception\\TransportExceptionInterface",
+        "Symfony\\Component\\Mailer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Mailer\\Exception\\IncompleteDsnException": [
+        "Symfony\\Component\\Mailer\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Mailer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Mailer\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Mailer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Mailer\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Mailer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Mailer\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Mailer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Mailer\\Exception\\TransportException": [
+        "Symfony\\Component\\Mailer\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Mailer\\Exception\\ExceptionInterface",
+        "Symfony\\Component\\Mailer\\Exception\\TransportExceptionInterface"
+    ],
+    "Symfony\\Component\\Mailer\\Exception\\UnexpectedResponseException": [
+        "Symfony\\Component\\Mailer\\Exception\\TransportException",
+        "Symfony\\Component\\Mailer\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Mailer\\Exception\\TransportExceptionInterface",
+        "Symfony\\Component\\Mailer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Mailer\\Exception\\UnsupportedSchemeException": [
+        "Symfony\\Component\\Mailer\\Exception\\LogicException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Mailer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Messenger\\Exception\\BatchSendFailedException": [
+        "Symfony\\Component\\Messenger\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Messenger\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Messenger\\Exception\\ClaimCheckNotFoundException": [
+        "Symfony\\Component\\Messenger\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Messenger\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Messenger\\Exception\\ClaimCheckStorageException": [
+        "Symfony\\Component\\Messenger\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Messenger\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Messenger\\Exception\\DelayedMessageHandlingException": [
+        "Symfony\\Component\\Messenger\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Messenger\\Exception\\ExceptionInterface",
+        "Symfony\\Component\\Messenger\\Exception\\WrappedExceptionsInterface",
+        "Symfony\\Component\\Messenger\\Exception\\EnvelopeAwareExceptionInterface"
+    ],
+    "Symfony\\Component\\Messenger\\Exception\\HandlerFailedException": [
+        "Symfony\\Component\\Messenger\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Messenger\\Exception\\ExceptionInterface",
+        "Symfony\\Component\\Messenger\\Exception\\WrappedExceptionsInterface",
+        "Symfony\\Component\\Messenger\\Exception\\EnvelopeAwareExceptionInterface"
+    ],
+    "Symfony\\Component\\Messenger\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Messenger\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Messenger\\Exception\\InvalidMessageSignatureException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Messenger\\Exception\\ExceptionInterface",
+        "Symfony\\Component\\Messenger\\Exception\\UnrecoverableExceptionInterface"
+    ],
+    "Symfony\\Component\\Messenger\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Messenger\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Messenger\\Exception\\MessageDecodingFailedException": [
+        "Symfony\\Component\\Messenger\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Messenger\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Messenger\\Exception\\NoHandlerForMessageException": [
+        "Symfony\\Component\\Messenger\\Exception\\LogicException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Messenger\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Messenger\\Exception\\NoSenderForMessageException": [
+        "Symfony\\Component\\Messenger\\Exception\\LogicException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Messenger\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Messenger\\Exception\\RecoverableMessageHandlingException": [
+        "Symfony\\Component\\Messenger\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Messenger\\Exception\\ExceptionInterface",
+        "Symfony\\Component\\Messenger\\Exception\\RecoverableExceptionInterface"
+    ],
+    "Symfony\\Component\\Messenger\\Exception\\RejectRedeliveredMessageException": [
+        "Symfony\\Component\\Messenger\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Messenger\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Messenger\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Messenger\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Messenger\\Exception\\StopWorkerException": [
+        "Symfony\\Component\\Messenger\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Messenger\\Exception\\ExceptionInterface",
+        "Symfony\\Component\\Messenger\\Exception\\StopWorkerExceptionInterface"
+    ],
+    "Symfony\\Component\\Messenger\\Exception\\TransportException": [
+        "Symfony\\Component\\Messenger\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Messenger\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Messenger\\Exception\\UnrecoverableMessageHandlingException": [
+        "Symfony\\Component\\Messenger\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Messenger\\Exception\\ExceptionInterface",
+        "Symfony\\Component\\Messenger\\Exception\\UnrecoverableExceptionInterface"
+    ],
+    "Symfony\\Component\\Messenger\\Exception\\ValidationFailedException": [
+        "Symfony\\Component\\Messenger\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Messenger\\Exception\\ExceptionInterface",
+        "Symfony\\Component\\Messenger\\Exception\\EnvelopeAwareExceptionInterface"
+    ],
+    "Symfony\\Component\\Mime\\Exception\\AddressEncoderException": [
+        "Symfony\\Component\\Mime\\Exception\\RfcComplianceException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Mime\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Mime\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Mime\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Mime\\Exception\\KeyNotFoundException": [
+        "Symfony\\Component\\Mime\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Mime\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Mime\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Mime\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Mime\\Exception\\RfcComplianceException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Mime\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Mime\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Mime\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\OptionsResolver\\Exception\\AccessException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\OptionsResolver\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\OptionsResolver\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\OptionsResolver\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\OptionsResolver\\Exception\\InvalidOptionsException": [
+        "Symfony\\Component\\OptionsResolver\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\OptionsResolver\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\OptionsResolver\\Exception\\MissingOptionsException": [
+        "Symfony\\Component\\OptionsResolver\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\OptionsResolver\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\OptionsResolver\\Exception\\NoConfigurationException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\OptionsResolver\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\OptionsResolver\\Exception\\NoSuchOptionException": [
+        "OutOfBoundsException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\OptionsResolver\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\OptionsResolver\\Exception\\OptionDefinitionException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\OptionsResolver\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\OptionsResolver\\Exception\\UndefinedOptionsException": [
+        "Symfony\\Component\\OptionsResolver\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\OptionsResolver\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Panther\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Panther\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Panther\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Panther\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Panther\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Panther\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\PasswordHasher\\Exception\\InvalidPasswordException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\PasswordHasher\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\PasswordHasher\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\PasswordHasher\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Process\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Process\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Process\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Process\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Process\\Exception\\ProcessFailedException": [
+        "Symfony\\Component\\Process\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Process\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Process\\Exception\\ProcessSignaledException": [
+        "Symfony\\Component\\Process\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Process\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Process\\Exception\\ProcessStartFailedException": [
+        "Symfony\\Component\\Process\\Exception\\ProcessFailedException",
+        "Symfony\\Component\\Process\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Process\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Process\\Exception\\ProcessTimedOutException": [
+        "Symfony\\Component\\Process\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Process\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Process\\Exception\\RunProcessFailedException": [
+        "Symfony\\Component\\Process\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Process\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Process\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Process\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\PropertyAccess\\Exception\\AccessException": [
+        "Symfony\\Component\\PropertyAccess\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\PropertyAccess\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\PropertyAccess\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\PropertyAccess\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\PropertyAccess\\Exception\\InvalidPropertyPathException": [
+        "Symfony\\Component\\PropertyAccess\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\PropertyAccess\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\PropertyAccess\\Exception\\InvalidTypeException": [
+        "Symfony\\Component\\PropertyAccess\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\PropertyAccess\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\PropertyAccess\\Exception\\NoSuchIndexException": [
+        "Symfony\\Component\\PropertyAccess\\Exception\\AccessException",
+        "Symfony\\Component\\PropertyAccess\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\PropertyAccess\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\PropertyAccess\\Exception\\NoSuchPropertyException": [
+        "Symfony\\Component\\PropertyAccess\\Exception\\AccessException",
+        "Symfony\\Component\\PropertyAccess\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\PropertyAccess\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\PropertyAccess\\Exception\\OutOfBoundsException": [
+        "OutOfBoundsException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\PropertyAccess\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\PropertyAccess\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\PropertyAccess\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\PropertyAccess\\Exception\\UnexpectedTypeException": [
+        "Symfony\\Component\\PropertyAccess\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\PropertyAccess\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\PropertyAccess\\Exception\\UninitializedPropertyException": [
+        "Symfony\\Component\\PropertyAccess\\Exception\\AccessException",
+        "Symfony\\Component\\PropertyAccess\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\PropertyAccess\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\PropertyInfo\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\PropertyInfo\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\PropertyInfo\\Exception\\MappingException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\PropertyInfo\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Routing\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Routing\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Routing\\Exception\\InvalidParameterException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Routing\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Routing\\Exception\\LogicException": [
+        "LogicException",
+        "Exception"
+    ],
+    "Symfony\\Component\\Routing\\Exception\\MethodNotAllowedException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Routing\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Routing\\Exception\\MissingMandatoryParametersException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Routing\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Routing\\Exception\\NoConfigurationException": [
+        "Symfony\\Component\\Routing\\Exception\\ResourceNotFoundException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Routing\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Routing\\Exception\\ResourceNotFoundException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Routing\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Routing\\Exception\\RouteCircularReferenceException": [
+        "Symfony\\Component\\Routing\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Routing\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Routing\\Exception\\RouteNotFoundException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Routing\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Routing\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Routing\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\AccessDeniedException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\AccountExpiredException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AccountStatusException",
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\AccountStatusException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationCredentialsNotFoundException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationExpiredException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AccountStatusException",
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationServiceException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\BadCredentialsException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\CookieTheftException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\CredentialsExpiredException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AccountStatusException",
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\CustomUserMessageAccountStatusException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AccountStatusException",
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\CustomUserMessageAuthenticationException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\DisabledException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AccountStatusException",
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\InsufficientAuthenticationException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\InvalidCsrfTokenException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\LazyResponseException": [
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\LockedException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AccountStatusException",
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\LogoutException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\ProviderNotFoundException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\SessionUnavailableException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\TokenNotFoundException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\TooManyLoginAttemptsAuthenticationException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\UnsupportedUserException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationServiceException",
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Exception\\UserNotFoundException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Signature\\Exception\\ExpiredSignatureException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Core\\Signature\\Exception\\InvalidSignatureException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Csrf\\Exception\\TokenNotFoundException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Http\\AccessToken\\Dpop\\Exception\\InvalidDpopProofException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\BadCredentialsException",
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Http\\AccessToken\\Oidc\\Exception\\InvalidSignatureException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Http\\AccessToken\\Oidc\\Exception\\MissingClaimException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Http\\EntryPoint\\Exception\\NotAnEntryPointException": [
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\Component\\Security\\Http\\Exception\\InvalidCsrfTokenException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Http\\Exception\\OidcInvalidGrantException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Http\\Exception\\OidcSessionEndedException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Http\\LoginLink\\Exception\\ExpiredLoginLinkException": [
+        "Symfony\\Component\\Security\\Core\\Signature\\Exception\\ExpiredSignatureException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface",
+        "Symfony\\Component\\Security\\Http\\LoginLink\\Exception\\InvalidLoginLinkExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Http\\LoginLink\\Exception\\InvalidLoginLinkAuthenticationException": [
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+        "Symfony\\Component\\Security\\Core\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Security\\Http\\LoginLink\\Exception\\InvalidLoginLinkException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Security\\Http\\LoginLink\\Exception\\InvalidLoginLinkExceptionInterface"
+    ],
+    "Symfony\\Component\\Serializer\\Exception\\BadMethodCallException": [
+        "BadMethodCallException",
+        "BadFunctionCallException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Serializer\\Exception\\CircularReferenceException": [
+        "Symfony\\Component\\Serializer\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Serializer\\Exception\\ExtraAttributesException": [
+        "Symfony\\Component\\Serializer\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Serializer\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Serializer\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Serializer\\Exception\\MappingException": [
+        "Symfony\\Component\\Serializer\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Serializer\\Exception\\MissingConstructorArgumentsException": [
+        "Symfony\\Component\\Serializer\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Serializer\\Exception\\NotEncodableValueException": [
+        "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+        "UnexpectedValueException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException": [
+        "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+        "UnexpectedValueException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Serializer\\Exception\\PartialDenormalizationException": [
+        "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+        "UnexpectedValueException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Serializer\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Serializer\\Exception\\UnexpectedPropertyException": [
+        "UnexpectedValueException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException": [
+        "UnexpectedValueException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Serializer\\Exception\\UnsupportedException": [
+        "Symfony\\Component\\Serializer\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Serializer\\Exception\\UnsupportedFormatException": [
+        "Symfony\\Component\\Serializer\\Exception\\NotEncodableValueException",
+        "Symfony\\Component\\Serializer\\Exception\\UnexpectedValueException",
+        "UnexpectedValueException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Serializer\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\String\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\String\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\String\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\String\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Translation\\Exception\\IncompleteDsnException": [
+        "Symfony\\Component\\Translation\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Translation\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Translation\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Translation\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Translation\\Exception\\InvalidResourceException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Translation\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Translation\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Translation\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Translation\\Exception\\MissingRequiredOptionException": [
+        "Symfony\\Component\\Translation\\Exception\\IncompleteDsnException",
+        "Symfony\\Component\\Translation\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Translation\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Translation\\Exception\\NotFoundResourceException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Translation\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Translation\\Exception\\ProviderException": [
+        "Symfony\\Component\\Translation\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Translation\\Exception\\ExceptionInterface",
+        "Symfony\\Component\\Translation\\Exception\\ProviderExceptionInterface"
+    ],
+    "Symfony\\Component\\Translation\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Translation\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Translation\\Exception\\UnsupportedSchemeException": [
+        "Symfony\\Component\\Translation\\Exception\\LogicException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Translation\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\TypeInfo\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\TypeInfo\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\TypeInfo\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\TypeInfo\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\TypeInfo\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\TypeInfo\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\TypeInfo\\Exception\\UnsupportedException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\TypeInfo\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Uid\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception"
+    ],
+    "Symfony\\Component\\Uid\\Exception\\LogicException": [
+        "LogicException",
+        "Exception"
+    ],
+    "Symfony\\Component\\Validator\\Exception\\BadMethodCallException": [
+        "BadMethodCallException",
+        "BadFunctionCallException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Validator\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Validator\\Exception\\ConstraintDefinitionException": [
+        "Symfony\\Component\\Validator\\Exception\\ValidatorException",
+        "Symfony\\Component\\Validator\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Validator\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Validator\\Exception\\GroupDefinitionException": [
+        "Symfony\\Component\\Validator\\Exception\\ValidatorException",
+        "Symfony\\Component\\Validator\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Validator\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Validator\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Validator\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Validator\\Exception\\InvalidOptionsException": [
+        "Symfony\\Component\\Validator\\Exception\\ValidatorException",
+        "Symfony\\Component\\Validator\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Validator\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Validator\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Validator\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Validator\\Exception\\MappingException": [
+        "Symfony\\Component\\Validator\\Exception\\ValidatorException",
+        "Symfony\\Component\\Validator\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Validator\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Validator\\Exception\\MissingOptionsException": [
+        "Symfony\\Component\\Validator\\Exception\\ValidatorException",
+        "Symfony\\Component\\Validator\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Validator\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Validator\\Exception\\NoSuchMetadataException": [
+        "Symfony\\Component\\Validator\\Exception\\ValidatorException",
+        "Symfony\\Component\\Validator\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Validator\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Validator\\Exception\\OutOfBoundsException": [
+        "OutOfBoundsException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Validator\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Validator\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Validator\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Validator\\Exception\\UnexpectedTypeException": [
+        "Symfony\\Component\\Validator\\Exception\\ValidatorException",
+        "Symfony\\Component\\Validator\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Validator\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Validator\\Exception\\UnexpectedValueException": [
+        "Symfony\\Component\\Validator\\Exception\\UnexpectedTypeException",
+        "Symfony\\Component\\Validator\\Exception\\ValidatorException",
+        "Symfony\\Component\\Validator\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Validator\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Validator\\Exception\\UnsupportedMetadataException": [
+        "Symfony\\Component\\Validator\\Exception\\InvalidArgumentException",
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Validator\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Validator\\Exception\\ValidationFailedException": [
+        "Symfony\\Component\\Validator\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Validator\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Validator\\Exception\\ValidatorException": [
+        "Symfony\\Component\\Validator\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Validator\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\VarDumper\\Exception\\ThrowingCasterException": [
+        "Exception"
+    ],
+    "Symfony\\Component\\VarExporter\\Exception\\ClassNotFoundException": [
+        "Exception",
+        "Symfony\\Component\\VarExporter\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\VarExporter\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\VarExporter\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\VarExporter\\Exception\\NotInstantiableTypeException": [
+        "Exception",
+        "Symfony\\Component\\VarExporter\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\WebLink\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\WebLink\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Workflow\\Exception\\InvalidArgumentException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Workflow\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Workflow\\Exception\\InvalidDefinitionException": [
+        "Symfony\\Component\\Workflow\\Exception\\LogicException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Workflow\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Workflow\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Workflow\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Workflow\\Exception\\NotEnabledTransitionException": [
+        "Symfony\\Component\\Workflow\\Exception\\TransitionException",
+        "Symfony\\Component\\Workflow\\Exception\\LogicException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Workflow\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Workflow\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Workflow\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Workflow\\Exception\\TransitionException": [
+        "Symfony\\Component\\Workflow\\Exception\\LogicException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Workflow\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Workflow\\Exception\\UndefinedTransitionException": [
+        "Symfony\\Component\\Workflow\\Exception\\TransitionException",
+        "Symfony\\Component\\Workflow\\Exception\\LogicException",
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Workflow\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Yaml\\Exception\\DumpException": [
+        "Symfony\\Component\\Yaml\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Yaml\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Yaml\\Exception\\LogicException": [
+        "LogicException",
+        "Exception",
+        "Symfony\\Component\\Yaml\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Yaml\\Exception\\ParseException": [
+        "Symfony\\Component\\Yaml\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Yaml\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Component\\Yaml\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\Yaml\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Flex\\Update\\UntrackedFilesException": [
+        "LogicException",
+        "Exception"
+    ],
+    "Symfony\\Polyfill\\Intl\\Icu\\Exception\\MethodArgumentNotImplementedException": [
+        "Symfony\\Polyfill\\Intl\\Icu\\Exception\\NotImplementedException",
+        "Symfony\\Polyfill\\Intl\\Icu\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Polyfill\\Intl\\Icu\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Polyfill\\Intl\\Icu\\Exception\\MethodArgumentValueNotImplementedException": [
+        "Symfony\\Polyfill\\Intl\\Icu\\Exception\\NotImplementedException",
+        "Symfony\\Polyfill\\Intl\\Icu\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Polyfill\\Intl\\Icu\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Polyfill\\Intl\\Icu\\Exception\\MethodNotImplementedException": [
+        "Symfony\\Polyfill\\Intl\\Icu\\Exception\\NotImplementedException",
+        "Symfony\\Polyfill\\Intl\\Icu\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Polyfill\\Intl\\Icu\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Polyfill\\Intl\\Icu\\Exception\\NotImplementedException": [
+        "Symfony\\Polyfill\\Intl\\Icu\\Exception\\RuntimeException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Polyfill\\Intl\\Icu\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\Polyfill\\Intl\\Icu\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Polyfill\\Intl\\Icu\\Exception\\ExceptionInterface"
+    ],
+    "Symfony\\UX\\Icons\\Exception\\HttpClientNotInstalledException": [
+        "LogicException",
+        "Exception"
+    ],
+    "Symfony\\UX\\Icons\\Exception\\IconNotFoundException": [
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\UX\\LiveComponent\\Exception\\HydrationException": [
+        "Symfony\\Component\\HttpKernel\\Exception\\BadRequestHttpException",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpException",
+        "RuntimeException",
+        "Exception",
+        "Symfony\\Component\\HttpKernel\\Exception\\HttpExceptionInterface"
+    ],
+    "Symfony\\UX\\TwigComponent\\Exception\\RuntimeException": [
+        "RuntimeException",
+        "Exception"
+    ],
+    "Symfony\\WebpackEncoreBundle\\Exception\\EntrypointNotFoundException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception"
+    ],
+    "Symfony\\WebpackEncoreBundle\\Exception\\UndefinedBuildException": [
+        "InvalidArgumentException",
+        "LogicException",
+        "Exception"
+    ],
+    "Twig\\Error\\Error": [
+        "Exception"
+    ],
+    "Twig\\Error\\LoaderError": [
+        "Twig\\Error\\Error",
+        "Exception"
+    ],
+    "Twig\\Error\\RuntimeError": [
+        "Twig\\Error\\Error",
+        "Exception"
+    ],
+    "Twig\\Error\\SyntaxError": [
+        "Twig\\Error\\Error",
+        "Exception"
+    ],
+    "Twig\\Sandbox\\SecurityError": [
+        "Twig\\Error\\Error",
+        "Exception"
+    ],
+    "Twig\\Sandbox\\SecurityNotAllowedFilterError": [
+        "Twig\\Sandbox\\SecurityError",
+        "Twig\\Error\\Error",
+        "Exception"
+    ],
+    "Twig\\Sandbox\\SecurityNotAllowedFunctionError": [
+        "Twig\\Sandbox\\SecurityError",
+        "Twig\\Error\\Error",
+        "Exception"
+    ],
+    "Twig\\Sandbox\\SecurityNotAllowedMethodError": [
+        "Twig\\Sandbox\\SecurityError",
+        "Twig\\Error\\Error",
+        "Exception"
+    ],
+    "Twig\\Sandbox\\SecurityNotAllowedPropertyError": [
+        "Twig\\Sandbox\\SecurityError",
+        "Twig\\Error\\Error",
+        "Exception"
+    ],
+    "Twig\\Sandbox\\SecurityNotAllowedTagError": [
+        "Twig\\Sandbox\\SecurityError",
+        "Twig\\Error\\Error",
+        "Exception"
+    ],
+    "Twig\\Sandbox\\SecurityNotAllowedTestError": [
+        "Twig\\Sandbox\\SecurityError",
+        "Twig\\Error\\Error",
+        "Exception"
+    ]
+}

@@ -5323,6 +5323,7 @@ dependencies = [
  "php2rs-shop-shop-payum-bundle",
  "php2rs-shop-shop-twig-extra-bundle",
  "php2rs-shop-state-machine-bundle",
+ "php2rs-shop-symfony",
  "php2rs-shop-taxation-bundle",
  "php2rs-shop-taxonomy-bundle",
  "php2rs-shop-theme-bundle",
@@ -5721,6 +5722,16 @@ dependencies = [
  "php2rs-rustfony-dependency-injection",
  "php2rs-shop-class",
  "php2rs-shop-package-bundle",
+]
+
+[[package]]
+name = "php2rs-shop-symfony"
+version = "0.1.0"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-http-foundation",
+ "php2rs-shop-class",
+ "serde_json",
 ]
 
 [[package]]

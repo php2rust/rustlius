@@ -6,6 +6,7 @@ pub mod exception;
 pub mod factory;
 pub mod generator;
 pub mod model;
+pub mod symfony;
 pub mod translation;
 
 use std::sync::Once;
@@ -19,5 +20,6 @@ pub fn declare() {
         factory::declare();
         generator::declare();
         translation::declare();
+        symfony::declare();
     });
 }
