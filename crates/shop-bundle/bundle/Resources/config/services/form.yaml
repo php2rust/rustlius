@@ -1,0 +1,56 @@
+# Upstream: ShopBundle/Resources/config/services/form.php
+
+services:
+    sylius_shop.form.type.address:
+        class: Sylius\Bundle\ShopBundle\Form\Type\AddressType
+        arguments:
+            - '@sylius.repository.country'
+        tags:
+            - form.type
+    sylius_shop.form.type.add_to_cart:
+        class: Sylius\Bundle\ShopBundle\Form\Type\AddToCartType
+        tags:
+            - form.type
+    sylius_shop.form.type.cart:
+        class: Sylius\Bundle\ShopBundle\Form\Type\CartType
+        tags:
+            - form.type
+    sylius_shop.form.type.cart_item:
+        class: Sylius\Bundle\ShopBundle\Form\Type\CartItemType
+        tags:
+            - form.type
+    sylius_shop.form.type.customer_registration:
+        class: Sylius\Bundle\ShopBundle\Form\Type\CustomerRegistrationType
+        arguments:
+            - '%sylius.model.customer.class%'
+            - '%sylius.form.type.customer_registration.validation_groups%'
+            - '@sylius.repository.customer'
+        tags:
+            - form.type
+    sylius_shop.form.type.customer_profile:
+        class: Sylius\Bundle\ShopBundle\Form\Type\CustomerProfileType
+        arguments:
+            - '%sylius.model.customer.class%'
+            - '%sylius.form.type.customer_profile.validation_groups%'
+        tags:
+            - form.type
+    sylius_shop.form.type.user_change_password:
+        class: Sylius\Bundle\ShopBundle\Form\Type\UserChangePasswordType
+        tags:
+            - form.type
+    sylius_shop.form.type.checkout.address:
+        class: Sylius\Bundle\ShopBundle\Form\Type\Checkout\AddressType
+        tags:
+            - form.type
+    sylius_shop.form.type.checkout.select_shipping:
+        class: Sylius\Bundle\ShopBundle\Form\Type\Checkout\SelectShippingType
+        tags:
+            - form.type
+    sylius_shop.form.type.checkout.select_payment:
+        class: Sylius\Bundle\ShopBundle\Form\Type\Checkout\SelectPaymentType
+        tags:
+            - form.type
+    sylius_shop.form.type.product_review:
+        class: Sylius\Bundle\ShopBundle\Form\Type\Product\ProductReviewType
+        tags:
+            - form.type

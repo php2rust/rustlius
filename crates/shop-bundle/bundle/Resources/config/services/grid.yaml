@@ -1,0 +1,13 @@
+# Upstream: ShopBundle/Resources/config/services/grid.php
+
+services:
+    sylius_shop.grid.account.order:
+        class: Sylius\Bundle\ShopBundle\Grid\Account\OrderGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_shop.grid.product:
+        class: Sylius\Bundle\ShopBundle\Grid\ProductGrid
+        tags:
+            - sylius.invokable_grid
+    Sylius\Bundle\ShopBundle\Grid\Account\OrderGridInterface: '@sylius_shop.grid.account.order'
+    Sylius\Bundle\ShopBundle\Grid\ProductGridInterface: '@sylius_shop.grid.product'

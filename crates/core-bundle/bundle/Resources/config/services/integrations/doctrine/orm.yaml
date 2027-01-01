@@ -1,0 +1,4 @@
+# Upstream: CoreBundle/Resources/config/services/integrations/doctrine/orm.php
+
+parameters:
+    sylius.repository.avatar_image.class: Sylius\Bundle\CoreBundle\Doctrine\ORM\AvatarImageRepository

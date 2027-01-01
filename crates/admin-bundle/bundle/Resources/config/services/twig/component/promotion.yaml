@@ -1,0 +1,12 @@
+# Upstream: AdminBundle/Resources/config/services/twig/component/promotion.php
+
+services:
+    sylius_admin.twig.component.promotion.form:
+        class: Sylius\Bundle\AdminBundle\Twig\Component\Promotion\FormComponent
+        arguments:
+            - '@sylius.repository.promotion'
+            - '@form.factory'
+            - '%sylius.model.promotion.class%'
+            - Sylius\Bundle\AdminBundle\Form\Type\PromotionType
+        tags:
+            - { name: sylius.live_component.admin, key: 'sylius_admin:promotion:form' }

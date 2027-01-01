@@ -1,0 +1,42 @@
+# Upstream: ShopBundle/Resources/config/services/twig/component/checkout.php
+
+services:
+    sylius_shop.twig.component.checkout.address.form:
+        class: Sylius\Bundle\ShopBundle\Twig\Component\Checkout\Address\FormComponent
+        arguments:
+            - '@sylius.repository.order'
+            - '@form.factory'
+            - '%sylius.model.order.class%'
+            - Sylius\Bundle\ShopBundle\Form\Type\Checkout\AddressType
+            - '@sylius.context.customer'
+            - '@sylius.repository.shop_user'
+            - ~
+            - !tagged_iterator sylius_shop.modifier.address_form_values
+        tags:
+            - { name: sylius.live_component.shop, key: 'sylius_shop:checkout:address:form' }
+    sylius_shop.twig.component.checkout.address.address_book:
+        class: Sylius\Bundle\ShopBundle\Twig\Component\Checkout\Address\AddressBookComponent
+        arguments:
+            - '@sylius.context.customer'
+        calls:
+            - { setLiveResponder: ['@ux.live_component.live_responder'] }
+        tags:
+            - { name: sylius.live_component.shop, key: 'sylius_shop:checkout:address:address_book' }
+    sylius_shop.twig.component.checkout.shipping.form:
+        class: Sylius\Bundle\UiBundle\Twig\Component\ResourceFormComponent
+        arguments:
+            - '@sylius.repository.order'
+            - '@form.factory'
+            - '%sylius.model.order.class%'
+            - Sylius\Bundle\ShopBundle\Form\Type\Checkout\SelectShippingType
+        tags:
+            - { name: sylius.live_component.shop, key: 'sylius_shop:checkout:shipping:form' }
+    sylius_shop.twig.component.checkout.payment.form:
+        class: Sylius\Bundle\UiBundle\Twig\Component\ResourceFormComponent
+        arguments:
+            - '@sylius.repository.order'
+            - '@form.factory'
+            - '%sylius.model.order.class%'
+            - Sylius\Bundle\ShopBundle\Form\Type\Checkout\SelectPaymentType
+        tags:
+            - { name: sylius.live_component.shop, key: 'sylius_shop:checkout:payment:form' }

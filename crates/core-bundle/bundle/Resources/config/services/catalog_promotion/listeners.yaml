@@ -1,0 +1,100 @@
+# Upstream: CoreBundle/Resources/config/services/catalog_promotion/listeners.php
+
+services:
+    sylius.listener.catalog_promotion:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\EventListener\CatalogPromotionEventListener
+        public: true
+        arguments:
+            - '@sylius.announcer.catalog_promotion'
+        tags:
+            - { name: kernel.event_listener, event: sylius.catalog_promotion.post_create, method: handleCatalogPromotionCreatedEvent }
+            - { name: kernel.event_listener, event: sylius.catalog_promotion.post_update, method: handleCatalogPromotionUpdatedEvent }
+    sylius.listener.catalog_promotion.product:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\EventListener\ProductEventListener
+        public: true
+        arguments:
+            - '@sylius.event_bus'
+        tags:
+            - { name: kernel.event_listener, event: sylius.product.post_create, method: dispatchProductCreatedEvent }
+            - { name: kernel.event_listener, event: sylius.product.post_update, method: dispatchProductUpdatedEvent }
+    sylius.listener.catalog_promotion.product_variant:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\EventListener\ProductVariantEventListener
+        public: true
+        arguments:
+            - '@sylius.event_bus'
+        tags:
+            - { name: kernel.event_listener, event: sylius.product_variant.post_create, method: dispatchProductVariantCreatedEvent }
+            - { name: kernel.event_listener, event: sylius.product_variant.post_update, method: dispatchProductVariantUpdatedEvent }
+    sylius.listener.catalog_promotion.created:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Listener\CatalogPromotionCreatedListener
+        public: true
+        arguments:
+            - '@sylius.processor.catalog_promotion.all_product_variant'
+            - '@sylius.repository.catalog_promotion'
+            - '@doctrine.orm.entity_manager'
+            - '@sylius.command_bus'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.event_bus }
+    sylius.listener.catalog_promotion.updated:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Listener\CatalogPromotionUpdatedListener
+        public: true
+        arguments:
+            - '@sylius.processor.catalog_promotion.all_product_variant'
+            - '@sylius.repository.catalog_promotion'
+            - '@doctrine.orm.entity_manager'
+            - '@sylius.command_bus'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.event_bus }
+    sylius.listener.catalog_promotion.ended:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Listener\CatalogPromotionEndedListener
+        public: true
+        arguments:
+            - '@sylius.processor.catalog_promotion.all_product_variant'
+            - '@sylius.repository.catalog_promotion'
+            - '@doctrine.orm.entity_manager'
+            - '@sylius.command_bus'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.event_bus }
+    sylius.listener.catalog_promotion.state_changed:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Listener\CatalogPromotionStateChangedListener
+        public: true
+        arguments:
+            - '@sylius.command_bus'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.event_bus }
+    sylius.listener.catalog_promotion.product_created:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Listener\ProductCreatedListener
+        public: true
+        arguments:
+            - '@sylius.repository.product'
+            - '@sylius.processor.catalog_promotion.product'
+            - '@doctrine.orm.entity_manager'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.event_bus }
+    sylius.listener.catalog_promotion.product_updated:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Listener\ProductUpdatedListener
+        public: true
+        arguments:
+            - '@sylius.repository.product'
+            - '@sylius.processor.catalog_promotion.product'
+            - '@doctrine.orm.entity_manager'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.event_bus }
+    sylius.listener.catalog_promotion.product_variant_created:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Listener\ProductVariantCreatedListener
+        public: true
+        arguments:
+            - '@sylius.repository.product_variant'
+            - '@sylius.processor.catalog_promotion.product_variant'
+            - '@doctrine.orm.entity_manager'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.event_bus }
+    sylius.listener.catalog_promotion.product_variant_updated:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Listener\ProductVariantUpdatedListener
+        public: true
+        arguments:
+            - '@sylius.repository.product_variant'
+            - '@sylius.processor.catalog_promotion.product_variant'
+            - '@doctrine.orm.entity_manager'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.event_bus }

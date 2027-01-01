@@ -1,0 +1,9 @@
+# Upstream: src/Bundle/Resources/config/services/factory.php
+
+services:
+    sylius.factory.email:
+        class: Sylius\Component\Mailer\Factory\EmailFactory
+        public: true
+    Sylius\Component\Mailer\Factory\EmailFactoryInterface:
+        alias: sylius.factory.email
+        public: true

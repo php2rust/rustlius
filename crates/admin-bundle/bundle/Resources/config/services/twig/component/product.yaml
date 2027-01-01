@@ -1,0 +1,32 @@
+# Upstream: AdminBundle/Resources/config/services/twig/component/product.php
+
+services:
+    sylius_admin.twig.component.product.form:
+        class: Sylius\Bundle\AdminBundle\Twig\Component\Product\FormComponent
+        arguments:
+            - '@sylius.repository.product'
+            - '@form.factory'
+            - '%sylius.model.product.class%'
+            - Sylius\Bundle\AdminBundle\Form\Type\ProductType
+            - '@sylius.generator.slug'
+            - '@sylius.repository.product_attribute'
+            - '@sylius.factory.product'
+        calls:
+            - { setLiveResponder: ['@ux.live_component.live_responder'] }
+        tags:
+            - { name: sylius.live_component.admin, key: 'sylius_admin:product:form' }
+    sylius_admin.twig.component.product.product_attribute_autocomplete:
+        class: Sylius\Bundle\AdminBundle\Twig\Component\Product\ProductAttributeAutocompleteComponent
+        arguments:
+            - '@ux.autocomplete.checksum_calculator'
+            - '@router'
+        calls:
+            - { setLiveResponder: ['@ux.live_component.live_responder'] }
+        tags:
+            - { name: sylius.live_component.admin, key: 'sylius_admin:product:product_attribute_autocomplete' }
+    sylius_admin.twig.component.product.form.product_taxons:
+        class: Sylius\Bundle\AdminBundle\Twig\Component\Product\Form\ProductTaxonsComponent
+        arguments:
+            - '@sylius_admin.doctrine.query.taxon.all_taxons'
+        tags:
+            - { name: sylius.twig_component, key: 'sylius_admin:product:form:product_taxons' }

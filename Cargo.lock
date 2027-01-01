@@ -4678,6 +4678,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-shop-admin-bundle"
+version = "0.1.0"
+dependencies = [
+ "include_dir",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-config",
+ "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-package-bundle",
+]
+
+[[package]]
+name = "php2rs-shop-api-bundle"
+version = "0.1.0"
+dependencies = [
+ "include_dir",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-config",
+ "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-package-bundle",
+]
+
+[[package]]
 name = "php2rs-shop-attribute-bundle"
 version = "0.1.0"
 dependencies = [
@@ -4691,6 +4713,18 @@ dependencies = [
 
 [[package]]
 name = "php2rs-shop-channel-bundle"
+version = "0.1.0"
+dependencies = [
+ "include_dir",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-config",
+ "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-package-bundle",
+ "php2rs-shop-resource-bundle",
+]
+
+[[package]]
+name = "php2rs-shop-core-bundle"
 version = "0.1.0"
 dependencies = [
  "include_dir",
@@ -4753,12 +4787,16 @@ dependencies = [
  "php2rs-rustfony-security-bundle",
  "php2rs-rustfony-twig-bundle",
  "php2rs-shop-addressing-bundle",
+ "php2rs-shop-admin-bundle",
+ "php2rs-shop-api-bundle",
  "php2rs-shop-attribute-bundle",
  "php2rs-shop-channel-bundle",
+ "php2rs-shop-core-bundle",
  "php2rs-shop-currency-bundle",
  "php2rs-shop-customer-bundle",
  "php2rs-shop-inventory-bundle",
  "php2rs-shop-locale-bundle",
+ "php2rs-shop-mailer-bundle",
  "php2rs-shop-money-bundle",
  "php2rs-shop-order-bundle",
  "php2rs-shop-package-bundle",
@@ -4768,8 +4806,12 @@ dependencies = [
  "php2rs-shop-resource-bundle",
  "php2rs-shop-review-bundle",
  "php2rs-shop-shipping-bundle",
+ "php2rs-shop-shop-bundle",
+ "php2rs-shop-shop-payum-bundle",
+ "php2rs-shop-state-machine-bundle",
  "php2rs-shop-taxation-bundle",
  "php2rs-shop-taxonomy-bundle",
+ "php2rs-shop-ui-bundle",
  "php2rs-shop-user-bundle",
  "php2rs-twigphp-twig-extra-bundle",
  "rstest",
@@ -4791,6 +4833,17 @@ dependencies = [
  "php2rs-rustfony-dependency-injection",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
+]
+
+[[package]]
+name = "php2rs-shop-mailer-bundle"
+version = "0.1.0"
+dependencies = [
+ "include_dir",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-config",
+ "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-package-bundle",
 ]
 
 [[package]]
@@ -4903,6 +4956,40 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-shop-shop-bundle"
+version = "0.1.0"
+dependencies = [
+ "include_dir",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-config",
+ "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-package-bundle",
+]
+
+[[package]]
+name = "php2rs-shop-shop-payum-bundle"
+version = "0.1.0"
+dependencies = [
+ "include_dir",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-config",
+ "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-package-bundle",
+ "php2rs-shop-resource-bundle",
+]
+
+[[package]]
+name = "php2rs-shop-state-machine-bundle"
+version = "0.1.0"
+dependencies = [
+ "include_dir",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-config",
+ "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-package-bundle",
+]
+
+[[package]]
 name = "php2rs-shop-taxation-bundle"
 version = "0.1.0"
 dependencies = [
@@ -4924,6 +5011,17 @@ dependencies = [
  "php2rs-rustfony-dependency-injection",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
+]
+
+[[package]]
+name = "php2rs-shop-ui-bundle"
+version = "0.1.0"
+dependencies = [
+ "include_dir",
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-config",
+ "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-package-bundle",
 ]
 
 [[package]]

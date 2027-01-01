@@ -1,0 +1,10 @@
+# Upstream: ShopBundle/Resources/config/services/menu.php
+
+services:
+    sylius_shop.menu_builder.account:
+        class: Sylius\Bundle\ShopBundle\Menu\AccountMenuBuilder
+        arguments:
+            - '@knp_menu.factory'
+            - '@event_dispatcher'
+        tags:
+            - { name: knp_menu.menu_builder, method: createMenu, alias: sylius_shop.account }

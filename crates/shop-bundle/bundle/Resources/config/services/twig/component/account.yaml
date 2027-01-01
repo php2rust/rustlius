@@ -1,0 +1,46 @@
+# Upstream: ShopBundle/Resources/config/services/twig/component/account.php
+
+services:
+    sylius_shop.twig.component.account.register.form:
+        class: Sylius\Bundle\UiBundle\Twig\Component\ResourceFormComponent
+        arguments:
+            - '@sylius.repository.customer'
+            - '@form.factory'
+            - '%sylius.model.customer.class%'
+            - Sylius\Bundle\ShopBundle\Form\Type\CustomerRegistrationType
+        tags:
+            - { name: sylius.live_component.shop, key: 'sylius_shop:account:register:form' }
+    sylius_shop.twig.component.account.profile_update.form:
+        class: Sylius\Bundle\UiBundle\Twig\Component\ResourceFormComponent
+        arguments:
+            - '@sylius.repository.customer'
+            - '@form.factory'
+            - '%sylius.model.customer.class%'
+            - Sylius\Bundle\ShopBundle\Form\Type\CustomerProfileType
+        tags:
+            - { name: sylius.live_component.shop_account, key: 'sylius_shop:account:profile_update:form' }
+    sylius_shop.twig.component.account.change_password_form:
+        class: Sylius\Bundle\ShopBundle\Twig\Component\Account\ChangePasswordFormComponent
+        arguments:
+            - '@form.factory'
+            - Sylius\Bundle\ShopBundle\Form\Type\UserChangePasswordType
+        tags:
+            - { name: sylius.live_component.shop_account, key: 'sylius_shop:account:change_password_form' }
+    sylius_shop.twig.component.account.address.default_form:
+        class: Sylius\Bundle\ShopBundle\Twig\Component\Account\Address\DefaultFormComponent
+        arguments:
+            - '@sylius.repository.customer'
+            - '@form.factory'
+            - '%sylius.model.customer.class%'
+            - Sylius\Bundle\ShopBundle\Form\Type\CustomerDefaultAddressType
+        tags:
+            - { name: sylius.live_component.shop_account, key: 'sylius_shop:account:address:default_form' }
+    sylius_shop.twig.component.account.address.form:
+        class: Sylius\Bundle\ShopBundle\Twig\Component\Account\Address\FormComponent
+        arguments:
+            - '@sylius.repository.address'
+            - '@form.factory'
+            - '%sylius.model.address.class%'
+            - Sylius\Bundle\ShopBundle\Form\Type\AddressType
+        tags:
+            - { name: sylius.live_component.shop_account, key: 'sylius_shop:account:address:form' }

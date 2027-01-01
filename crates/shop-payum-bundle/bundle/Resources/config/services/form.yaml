@@ -1,0 +1,17 @@
+# Upstream: PayumBundle/Resources/config/services/form.php
+
+services:
+    sylius_payum.form.extension.type.payum_gateway_config:
+        class: Sylius\Bundle\PayumBundle\Form\Extension\PayumGatewayConfigTypeExtension
+        arguments:
+            - '@payum'
+            - '@sylius.command_provider.payment_request.default'
+        tags:
+            - { name: form.type_extension, priority: 200 }
+    sylius_payum.form.extension.type.crypted_gateway_config:
+        class: Sylius\Bundle\PayumBundle\Form\Extension\CryptedGatewayConfigTypeExtension
+        arguments:
+            - '@sylius_payum.checker.payum_gateway_config_encryption'
+            - '@?payum.dynamic_gateways.cypher'
+        tags:
+            - { name: form.type_extension, priority: 100 }

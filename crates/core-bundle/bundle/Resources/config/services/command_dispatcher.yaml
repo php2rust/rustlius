@@ -1,0 +1,18 @@
+# Upstream: CoreBundle/Resources/config/services/command_dispatcher.php
+
+services:
+    sylius.command_dispatcher.resend_order_confirmation_email:
+        class: Sylius\Bundle\CoreBundle\CommandDispatcher\ResendOrderConfirmationEmailDispatcher
+        arguments:
+            - '@sylius.command_bus'
+    sylius.command_dispatcher.resend_shipment_confirmation_email:
+        class: Sylius\Bundle\CoreBundle\CommandDispatcher\ResendShipmentConfirmationEmailDispatcher
+        arguments:
+            - '@sylius.command_bus'
+    sylius.command_dispatcher.reset_password:
+        class: Sylius\Bundle\CoreBundle\CommandDispatcher\ResetPasswordDispatcher
+        arguments:
+            - '@sylius.command_bus'
+    Sylius\Bundle\CoreBundle\CommandDispatcher\ResendOrderConfirmationEmailDispatcherInterface: '@sylius.command_dispatcher.resend_order_confirmation_email'
+    Sylius\Bundle\CoreBundle\CommandDispatcher\ResendShipmentConfirmationEmailDispatcherInterface: '@sylius.command_dispatcher.resend_shipment_confirmation_email'
+    Sylius\Bundle\CoreBundle\CommandDispatcher\ResetPasswordDispatcherInterface: '@sylius.command_dispatcher.reset_password'

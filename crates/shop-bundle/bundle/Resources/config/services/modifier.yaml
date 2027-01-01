@@ -1,0 +1,7 @@
+# Upstream: ShopBundle/Resources/config/services/modifier.php
+
+services:
+    sylius_shop.modifier.default_address_form_values:
+        class: Sylius\Bundle\ShopBundle\Modifier\DefaultAddressFormValuesModifier
+        tags:
+            - sylius_shop.modifier.address_form_values

@@ -1,0 +1,21 @@
+# Upstream: ApiBundle/Resources/config/services/providers.php
+
+parameters:
+    sylius.api_path_prefixes:
+        - admin
+        - shop
+services:
+    sylius_api.provider.path_prefix:
+        class: Sylius\Bundle\ApiBundle\Provider\PathPrefixProvider
+        arguments:
+            - '%sylius.security.api_route%'
+            - '%sylius.api_path_prefixes%'
+    sylius_api.provider.liip_image_filters:
+        class: Sylius\Bundle\ApiBundle\Provider\LiipImageFiltersProvider
+        arguments:
+            - '%liip_imagine.filter_sets%'
+    sylius_api.provider.adjustment_order:
+        class: Sylius\Bundle\ApiBundle\Provider\AdjustmentOrderProvider
+    Sylius\Bundle\ApiBundle\Provider\PathPrefixProviderInterface: '@sylius_api.provider.path_prefix'
+    Sylius\Bundle\ApiBundle\Provider\ImageFiltersProviderInterface: '@sylius_api.provider.liip_image_filters'
+    Sylius\Bundle\ApiBundle\Provider\AdjustmentOrderProviderInterface: '@sylius_api.provider.adjustment_order'

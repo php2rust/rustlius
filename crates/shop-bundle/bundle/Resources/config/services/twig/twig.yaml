@@ -1,0 +1,20 @@
+# Upstream: ShopBundle/Resources/config/services/twig/twig.php
+
+services:
+    sylius_shop.twig.error_template_finder:
+        class: Sylius\Bundle\ShopBundle\Twig\ErrorTemplateFinder\ErrorTemplateFinder
+        arguments:
+            - '@sylius.section_resolver.uri_based'
+            - '@twig'
+        tags:
+            - sylius.twig.error_template_finder
+    sylius_shop.twig.extension.order_item_original_price_to_display:
+        class: Sylius\Bundle\ShopBundle\Twig\OrderItemOriginalPriceToDisplayExtension
+        tags:
+            - twig.extension
+    sylius_shop.twig.extension.order_payments:
+        class: Sylius\Bundle\ShopBundle\Twig\OrderPaymentsExtension
+        arguments:
+            - '@sylius.resolver.payment_methods'
+        tags:
+            - twig.extension

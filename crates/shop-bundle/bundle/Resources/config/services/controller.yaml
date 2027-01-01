@@ -1,0 +1,46 @@
+# Upstream: ShopBundle/Resources/config/services/controller.php
+
+services:
+    sylius_shop.controller.contact:
+        class: Sylius\Bundle\ShopBundle\Controller\ContactController
+        public: true
+        arguments:
+            - '@router'
+            - '@form.factory'
+            - '@twig'
+            - '@sylius.context.channel'
+            - '@sylius.context.customer'
+            - '@sylius.context.locale'
+            - '@sylius_shop.mailer.contact_email_manager'
+    sylius_shop.controller.currency_switch:
+        class: Sylius\Bundle\ShopBundle\Controller\CurrencySwitchController
+        public: true
+        arguments:
+            - '@sylius.storage.currency'
+            - '@sylius.context.channel'
+            - '@router'
+    sylius_shop.controller.locale_switch:
+        class: Sylius\Bundle\ShopBundle\Controller\LocaleSwitchController
+        public: true
+        arguments:
+            - '@sylius.provider.locale'
+            - '@sylius_shop.locale_switcher'
+    sylius_shop.controller.resend_verification_email:
+        class: Sylius\Bundle\ShopBundle\Controller\ResendVerificationEmailController
+        public: true
+        arguments:
+            - '@router'
+            - '@sylius.context.channel'
+            - '@sylius.context.locale'
+            - '@sylius.command_bus'
+            - '@security.authentication_utils'
+            - '@security.csrf.token_manager'
+    sylius_shop.controller.register_thank_you:
+        class: Sylius\Bundle\ShopBundle\Controller\RegistrationThankYouController
+        public: true
+        arguments:
+            - '@twig'
+            - '@sylius.context.channel'
+            - '@router.default'
+        tags:
+            - controller.service_arguments

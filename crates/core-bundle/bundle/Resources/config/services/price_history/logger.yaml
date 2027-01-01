@@ -1,0 +1,10 @@
+# Upstream: CoreBundle/Resources/config/services/price_history/logger.php
+
+services:
+    sylius.logger.price_history.price_change:
+        class: Sylius\Bundle\CoreBundle\PriceHistory\Logger\PriceChangeLogger
+        arguments:
+            - '@sylius.factory.channel_pricing_log_entry'
+            - '@sylius.manager.channel_pricing_log_entry'
+            - '@clock'
+    Sylius\Bundle\CoreBundle\PriceHistory\Logger\PriceChangeLoggerInterface: '@sylius.logger.price_history.price_change'

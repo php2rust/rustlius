@@ -1,0 +1,6 @@
+# Upstream: PayumBundle/Resources/config/services/payment_request/context.php
+
+services:
+    sylius_payum.context.payment_request:
+        class: Sylius\Bundle\PayumBundle\PaymentRequest\Context\PaymentRequestContext
+    Sylius\Bundle\PayumBundle\PaymentRequest\Context\PaymentRequestContextInterface: '@sylius_payum.context.payment_request'

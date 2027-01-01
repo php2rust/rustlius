@@ -1,0 +1,92 @@
+# Upstream: ApiBundle/Resources/config/services/shop/state_providers.php
+
+services:
+    sylius_api.state_provider.shop.order.adjustment.collection:
+        class: Sylius\Bundle\ApiBundle\StateProvider\Common\Adjustment\CollectionProvider
+        arguments:
+            - '@sylius.repository.order'
+            - tokenValue
+        tags:
+            - { name: api_platform.state_provider, priority: 10 }
+    sylius_api.state_provider.shop.order.order_item.adjustment.collection:
+        class: Sylius\Bundle\ApiBundle\StateProvider\Shop\Order\OrderItem\Adjustment\CollectionProvider
+        arguments:
+            - '@sylius.repository.order_item'
+            - '@sylius.section_resolver.uri_based'
+        tags:
+            - { name: api_platform.state_provider, priority: 10 }
+    sylius_api.state_provider.shop.channel.collection:
+        class: Sylius\Bundle\ApiBundle\StateProvider\Shop\Channel\CollectionProvider
+        arguments:
+            - '@sylius.section_resolver.uri_based'
+        tags:
+            - { name: api_platform.state_provider, priority: 10 }
+    sylius_api.state_provider.shop.product.product_attribute_value.collection:
+        class: Sylius\Bundle\ApiBundle\StateProvider\Shop\Product\ProductAttributeValue\CollectionProvider
+        arguments:
+            - !tagged_iterator api_platform.doctrine.orm.query_extension.collection
+            - '@sylius.section_resolver.uri_based'
+            - '@sylius.repository.product_attribute_value'
+            - '@sylius.context.locale'
+            - '@sylius.provider.locale.channel_based'
+            - '%locale%'
+        tags:
+            - { name: api_platform.state_provider, priority: 10 }
+    sylius_api.state_provider.shop.order.shipment.shipping_method.collection:
+        class: Sylius\Bundle\ApiBundle\StateProvider\Shop\Order\Shipment\ShippingMethod\CollectionProvider
+        arguments:
+            - '@sylius.section_resolver.uri_based'
+            - '@sylius.repository.shipment'
+            - '@sylius.resolver.shipping_methods'
+        tags:
+            - api_platform.state_provider
+    sylius_api.state_provider.shop.order.payment.payment_method.collection:
+        class: Sylius\Bundle\ApiBundle\StateProvider\Shop\Order\Payment\PaymentMethod\CollectionProvider
+        arguments:
+            - '@sylius.repository.payment'
+            - '@sylius.repository.order'
+            - '@sylius.section_resolver.uri_based'
+            - '@sylius.resolver.payment_methods'
+        tags:
+            - api_platform.state_provider
+    sylius_api.state_provider.shop.shipment.item:
+        class: Sylius\Bundle\ApiBundle\StateProvider\Shop\Shipment\ItemProvider
+        arguments:
+            - '@sylius.section_resolver.uri_based'
+            - '@sylius_api.context.user.token_based'
+            - '@sylius.repository.shipment'
+        tags:
+            - { name: api_platform.state_provider, priority: 10 }
+    sylius_api.state_provider.shop.payment.item:
+        class: Sylius\Bundle\ApiBundle\StateProvider\Shop\Payment\ItemProvider
+        arguments:
+            - '@sylius.section_resolver.uri_based'
+            - '@sylius_api.context.user.token_based'
+            - '@sylius.repository.payment'
+        tags:
+            - { name: api_platform.state_provider, priority: 10 }
+    sylius_api.state_provider.shop.payment.payment_request.item:
+        class: Sylius\Bundle\ApiBundle\StateProvider\Shop\Payment\PaymentRequest\ItemProvider
+        arguments:
+            - '@sylius.section_resolver.uri_based'
+            - '@sylius.repository.payment_request'
+            - '@sylius.checker.finalized_payment_request'
+            - '@sylius_api.context.user.token_based'
+        tags:
+            - { name: api_platform.state_provider, priority: 10 }
+    sylius_api.state_provider.shop.taxon_tree.abstract:
+        class: Sylius\Bundle\ApiBundle\StateProvider\Shop\TaxonTree\AbstractTaxonTreeProvider
+        abstract: true
+        arguments:
+            - '@sylius.provider.taxon_tree'
+            - '@sylius.section_resolver.uri_based'
+    sylius_api.state_provider.shop.taxon_tree.branch:
+        parent: sylius_api.state_provider.shop.taxon_tree.abstract
+        class: Sylius\Bundle\ApiBundle\StateProvider\Shop\TaxonTree\TaxonTreeBranchProvider
+        tags:
+            - { name: api_platform.state_provider, priority: 10 }
+    sylius_api.state_provider.shop.taxon_tree.path:
+        parent: sylius_api.state_provider.shop.taxon_tree.abstract
+        class: Sylius\Bundle\ApiBundle\StateProvider\Shop\TaxonTree\TaxonTreePathProvider
+        tags:
+            - { name: api_platform.state_provider, priority: 10 }

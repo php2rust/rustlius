@@ -1,0 +1,21 @@
+# Upstream: src/Bundle/Resources/config/services/provider.php
+
+services:
+    sylius.email_provider:
+        class: Sylius\Component\Mailer\Provider\EmailProvider
+        public: true
+        arguments:
+            - '@sylius.factory.email'
+            - '%sylius.mailer.emails%'
+    sylius.mailer.default_settings_provider:
+        class: Sylius\Component\Mailer\Provider\DefaultSettingsProvider
+        public: true
+        arguments:
+            - '%sylius.mailer.sender_name%'
+            - '%sylius.mailer.sender_address%'
+    Sylius\Component\Mailer\Provider\EmailProviderInterface:
+        alias: sylius.email_provider
+        public: true
+    Sylius\Component\Mailer\Provider\DefaultSettingsProviderInterface:
+        alias: sylius.mailer.default_settings_provider
+        public: true

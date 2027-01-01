@@ -1,0 +1,28 @@
+# Upstream: CoreBundle/Resources/config/services/catalog_promotion/checkers.php
+
+services:
+    sylius.checker.catalog_promotion.product_variant_for_catalog_promotion_eligibility:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Checker\ProductVariantForCatalogPromotionEligibility
+        arguments:
+            - !tagged_locator { tag: sylius.catalog_promotion.variant_checker, index_by: type, default_index_method: getDefaultTypeName, default_priority_method: getDefaultTypePriority }
+    sylius.checker.catalog_promotion_eligibility:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Checker\CatalogPromotionEligibilityChecker
+        arguments:
+            - !tagged_iterator sylius.catalog_promotion.criteria
+    sylius.checker.catalog_promotion.in_for_product_scope_variant:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Checker\InForProductScopeVariantChecker
+        tags:
+            - { name: sylius.catalog_promotion.variant_checker, type: for_products }
+    sylius.checker.catalog_promotion.in_for_taxons_scope_variant:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Checker\InForTaxonsScopeVariantChecker
+        arguments:
+            - '@sylius.repository.taxon'
+            - '@sylius.repository.tree.taxon'
+        tags:
+            - { name: sylius.catalog_promotion.variant_checker, type: for_taxons }
+    sylius.checker.catalog_promotion.in_for_variants_scope_variant:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Checker\InForVariantsScopeVariantChecker
+        tags:
+            - { name: sylius.catalog_promotion.variant_checker, type: for_variants }
+    Sylius\Bundle\CoreBundle\CatalogPromotion\Checker\ProductVariantForCatalogPromotionEligibilityInterface: '@sylius.checker.catalog_promotion.product_variant_for_catalog_promotion_eligibility'
+    Sylius\Bundle\CoreBundle\CatalogPromotion\Checker\CatalogPromotionEligibilityCheckerInterface: '@sylius.checker.catalog_promotion_eligibility'

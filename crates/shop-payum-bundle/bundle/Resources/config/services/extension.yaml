@@ -1,0 +1,10 @@
+# Upstream: PayumBundle/Resources/config/services/extension.php
+
+services:
+    sylius_payum.extension.update_payment_state:
+        class: Sylius\Bundle\PayumBundle\Extension\UpdatePaymentStateExtension
+        public: true
+        arguments:
+            - '@sylius_abstraction.state_machine'
+        tags:
+            - { name: payum.extension, all: true, prepend: true }

@@ -1,0 +1,31 @@
+# Upstream: src/Bundle/Resources/config/services/sender.php
+
+services:
+    sylius.email_sender:
+        class: Sylius\Component\Mailer\Sender\Sender
+        public: true
+        arguments:
+            - '@sylius.email_renderer.adapter'
+            - '@sylius.email_sender.adapter'
+            - '@sylius.email_provider'
+            - '@sylius.mailer.default_settings_provider'
+            - '@Sylius\Component\Mailer\Modifier\EmailModifierInterface'
+    sylius.email_sender.adapter.abstract:
+        class: Sylius\Component\Mailer\Sender\Adapter\AbstractAdapter
+        abstract: true
+        public: true
+        calls:
+            - { setEventDispatcher: ['@?event_dispatcher'] }
+    sylius.email_sender.adapter.default:
+        parent: sylius.email_sender.adapter.abstract
+        class: Sylius\Bundle\MailerBundle\Sender\Adapter\DefaultAdapter
+        public: true
+    sylius.email_sender.adapter.symfony_mailer:
+        parent: sylius.email_sender.adapter.abstract
+        class: Sylius\Bundle\MailerBundle\Sender\Adapter\SymfonyMailerAdapter
+        public: true
+        arguments:
+            - '@mailer.mailer'
+    Sylius\Component\Mailer\Sender\SenderInterface:
+        alias: sylius.email_sender
+        public: true

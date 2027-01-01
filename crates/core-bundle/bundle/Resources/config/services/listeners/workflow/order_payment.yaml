@@ -1,0 +1,15 @@
+# Upstream: CoreBundle/Resources/config/services/listeners/workflow/order_payment.php
+
+services:
+    sylius.listener.workflow.order_payment.sell_order_inventory:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\OrderPayment\SellOrderInventoryListener
+        arguments:
+            - '@sylius.operator.inventory.order_inventory'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order_payment.completed.pay, priority: 200 }
+    sylius.listener.workflow.order_payment.resolve_order_state:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\OrderPayment\ResolveOrderStateListener
+        arguments:
+            - '@sylius.state_resolver.order'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order_payment.completed.pay, priority: 100 }

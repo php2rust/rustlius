@@ -1,0 +1,7 @@
+# Upstream: ShopBundle/Resources/config/services/order_pay/resolvers.php
+
+services:
+    sylius_shop.resolver.order_pay.payment_to_pay:
+        class: Sylius\Bundle\CoreBundle\OrderPay\Resolver\PaymentToPayResolver
+        arguments:
+            - new

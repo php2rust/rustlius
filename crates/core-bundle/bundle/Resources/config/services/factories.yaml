@@ -1,0 +1,9 @@
+# Upstream: CoreBundle/Resources/config/services/factories.php
+
+services:
+    sylius.custom_factory.order:
+        class: Sylius\Bundle\CoreBundle\Factory\OrderFactory
+        decorates: sylius.factory.order
+        arguments:
+            - '@sylius.custom_factory.order.inner'
+    Sylius\Bundle\CoreBundle\Factory\OrderFactoryInterface: '@sylius.custom_factory.order'

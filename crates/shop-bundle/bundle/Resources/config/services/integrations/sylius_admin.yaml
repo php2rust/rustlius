@@ -1,0 +1,5 @@
+# Upstream: ShopBundle/Resources/config/services/integrations/sylius_admin.php
+
+imports:
+    - { resource: 'sylius_admin/**/*.yaml' }
+

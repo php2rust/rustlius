@@ -1,0 +1,16 @@
+# Upstream: CoreBundle/Resources/config/services/catalog_promotion/applicators.php
+
+services:
+    sylius.applicator.catalog_promotion:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Applicator\CatalogPromotionApplicator
+        arguments:
+            - '@sylius.applicator.catalog_promotion.action_based_discount'
+            - '@sylius.checker.catalog_promotion.product_variant_for_catalog_promotion_eligibility'
+            - '@sylius.checker.catalog_promotion_eligibility'
+    sylius.applicator.catalog_promotion.action_based_discount:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Applicator\ActionBasedDiscountApplicator
+        arguments:
+            - '@sylius.calculator.catalog_promotion.price'
+            - !tagged_iterator sylius.catalog_promotion.applicator_criteria
+    Sylius\Bundle\CoreBundle\CatalogPromotion\Applicator\CatalogPromotionApplicatorInterface: '@sylius.applicator.catalog_promotion'
+    Sylius\Bundle\CoreBundle\CatalogPromotion\Applicator\ActionBasedDiscountApplicatorInterface: '@sylius.applicator.catalog_promotion.action_based_discount'

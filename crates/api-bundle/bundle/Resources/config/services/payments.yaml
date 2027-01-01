@@ -1,0 +1,9 @@
+# Upstream: ApiBundle/Resources/config/services/payments.php
+
+services:
+    sylius_api.controller.payment.get_payment_configuration:
+        class: Sylius\Bundle\ApiBundle\Controller\Payment\GetPaymentConfiguration
+        public: true
+        arguments:
+            - '@sylius.repository.payment'
+            - '@sylius_api.provider.payment_configuration'

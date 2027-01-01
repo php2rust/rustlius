@@ -1,0 +1,12 @@
+# Upstream: AdminBundle/Resources/config/services/twig/component/shipment.php
+
+services:
+    sylius_admin.twig.component.shipment.ship_form:
+        class: Sylius\Bundle\AdminBundle\Twig\Component\Shipment\ShipFormComponent
+        arguments:
+            - '@sylius.repository.shipment'
+            - '@form.factory'
+            - '%sylius.model.shipment.class%'
+            - Sylius\Bundle\AdminBundle\Form\Type\ShipmentShipType
+        tags:
+            - { name: sylius.live_component.admin, key: 'sylius_admin:shipment:ship_form' }

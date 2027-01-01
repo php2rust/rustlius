@@ -1,0 +1,32 @@
+# Upstream: AdminBundle/Resources/config/services/twig/component/dashboard.php
+
+services:
+    sylius_admin.twig.component.dashboard.channel_selector:
+        class: Sylius\Bundle\AdminBundle\Twig\Component\Dashboard\ChannelSelectorComponent
+        arguments:
+            - '@sylius.repository.channel'
+        calls:
+            - { setLiveResponder: ['@ux.live_component.live_responder'] }
+        tags:
+            - { name: sylius.live_component.admin, key: 'sylius_admin:dashboard:channel_selector' }
+    sylius_admin.twig.component.dashboard.new_customers:
+        class: Sylius\Bundle\AdminBundle\Twig\Component\Dashboard\NewCustomersComponent
+        arguments:
+            - '@sylius.repository.customer'
+        tags:
+            - { name: sylius.twig_component, key: 'sylius_admin:dashboard:new_customers' }
+    sylius_admin.twig.component.dashboard.new_orders:
+        class: Sylius\Bundle\AdminBundle\Twig\Component\Dashboard\NewOrdersComponent
+        arguments:
+            - '@sylius.repository.order'
+            - '@sylius.repository.channel'
+        tags:
+            - { name: sylius.live_component.admin, key: 'sylius_admin:dashboard:new_orders' }
+    sylius_admin.twig.component.dashboard.statistics:
+        class: Sylius\Bundle\AdminBundle\Twig\Component\Dashboard\StatisticsComponent
+        arguments:
+            - '@sylius.repository.channel'
+            - '@sylius.provider.statistics'
+            - '@clock'
+        tags:
+            - { name: sylius.live_component.admin, key: 'sylius_admin:dashboard:statistics' }

@@ -1,0 +1,207 @@
+# Upstream: CoreBundle/Resources/config/services/promotion.php
+
+services:
+    sylius.custom_factory.promotion_action:
+        class: Sylius\Component\Core\Factory\PromotionActionFactory
+        decorates: sylius.factory.promotion_action
+        decoration_priority: 256
+        arguments:
+            - '@sylius.custom_factory.promotion_action.inner'
+    sylius.custom_factory.promotion_rule:
+        class: Sylius\Component\Core\Factory\PromotionRuleFactory
+        decorates: sylius.factory.promotion_rule
+        decoration_priority: 256
+        arguments:
+            - '@sylius.custom_factory.promotion_rule.inner'
+    sylius.provider.active_promotions:
+        class: Sylius\Component\Core\Provider\ActivePromotionsByChannelProvider
+        arguments:
+            - '@sylius.repository.promotion'
+    sylius.checker.promotion_rule.customer_group:
+        class: Sylius\Component\Core\Promotion\Checker\Rule\CustomerGroupRuleChecker
+        tags:
+            - { name: sylius.promotion_rule_checker, type: customer_group, label: sylius.form.promotion_rule.customer_group, form_type: Sylius\Bundle\CoreBundle\Form\Type\Promotion\Rule\CustomerGroupConfigurationType }
+    sylius.checker.promotion_rule.customer_group_per_channel:
+        class: Sylius\Component\Core\Promotion\Checker\Rule\PerChannelRuleChecker
+        arguments:
+            - '@sylius.checker.promotion_rule.customer_group'
+        tags:
+            - { name: sylius.promotion_rule_checker, type: customer_group_per_channel, label: sylius.form.promotion_rule.customer_group_per_channel, form_type: Sylius\Bundle\CoreBundle\Form\Type\Promotion\Rule\ChannelBasedCustomerGroupConfigurationType }
+    sylius.checker.promotion_rule.nth_order:
+        class: Sylius\Component\Core\Promotion\Checker\Rule\NthOrderRuleChecker
+        arguments:
+            - '@sylius.repository.order'
+        tags:
+            - { name: sylius.promotion_rule_checker, type: nth_order, label: sylius.form.promotion_rule.nth_order, form_type: Sylius\Bundle\CoreBundle\Form\Type\Promotion\Rule\NthOrderConfigurationType }
+    sylius.checker.promotion_rule.nth_order_per_channel:
+        class: Sylius\Component\Core\Promotion\Checker\Rule\PerChannelRuleChecker
+        arguments:
+            - '@sylius.checker.promotion_rule.nth_order'
+        tags:
+            - { name: sylius.promotion_rule_checker, type: nth_order_per_channel, label: sylius.form.promotion_rule.nth_order_per_channel, form_type: Sylius\Bundle\CoreBundle\Form\Type\Promotion\Rule\ChannelBasedNthOrderConfigurationType }
+    sylius.checker.promotion_rule.shipping_country:
+        class: Sylius\Component\Core\Promotion\Checker\Rule\ShippingCountryRuleChecker
+        arguments:
+            - '@sylius.repository.country'
+        tags:
+            - { name: sylius.promotion_rule_checker, type: shipping_country, label: sylius.form.promotion_rule.shipping_country, form_type: Sylius\Bundle\CoreBundle\Form\Type\Promotion\Rule\ShippingCountryConfigurationType }
+    sylius.checker.promotion_rule.shipping_country_per_channel:
+        class: Sylius\Component\Core\Promotion\Checker\Rule\PerChannelRuleChecker
+        arguments:
+            - '@sylius.checker.promotion_rule.shipping_country'
+        tags:
+            - { name: sylius.promotion_rule_checker, type: shipping_country_per_channel, label: sylius.form.promotion_rule.shipping_country_per_channel, form_type: Sylius\Bundle\CoreBundle\Form\Type\Promotion\Rule\ChannelBasedShippingCountryConfigurationType }
+    sylius.checker.promotion_rule.has_taxon:
+        class: Sylius\Component\Core\Promotion\Checker\Rule\HasTaxonRuleChecker
+        tags:
+            - { name: sylius.promotion_rule_checker, type: has_taxon, label: sylius.form.promotion_rule.has_at_least_one_from_taxons, form_type: Sylius\Bundle\CoreBundle\Form\Type\Promotion\Rule\HasTaxonConfigurationType }
+    sylius.checker.promotion_rule.has_taxon_per_channel:
+        class: Sylius\Component\Core\Promotion\Checker\Rule\PerChannelRuleChecker
+        arguments:
+            - '@sylius.checker.promotion_rule.has_taxon'
+        tags:
+            - { name: sylius.promotion_rule_checker, type: has_taxon_per_channel, label: sylius.form.promotion_rule.has_at_least_one_from_taxons_per_channel, form_type: Sylius\Bundle\CoreBundle\Form\Type\Promotion\Rule\ChannelBasedHasTaxonConfigurationType }
+    sylius.checker.promotion_rule.total_of_items_from_taxon:
+        class: Sylius\Component\Core\Promotion\Checker\Rule\TotalOfItemsFromTaxonRuleChecker
+        arguments:
+            - '@sylius.repository.taxon'
+        tags:
+            - { name: sylius.promotion_rule_checker, type: total_of_items_from_taxon, label: sylius.form.promotion_rule.total_price_of_items_from_taxon, form_type: Sylius\Bundle\CoreBundle\Form\Type\Promotion\Rule\ChannelBasedTotalOfItemsFromTaxonConfigurationType }
+    sylius.checker.promotion_rule.contains_product:
+        class: Sylius\Component\Core\Promotion\Checker\Rule\ContainsProductRuleChecker
+        tags:
+            - { name: sylius.promotion_rule_checker, type: contains_product, label: sylius.form.promotion_rule.contains_product, form_type: Sylius\Bundle\CoreBundle\Form\Type\Promotion\Rule\ContainsProductConfigurationType }
+    sylius.checker.promotion_rule.contains_product_per_channel:
+        class: Sylius\Component\Core\Promotion\Checker\Rule\PerChannelRuleChecker
+        arguments:
+            - '@sylius.checker.promotion_rule.contains_product'
+        tags:
+            - { name: sylius.promotion_rule_checker, type: contains_product_per_channel, label: sylius.form.promotion_rule.contains_product_per_channel, form_type: Sylius\Bundle\CoreBundle\Form\Type\Promotion\Rule\ChannelBasedContainsProductConfigurationType }
+    sylius.checker.promotion_rule.item_total:
+        class: Sylius\Component\Core\Promotion\Checker\Rule\ItemTotalRuleChecker
+        arguments:
+            - '@sylius.promotion.comparison_operator_matcher'
+        tags:
+            - { name: sylius.promotion_rule_checker, type: item_total, label: sylius.form.promotion_rule.item_total, form_type: Sylius\Bundle\CoreBundle\Form\Type\Promotion\Rule\ChannelBasedItemTotalConfigurationType }
+    sylius.checker.promotion_rule.cart_quantity:
+        class: Sylius\Component\Core\Promotion\Checker\Rule\CartQuantityRuleChecker
+        arguments:
+            - '@sylius.promotion.comparison_operator_matcher'
+        tags:
+            - { name: sylius.promotion_rule_checker, type: cart_quantity, label: sylius.form.promotion_rule.cart_quantity, form_type: Sylius\Bundle\PromotionBundle\Form\Type\Rule\CartQuantityConfigurationType }
+    sylius.checker.promotion_rule.cart_quantity_per_channel:
+        class: Sylius\Component\Core\Promotion\Checker\Rule\PerChannelRuleChecker
+        arguments:
+            - '@sylius.checker.promotion_rule.cart_quantity'
+        tags:
+            - { name: sylius.promotion_rule_checker, type: cart_quantity_per_channel, label: sylius.form.promotion_rule.cart_quantity_per_channel, form_type: Sylius\Bundle\CoreBundle\Form\Type\Promotion\Rule\ChannelBasedCartQuantityConfigurationType }
+    sylius.command.promotion_action.fixed_discount:
+        class: Sylius\Component\Core\Promotion\Action\FixedDiscountPromotionActionCommand
+        arguments:
+            - '@sylius.distributor.proportional_integer'
+            - '@sylius.applicator.promotion.units_adjustments'
+            - '@sylius.distributor.minimum_price'
+            - '@sylius.converter.currency'
+        tags:
+            - { name: sylius.promotion_action, type: order_fixed_discount, label: sylius.form.promotion_action.order_fixed_discount, form_type: Sylius\Bundle\CoreBundle\Form\Type\Promotion\Action\ChannelBasedFixedDiscountConfigurationType }
+    sylius.command.promotion_action.unit_fixed_discount:
+        class: Sylius\Component\Core\Promotion\Action\UnitFixedDiscountPromotionActionCommand
+        arguments:
+            - '@sylius.factory.adjustment'
+            - '@sylius.filter.promotion.price_range'
+            - '@sylius.filter.promotion.taxon'
+            - '@sylius.filter.promotion.product'
+            - '@sylius.converter.currency'
+        tags:
+            - { name: sylius.promotion_action, type: unit_fixed_discount, label: sylius.form.promotion_action.item_fixed_discount, form_type: Sylius\Bundle\CoreBundle\Form\Type\Promotion\Action\ChannelBasedUnitFixedDiscountConfigurationType }
+    sylius.command.promotion_action.percentage_discount:
+        class: Sylius\Component\Core\Promotion\Action\PercentageDiscountPromotionActionCommand
+        arguments:
+            - '@sylius.distributor.proportional_integer'
+            - '@sylius.applicator.promotion.units_adjustments'
+            - '@sylius.distributor.minimum_price'
+        tags:
+            - { name: sylius.promotion_action, type: order_percentage_discount, label: sylius.form.promotion_action.order_percentage_discount, form_type: Sylius\Bundle\PromotionBundle\Form\Type\Action\PercentageDiscountConfigurationType }
+    sylius.command.promotion_action.percentage_discount_per_channel:
+        class: Sylius\Component\Core\Promotion\Action\PerChannelPromotionActionCommand
+        arguments:
+            - '@sylius.command.promotion_action.percentage_discount'
+        tags:
+            - { name: sylius.promotion_action, type: order_percentage_discount_per_channel, label: sylius.form.promotion_action.order_percentage_discount_per_channel, form_type: Sylius\Bundle\CoreBundle\Form\Type\Promotion\Action\ChannelBasedPercentageDiscountConfigurationType }
+    sylius.command.promotion_action.unit_percentage_discount:
+        class: Sylius\Component\Core\Promotion\Action\UnitPercentageDiscountPromotionActionCommand
+        arguments:
+            - '@sylius.factory.adjustment'
+            - '@sylius.filter.promotion.price_range'
+            - '@sylius.filter.promotion.taxon'
+            - '@sylius.filter.promotion.product'
+        tags:
+            - { name: sylius.promotion_action, type: unit_percentage_discount, label: sylius.form.promotion_action.item_percentage_discount, form_type: Sylius\Bundle\CoreBundle\Form\Type\Promotion\Action\ChannelBasedUnitPercentageDiscountConfigurationType }
+    sylius.command.promotion_action.shipping_percentage_discount:
+        class: Sylius\Component\Core\Promotion\Action\ShippingPercentageDiscountPromotionActionCommand
+        arguments:
+            - '@sylius.factory.adjustment'
+        tags:
+            - { name: sylius.promotion_action, type: shipping_percentage_discount, label: sylius.form.promotion_action.shipping_percentage_discount, form_type: Sylius\Bundle\PromotionBundle\Form\Type\Action\PercentageDiscountConfigurationType }
+    sylius.command.promotion_action.shipping_percentage_discount_per_channel:
+        class: Sylius\Component\Core\Promotion\Action\PerChannelPromotionActionCommand
+        arguments:
+            - '@sylius.command.promotion_action.shipping_percentage_discount'
+        tags:
+            - { name: sylius.promotion_action, type: shipping_percentage_discount_per_channel, label: sylius.form.promotion_action.shipping_percentage_discount_per_channel, form_type: Sylius\Bundle\CoreBundle\Form\Type\Promotion\Action\ChannelBasedPercentageDiscountConfigurationType }
+    sylius.checker.promotion.promotion_coupon_per_customer_usage_limit_eligibility:
+        class: Sylius\Component\Core\Promotion\Checker\Eligibility\PromotionCouponPerCustomerUsageLimitEligibilityChecker
+        arguments:
+            - '@sylius.repository.order'
+        tags:
+            - sylius.promotion_coupon_eligibility_checker
+    sylius.filter.promotion.taxon:
+        class: Sylius\Component\Core\Promotion\Filter\TaxonFilter
+    sylius.filter.promotion.product:
+        class: Sylius\Component\Core\Promotion\Filter\ProductFilter
+    sylius.filter.promotion.price_range:
+        class: Sylius\Component\Core\Promotion\Filter\PriceRangeFilter
+        arguments:
+            - '@sylius.calculator.product_variant_price'
+    sylius.applicator.promotion.units_adjustments:
+        class: Sylius\Component\Core\Promotion\Applicator\UnitsPromotionAdjustmentsApplicator
+        arguments:
+            - '@sylius.factory.adjustment'
+            - '@sylius.distributor.integer'
+    sylius.modifier.promotion.order_usage:
+        class: Sylius\Component\Core\Promotion\Modifier\OrderPromotionsUsageModifier
+        public: true
+    sylius.remover.promotion.unused_promotion_coupon:
+        class: Sylius\Component\Core\Promotion\Remover\UnusedPromotionCouponRemover
+        public: true
+    sylius.modifier.promotion.order_usage.atomic:
+        class: Sylius\Bundle\CoreBundle\Doctrine\ORM\Promotion\Modifier\AtomicOrderPromotionsUsageModifier
+        decorates: sylius.modifier.promotion.order_usage
+        arguments:
+            - ~
+            - '@.inner'
+            - '@doctrine.orm.entity_manager'
+    sylius.updater.promotion_rule.has_taxon:
+        class: Sylius\Component\Core\Promotion\Updater\Rule\HasTaxonRuleUpdater
+        arguments:
+            - '@sylius.repository.promotion_rule'
+            - '@doctrine.orm.entity_manager'
+    sylius.checker.promotion.product_in_promotion_rule:
+        class: Sylius\Component\Core\Promotion\Checker\ProductInPromotionRuleChecker
+        arguments:
+            - '@sylius.repository.promotion_rule'
+    sylius.checker.promotion.taxon_in_promotion_rule:
+        class: Sylius\Component\Core\Promotion\Checker\TaxonInPromotionRuleChecker
+        arguments:
+            - '@sylius.repository.promotion_rule'
+    Sylius\Component\Core\Factory\PromotionActionFactoryInterface: '@sylius.custom_factory.promotion_action'
+    Sylius\Component\Core\Factory\PromotionRuleFactoryInterface: '@sylius.custom_factory.promotion_rule'
+    Sylius\Component\Core\Promotion\Applicator\UnitsPromotionAdjustmentsApplicatorInterface: '@sylius.applicator.promotion.units_adjustments'
+    Sylius\Component\Core\Promotion\Modifier\OrderPromotionsUsageModifierInterface:
+        alias: sylius.modifier.promotion.order_usage
+        public: true
+    Sylius\Component\Core\Promotion\Remover\UnusedPromotionCouponRemoverInterface:
+        alias: sylius.remover.promotion.unused_promotion_coupon
+        public: true
+    Sylius\Component\Core\Promotion\Checker\ProductInPromotionRuleCheckerInterface: '@sylius.checker.promotion.product_in_promotion_rule'
+    Sylius\Component\Core\Promotion\Checker\TaxonInPromotionRuleCheckerInterface: '@sylius.checker.promotion.taxon_in_promotion_rule'

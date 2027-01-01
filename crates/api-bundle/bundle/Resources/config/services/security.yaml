@@ -1,0 +1,14 @@
+# Upstream: ApiBundle/Resources/config/services/security.php
+
+services:
+    sylius_api.security.voter.shop_user:
+        class: Sylius\Bundle\ApiBundle\Security\ShopUserVoter
+        tags:
+            - security.voter
+    sylius_api.security.voter.order_adjustments:
+        class: Sylius\Bundle\ApiBundle\Security\OrderAdjustmentsVoter
+        arguments:
+            - '@sylius_api.provider.adjustment_order'
+        tags:
+            - security.voter
+            - security.voter

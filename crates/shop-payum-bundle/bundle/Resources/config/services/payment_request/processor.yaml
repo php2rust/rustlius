@@ -1,0 +1,17 @@
+# Upstream: PayumBundle/Resources/config/services/payment_request/processor.php
+
+services:
+    sylius_payum.processor.payment_request.after_token_request:
+        class: Sylius\Bundle\PayumBundle\PaymentRequest\Processor\AfterTokenRequestProcessor
+        arguments:
+            - '@sylius.factory.payment_request'
+            - '@sylius.repository.payment_request'
+            - '@sylius.announcer.payment_request'
+    sylius_payum.processor.payment_request.request:
+        class: Sylius\Bundle\PayumBundle\PaymentRequest\Processor\RequestProcessor
+        arguments:
+            - '@payum'
+            - '@sylius_payum.context.payment_request'
+            - '@sylius_abstraction.state_machine'
+    Sylius\Bundle\PayumBundle\PaymentRequest\Processor\AfterTokenRequestProcessorInterface: '@sylius_payum.processor.payment_request.after_token_request'
+    Sylius\Bundle\PayumBundle\PaymentRequest\Processor\RequestProcessorInterface: '@sylius_payum.processor.payment_request.request'

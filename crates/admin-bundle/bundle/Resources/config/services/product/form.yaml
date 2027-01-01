@@ -1,0 +1,18 @@
+# Upstream: AdminBundle/Resources/config/services/product/form.php
+
+services:
+    sylius_admin.form.type.product:
+        class: Sylius\Bundle\AdminBundle\Form\Type\ProductType
+        tags:
+            - form.type
+    sylius_admin.form.type.product_associations:
+        class: Sylius\Bundle\AdminBundle\Form\Type\ProductAssociationsType
+        arguments:
+            - '@sylius_admin.form.type.data_transformer.products_to_product_associations'
+        tags:
+            - form.type
+    sylius_admin.form.type.data_transformer.products_to_product_associations:
+        class: Sylius\Bundle\AdminBundle\Form\DataTransformer\ProductsToProductAssociationsTransformer
+        arguments:
+            - '@sylius.factory.product_association'
+            - '@sylius.repository.product_association_type'

@@ -1,0 +1,52 @@
+# Upstream: ApiBundle/Resources/config/services/controllers.php
+
+services:
+    sylius_api.controller.delete_order_item:
+        class: Sylius\Bundle\ApiBundle\Controller\DeleteOrderItemAction
+        public: true
+        arguments:
+            - '@sylius.command_bus'
+            - '@sylius.repository.order_item'
+    sylius_api.controller.get_customer_statistics:
+        class: Sylius\Bundle\ApiBundle\Controller\GetCustomerStatisticsAction
+        public: true
+        arguments:
+            - '@sylius.query_bus'
+        tags:
+            - controller.service_arguments
+    sylius_api.controller.get_product_by_slug:
+        class: Sylius\Bundle\ApiBundle\Controller\GetProductBySlugAction
+        public: true
+        arguments:
+            - '@sylius.context.channel'
+            - '@sylius.context.locale'
+            - '@sylius.repository.product'
+            - '@api_platform.symfony.iri_converter'
+            - '@request_stack'
+    sylius_api.controller.remove_catalog_promotion:
+        class: Sylius\Bundle\ApiBundle\Controller\RemoveCatalogPromotionAction
+        public: true
+        arguments:
+            - '@sylius.processor.catalog_promotion.removal'
+    sylius_api.controller.remove_customer_shop_user:
+        class: Sylius\Bundle\ApiBundle\Controller\RemoveCustomerShopUserAction
+        public: true
+        arguments:
+            - '@sylius.command_bus'
+            - '@sylius.repository.shop_user'
+    sylius_api.controller.get_statistics:
+        class: Sylius\Bundle\ApiBundle\Controller\GetStatisticsAction
+        public: true
+        arguments:
+            - '@sylius.query_bus'
+            - '@serializer'
+            - '@validator'
+            - '%sylius_core.orders_statistics.intervals_map%'
+    sylius_api.controller.get_taxon_by_slug:
+        class: Sylius\Bundle\ApiBundle\Controller\GetTaxonBySlugAction
+        public: true
+        arguments:
+            - '@sylius.context.locale'
+            - '@sylius.repository.taxon'
+            - '@api_platform.symfony.iri_converter'
+            - '@request_stack'

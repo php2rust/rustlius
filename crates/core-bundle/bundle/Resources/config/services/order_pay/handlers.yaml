@@ -1,0 +1,7 @@
+# Upstream: CoreBundle/Resources/config/services/order_pay/handlers.php
+
+services:
+    sylius.handler.order_pay.payment_state_flash:
+        class: Sylius\Bundle\CoreBundle\OrderPay\Handler\PaymentStateFlashHandler
+        abstract: true
+    Sylius\Bundle\CoreBundle\OrderPay\Handler\PaymentStateFlashHandlerInterface: '@sylius.handler.order_pay.payment_state_flash'

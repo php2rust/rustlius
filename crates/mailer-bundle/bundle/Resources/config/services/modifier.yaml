@@ -1,0 +1,8 @@
+# Upstream: src/Bundle/Resources/config/services/modifier.php
+
+services:
+    Sylius\Component\Mailer\Modifier\EmailModifierInterface:
+        class: Sylius\Component\Mailer\Modifier\CompositeEmailModifier
+        public: true
+        arguments:
+            - !tagged_iterator sylius_mailer.email_modifier

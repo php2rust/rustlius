@@ -1,0 +1,49 @@
+# Upstream: CoreBundle/Resources/config/services/command_handler.php
+
+services:
+    sylius.command_handler.account.resend_verification_email:
+        class: Sylius\Bundle\CoreBundle\CommandHandler\Account\ResendVerificationEmailHandler
+        arguments:
+            - '@sylius.repository.shop_user'
+            - '@sylius.repository.channel'
+            - '@sylius.shop_user.token_generator.email_verification'
+            - '@sylius.email_sender'
+            - '@sylius.manager.shop_user'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius.command_handler.admin.account.request_reset_password_email:
+        class: Sylius\Bundle\CoreBundle\CommandHandler\Admin\Account\RequestResetPasswordEmailHandler
+        arguments:
+            - '@sylius.repository.admin_user'
+            - '@sylius.admin_user.token_generator.password_reset'
+            - '@clock'
+            - '@messenger.default_bus'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius.command_handler.resend_shipment_confirmation_email:
+        class: Sylius\Bundle\CoreBundle\CommandHandler\ResendShipmentConfirmationEmailHandler
+        arguments:
+            - '@sylius.repository.shipment'
+            - '@sylius.mailer.shipment_email_manager'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius.command_handler.admin.account.reset_password:
+        class: Sylius\Bundle\CoreBundle\CommandHandler\Admin\Account\ResetPasswordHandler
+        arguments:
+            - '@sylius.resetter.user_password.admin'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius.command_handler.resend_order_confirmation_email:
+        class: Sylius\Bundle\CoreBundle\CommandHandler\ResendOrderConfirmationEmailHandler
+        arguments:
+            - '@sylius.mailer.order_email_manager'
+            - '@sylius.repository.order'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius.command_handler.admin.account.send_reset_password_email:
+        class: Sylius\Bundle\CoreBundle\CommandHandler\Admin\Account\SendResetPasswordEmailHandler
+        arguments:
+            - '@sylius.repository.admin_user'
+            - '@sylius.mailer.reset_password_email_manager'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }

@@ -1,0 +1,18 @@
+# Upstream: AdminBundle/Resources/config/services/twig/component/order.php
+
+services:
+    sylius_admin.twig.component.order.address_history:
+        class: Sylius\Bundle\AdminBundle\Twig\Component\Order\AddressHistoryComponent
+        arguments:
+            - '@sylius.repository.address_log_entry'
+        tags:
+            - { name: sylius.twig_component, key: 'sylius_admin:order:address_history' }
+    sylius_admin.twig.component.order.form:
+        class: Sylius\Bundle\AdminBundle\Twig\Component\Order\FormComponent
+        arguments:
+            - '@sylius.repository.order'
+            - '@form.factory'
+            - '%sylius.model.order.class%'
+            - Sylius\Bundle\AdminBundle\Form\Type\OrderType
+        tags:
+            - { name: sylius.live_component.admin, key: 'sylius_admin:order:form' }

@@ -1,0 +1,109 @@
+# Upstream: ApiBundle/Resources/config/services/shop/filters.php
+
+services:
+    sylius_api.taxon_search_filter.shop.product:
+        class: Sylius\Bundle\ApiBundle\Doctrine\ORM\Filter\TaxonFilter
+        public: true
+        arguments:
+            - '@doctrine'
+            - '@api_platform.symfony.iri_converter'
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.shop.product:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { translations.name: partial, productTaxons.taxon.code: exact }
+        tags:
+            - api_platform.filter
+    sylius_api.order_filter.shop.product:
+        parent: api_platform.doctrine.orm.order_filter
+        public: true
+        arguments:
+            - { code: '', createdAt: '' }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.shop.image:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { type: exact }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.shop.product_association_type.owner_based:
+        class: Sylius\Bundle\ApiBundle\Doctrine\ORM\Filter\OwnerBasedProductAssociationTypesFilter
+        public: true
+        arguments:
+            - '@sylius.section_resolver.uri_based'
+            - '%sylius.model.product_association.class%'
+            - '@doctrine'
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.shop.products_by_association:
+        class: Sylius\Bundle\ApiBundle\Doctrine\ORM\Filter\ProductByAssociationFilter
+        public: true
+        arguments:
+            - '@sylius.section_resolver.uri_based'
+            - '%sylius.model.product_association.class%'
+            - '@doctrine'
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.shop.product_variant:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { product: exact }
+        tags:
+            - api_platform.filter
+    sylius_api.order_filter.shop.product_review:
+        parent: api_platform.doctrine.orm.order_filter
+        public: true
+        arguments:
+            - { createdAt: '' }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.shop.product_review:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { reviewSubject: exact }
+        tags:
+            - api_platform.filter
+    sylius_api.name_with_locale_order_filter.shop.translatable:
+        class: Sylius\Bundle\ApiBundle\Doctrine\ORM\Filter\TranslationOrderNameAndLocaleFilter
+        public: true
+        arguments:
+            - '@doctrine'
+        tags:
+            - api_platform.filter
+    sylius_api.option_value_search_filter.shop.product_variant:
+        class: Sylius\Bundle\ApiBundle\Doctrine\ORM\Filter\ProductVariantOptionValueFilter
+        public: true
+        arguments:
+            - '@api_platform.symfony.iri_converter'
+            - '@doctrine'
+        tags:
+            - api_platform.filter
+    sylius_api.product_code_search_filter.shop.product_option:
+        class: Sylius\Bundle\ApiBundle\Doctrine\ORM\Filter\ProductBasedProductOptionFilter
+        public: true
+        arguments:
+            - '%sylius.model.product.class%'
+            - '@doctrine'
+        tags:
+            - api_platform.filter
+    sylius_api.product_code_search_filter.shop.product_option_value:
+        class: Sylius\Bundle\ApiBundle\Doctrine\ORM\Filter\ProductBasedProductOptionValueFilter
+        public: true
+        arguments:
+            - '%sylius.model.product.class%'
+            - '@doctrine'
+        tags:
+            - api_platform.filter
+    sylius_api.price_order_filter.shop.product:
+        class: Sylius\Bundle\ApiBundle\Doctrine\ORM\Filter\ProductPriceOrderFilter
+        public: true
+        arguments:
+            - '@doctrine'
+        tags:
+            - api_platform.filter

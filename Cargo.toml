@@ -24,10 +24,17 @@ shipping_bundle = { package = "php2rs-shop-shipping-bundle", path = "crates/ship
 taxation_bundle = { package = "php2rs-shop-taxation-bundle", path = "crates/taxation-bundle" }
 taxonomy_bundle = { package = "php2rs-shop-taxonomy-bundle", path = "crates/taxonomy-bundle" }
 user_bundle = { package = "php2rs-shop-user-bundle", path = "crates/user-bundle" }
+state_machine_bundle = { package = "php2rs-shop-state-machine-bundle", path = "crates/state-machine-bundle" }
+mailer_bundle = { package = "php2rs-shop-mailer-bundle", path = "crates/mailer-bundle" }
+ui_bundle = { package = "php2rs-shop-ui-bundle", path = "crates/ui-bundle" }
+core_bundle = { package = "php2rs-shop-core-bundle", path = "crates/core-bundle" }
+shop_payum_bundle = { package = "php2rs-shop-shop-payum-bundle", path = "crates/shop-payum-bundle" }
+admin_bundle = { package = "php2rs-shop-admin-bundle", path = "crates/admin-bundle" }
+shop_bundle = { package = "php2rs-shop-shop-bundle", path = "crates/shop-bundle" }
+api_bundle = { package = "php2rs-shop-api-bundle", path = "crates/api-bundle" }
 resource_bundle = { package = "php2rs-shop-resource-bundle", path = "crates/resource-bundle" }
 rstest = { version = "0.29.1", default-features = false }
 serde_json = { version = "1.0.154", features = ["unbounded_depth"] }
-symfony-cache = { package = "php2rs-rustfony-cache", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-config = { package = "php2rs-rustfony-config", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-console-dependency-injection = { package = "php2rs-rustfony-console-dependency-injection", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main", features = ["vectors"] }

@@ -1,0 +1,54 @@
+# Upstream: ApiBundle/Resources/config/services/api_platform.php
+
+parameters:
+    sylius_api.normalization.image_filter.supported_interfaces:
+        - Sylius\Component\Core\Model\ImageInterface
+        - Sylius\Component\Core\Model\ImageAwareInterface
+        - Sylius\Component\Core\Model\ImagesAwareInterface
+services:
+    sylius_api.api_platform.routing.iri_converter:
+        class: Sylius\Bundle\ApiBundle\ApiPlatform\Routing\IriConverter
+        decorates: api_platform.symfony.iri_converter
+        decoration_priority: 64
+        arguments:
+            - '@.inner'
+            - '@sylius_api.provider.path_prefix'
+            - '@sylius_api.operation_resolver.path_prefix_based'
+            - '@api_platform.router'
+            - '@api_platform.resource_class_resolver'
+    sylius_api.api_platform.routing.api_loader:
+        class: Sylius\Bundle\ApiBundle\ApiPlatform\Routing\ApiLoader
+        decorates: api_platform.route_loader
+        arguments:
+            - '@.inner'
+            - '%sylius_api.operations_to_remove%'
+    sylius_api.api_platform.metadata.resource.metadata_collection_factory.duplicate_operation_replacer:
+        class: Sylius\Bundle\ApiBundle\ApiPlatform\Metadata\Resource\Factory\DuplicateOperationReplacerResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 799
+        arguments:
+            - '@.inner'
+    sylius_api.api_platform.metadata.resource.metadata_collection_factory.force_eager_aware:
+        class: Sylius\Bundle\ApiBundle\ApiPlatform\Metadata\Resource\Factory\ForceEagerAwareResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        arguments:
+            - '@.inner'
+            - '%sylius_api.eager_loading.force_eager%'
+    sylius_api.api_platform.metadata.resource.metadata_collection_factory.image_filter_aware:
+        class: Sylius\Bundle\ApiBundle\ApiPlatform\Metadata\Resource\Factory\ImageFilterAwareResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        arguments:
+            - '@.inner'
+            - '%sylius_api.normalization.image_filter.supported_interfaces%'
+    sylius_api.api_platform.hydra.normalizer.empty_collection_filters:
+        class: Sylius\Bundle\ApiBundle\ApiPlatform\Hydra\Serializer\EmptyCollectionFiltersNormalizer
+        decorates: api_platform.hydra.normalizer.collection
+        arguments:
+            - '@.inner'
+    sylius_api.validator.denormalization_violation_factory:
+        class: Sylius\Bundle\ApiBundle\Validator\DenormalizationViolationFactory
+        decorates: api_platform.state.denormalization_violation_factory
+        decoration_on_invalid: ignore
+        arguments:
+            - '@.inner'
+    ApiPlatform\Metadata\UriVariablesFromIriInterface: '@sylius_api.api_platform.routing.iri_converter.inner'

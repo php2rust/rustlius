@@ -1,0 +1,34 @@
+# Upstream: CoreBundle/Resources/config/services/catalog_promotion/processors.php
+
+services:
+    sylius.processor.catalog_promotion.all_product_variant:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Processor\AllProductVariantsCatalogPromotionsProcessor
+        arguments:
+            - '@sylius.repository.product_variant'
+            - '@sylius.command_dispatcher.catalog_promotion.batched_apply_on_variants'
+    sylius.processor.catalog_promotion.clearer:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Processor\CatalogPromotionClearer
+    sylius.processor.catalog_promotion.state:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Processor\CatalogPromotionStateProcessor
+        arguments:
+            - '@sylius.checker.catalog_promotion_eligibility'
+            - '@sylius_abstraction.state_machine'
+    sylius.processor.catalog_promotion.product:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Processor\ProductCatalogPromotionsProcessor
+        arguments:
+            - '@sylius.command_dispatcher.catalog_promotion.batched_apply_on_variants'
+    sylius.processor.catalog_promotion.product_variant:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Processor\ProductVariantCatalogPromotionsProcessor
+        arguments:
+            - '@sylius.command_dispatcher.catalog_promotion.batched_apply_on_variants'
+    sylius.processor.catalog_promotion.removal:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Processor\CatalogPromotionRemovalProcessor
+        arguments:
+            - '@sylius.repository.catalog_promotion'
+            - '@sylius.announcer.catalog_promotion.removal'
+    Sylius\Bundle\CoreBundle\CatalogPromotion\Processor\AllProductVariantsCatalogPromotionsProcessorInterface: '@sylius.processor.catalog_promotion.all_product_variant'
+    Sylius\Bundle\CoreBundle\CatalogPromotion\Processor\CatalogPromotionClearerInterface: '@sylius.processor.catalog_promotion.clearer'
+    Sylius\Bundle\CoreBundle\CatalogPromotion\Processor\CatalogPromotionStateProcessorInterface: '@sylius.processor.catalog_promotion.state'
+    Sylius\Bundle\CoreBundle\CatalogPromotion\Processor\ProductCatalogPromotionsProcessorInterface: '@sylius.processor.catalog_promotion.product'
+    Sylius\Bundle\CoreBundle\CatalogPromotion\Processor\ProductVariantCatalogPromotionsProcessorInterface: '@sylius.processor.catalog_promotion.product_variant'
+    Sylius\Bundle\CoreBundle\CatalogPromotion\Processor\CatalogPromotionRemovalProcessorInterface: '@sylius.processor.catalog_promotion.removal'

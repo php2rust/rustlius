@@ -1,0 +1,87 @@
+# Upstream: AdminBundle/Resources/config/services.php
+
+imports:
+    - { resource: 'services/*.yaml' }
+    - { resource: 'services/product/*.yaml' }
+    - { resource: 'services/twig/*.yaml' }
+
+parameters:
+    sylius_admin.command_handler.create_admin_user.validation_groups:
+        - sylius
+        - sylius_user_create
+services:
+    sylius_admin.console.command.create_admin_user:
+        class: Sylius\Bundle\AdminBundle\Console\Command\CreateAdminUserCommand
+        public: true
+        arguments:
+            - '@sylius.command_bus'
+            - '%sylius_locale.locale%'
+            - '@sylius_admin.console.command_factory.question'
+        tags:
+            - console.command
+    sylius_admin.console.command.change_admin_user_password:
+        class: Sylius\Bundle\AdminBundle\Console\Command\ChangeAdminUserPasswordCommand
+        public: true
+        arguments:
+            - '@sylius.repository.admin_user'
+            - '@sylius.security.password_updater'
+            - '@sylius_admin.console.command_factory.question'
+        tags:
+            - console.command
+    sylius_admin.console.command.list_admin_users:
+        class: Sylius\Bundle\AdminBundle\Console\Command\ListAdminUsersCommand
+        public: true
+        arguments:
+            - '@sylius.repository.admin_user'
+            - '@sylius.manager.admin_user'
+        tags:
+            - console.command
+    sylius_admin.command_handler.create_admin_user:
+        class: Sylius\Bundle\AdminBundle\CommandHandler\CreateAdminUserHandler
+        arguments:
+            - '@sylius.repository.admin_user'
+            - '@sylius.factory.admin_user'
+            - '@sylius.canonicalizer'
+            - '@validator'
+            - '%sylius_admin.command_handler.create_admin_user.validation_groups%'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_admin.console.command_factory.question:
+        class: Sylius\Bundle\AdminBundle\Console\Command\Factory\QuestionFactory
+    sylius_admin.context.locale.admin_based:
+        class: Sylius\Bundle\AdminBundle\Context\AdminBasedLocaleContext
+        arguments:
+            - '@security.token_storage'
+        tags:
+            - { name: sylius.context.locale, priority: 128 }
+    sylius_admin.section_resolver.admin_uri_based:
+        class: Sylius\Bundle\AdminBundle\SectionResolver\AdminUriBasedSectionResolver
+        arguments:
+            - /%sylius_admin.path_name%
+        tags:
+            - { name: sylius.uri_based_section_resolver, priority: 20 }
+    sylius_admin.http_client:
+        class: Symfony\Component\HttpClient\Psr18Client
+        public: true
+        arguments:
+            - !service { class: Symfony\Component\HttpClient\HttpClient, factory: [Symfony\Component\HttpClient\HttpClient, create], arguments: [{ timeout: 2, max_duration: 2 }] }
+    sylius.attribute_type.select:
+        class: Sylius\Component\Attribute\AttributeType\SelectAttributeType
+        tags:
+            - { name: sylius.attribute.type, attribute_type: select, label: Select, form_type: Sylius\Bundle\AttributeBundle\Form\Type\AttributeType\SelectAttributeType, configuration_form_type: Sylius\Bundle\AdminBundle\Form\Type\AttributeType\Configuration\SelectAttributeConfigurationType }
+    sylius_admin.generator.taxon_slug:
+        class: Sylius\Bundle\AdminBundle\Generator\TaxonSlugGenerator
+        arguments:
+            - '@sylius.generator.taxon_slug'
+            - '@slugger'
+    sylius_admin.provider.logged_in_admin_user:
+        class: Sylius\Bundle\AdminBundle\Provider\LoggedInAdminUserProvider
+        arguments:
+            - '@security.helper'
+            - '@security.token_storage'
+            - '@request_stack'
+            - '@sylius.repository.admin_user'
+    Sylius\Bundle\AdminBundle\Console\Command\Factory\QuestionFactoryInterface: '@sylius_admin.console.command_factory.question'
+    sylius.http_client: '@Psr\Http\Client\ClientInterface'
+    Sylius\Bundle\AdminBundle\Generator\TaxonSlugGeneratorInterface: '@sylius_admin.generator.taxon_slug'
+    Sylius\Bundle\AdminBundle\Provider\LoggedInAdminUserProviderInterface: '@sylius_admin.provider.logged_in_admin_user'

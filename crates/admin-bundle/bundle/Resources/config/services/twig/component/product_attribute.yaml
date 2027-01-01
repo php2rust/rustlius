@@ -1,0 +1,12 @@
+# Upstream: AdminBundle/Resources/config/services/twig/component/product_attribute.php
+
+services:
+    sylius_admin.twig.component.product_attribute.form:
+        class: Sylius\Bundle\AdminBundle\Twig\Component\ProductAttribute\FormComponent
+        arguments:
+            - '@sylius.repository.product_attribute'
+            - '@form.factory'
+            - '%sylius.model.product_attribute.class%'
+            - Sylius\Bundle\AdminBundle\Form\Type\ProductAttributeType
+        tags:
+            - { name: sylius.live_component.admin, key: 'sylius_admin:product_attribute:form' }

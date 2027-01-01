@@ -1,0 +1,12 @@
+# Upstream: AdminBundle/Resources/config/services/twig/component/zone.php
+
+services:
+    sylius_admin.twig.component.zone.form:
+        class: Sylius\Bundle\AdminBundle\Twig\Component\Zone\FormComponent
+        arguments:
+            - '@sylius.repository.zone'
+            - '@form.factory'
+            - '%sylius.model.zone.class%'
+            - Sylius\Bundle\AdminBundle\Form\Type\ZoneType
+        tags:
+            - { name: sylius.live_component.admin, key: 'sylius_admin:zone:form' }

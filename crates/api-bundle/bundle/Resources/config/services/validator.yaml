@@ -1,0 +1,209 @@
+# Upstream: ApiBundle/Resources/config/services/validator.php
+
+services:
+    sylius_api.validator.unique_shop_user_email:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\UniqueShopUserEmailValidator
+        arguments:
+            - '@sylius.canonicalizer'
+            - '@sylius.repository.shop_user'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_validator_unique_shop_user_email }
+    sylius_api.validator.order_not_empty:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\OrderNotEmptyValidator
+        arguments:
+            - '@sylius.repository.order'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_validator_order_not_empty }
+    sylius_api.validator.order_product_eligibility:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\OrderProductEligibilityValidator
+        arguments:
+            - '@sylius.repository.order'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_validator_order_product_eligibility }
+    sylius_api.validator.order_item_availability:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\OrderItemAvailabilityValidator
+        arguments:
+            - '@sylius.repository.order'
+            - '@sylius.checker.inventory.availability'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_validator_order_item_availability }
+    sylius_api.validator.order_shipping_method_eligibility:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\OrderShippingMethodEligibilityValidator
+        arguments:
+            - '@sylius.repository.order'
+            - '@sylius.checker.shipping_method_eligibility'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_validator_order_shipping_method_eligibility }
+    sylius_api.validator.checkout_completion:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\CheckoutCompletionValidator
+        arguments:
+            - '@sylius.repository.order'
+            - '@sylius_abstraction.state_machine'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_validator_checkout_completion }
+    sylius_api.validator.chosen_shipping_method_eligibility:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\ChosenShippingMethodEligibilityValidator
+        arguments:
+            - '@sylius.repository.shipment'
+            - '@sylius.repository.shipping_method'
+            - '@sylius.resolver.shipping_methods'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_validator_chosen_shipping_method_eligibility }
+    sylius_api.validator.adding_eligible_product_variant_to_cart:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\AddingEligibleProductVariantToCartValidator
+        arguments:
+            - '@sylius.repository.product_variant'
+            - '@sylius.repository.order'
+            - '@sylius.checker.inventory.availability'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_validator_adding_eligible_product_variant_to_cart }
+    sylius_api.validator.changed_item_quantity_in_cart:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\ChangedItemQuantityInCartValidator
+        arguments:
+            - '@sylius.repository.order_item'
+            - '@sylius.repository.order'
+            - '@sylius.checker.inventory.availability'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_validator_changed_item_quantity_in_cart }
+    sylius_api.validator.correct_order_address:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\CorrectOrderAddressValidator
+        arguments:
+            - '@sylius.repository.country'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_validator_correct_order_address }
+    sylius_api.validator.order_payment_method_eligibility:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\OrderPaymentMethodEligibilityValidator
+        arguments:
+            - '@sylius.repository.order'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_order_payment_method_eligibility }
+    sylius_api.validator.chosen_payment_method_eligibility:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\ChosenPaymentMethodEligibilityValidator
+        arguments:
+            - '@sylius.repository.payment'
+            - '@sylius.repository.payment_method'
+            - '@sylius.resolver.payment_methods'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_chosen_payment_method_eligibility }
+    sylius_api.validator.can_payment_method_be_changed:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\CanPaymentMethodBeChangedValidator
+        arguments:
+            - '@sylius.repository.order'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_validator_can_payment_method_be_changed }
+    sylius_api.validator.correct_change_shop_user_confirm_password:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\CorrectChangeShopUserConfirmPasswordValidator
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_correct_change_shop_user_confirm_password }
+    sylius_api.validator.confirm_reset_password:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\ConfirmResetPasswordValidator
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_confirm_reset_password }
+    sylius_api.validator.promotion_coupon_eligibility:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\PromotionCouponEligibilityValidator
+        arguments:
+            - '@sylius.repository.promotion_coupon'
+            - '@sylius.repository.order'
+            - '@sylius_api.checker.applied_coupon_eligibility'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_promotion_coupon_eligibility }
+    sylius_api.validator.shipment_already_shipped:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\ShipmentAlreadyShippedValidator
+        arguments:
+            - '@sylius.repository.shipment'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_shipment_already_shipped }
+    sylius_api.validator.shop_user_reset_password_token_exists:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\ShopUserResetPasswordTokenExistsValidator
+        arguments:
+            - '@sylius.repository.shop_user'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_shop_user_reset_password_token_exists }
+    sylius_api.validator.shop_user_reset_password_token_not_expired:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\ShopUserResetPasswordTokenNotExpiredValidator
+        arguments:
+            - '@sylius.repository.shop_user'
+            - '%sylius.shop_user.token.password_reset.ttl%'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_shop_user_reset_password_token_not_expired }
+    sylius_api.validator.shop_user_not_verified:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\ShopUserNotVerifiedValidator
+        arguments:
+            - '@sylius.repository.shop_user'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_shop_user_not_verified }
+    sylius_api.validator.shop_user_verification_token_eligibility:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\ShopUserVerificationTokenEligibilityValidator
+        arguments:
+            - '@sylius.repository.shop_user'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_validator_shop_user_verification_token_eligibility }
+    sylius_api.validator.single_value_for_product_variant_option:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\SingleValueForProductVariantOptionValidator
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_validator_single_value_for_product_variant_option }
+    sylius_api.validator.unique_reviewer_email:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\UniqueReviewerEmailValidator
+        arguments:
+            - '@sylius.repository.shop_user'
+            - '@sylius_api.context.user.token_based'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_unique_reviewer_email_validator }
+    sylius_api.validator.admin_reset_password_token_non_expired:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\AdminResetPasswordTokenNonExpiredValidator
+        arguments:
+            - '@sylius.repository.admin_user'
+            - '%sylius.admin_user.token.password_reset.ttl%'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_validator_admin_non_expired_password_reset_token }
+    sylius_api.validator.chosen_payment_request_action_eligibility:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\ChosenPaymentRequestActionEligibilityValidator
+        arguments:
+            - '@sylius.repository.payment_method'
+            - '@sylius.command_provider.payment_request.default'
+            - '@sylius.provider.payment_request.gateway_factory_name'
+            - '%sylius_api.shop_payment_request.allowed_actions%'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_chosen_payment_request_action_eligibility }
+    sylius_api.validator.order_payment_request_eligibility:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\OrderPaymentRequestEligibilityValidator
+        arguments:
+            - '@sylius.repository.order'
+            - '@sylius.repository.payment_request'
+            - '@sylius_api.checker.order_payment_request_eligibility'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_api_order_payment_request_eligibility }
+    sylius_api.validator.order_address_requirement:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\OrderAddressRequirementValidator
+        arguments:
+            - '@sylius.repository.order'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_order_address_requirement_validator }
+    sylius_api.validator.groups_generator.shipping_method_configuration:
+        class: Sylius\Bundle\ShippingBundle\Validator\GroupsGenerator\ShippingMethodConfigurationGroupsGenerator
+        decorates: sylius.validator.groups_generator.shipping_method_configuration
+        arguments:
+            - '%sylius.shipping.shipping_method_calculator.validation_groups%'
+        tags:
+            - api_platform.validation_groups_generator
+    sylius_api.validator.groups_generator.payment_method:
+        class: Sylius\Bundle\PaymentBundle\Validator\GroupsGenerator\PaymentMethodGroupsGenerator
+        decorates: sylius.validator.groups_generator.payment_method
+        arguments:
+            - '%sylius.form.type.payment_method.validation_groups%'
+            - '@sylius.validator.groups_generator.gateway_config'
+        tags:
+            - api_platform.validation_groups_generator
+    sylius_api.validator.update_cart_email_not_allowed:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\UpdateCartEmailNotAllowedValidator
+        arguments:
+            - '@sylius.repository.order'
+            - '@sylius_api.context.user.token_based'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_validator_update_cart_email_not_allowed }
+    sylius_api.validator.placed_order_cart_items_immutable:
+        class: Sylius\Bundle\ApiBundle\Validator\Constraints\PlacedOrderCartItemsImmutableValidator
+        arguments:
+            - '@sylius.repository.order'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_validator_placed_order_cart_items_immutable }

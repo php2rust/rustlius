@@ -1,0 +1,44 @@
+# Upstream: AdminBundle/Resources/config/services/listener.php
+
+services:
+    sylius_admin.listener.shipment_ship:
+        class: Sylius\Bundle\AdminBundle\EventListener\ShipmentShipListener
+        public: true
+        arguments:
+            - '@sylius_admin.mailer.shipment_email_manager'
+        tags:
+            - { name: kernel.event_listener, event: sylius.shipment.post_ship, method: sendConfirmationEmail }
+    sylius_admin.listener.locale:
+        class: Sylius\Bundle\AdminBundle\EventListener\LocaleListener
+        public: true
+        arguments:
+            - '@sylius.checker.locale_usage'
+        tags:
+            - { name: kernel.event_listener, event: sylius.locale.pre_delete, method: preDelete }
+    sylius_admin.listener.resource_delete_exception:
+        class: Sylius\Bundle\AdminBundle\EventListener\ResourceDeleteExceptionListener
+        public: true
+        arguments:
+            - '@router'
+            - '@request_stack'
+        tags:
+            - { name: kernel.event_listener, event: kernel.exception, method: onResourceDeleteException }
+    sylius_admin.listener.resource_delete:
+        class: Sylius\Bundle\AdminBundle\EventListener\ResourceDeleteListener
+        public: true
+        tags:
+            - { name: kernel.event_listener, event: kernel.exception, method: onResourceDelete }
+    sylius_admin.event_subscriber.admin_section_cache_control:
+        class: Sylius\Bundle\AdminBundle\EventListener\AdminSectionCacheControlSubscriber
+        public: true
+        arguments:
+            - '@sylius.section_resolver.uri_based'
+        tags:
+            - { name: kernel.event_subscriber, event: kernel.response }
+    sylius_admin.event_subscriber.admin_filter:
+        class: Sylius\Bundle\AdminBundle\EventListener\AdminFilterSubscriber
+        public: true
+        arguments:
+            - '@sylius.grid.filter_storage'
+        tags:
+            - { name: kernel.event_subscriber, event: kernel.request }

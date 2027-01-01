@@ -1,0 +1,195 @@
+# Upstream: CoreBundle/Resources/config/services/fixtures_factories.php
+
+services:
+    sylius.fixture.example_factory.catalog_promotion:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\CatalogPromotionExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.catalog_promotion'
+            - '@sylius.repository.locale'
+            - '@sylius.repository.channel'
+            - '@sylius.fixture.example_factory.catalog_promotion_scope'
+            - '@sylius.fixture.example_factory.catalog_promotion_action'
+    sylius.fixture.example_factory.catalog_promotion_scope:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\CatalogPromotionScopeExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.catalog_promotion_scope'
+    sylius.fixture.example_factory.catalog_promotion_action:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\CatalogPromotionActionExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.catalog_promotion_action'
+    sylius.fixture.example_factory.payment_method:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\PaymentMethodExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.payment_method'
+            - '@sylius.repository.locale'
+            - '@sylius.repository.channel'
+    sylius.fixture.example_factory.shipping_category:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\ShippingCategoryExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.shipping_category'
+    sylius.fixture.example_factory.shipping_method:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\ShippingMethodExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.shipping_method'
+            - '@sylius.repository.zone'
+            - '@sylius.repository.shipping_category'
+            - '@sylius.repository.locale'
+            - '@sylius.repository.channel'
+            - '@sylius.repository.tax_category'
+    sylius.fixture.example_factory.channel:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\ChannelExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.channel'
+            - '@sylius.repository.locale'
+            - '@sylius.repository.currency'
+            - '@sylius.repository.zone'
+            - '@sylius.repository.taxon'
+            - '@sylius.factory.shop_billing_data'
+    sylius.fixture.example_factory.customer_group:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\CustomerGroupExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.customer_group'
+    sylius.fixture.example_factory.shop_user:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\ShopUserExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.shop_user'
+            - '@sylius.factory.customer'
+            - '@sylius.repository.customer_group'
+    sylius.fixture.example_factory.admin_user:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\AdminUserExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.admin_user'
+            - '%locale%'
+            - '@file_locator'
+            - '@sylius.uploader.image'
+            - '@sylius.factory.avatar_image'
+    sylius.fixture.example_factory.promotion:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\PromotionExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.promotion'
+            - '@sylius.fixture.example_factory.promotion_rule'
+            - '@sylius.fixture.example_factory.promotion_action'
+            - '@sylius.repository.channel'
+            - '@sylius.factory.promotion_coupon'
+            - '@sylius.repository.locale'
+    sylius.fixture.example_factory.promotion_action:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\PromotionActionExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.promotion_action'
+    sylius.fixture.example_factory.promotion_rule:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\PromotionRuleExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.promotion_rule'
+    sylius.fixture.example_factory.product_association_type:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\ProductAssociationTypeExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.product_association_type'
+            - '@sylius.repository.locale'
+    sylius.fixture.example_factory.product_association:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\ProductAssociationExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.product_association'
+            - '@sylius.repository.product_association_type'
+            - '@sylius.repository.product'
+    sylius.fixture.example_factory.product_option:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\ProductOptionExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.product_option'
+            - '@sylius.factory.product_option_value'
+            - '@sylius.repository.locale'
+    sylius.fixture.example_factory.product_attribute:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\ProductAttributeExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.product_attribute'
+            - '@sylius.repository.locale'
+            - '%sylius.attribute.attribute_types%'
+    sylius.fixture.example_factory.product_review:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\ProductReviewExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.product_review'
+            - '@sylius.repository.product'
+            - '@sylius.repository.customer'
+            - '@sylius_abstraction.state_machine'
+    sylius.fixture.example_factory.tax_category:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\TaxCategoryExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.tax_category'
+    sylius.fixture.example_factory.tax_rate:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\TaxRateExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.tax_rate'
+            - '@sylius.repository.zone'
+            - '@sylius.repository.tax_category'
+    sylius.fixture.example_factory.taxon:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\TaxonExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.taxon'
+            - '@sylius.repository.taxon'
+            - '@sylius.repository.locale'
+            - '@sylius.generator.taxon_slug'
+    sylius.fixture.example_factory.product:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\ProductExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.product'
+            - '@sylius.factory.product_variant'
+            - '@sylius.factory.channel_pricing'
+            - '@sylius.generator.product_variant'
+            - '@sylius.factory.product_attribute_value'
+            - '@sylius.factory.product_image'
+            - '@sylius.factory.product_taxon'
+            - '@sylius.uploader.image'
+            - '@sylius.generator.slug'
+            - '@sylius.repository.taxon'
+            - '@sylius.repository.product_attribute'
+            - '@sylius.repository.product_option'
+            - '@sylius.repository.channel'
+            - '@sylius.repository.locale'
+            - '@sylius.repository.tax_category'
+            - '@file_locator'
+    sylius.fixture.example_factory.address:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\AddressExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.address'
+            - '@sylius.repository.country'
+            - '@sylius.repository.customer'
+    sylius.fixture.example_factory.order:
+        class: Sylius\Bundle\CoreBundle\Fixture\Factory\OrderExampleFactory
+        public: true
+        arguments:
+            - '@sylius.factory.order'
+            - '@sylius.factory.order_item'
+            - '@sylius.modifier.order_item_quantity'
+            - '@sylius.manager.order'
+            - '@sylius.repository.channel'
+            - '@sylius.repository.customer'
+            - '@sylius.repository.product'
+            - '@sylius.repository.country'
+            - '@sylius.repository.payment_method'
+            - '@sylius.repository.shipping_method'
+            - '@sylius.factory.address'
+            - '@sylius_abstraction.state_machine'
+            - '@sylius.checker.order_shipping_method_selection_requirement'
+            - '@sylius.checker.order_payment_method_selection_requirement'

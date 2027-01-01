@@ -1,0 +1,8 @@
+# Upstream: PayumBundle/Resources/config/services/provider.php
+
+services:
+    sylius_payum.provider.payment_description:
+        class: Sylius\Bundle\PayumBundle\Provider\PaymentDescriptionProvider
+        arguments:
+            - '@translator'
+    Sylius\Bundle\PayumBundle\Provider\PaymentDescriptionProviderInterface: '@sylius_payum.provider.payment_description'

@@ -1,0 +1,12 @@
+# Upstream: ApiBundle/Resources/config/services/resolvers.php
+
+services:
+    sylius_api.operation_resolver.path_prefix_based:
+        class: Sylius\Bundle\ApiBundle\Resolver\PathPrefixBasedOperationResolver
+        arguments:
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+    sylius_api.resolver.uri_template_parent_resource_resolver:
+        class: Sylius\Bundle\ApiBundle\Resolver\UriTemplateParentResourceResolver
+        arguments:
+            - '@doctrine.orm.entity_manager'
+    Sylius\Bundle\ApiBundle\Resolver\OperationResolverInterface: '@sylius_api.operation_resolver.path_prefix_based'

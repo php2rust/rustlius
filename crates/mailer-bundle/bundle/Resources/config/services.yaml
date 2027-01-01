@@ -1,0 +1,10 @@
+# Upstream: src/Bundle/Resources/config/services.php
+
+imports:
+    - { resource: services/factory.yaml }
+    - { resource: services/provider.yaml }
+    - { resource: services/renderer.yaml }
+    - { resource: services/sender.yaml }
+    - { resource: services/modifier.yaml }
+    - { resource: services/console.yaml }
+

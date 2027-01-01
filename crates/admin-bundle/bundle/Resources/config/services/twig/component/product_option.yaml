@@ -1,0 +1,12 @@
+# Upstream: AdminBundle/Resources/config/services/twig/component/product_option.php
+
+services:
+    sylius_admin.twig.component.product_option.form:
+        class: Sylius\Bundle\AdminBundle\Twig\Component\ProductOption\FormComponent
+        arguments:
+            - '@sylius.repository.product_option'
+            - '@form.factory'
+            - '%sylius.model.product_option.class%'
+            - Sylius\Bundle\AdminBundle\Form\Type\ProductOptionType
+        tags:
+            - { name: sylius.live_component.admin, key: 'sylius_admin:product_option:form' }

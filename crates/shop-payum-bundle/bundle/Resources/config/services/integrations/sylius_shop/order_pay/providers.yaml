@@ -1,0 +1,17 @@
+# Upstream: PayumBundle/Resources/config/services/integrations/sylius_shop/order_pay/providers.php
+
+services:
+    sylius_shop.provider.order_pay.pay_response.payum:
+        parent: sylius_payum.provider.order_pay.pay_response
+        arguments:
+            - '@sylius_shop.resolver.order_pay.payment_to_pay'
+            - '%sylius_shop.order_pay.payum_after_pay_route%'
+            - '%sylius_shop.order_pay.payum_after_pay_route_parameters%'
+        tags:
+            - { name: sylius_shop.provider.order_pay.pay_response, priority: -200 }
+    sylius_shop.provider.order_pay.after_pay_response.payum:
+        parent: sylius_payum.provider.order_pay.after_pay_response
+        arguments:
+            - '@sylius_shop.handler.order_pay.payment_state_flash'
+        tags:
+            - { name: sylius_shop.provider.order_pay.after_pay_response, priority: -200 }

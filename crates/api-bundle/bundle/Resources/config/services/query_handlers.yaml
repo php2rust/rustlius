@@ -1,0 +1,17 @@
+# Upstream: ApiBundle/Resources/config/services/query_handlers.php
+
+services:
+    sylius_api.query_handler.get_customer_statistics:
+        class: Sylius\Bundle\ApiBundle\QueryHandler\GetCustomerStatisticsHandler
+        arguments:
+            - '@sylius.repository.customer'
+            - '@sylius.provider.statistics.customer'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.query_bus }
+    sylius_api.query_handler.get_statistics:
+        class: Sylius\Bundle\ApiBundle\QueryHandler\GetStatisticsHandler
+        arguments:
+            - '@sylius.provider.statistics'
+            - '@sylius.repository.channel'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.query_bus }

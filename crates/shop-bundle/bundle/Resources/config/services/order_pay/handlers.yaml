@@ -1,0 +1,5 @@
+# Upstream: ShopBundle/Resources/config/services/order_pay/handlers.php
+
+services:
+    sylius_shop.handler.order_pay.payment_state_flash:
+        parent: sylius.handler.order_pay.payment_state_flash

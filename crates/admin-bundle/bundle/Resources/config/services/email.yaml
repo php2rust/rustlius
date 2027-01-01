@@ -1,0 +1,7 @@
+# Upstream: AdminBundle/Resources/config/services/email.php
+
+services:
+    sylius_admin.mailer.shipment_email_manager:
+        class: Sylius\Bundle\CoreBundle\Mailer\ShipmentEmailManager
+        arguments:
+            - '@sylius.email_sender'

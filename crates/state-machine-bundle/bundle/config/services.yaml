@@ -1,0 +1,36 @@
+# Upstream: services.php
+
+services:
+    sylius_abstraction.state_machine:
+        class: Sylius\Abstraction\StateMachine\CompositeStateMachine
+        public: true
+        arguments:
+            - !tagged_iterator { tag: sylius.state_machine, index_by: key, default_index_method: getDefaultKeyName, default_priority_method: getDefaultKeyPriority }
+            - '%sylius_abstraction.state_machine.default_adapter%'
+            - '%sylius_abstraction.state_machine.graphs_to_adapters_mapping%'
+    sylius_abstraction.state_machine.adapter.symfony_workflow:
+        class: Sylius\Abstraction\StateMachine\SymfonyWorkflowAdapter
+        public: true
+        arguments:
+            - '@workflow.registry'
+        tags:
+            - { name: sylius.state_machine, key: symfony_workflow }
+    sylius_abstraction.twig.extension.state_machine:
+        class: Sylius\Abstraction\StateMachine\Twig\StateMachineExtension
+        public: true
+        arguments:
+            - '@sylius_abstraction.state_machine'
+        tags:
+            - twig.extension
+    'Sylius\Abstraction\StateMachine\StateMachineInterface $compositeStateMachine':
+        alias: sylius_abstraction.state_machine.composite
+        public: true
+    sylius_abstraction.state_machine.composite:
+        alias: sylius_abstraction.state_machine
+        public: true
+    Sylius\Abstraction\StateMachine\StateMachineInterface:
+        alias: sylius_abstraction.state_machine
+        public: true
+    'Sylius\Abstraction\StateMachine\StateMachineInterface $symfonyWorkflow':
+        alias: sylius_abstraction.state_machine.adapter.symfony_workflow
+        public: true

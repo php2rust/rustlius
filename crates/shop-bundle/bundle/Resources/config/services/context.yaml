@@ -1,0 +1,8 @@
+# Upstream: ShopBundle/Resources/config/services/context.php
+
+services:
+    sylius_shop.theme.context.channel_based:
+        class: Sylius\Bundle\ShopBundle\Theme\ChannelBasedThemeContext
+        arguments:
+            - '@sylius.context.channel'
+            - '@sylius.repository.theme'

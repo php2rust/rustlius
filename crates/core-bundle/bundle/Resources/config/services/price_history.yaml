@@ -1,0 +1,10 @@
+# Upstream: CoreBundle/Resources/config/services/price_history.php
+
+imports:
+    - { resource: price_history/checkers.yaml }
+    - { resource: price_history/command_dispatcher.yaml }
+    - { resource: price_history/command_handler.yaml }
+    - { resource: price_history/listeners.yaml }
+    - { resource: price_history/logger.yaml }
+    - { resource: price_history/processors.yaml }
+

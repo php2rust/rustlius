@@ -1,0 +1,25 @@
+# Upstream: CoreBundle/Resources/config/services/state_resolvers.php
+
+services:
+    sylius.state_resolver.order:
+        class: Sylius\Component\Core\StateResolver\OrderStateResolver
+        public: true
+        arguments:
+            - '@sylius_abstraction.state_machine'
+    sylius.state_resolver.checkout:
+        class: Sylius\Component\Core\StateResolver\CheckoutStateResolver
+        public: true
+        arguments:
+            - '@sylius_abstraction.state_machine'
+            - '@sylius.checker.order_payment_method_selection_requirement'
+            - '@sylius.checker.order_shipping_method_selection_requirement'
+    sylius.state_resolver.order_payment:
+        class: Sylius\Component\Core\StateResolver\OrderPaymentStateResolver
+        public: true
+        arguments:
+            - '@sylius_abstraction.state_machine'
+    sylius.state_resolver.order_shipping:
+        class: Sylius\Component\Core\StateResolver\OrderShippingStateResolver
+        public: true
+        arguments:
+            - '@sylius_abstraction.state_machine'

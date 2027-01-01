@@ -1,0 +1,52 @@
+# Upstream: CoreBundle/Resources/config/services/taxation.php
+
+parameters:
+    sylius.tax_calculation_strategy.interface: Sylius\Component\Core\Taxation\Strategy\TaxCalculationStrategyInterface
+services:
+    sylius.registry.tax_calculation_strategy:
+        class: Sylius\Component\Registry\PrioritizedServiceRegistry
+        arguments:
+            - '%sylius.tax_calculation_strategy.interface%'
+            - 'Tax calculation strategy'
+    sylius.applicator.taxation.order_shipment:
+        class: Sylius\Component\Core\Taxation\Applicator\OrderShipmentTaxesApplicator
+        arguments:
+            - '@sylius.tax_calculator'
+            - '@sylius.factory.adjustment'
+            - '@sylius.resolver.tax_rate'
+        tags:
+            - sylius.taxation.items.applicator
+            - sylius.taxation.item_units.applicator
+    sylius.applicator.taxation.order_items:
+        class: Sylius\Component\Core\Taxation\Applicator\OrderItemsTaxesApplicator
+        arguments:
+            - '@sylius.tax_calculator'
+            - '@sylius.factory.adjustment'
+            - '@sylius.distributor.integer'
+            - '@sylius.resolver.tax_rate'
+            - '@sylius.distributor.proportional_integer'
+        tags:
+            - sylius.taxation.items.applicator
+    sylius.applicator.taxation.order_item_units:
+        class: Sylius\Component\Core\Taxation\Applicator\OrderItemUnitsTaxesApplicator
+        arguments:
+            - '@sylius.tax_calculator'
+            - '@sylius.factory.adjustment'
+            - '@sylius.resolver.tax_rate'
+            - '@sylius.distributor.proportional_integer'
+        tags:
+            - sylius.taxation.item_units.applicator
+    sylius.strategy.taxation.tax_calculation.order_items_based:
+        class: Sylius\Bundle\CoreBundle\Taxation\Strategy\TaxCalculationStrategy
+        arguments:
+            - order_items_based
+            - !tagged_iterator sylius.taxation.items.applicator
+        tags:
+            - { name: sylius.taxation.calculation_strategy, type: order_items_based, label: 'Order items based' }
+    sylius.strategy.taxation.tax_calculation.order_item_units_based:
+        class: Sylius\Bundle\CoreBundle\Taxation\Strategy\TaxCalculationStrategy
+        arguments:
+            - order_item_units_based
+            - !tagged_iterator sylius.taxation.item_units.applicator
+        tags:
+            - { name: sylius.taxation.calculation_strategy, type: order_item_units_based, label: 'Order item units based' }

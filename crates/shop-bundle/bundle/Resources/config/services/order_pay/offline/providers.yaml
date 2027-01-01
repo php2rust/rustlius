@@ -1,0 +1,9 @@
+# Upstream: ShopBundle/Resources/config/services/order_pay/offline/providers.php
+
+services:
+    sylius_shop.provider.order_pay.http_response.offline.status:
+        class: Sylius\Bundle\CoreBundle\OrderPay\Provider\Offline\StatusHttpResponseProvider
+        arguments:
+            - '@sylius_shop.provider.order_pay.final_url'
+        tags:
+            - { name: sylius.provider.payment_request.http_response.offline, action: status }

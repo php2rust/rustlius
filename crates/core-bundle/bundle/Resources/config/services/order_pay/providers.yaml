@@ -1,0 +1,37 @@
+# Upstream: CoreBundle/Resources/config/services/order_pay/providers.php
+
+services:
+    sylius.provider.order_pay.payment_request_pay_url:
+        class: Sylius\Bundle\CoreBundle\OrderPay\Provider\UrlProvider
+        abstract: true
+        arguments:
+            - '@sylius.processor.order_pay.route_parameters'
+    sylius.provider.order_pay.after_pay_url:
+        class: Sylius\Bundle\CoreBundle\OrderPay\Provider\UrlProvider
+        abstract: true
+        arguments:
+            - '@sylius.processor.order_pay.route_parameters'
+    sylius.provider.order_pay.final_url:
+        class: Sylius\Bundle\CoreBundle\OrderPay\Provider\FinalUrlProvider
+        abstract: true
+        arguments:
+            - '@sylius.processor.order_pay.route_parameters'
+    sylius.provider.order_pay.pay_response.payment_request:
+        class: Sylius\Bundle\CoreBundle\OrderPay\Provider\PaymentRequestPayResponseProvider
+        abstract: true
+        arguments:
+            - '@sylius.factory.payment_request'
+            - '@sylius.repository.payment_request'
+            - '@sylius.provider.payment_request.default_action'
+            - '@sylius.provider.payment_request.default_payload'
+            - '@sylius.checker.finalized_payment_request'
+    sylius.provider.order_pay.pay_response.no_payment:
+        class: Sylius\Bundle\CoreBundle\OrderPay\Provider\NoPaymentPayResponseProvider
+        abstract: true
+    sylius.provider.order_pay.after_pay_response.payment_request:
+        class: Sylius\Bundle\CoreBundle\OrderPay\Provider\PaymentRequestAfterPayResponseProvider
+        abstract: true
+        arguments:
+            - '@sylius.factory.payment_request'
+            - '@sylius.processor.payment_request.http_response'
+            - '@sylius.repository.payment_request'

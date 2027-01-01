@@ -1,0 +1,42 @@
+# Upstream: PayumBundle/Resources/config/services/action.php
+
+services:
+    sylius_payum.action.authorize_payment:
+        class: Sylius\Bundle\PayumBundle\Action\AuthorizePaymentAction
+        public: true
+        arguments:
+            - '@sylius_payum.provider.payment_description'
+        tags:
+            - { name: payum.action, all: true, alias: sylius.authorize_payment }
+    sylius_payum.action.capture_payment:
+        class: Sylius\Bundle\PayumBundle\Action\CapturePaymentAction
+        public: true
+        arguments:
+            - '@sylius_payum.provider.payment_description'
+        tags:
+            - { name: payum.action, all: true, alias: sylius.capture_payment }
+    sylius_payum.action.execute_same_request_with_payment_details:
+        class: Sylius\Bundle\PayumBundle\Action\ExecuteSameRequestWithPaymentDetailsAction
+        public: true
+        tags:
+            - { name: payum.action, all: true }
+    sylius_payum.action.resolve_next_route:
+        class: Sylius\Bundle\PayumBundle\Action\ResolveNextRouteAction
+        public: true
+        tags:
+            - { name: payum.action, all: true, alias: sylius.resolve_next_route }
+    sylius_payum.action.offline.convert_payment:
+        class: Sylius\Bundle\PayumBundle\Action\Offline\ConvertPaymentAction
+        public: true
+        tags:
+            - { name: payum.action, factory: offline, alias: sylius.offline.convert_payment }
+    sylius_payum.action.offline.status:
+        class: Sylius\Bundle\PayumBundle\Action\Offline\StatusAction
+        public: true
+        tags:
+            - { name: payum.action, factory: offline, alias: sylius.offline.status }
+    sylius_payum.action.offline.resolve_next_route:
+        class: Sylius\Bundle\PayumBundle\Action\Offline\ResolveNextRouteAction
+        public: true
+        tags:
+            - { name: payum.action, factory: offline, alias: sylius.offline.resolve_next_route }

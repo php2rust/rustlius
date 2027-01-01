@@ -1,0 +1,90 @@
+# Upstream: CoreBundle/Resources/config/services/console_command.php
+
+services:
+    sylius.console.command.cancel_unpaid_orders:
+        class: Sylius\Bundle\CoreBundle\Console\Command\CancelUnpaidOrdersCommand
+        public: true
+        arguments:
+            - '@sylius.updater.unpaid_orders_state'
+            - '@sylius.manager.order'
+            - '%sylius_order.order_expiration_period%'
+        tags:
+            - console.command
+    sylius.console.command.check_requirements:
+        class: Sylius\Bundle\CoreBundle\Console\Command\CheckRequirementsCommand
+        public: true
+        arguments:
+            - '@sylius.checker.installer.sylius_requirements'
+        tags:
+            - console.command
+    sylius.console.command.price_history.clear:
+        class: Sylius\Bundle\CoreBundle\PriceHistory\Console\Command\ClearPriceHistoryCommand
+        public: true
+        arguments:
+            - '@sylius.remover.channel_pricing_log_entries'
+        tags:
+            - console.command
+    sylius.console.command.install_assets:
+        class: Sylius\Bundle\CoreBundle\Console\Command\InstallAssetsCommand
+        public: true
+        arguments:
+            - '@doctrine.orm.entity_manager'
+            - '@sylius.checker.installer.command_directory'
+            - '%sylius_core.public_dir%'
+        tags:
+            - console.command
+    sylius.console.command.install:
+        class: Sylius\Bundle\CoreBundle\Console\Command\InstallCommand
+        public: true
+        tags:
+            - console.command
+    sylius.console.command.install_database:
+        class: Sylius\Bundle\CoreBundle\Console\Command\InstallDatabaseCommand
+        public: true
+        arguments:
+            - '@doctrine.orm.entity_manager'
+            - '@sylius.checker.installer.command_directory'
+            - '@sylius.provider.installer.database_setup_commands'
+        tags:
+            - console.command
+    sylius.console.command.install_sample_data:
+        class: Sylius\Bundle\CoreBundle\Console\Command\InstallSampleDataCommand
+        public: true
+        arguments:
+            - '@doctrine.orm.entity_manager'
+            - '@sylius.checker.installer.command_directory'
+            - '%sylius_core.public_dir%'
+        tags:
+            - console.command
+    sylius.console.command.setup:
+        class: Sylius\Bundle\CoreBundle\Console\Command\SetupCommand
+        public: true
+        arguments:
+            - '@doctrine.orm.entity_manager'
+            - '@sylius.checker.installer.command_directory'
+            - '@sylius.setup.installer.currency'
+            - '@sylius.setup.installer.locale'
+            - '@sylius.setup.installer.channel'
+            - '@sylius.factory.admin_user'
+            - '@sylius.repository.admin_user'
+            - '@validator'
+            - '@sylius.setup.installer.country'
+            - '@sylius.setup.installer.zone'
+            - '@sylius.setup.installer.channel_default_tax_zone'
+        tags:
+            - console.command
+    sylius.console.command.inform_about_gus:
+        class: Sylius\Bundle\CoreBundle\Console\Command\InformAboutGUSCommand
+        public: true
+        tags:
+            - console.command
+    sylius.console.command.jwt_configuration:
+        class: Sylius\Bundle\CoreBundle\Console\Command\JwtConfigurationCommand
+        public: true
+        tags:
+            - console.command
+    sylius.console.command.show_plus_info:
+        class: Sylius\Bundle\CoreBundle\Console\Command\ShowPlusInfoCommand
+        public: true
+        tags:
+            - console.command

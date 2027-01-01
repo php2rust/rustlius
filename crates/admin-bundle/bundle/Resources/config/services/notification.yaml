@@ -1,0 +1,24 @@
+# Upstream: AdminBundle/Resources/config/services/notification.php
+
+services:
+    sylius_admin.provider.notification:
+        class: Sylius\Bundle\AdminBundle\Notification\CompositeNotificationProvider
+        arguments:
+            - !tagged_iterator sylius_admin.notification
+    sylius_admin.provider.notification.hub:
+        class: Sylius\Bundle\AdminBundle\Notification\HubNotificationProvider
+        arguments:
+            - '@sylius_admin.http_client'
+            - '@request_stack'
+            - '@Psr\Http\Message\RequestFactoryInterface'
+            - '@Psr\Http\Message\StreamFactoryInterface'
+            - '@cache.app'
+            - '@clock'
+            - '%sylius.admin.notification.uri%'
+            - '%kernel.environment%'
+            - '%sylius.admin.notification.hub_enabled%'
+            - '%sylius.admin.notification.frequency%'
+        tags:
+            - sylius_admin.notification
+    Sylius\Bundle\AdminBundle\Notification\NotificationProviderInterface: '@sylius_admin.provider.notification'
+    sylius_admin.provider.notification.composite: '@sylius_admin.provider.notification'

@@ -1,0 +1,119 @@
+# Upstream: ShopBundle/Resources/config/services/listeners.php
+
+services:
+    sylius_shop.listener.shop_cart_blamer:
+        class: Sylius\Bundle\ShopBundle\EventListener\ShopCartBlamerListener
+        public: true
+        arguments:
+            - '@sylius.context.cart'
+            - '@sylius.section_resolver.uri_based'
+        tags:
+            - { name: kernel.event_listener, event: sylius.user.security.implicit_login, method: onImplicitLogin }
+            - { name: kernel.event_listener, event: security.interactive_login, method: onInteractiveLogin }
+    sylius_shop.listener.customer_email_updater:
+        class: Sylius\Bundle\ShopBundle\EventListener\CustomerEmailUpdaterListener
+        public: true
+        arguments:
+            - '@sylius.shop_user.token_generator.email_verification'
+            - '@sylius.context.channel'
+            - '@event_dispatcher'
+            - '@request_stack'
+            - '@sylius.section_resolver.uri_based'
+            - '@security.token_storage'
+        tags:
+            - { name: kernel.event_listener, event: sylius.customer.pre_update, method: eraseVerification }
+            - { name: kernel.event_listener, event: sylius.customer.post_update, method: sendVerificationEmail }
+    sylius_shop.event_subscriber.shop_customer_account_sub_section_cache_control:
+        class: Sylius\Bundle\ShopBundle\EventListener\ShopCustomerAccountSubSectionCacheControlSubscriber
+        public: true
+        arguments:
+            - '@sylius.section_resolver.uri_based'
+        tags:
+            - { name: kernel.event_subscriber, event: kernel.response }
+    sylius_shop.listener.order_customer_ip:
+        class: Sylius\Bundle\ShopBundle\EventListener\OrderCustomerIpListener
+        public: true
+        arguments:
+            - '@sylius.assigner.customer_id'
+            - '@request_stack'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order_checkout.completed.complete, priority: 500 }
+    sylius_shop.listener.order_complete:
+        class: Sylius\Bundle\ShopBundle\EventListener\OrderCompleteListener
+        public: true
+        arguments:
+            - '@sylius_shop.mailer.order_email_manager'
+        tags:
+            - { name: kernel.event_listener, event: sylius.order.post_complete, method: sendConfirmationEmail }
+    sylius_shop.listener.user_registration:
+        class: Sylius\Bundle\ShopBundle\EventListener\UserRegistrationListener
+        public: true
+        arguments:
+            - '@sylius.manager.shop_user'
+            - '@sylius.shop_user.token_generator.email_verification'
+            - '@event_dispatcher'
+            - '@sylius.context.channel'
+            - '@security.helper'
+            - '%sylius_shop.firewall_context_name%'
+        tags:
+            - { name: kernel.event_listener, event: sylius.customer.post_register, method: handleUserVerification }
+    sylius_shop.listener.order_integrity_checker:
+        class: Sylius\Bundle\ShopBundle\EventListener\OrderIntegrityChecker
+        public: true
+        arguments:
+            - '@router'
+            - '@sylius.manager.order'
+            - '@sylius.checker.order.promotions_integrity'
+        tags:
+            - { name: kernel.event_listener, event: sylius.order.pre_complete, method: check }
+    sylius_shop.listener.order_locale_assigner:
+        class: Sylius\Bundle\ShopBundle\EventListener\OrderLocaleAssigner
+        public: true
+        arguments:
+            - '@sylius.context.locale'
+        tags:
+            - { name: kernel.event_listener, event: sylius.order.pre_complete, method: assignLocale }
+    sylius_shop.event_subscriber.session_cart:
+        class: Sylius\Bundle\ShopBundle\EventListener\SessionCartSubscriber
+        public: true
+        arguments:
+            - '@sylius.context.cart'
+            - '@sylius_shop.storage.cart_session'
+        tags:
+            - kernel.event_subscriber
+    sylius_shop.listener.user_cart_recalculation:
+        class: Sylius\Bundle\ShopBundle\EventListener\UserCartRecalculationListener
+        public: true
+        arguments:
+            - '@sylius.context.cart'
+            - '@sylius.order_processing.order_processor'
+            - '@sylius.section_resolver.uri_based'
+        tags:
+            - { name: kernel.event_listener, event: sylius.user.security.implicit_login, method: recalculateCartWhileLogin }
+            - { name: kernel.event_listener, event: security.interactive_login, method: recalculateCartWhileLogin }
+    sylius_shop.listener.user_impersonated:
+        class: Sylius\Bundle\ShopBundle\EventListener\UserImpersonatedListener
+        public: true
+        arguments:
+            - '@sylius_shop.storage.cart_session'
+            - '@sylius.context.channel'
+            - '@sylius.repository.order'
+        tags:
+            - { name: kernel.event_listener, event: sylius.user.security.impersonate, method: onUserImpersonated }
+    sylius_shop.listener.cart_item_add:
+        class: Sylius\Bundle\ShopBundle\EventListener\CartItemAddListener
+        public: true
+        arguments:
+            - '@sylius.modifier.order'
+        tags:
+            - { name: kernel.event_listener, event: sylius.cart_item_add, method: addToOrder }
+    sylius_shop.listener.cart_item_remove:
+        class: Sylius\Bundle\ShopBundle\EventListener\CartItemRemoveListener
+        public: true
+        arguments:
+            - '@sylius.modifier.order'
+        tags:
+            - { name: kernel.event_listener, event: sylius.cart_item_remove, method: removeFromOrder }
+    Sylius\Bundle\ShopBundle\EventListener\OrderIntegrityCheckerInterface:
+        alias: sylius_shop.listener.order_integrity_checker
+        public: true

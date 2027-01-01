@@ -1,0 +1,42 @@
+# Upstream: CoreBundle/Resources/config/services/templating.php
+
+services:
+    sylius.twig.extension.sylius_bundle_loaded_checker:
+        class: Sylius\Bundle\CoreBundle\Twig\BundleLoadedCheckerExtension
+        arguments:
+            - '%kernel.bundles%'
+        tags:
+            - twig.extension
+    sylius.twig.extension.price:
+        class: Sylius\Bundle\CoreBundle\Twig\PriceExtension
+        arguments:
+            - '@sylius.calculator.product_variant_catalog_price'
+        tags:
+            - twig.extension
+    sylius.twig.extension.variant_resolver:
+        class: Sylius\Bundle\CoreBundle\Twig\VariantResolverExtension
+        arguments:
+            - '@sylius.resolver.product_variant'
+        tags:
+            - twig.extension
+    sylius.twig.extension.channel_url:
+        class: Sylius\Bundle\CoreBundle\Twig\ChannelUrlExtension
+        arguments:
+            - '@sylius.context.channel'
+            - '@url_helper'
+            - '%sylius.unsecured_urls%'
+            - '@request_stack'
+        tags:
+            - twig.extension
+    sylius.twig.extension.product_translation:
+        class: Sylius\Bundle\CoreBundle\Twig\ProductTranslationExtension
+        arguments:
+            - '@sylius.provider.channel_based_product_translation'
+        tags:
+            - twig.extension
+    sylius.twig.extension.csrf_protection:
+        class: Sylius\Bundle\CoreBundle\Twig\CsrfProtectionEnabledExtension
+        arguments:
+            - '@service_container'
+        tags:
+            - twig.extension

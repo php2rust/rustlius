@@ -1,0 +1,36 @@
+# Upstream: ShopBundle/Resources/config/services/twig/component/cart.php
+
+services:
+    sylius_shop.twig.component.cart.form:
+        class: Sylius\Bundle\ShopBundle\Twig\Component\Cart\FormComponent
+        arguments:
+            - '@sylius.repository.order'
+            - '@form.factory'
+            - '%sylius.model.order.class%'
+            - Sylius\Bundle\ShopBundle\Form\Type\CartType
+            - '@doctrine.orm.entity_manager'
+            - '@event_dispatcher'
+        calls:
+            - { setLiveResponder: ['@ux.live_component.live_responder'] }
+        tags:
+            - { name: sylius.live_component.shop, key: 'sylius_shop:cart:form' }
+    sylius_shop.twig.component.cart.summary:
+        class: Sylius\Bundle\ShopBundle\Twig\Component\Cart\SummaryComponent
+        arguments:
+            - '@sylius.repository.order'
+        tags:
+            - { name: sylius.live_component.shop, key: 'sylius_shop:cart:summary' }
+    sylius_shop.twig.component.cart.widget:
+        class: Sylius\Bundle\ShopBundle\Twig\Component\Cart\WidgetComponent
+        arguments:
+            - '@sylius.context.cart'
+            - '@sylius.repository.order'
+        tags:
+            - { name: sylius.live_component.shop, key: 'sylius_shop:cart:widget' }
+    sylius_shop.twig.component.cart.widget.offcanvas:
+        class: Sylius\Bundle\ShopBundle\Twig\Component\Cart\WidgetComponent
+        arguments:
+            - '@sylius.context.cart'
+            - '@sylius.repository.order'
+        tags:
+            - { name: sylius.live_component.shop, key: 'sylius_shop:cart:widget:offcanvas' }

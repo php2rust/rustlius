@@ -1,0 +1,207 @@
+# Upstream: AdminBundle/Resources/config/services/grid.php
+
+services:
+    sylius_admin.grid_filter.ux_autocomplete:
+        class: Sylius\Component\Grid\Filter\EntityFilter
+        tags:
+            - { name: sylius.grid_filter, type: ux_autocomplete, form_type: Sylius\Bundle\AdminBundle\Form\Type\Grid\Filter\UxAutocompleteFilterType }
+    sylius_admin.grid_filter.ux_translatable_autocomplete:
+        class: Sylius\Component\Grid\Filter\EntityFilter
+        tags:
+            - { name: sylius.grid_filter, type: ux_translatable_autocomplete, form_type: Sylius\Bundle\AdminBundle\Form\Type\Grid\Filter\UxTranslatableAutocompleteFilterType }
+    sylius_admin.grid.admin_user:
+        class: Sylius\Bundle\AdminBundle\Grid\AdminUserGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.catalog_promotion:
+        class: Sylius\Bundle\AdminBundle\Grid\CatalogPromotionGrid
+        arguments:
+            - '%sylius.model.channel.class%'
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.channel:
+        class: Sylius\Bundle\AdminBundle\Grid\ChannelGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.currency:
+        class: Sylius\Bundle\AdminBundle\Grid\CurrencyGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.customer:
+        class: Sylius\Bundle\AdminBundle\Grid\CustomerGrid
+        arguments:
+            - '%sylius.model.customer_group.class%'
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.customer_group:
+        class: Sylius\Bundle\AdminBundle\Grid\CustomerGroupGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.locale:
+        class: Sylius\Bundle\AdminBundle\Grid\LocaleGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.inventory:
+        class: Sylius\Bundle\AdminBundle\Grid\InventoryGrid
+        arguments:
+            - '%sylius.model.product.class%'
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.payment_method:
+        class: Sylius\Bundle\AdminBundle\Grid\PaymentMethodGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.product_association_type:
+        class: Sylius\Bundle\AdminBundle\Grid\ProductAssociationTypeGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.taxon:
+        class: Sylius\Bundle\AdminBundle\Grid\TaxonGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.product_taxon:
+        class: Sylius\Bundle\AdminBundle\Grid\ProductTaxonGrid
+        arguments:
+            - '%sylius.model.channel.class%'
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.product:
+        class: Sylius\Bundle\AdminBundle\Grid\ProductGrid
+        arguments:
+            - '%sylius.model.product.class%'
+            - '%sylius.model.channel.class%'
+            - '%sylius.model.taxon.class%'
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.product_attribute:
+        class: Sylius\Bundle\AdminBundle\Grid\ProductAttributeGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.product_variant:
+        class: Sylius\Bundle\AdminBundle\Grid\ProductVariantGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.product_variant_with_catalog_promotion:
+        class: Sylius\Bundle\AdminBundle\Grid\ProductVariantWithCatalogPromotionGrid
+        arguments:
+            - '%locale%'
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.country:
+        class: Sylius\Bundle\AdminBundle\Grid\CountryGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.shipment:
+        class: Sylius\Bundle\AdminBundle\Grid\ShipmentGrid
+        arguments:
+            - '%sylius.model.channel.class%'
+            - '%sylius.model.shipping_method.class%'
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.shipping_category:
+        class: Sylius\Bundle\AdminBundle\Grid\ShippingCategoryGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.shipping_method:
+        class: Sylius\Bundle\AdminBundle\Grid\ShippingMethodGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.tax_category:
+        class: Sylius\Bundle\AdminBundle\Grid\TaxCategoryGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.tax_rate:
+        class: Sylius\Bundle\AdminBundle\Grid\TaxRateGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.promotion_coupon:
+        class: Sylius\Bundle\AdminBundle\Grid\PromotionCouponGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.promotion:
+        class: Sylius\Bundle\AdminBundle\Grid\PromotionGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.zone:
+        class: Sylius\Bundle\AdminBundle\Grid\ZoneGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.payment:
+        class: Sylius\Bundle\AdminBundle\Grid\PaymentGrid
+        arguments:
+            - '%sylius.model.channel.class%'
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.customer_order:
+        class: Sylius\Bundle\AdminBundle\Grid\CustomerOrderGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.order:
+        class: Sylius\Bundle\AdminBundle\Grid\OrderGrid
+        arguments:
+            - '%sylius.model.channel.class%'
+            - '%sylius.model.customer.class%'
+            - '%sylius.model.product.class%'
+            - '%sylius.model.product_variant.class%'
+            - '%sylius.model.shipping_method.class%'
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.exchange_rate:
+        class: Sylius\Bundle\AdminBundle\Grid\ExchangeRateGrid
+        arguments:
+            - '%sylius.model.currency.class%'
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.product_option:
+        class: Sylius\Bundle\AdminBundle\Grid\ProductOptionGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.product_review:
+        class: Sylius\Bundle\AdminBundle\Grid\ProductReviewGrid
+        arguments:
+            - '%sylius.model.product.class%'
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.channel_pricing_log_entry:
+        class: Sylius\Bundle\AdminBundle\Grid\ChannelPricingLogEntryGrid
+        tags:
+            - sylius.invokable_grid
+    sylius_admin.grid.payment_request:
+        class: Sylius\Bundle\AdminBundle\Grid\PaymentRequestGrid
+        arguments:
+            - '%sylius.model.payment_method.class%'
+        tags:
+            - sylius.invokable_grid
+    Sylius\Bundle\AdminBundle\Grid\AdminUserGridInterface: '@sylius_admin.grid.admin_user'
+    Sylius\Bundle\AdminBundle\Grid\CatalogPromotionGridInterface: '@sylius_admin.grid.catalog_promotion'
+    Sylius\Bundle\AdminBundle\Grid\ChannelGridInterface: '@sylius_admin.grid.channel'
+    Sylius\Bundle\AdminBundle\Grid\CurrencyGridInterface: '@sylius_admin.grid.currency'
+    Sylius\Bundle\AdminBundle\Grid\CustomerGridInterface: '@sylius_admin.grid.customer'
+    Sylius\Bundle\AdminBundle\Grid\CustomerGroupGridInterface: '@sylius_admin.grid.customer_group'
+    Sylius\Bundle\AdminBundle\Grid\LocaleGridInterface: '@sylius_admin.grid.locale'
+    Sylius\Bundle\AdminBundle\Grid\InventoryGridInterface: '@sylius_admin.grid.inventory'
+    Sylius\Bundle\AdminBundle\Grid\PaymentMethodGridInterface: '@sylius_admin.grid.payment_method'
+    Sylius\Bundle\AdminBundle\Grid\ProductAssociationTypeGridInterface: '@sylius_admin.grid.product_association_type'
+    Sylius\Bundle\AdminBundle\Grid\TaxonGridInterface: '@sylius_admin.grid.taxon'
+    Sylius\Bundle\AdminBundle\Grid\ProductTaxonGridInterface: '@sylius_admin.grid.product_taxon'
+    Sylius\Bundle\AdminBundle\Grid\ProductGridInterface: '@sylius_admin.grid.product'
+    Sylius\Bundle\AdminBundle\Grid\ProductAttributeGridInterface: '@sylius_admin.grid.product_attribute'
+    Sylius\Bundle\AdminBundle\Grid\ProductVariantGridInterface: '@sylius_admin.grid.product_variant'
+    Sylius\Bundle\AdminBundle\Grid\ProductVariantWithCatalogPromotionGridInterface: '@sylius_admin.grid.product_variant_with_catalog_promotion'
+    Sylius\Bundle\AdminBundle\Grid\CountryGridInterface: '@sylius_admin.grid.country'
+    Sylius\Bundle\AdminBundle\Grid\ShipmentGridInterface: '@sylius_admin.grid.shipment'
+    Sylius\Bundle\AdminBundle\Grid\ShippingCategoryGridInterface: '@sylius_admin.grid.shipping_category'
+    Sylius\Bundle\AdminBundle\Grid\ShippingMethodGridInterface: '@sylius_admin.grid.shipping_method'
+    Sylius\Bundle\AdminBundle\Grid\TaxCategoryGridInterface: '@sylius_admin.grid.tax_category'
+    Sylius\Bundle\AdminBundle\Grid\TaxRateGridInterface: '@sylius_admin.grid.tax_rate'
+    Sylius\Bundle\AdminBundle\Grid\PromotionCouponGridInterface: '@sylius_admin.grid.promotion_coupon'
+    Sylius\Bundle\AdminBundle\Grid\PromotionGridInterface: '@sylius_admin.grid.promotion'
+    Sylius\Bundle\AdminBundle\Grid\ZoneGridInterface: '@sylius_admin.grid.zone'
+    Sylius\Bundle\AdminBundle\Grid\PaymentGridInterface: '@sylius_admin.grid.payment'
+    Sylius\Bundle\AdminBundle\Grid\CustomerOrderGridInterface: '@sylius_admin.grid.customer_order'
+    Sylius\Bundle\AdminBundle\Grid\OrderGridInterface: '@sylius_admin.grid.order'
+    Sylius\Bundle\AdminBundle\Grid\ExchangeRateGridInterface: '@sylius_admin.grid.exchange_rate'
+    Sylius\Bundle\AdminBundle\Grid\ProductOptionGridInterface: '@sylius_admin.grid.product_option'
+    Sylius\Bundle\AdminBundle\Grid\ProductReviewGridInterface: '@sylius_admin.grid.product_review'
+    Sylius\Bundle\AdminBundle\Grid\ChannelPricingLogEntryGridInterface: '@sylius_admin.grid.channel_pricing_log_entry'
+    Sylius\Bundle\AdminBundle\Grid\PaymentRequestGridInterface: '@sylius_admin.grid.payment_request'

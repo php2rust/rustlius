@@ -1,0 +1,7 @@
+# Upstream: ShopBundle/Resources/config/services/integrations/sylius_admin/form.php
+
+services:
+    sylius_shop.form.extension.type.channel:
+        class: Sylius\Bundle\ShopBundle\Form\Extension\ChannelTypeExtension
+        tags:
+            - { name: form.type_extension, priority: 100 }

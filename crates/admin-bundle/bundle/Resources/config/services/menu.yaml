@@ -1,0 +1,53 @@
+# Upstream: AdminBundle/Resources/config/services/menu.php
+
+services:
+    sylius_admin.menu_builder.main.composite:
+        class: Sylius\Bundle\AdminBundle\Menu\CompositeMenuBuilder
+        arguments:
+            - '@knp_menu.factory'
+            - !tagged_iterator sylius_admin.main_menu_provider
+    sylius_admin.menu_builder.main:
+        class: Sylius\Bundle\AdminBundle\Menu\MainMenuBuilder
+        arguments:
+            - '@sylius_admin.menu_builder.main.composite'
+        tags:
+            - { name: knp_menu.menu_builder, method: createMenu, alias: sylius_admin.main }
+    sylius_admin.menu_builder.provider.main.dashboard:
+        class: Sylius\Bundle\AdminBundle\Menu\Provider\Main\DashboardMenuProvider
+        tags:
+            - { name: sylius_admin.main_menu_provider, priority: -100 }
+    sylius_admin.menu_builder.provider.main.catalog:
+        class: Sylius\Bundle\AdminBundle\Menu\Provider\Main\CatalogMenuProvider
+        tags:
+            - { name: sylius_admin.main_menu_provider, priority: -200 }
+    sylius_admin.menu_builder.provider.main.sales:
+        class: Sylius\Bundle\AdminBundle\Menu\Provider\Main\SalesMenuProvider
+        tags:
+            - { name: sylius_admin.main_menu_provider, priority: -300 }
+    sylius_admin.menu_builder.provider.main.customers:
+        class: Sylius\Bundle\AdminBundle\Menu\Provider\Main\CustomersMenuProvider
+        tags:
+            - { name: sylius_admin.main_menu_provider, priority: -400 }
+    sylius_admin.menu_builder.provider.main.marketing:
+        class: Sylius\Bundle\AdminBundle\Menu\Provider\Main\MarketingMenuProvider
+        tags:
+            - { name: sylius_admin.main_menu_provider, priority: -500 }
+    sylius_admin.menu_builder.provider.main.configuration:
+        class: Sylius\Bundle\AdminBundle\Menu\Provider\Main\ConfigurationMenuProvider
+        tags:
+            - { name: sylius_admin.main_menu_provider, priority: -600 }
+    sylius_admin.menu_builder.provider.main.official_support:
+        class: Sylius\Bundle\AdminBundle\Menu\Provider\Main\OfficialSupportMenuProvider
+        tags:
+            - { name: sylius_admin.main_menu_provider, priority: -700 }
+    sylius_admin.menu_builder.provider.main.administration:
+        class: Sylius\Bundle\AdminBundle\Menu\Provider\Main\AdministrationMenuProvider
+        tags:
+            - { name: sylius_admin.main_menu_provider, priority: -800 }
+    sylius_admin.menu_builder.main.event:
+        class: Sylius\Bundle\AdminBundle\Menu\Provider\Main\EventMenuProvider
+        arguments:
+            - '@knp_menu.factory'
+            - '@event_dispatcher'
+        tags:
+            - { name: sylius_admin.main_menu_provider, priority: -9999 }

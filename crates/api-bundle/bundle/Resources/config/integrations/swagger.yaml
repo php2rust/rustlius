@@ -1,0 +1,106 @@
+# Upstream: ApiBundle/Resources/config/integrations/swagger.php
+
+services:
+    sylius_api.open_api.factory:
+        class: Sylius\Bundle\ApiBundle\OpenApi\Factory\OpenApiFactory
+        decorates: lexik_jwt_authentication.api_platform.openapi.factory
+        arguments:
+            - '@.inner'
+            - !tagged_iterator sylius.open_api.modifier
+    sylius_api.open_api.documentation_modifier.accept_language_header:
+        class: Sylius\Bundle\ApiBundle\OpenApi\Documentation\AcceptLanguageHeaderDocumentationModifier
+        arguments:
+            - '@sylius.repository.locale'
+        tags:
+            - sylius.open_api.modifier
+    sylius_api.open_api.documentation_modifier.administrator:
+        class: Sylius\Bundle\ApiBundle\OpenApi\Documentation\AdministratorDocumentationModifier
+        arguments:
+            - '%sylius.security.api_route%'
+        tags:
+            - sylius.open_api.modifier
+    sylius_api.open_api.documentation_modifier.attribute_type:
+        class: Sylius\Bundle\ApiBundle\OpenApi\Documentation\AttributeTypeDocumentationModifier
+        arguments:
+            - '@sylius.registry.attribute_type'
+        tags:
+            - sylius.open_api.modifier
+    sylius_api.open_api.documentation_modifier.product:
+        class: Sylius\Bundle\ApiBundle\OpenApi\Documentation\ProductDocumentationModifier
+        tags:
+            - sylius.open_api.modifier
+    sylius_api.open_api.documentation_modifier.image:
+        class: Sylius\Bundle\ApiBundle\OpenApi\Documentation\ImageDocumentationModifier
+        arguments:
+            - '@sylius_api.provider.liip_image_filters'
+        tags:
+            - sylius.open_api.modifier
+    sylius_api.open_api.documentation_modifier.product_review:
+        class: Sylius\Bundle\ApiBundle\OpenApi\Documentation\ProductReviewDocumentationModifier
+        arguments:
+            - '%sylius.security.api_route%'
+        tags:
+            - sylius.open_api.modifier
+    sylius_api.open_api.documentation_modifier.product_slug:
+        class: Sylius\Bundle\ApiBundle\OpenApi\Documentation\ProductSlugDocumentationModifier
+        arguments:
+            - '%sylius.security.api_route%'
+        tags:
+            - sylius.open_api.modifier
+    sylius_api.open_api.documentation_modifier.product_variant:
+        class: Sylius\Bundle\ApiBundle\OpenApi\Documentation\ProductVariantDocumentationModifier
+        tags:
+            - sylius.open_api.modifier
+    sylius_api.open_api.documentation_modifier.shipping_method:
+        class: Sylius\Bundle\ApiBundle\OpenApi\Documentation\ShippingMethodDocumentationModifier
+        arguments:
+            - '%sylius.security.api_route%'
+            - '%sylius.shipping_method_rules%'
+            - '%sylius.shipping_calculators%'
+        tags:
+            - sylius.open_api.modifier
+    sylius_api.open_api.documentation_modifier.customer:
+        class: Sylius\Bundle\ApiBundle\OpenApi\Documentation\CustomerDocumentationModifier
+        arguments:
+            - '%sylius.security.api_route%'
+        tags:
+            - sylius.open_api.modifier
+    sylius_api.open_api.documentation_modifier.statistics:
+        class: Sylius\Bundle\ApiBundle\OpenApi\Documentation\StatisticsDocumentationModifier
+        arguments:
+            - '%sylius.security.api_route%'
+            - '@clock'
+            - '%sylius_core.orders_statistics.intervals_map%'
+        tags:
+            - sylius.open_api.modifier
+    sylius_api.open_api.documentation_modifier.promotion:
+        class: Sylius\Bundle\ApiBundle\OpenApi\Documentation\PromotionDocumentationModifier
+        arguments:
+            - '%sylius.security.api_route%'
+            - '%sylius.promotion_actions%'
+            - '%sylius.promotion_rules%'
+        tags:
+            - sylius.open_api.modifier
+    sylius_api.open_api.documentation_modifier.not_prefixed_routes_removal:
+        class: Sylius\Bundle\ApiBundle\OpenApi\Documentation\NotPrefixedRoutesRemovalDocumentationModifier
+        arguments:
+            - { '': '%sylius.security.api_route%' }
+        tags:
+            - sylius.open_api.modifier
+    sylius_api.open_api.documentation_modifier.order_adjustments:
+        class: Sylius\Bundle\ApiBundle\OpenApi\Documentation\OrderAdjustmentsTypeDocumentationModifier
+        arguments:
+            - '%sylius.security.api_route%'
+            - '%sylius.model.adjustment.class%'
+        tags:
+            - sylius.open_api.modifier
+    sylius_api.open_api.documentation_modifier.address_log_entry:
+        class: Sylius\Bundle\ApiBundle\OpenApi\Documentation\AddressLogEntryDocumentationModifier
+        tags:
+            - sylius.open_api.modifier
+    sylius_api.open_api.documentation_modifier.taxon:
+        class: Sylius\Bundle\ApiBundle\OpenApi\Documentation\TaxonDocumentationModifier
+        arguments:
+            - '%sylius.security.api_route%'
+        tags:
+            - sylius.open_api.modifier

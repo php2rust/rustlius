@@ -1,0 +1,13 @@
+# Upstream: PayumBundle/Resources/config/services/factory.php
+
+services:
+    sylius_payum.factory.get_status:
+        class: Sylius\Bundle\PayumBundle\Factory\GetStatusFactory
+    sylius_payum.factory.resolve_next_route:
+        class: Sylius\Bundle\PayumBundle\Factory\ResolveNextRouteFactory
+    sylius_payum.factory.capture:
+        class: Sylius\Bundle\PayumBundle\Factory\CaptureFactory
+    sylius_payum.factory.authorize:
+        class: Sylius\Bundle\PayumBundle\Factory\AuthorizeFactory
+    Sylius\Bundle\PayumBundle\Factory\GetStatusFactoryInterface: '@sylius_payum.factory.get_status'
+    Sylius\Bundle\PayumBundle\Factory\ResolveNextRouteFactoryInterface: '@sylius_payum.factory.resolve_next_route'

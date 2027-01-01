@@ -1,0 +1,9 @@
+# Upstream: ApiBundle/Resources/config/services/api_payment_methods.php
+
+services:
+    sylius_api.provider.payment_configuration:
+        class: Sylius\Bundle\ApiBundle\Provider\CompositePaymentConfigurationProvider
+        arguments:
+            - !tagged_iterator sylius.api.payment_method_handler
+    sylius_api.provider.payment_configuration.composite: '@sylius_api.provider.payment_configuration'
+    Sylius\Bundle\ApiBundle\Provider\CompositePaymentConfigurationProviderInterface: '@sylius_api.provider.payment_configuration'

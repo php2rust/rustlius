@@ -1,0 +1,16 @@
+# Upstream: ApiBundle/Resources/config/services/section_resolver.php
+
+services:
+    sylius_api.section_resolver.admin_api_uri_based:
+        class: Sylius\Bundle\ApiBundle\SectionResolver\AdminApiUriBasedSectionResolver
+        arguments:
+            - '%sylius.security.api_admin_route%'
+        tags:
+            - { name: sylius.uri_based_section_resolver, priority: 30 }
+    sylius_api.section_resolver.shop_api_uri_based:
+        class: Sylius\Bundle\ApiBundle\SectionResolver\ShopApiUriBasedSectionResolver
+        arguments:
+            - '%sylius.security.api_shop_route%'
+            - orders
+        tags:
+            - { name: sylius.uri_based_section_resolver, priority: 40 }

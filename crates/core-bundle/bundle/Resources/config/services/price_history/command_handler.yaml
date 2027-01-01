@@ -1,0 +1,10 @@
+# Upstream: CoreBundle/Resources/config/services/price_history/command_handler.php
+
+services:
+    sylius.command_handler.price_history.apply_lowest_price_on_channel_pricings:
+        class: Sylius\Bundle\CoreBundle\PriceHistory\CommandHandler\ApplyLowestPriceOnChannelPricingsHandler
+        arguments:
+            - '@sylius.processor.price_history.product_lowest_price_before_discount'
+            - '@sylius.repository.channel_pricing'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }

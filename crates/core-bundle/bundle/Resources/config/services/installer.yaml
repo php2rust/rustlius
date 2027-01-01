@@ -1,0 +1,60 @@
+# Upstream: CoreBundle/Resources/config/services/installer.php
+
+parameters:
+    sylius_installer_currency: USD
+services:
+    sylius.checker.installer.command_directory:
+        class: Sylius\Bundle\CoreBundle\Installer\Checker\CommandDirectoryChecker
+        arguments:
+            - '@filesystem'
+    sylius.checker.installer.sylius_requirements:
+        class: Sylius\Bundle\CoreBundle\Installer\Checker\SyliusRequirementsChecker
+        arguments:
+            - '@sylius.requirements.installer.sylius'
+    sylius.provider.installer.database_setup_commands:
+        class: Sylius\Bundle\CoreBundle\Installer\Provider\DatabaseSetupCommandsProvider
+        arguments:
+            - '@doctrine.orm.entity_manager'
+    sylius.setup.installer.currency:
+        class: Sylius\Bundle\CoreBundle\Installer\Setup\CurrencySetup
+        arguments:
+            - '@sylius.repository.currency'
+            - '@sylius.factory.currency'
+            - '%sylius_installer_currency%'
+    sylius.setup.installer.locale:
+        class: Sylius\Bundle\CoreBundle\Installer\Setup\LocaleSetup
+        arguments:
+            - '@sylius.repository.locale'
+            - '@sylius.factory.locale'
+            - '%locale%'
+            - '@filesystem'
+    sylius.setup.installer.channel:
+        class: Sylius\Bundle\CoreBundle\Installer\Setup\ChannelSetup
+        arguments:
+            - '@sylius.repository.channel'
+            - '@sylius.factory.channel'
+            - '@sylius.manager.channel'
+    sylius.setup.installer.channel_default_tax_zone:
+        class: Sylius\Bundle\CoreBundle\Installer\Setup\ChannelDefaultTaxZoneSetup
+        arguments:
+            - '@sylius.repository.channel'
+            - '@sylius.manager.channel'
+    sylius.setup.installer.country:
+        class: Sylius\Bundle\CoreBundle\Installer\Setup\CountrySetup
+        arguments:
+            - '@sylius.factory.country'
+            - '@sylius.repository.country'
+    sylius.setup.installer.zone:
+        class: Sylius\Bundle\CoreBundle\Installer\Setup\ZoneSetup
+        arguments:
+            - '@sylius.repository.zone'
+            - '@sylius.factory.zone'
+            - '@sylius.factory.zone_member'
+            - '@sylius.manager.zone'
+    Sylius\Bundle\CoreBundle\Installer\Provider\DatabaseSetupCommandsProviderInterface: '@sylius.provider.installer.database_setup_commands'
+    Sylius\Bundle\CoreBundle\Installer\Setup\CurrencySetupInterface: '@sylius.setup.installer.currency'
+    Sylius\Bundle\CoreBundle\Installer\Setup\LocaleSetupInterface: '@sylius.setup.installer.locale'
+    Sylius\Bundle\CoreBundle\Installer\Setup\ChannelSetupInterface: '@sylius.setup.installer.channel'
+    Sylius\Bundle\CoreBundle\Installer\Setup\ChannelDefaultTaxZoneSetupInterface: '@sylius.setup.installer.channel_default_tax_zone'
+    Sylius\Bundle\CoreBundle\Installer\Setup\CountrySetupInterface: '@sylius.setup.installer.country'
+    Sylius\Bundle\CoreBundle\Installer\Setup\ZoneSetupInterface: '@sylius.setup.installer.zone'

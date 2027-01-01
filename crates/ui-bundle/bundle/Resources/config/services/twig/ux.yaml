@@ -1,0 +1,10 @@
+# Upstream: UiBundle/Resources/config/services/twig/ux.php
+
+services:
+    sylius.twig.ux.component_template_finder:
+        class: Sylius\Bundle\UiBundle\Twig\Ux\ComponentTemplateFinder
+        decorates: ux.twig_component.component_template_finder
+        arguments:
+            - '@.inner'
+            - '@twig.loader.native_filesystem'
+            - '%sylius_ui.twig_ux.anonymous_component_template_prefixes%'

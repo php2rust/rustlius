@@ -1,0 +1,17 @@
+# Upstream: ShopBundle/Resources/config/services/integrations/locale/url.php
+
+services:
+    sylius_shop.locale_switcher:
+        class: Sylius\Bundle\ShopBundle\Locale\UrlBasedLocaleSwitcher
+        arguments:
+            - '@router'
+    sylius_shop.listener.non_channel_locale:
+        class: Sylius\Bundle\ShopBundle\EventListener\NonChannelLocaleListener
+        public: true
+        arguments:
+            - '@router'
+            - '@sylius.provider.locale'
+            - '@security.firewall.map'
+            - ['%sylius_shop.firewall_context_name%']
+        tags:
+            - { name: kernel.event_listener, event: kernel.request, method: restrictRequestLocale, priority: 10 }

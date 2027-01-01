@@ -1,0 +1,9 @@
+# Upstream: CoreBundle/Resources/config/services/listeners/workflow/order_shipping.php
+
+services:
+    sylius.listener.workflow.order_shipping.resolve_order_state:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\OrderShipping\ResolveOrderStateListener
+        arguments:
+            - '@sylius.state_resolver.order'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order_shipping.completed.ship, priority: 100 }

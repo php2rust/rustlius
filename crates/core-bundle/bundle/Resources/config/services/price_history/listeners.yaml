@@ -1,0 +1,34 @@
+# Upstream: CoreBundle/Resources/config/services/price_history/listeners.php
+
+services:
+    sylius.entity_observer.price_history.create_log_entry_on_price_change:
+        class: Sylius\Bundle\CoreBundle\PriceHistory\EntityObserver\CreateLogEntryOnPriceChangeObserver
+        arguments:
+            - '@sylius.logger.price_history.price_change'
+        tags:
+            - sylius.entity_observer
+    sylius.entity_observer.price_history.process_lowest_prices_on_channel_change:
+        class: Sylius\Bundle\CoreBundle\PriceHistory\EntityObserver\ProcessLowestPricesOnChannelChangeObserver
+        arguments:
+            - '@sylius.command_dispatcher.price_history.batched_apply_lowest_price_on_channel_pricings'
+        tags:
+            - sylius.entity_observer
+    sylius.entity_observer.price_history.process_lowest_prices_on_channel_price_history_config_change:
+        class: Sylius\Bundle\CoreBundle\PriceHistory\EntityObserver\ProcessLowestPricesOnChannelPriceHistoryConfigChangeObserver
+        arguments:
+            - '@sylius.repository.channel'
+            - '@sylius.command_dispatcher.price_history.batched_apply_lowest_price_on_channel_pricings'
+        tags:
+            - sylius.entity_observer
+    sylius.listener.price_history.on_flush_entity_observer:
+        class: Sylius\Bundle\CoreBundle\PriceHistory\EventListener\OnFlushEntityObserverListener
+        arguments:
+            - !tagged_iterator sylius.entity_observer
+        tags:
+            - { name: doctrine.event_listener, event: onFlush, lazy: true }
+    sylius.listener.price_history.channel_pricing_log_entry:
+        class: Sylius\Bundle\CoreBundle\PriceHistory\EventListener\ChannelPricingLogEntryEventListener
+        arguments:
+            - '@sylius.processor.price_history.product_lowest_price_before_discount'
+        tags:
+            - { name: doctrine.event_listener, event: postPersist, priority: 500, connection: default }

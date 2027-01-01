@@ -1,0 +1,9 @@
+# Upstream: CoreBundle/Resources/config/services/order_pay/processors.php
+
+services:
+    sylius.processor.order_pay.route_parameters:
+        class: Sylius\Bundle\CoreBundle\OrderPay\Processor\RouteParametersProcessor
+        arguments:
+            - !service { class: Symfony\Component\ExpressionLanguage\ExpressionLanguage }
+            - '@router'
+    Sylius\Bundle\CoreBundle\OrderPay\Processor\RouteParametersProcessorInterface: '@sylius.processor.order_pay.route_parameters'

@@ -1,0 +1,74 @@
+# Upstream: CoreBundle/Resources/config/services/context.php
+
+services:
+    sylius.context.channel.cached:
+        class: Sylius\Component\Channel\Context\CachedPerRequestChannelContext
+        decorates: sylius.context.channel
+        decoration_priority: 256
+        arguments:
+            - '@sylius.context.channel.cached.inner'
+            - '@request_stack'
+    sylius.context.shopper:
+        class: Sylius\Component\Core\Context\ShopperContext
+        lazy: true
+        arguments:
+            - '@sylius.context.channel'
+            - '@sylius.context.currency'
+            - '@sylius.context.locale'
+            - '@sylius.context.customer'
+    sylius.context.cart.new_shop_based:
+        class: Sylius\Component\Core\Cart\Context\ShopBasedCartContext
+        decorates: sylius.context.cart.new
+        decoration_priority: 256
+        arguments:
+            - '@sylius.context.cart.new_shop_based.inner'
+            - '@sylius.context.shopper'
+            - '@sylius.resolver.cart.created_by_guest_flag'
+    sylius.context.cart.customer_and_channel_based:
+        class: Sylius\Bundle\CoreBundle\Context\CustomerAndChannelBasedCartContext
+        arguments:
+            - '@sylius.context.customer'
+            - '@sylius.context.channel'
+            - '@sylius.repository.order'
+        tags:
+            - { name: sylius.context.cart, priority: -555 }
+    sylius.storage.currency:
+        class: Sylius\Component\Core\Currency\CurrencyStorage
+        arguments:
+            - '@sylius.storage.cookie'
+    sylius.context.currency.storage_based:
+        class: Sylius\Component\Core\Currency\Context\StorageBasedCurrencyContext
+        arguments:
+            - '@sylius.context.channel'
+            - '@sylius.storage.currency'
+        tags:
+            - sylius.context.currency
+    sylius.context.currency.channel_aware:
+        class: Sylius\Component\Core\Currency\Context\ChannelAwareCurrencyContext
+        decorates: sylius.context.currency
+        decoration_priority: 256
+        arguments:
+            - '@sylius.context.currency.channel_aware.inner'
+            - '@sylius.context.channel'
+    sylius.provider.locale.channel_based:
+        class: Sylius\Component\Core\Provider\ChannelBasedLocaleProvider
+        decorates: sylius.provider.locale
+        decoration_priority: 256
+        arguments:
+            - '@sylius.context.channel'
+            - '%locale%'
+    sylius.context.locale.request_based:
+        class: Sylius\Bundle\LocaleBundle\Context\RequestBasedLocaleContext
+        arguments:
+            - '@request_stack'
+            - '@sylius.provider.locale'
+        tags:
+            - { name: sylius.context.locale, priority: 64 }
+    sylius.context.locale.provider_based:
+        class: Sylius\Component\Locale\Context\ProviderBasedLocaleContext
+        arguments:
+            - '@sylius.provider.locale'
+        tags:
+            - { name: sylius.context.locale, priority: -128 }
+    Sylius\Component\Core\Context\ShopperContextInterface: '@sylius.context.shopper'
+    Sylius\Component\Core\Currency\CurrencyStorageInterface: '@sylius.storage.currency'

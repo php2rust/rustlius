@@ -1,0 +1,32 @@
+# Upstream: CoreBundle/Resources/config/services/checkers.php
+
+services:
+    sylius.checker.order_shipping_method_selection_requirement:
+        class: Sylius\Component\Core\Checker\OrderShippingMethodSelectionRequirementChecker
+        arguments:
+            - '@sylius.resolver.shipping_methods'
+    sylius.checker.order_payment_method_selection_requirement:
+        class: Sylius\Component\Core\Checker\OrderPaymentMethodSelectionRequirementChecker
+        arguments:
+            - '@sylius.resolver.payment_methods'
+    sylius.checker.order_payment_method_selection_availability:
+        class: Sylius\Component\Core\Checker\OrderPaymentMethodSelectionAvailabilityChecker
+        public: true
+    sylius.checker.cli_context:
+        class: Sylius\Component\Core\Checker\CLIContextChecker
+        arguments:
+            - '@request_stack'
+    sylius.checker.promotion_coupon.channel_eligibility:
+        class: Sylius\Component\Core\Checker\Eligibility\PromotionCouponChannelEligibilityChecker
+        tags:
+            - sylius.promotion_coupon_eligibility_checker
+    sylius.checker.shipping_method.zone_eligibility:
+        class: Sylius\Component\Core\Shipping\Checker\Eligibility\ZoneEligibilityChecker
+        arguments:
+            - '@sylius.matcher.zone'
+        tags:
+            - sylius.shipping_method_eligibility_checker
+    Sylius\Component\Core\Checker\OrderShippingMethodSelectionRequirementCheckerInterface: '@sylius.checker.order_shipping_method_selection_requirement'
+    Sylius\Component\Core\Checker\OrderPaymentMethodSelectionRequirementCheckerInterface: '@sylius.checker.order_payment_method_selection_requirement'
+    Sylius\Component\Core\Checker\OrderPaymentMethodSelectionAvailabilityCheckerInterface: '@sylius.checker.order_payment_method_selection_availability'
+    Sylius\Component\Core\Checker\CLIContextCheckerInterface: '@sylius.checker.cli_context'

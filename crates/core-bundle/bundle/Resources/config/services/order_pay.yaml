@@ -1,0 +1,5 @@
+# Upstream: CoreBundle/Resources/config/services/order_pay.php
+
+imports:
+    - { resource: 'order_pay/**/*.yaml' }
+

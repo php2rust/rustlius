@@ -1,0 +1,10 @@
+# Upstream: CoreBundle/Resources/config/services/price_history/command_dispatcher.php
+
+services:
+    sylius.command_dispatcher.price_history.batched_apply_lowest_price_on_channel_pricings:
+        class: Sylius\Bundle\CoreBundle\PriceHistory\CommandDispatcher\BatchedApplyLowestPriceOnChannelPricingsCommandDispatcher
+        arguments:
+            - '@sylius.repository.channel_pricing'
+            - '@sylius.command_bus'
+            - '%sylius_core.price_history.batch_size%'
+    Sylius\Bundle\CoreBundle\PriceHistory\CommandDispatcher\ApplyLowestPriceOnChannelPricingsCommandDispatcherInterface: '@sylius.command_dispatcher.price_history.batched_apply_lowest_price_on_channel_pricings'

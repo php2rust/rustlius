@@ -1,0 +1,19 @@
+# Upstream: AdminBundle/Resources/config/services/twig/component/promotion_coupon.php
+
+services:
+    sylius_admin.twig.component.promotion_coupon.form:
+        class: Sylius\Bundle\UiBundle\Twig\Component\ResourceFormComponent
+        arguments:
+            - '@sylius.repository.promotion_coupon'
+            - '@form.factory'
+            - '%sylius.model.promotion_coupon.class%'
+            - Sylius\Bundle\AdminBundle\Form\Type\PromotionCouponType
+        tags:
+            - { name: sylius.live_component.admin, key: 'sylius_admin:promotion_coupon:form' }
+    sylius_admin.twig.component.promotion_coupon.generator_instruction_form:
+        class: Sylius\Bundle\AdminBundle\Twig\Component\PromotionCoupon\GeneratorInstructionFormComponent
+        arguments:
+            - '@form.factory'
+            - Sylius\Bundle\AdminBundle\Form\Type\PromotionCouponGeneratorInstructionType
+        tags:
+            - { name: sylius.live_component.admin, key: 'sylius_admin:promotion_coupon:generator_instruction_form' }

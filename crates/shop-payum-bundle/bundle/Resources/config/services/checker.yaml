@@ -1,0 +1,6 @@
+# Upstream: PayumBundle/Resources/config/services/checker.php
+
+services:
+    sylius_payum.checker.payum_gateway_config_encryption:
+        class: Sylius\Bundle\PayumBundle\Checker\PayumGatewayConfigEncryptionChecker
+    Sylius\Bundle\PayumBundle\Checker\PayumGatewayConfigEncryptionCheckerInterface: '@sylius_payum.checker.payum_gateway_config_encryption'

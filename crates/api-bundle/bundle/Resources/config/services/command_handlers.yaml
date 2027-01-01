@@ -1,0 +1,242 @@
+# Upstream: ApiBundle/Resources/config/services/command_handlers.php
+
+services:
+    sylius_api.command_handler.account.register_shop_user:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Account\RegisterShopUserHandler
+        arguments:
+            - '@sylius.factory.shop_user'
+            - '@sylius.manager.shop_user'
+            - '@sylius.resolver.customer'
+            - '@sylius.repository.channel'
+            - '@sylius.shop_user.token_generator.email_verification'
+            - '@sylius.command_bus'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.cart.pickup_cart:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Cart\PickupCartHandler
+        arguments:
+            - '@sylius.factory.order'
+            - '@sylius.repository.order'
+            - '@sylius.repository.channel'
+            - '@sylius.manager.order'
+            - '@sylius.random_generator'
+            - '@sylius.repository.customer'
+            - '%sylius_core.order_token_length%'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.cart.add_item_to_cart:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Cart\AddItemToCartHandler
+        arguments:
+            - '@sylius.repository.order'
+            - '@sylius.repository.product_variant'
+            - '@sylius.modifier.order'
+            - '@sylius.factory.order_item'
+            - '@sylius.modifier.order_item_quantity'
+            - '@Sylius\Bundle\ApiBundle\Context\UserContextInterface'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.cart.remove_item_from_cart:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Cart\RemoveItemFromCartHandler
+        arguments:
+            - '@sylius.repository.order_item'
+            - '@sylius.modifier.order'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.cart.inform_about_cart_recalculation:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Cart\InformAboutCartRecalculationHandler
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.checkout.update_cart:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Checkout\UpdateCartHandler
+        arguments:
+            - '@sylius.repository.order'
+            - '@sylius_api.modifier.order_address'
+            - '@sylius_api.assigner.order_promotion_code'
+            - '@sylius.resolver.customer'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.checkout.choose_shipping_method:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Checkout\ChooseShippingMethodHandler
+        arguments:
+            - '@sylius.repository.order'
+            - '@sylius.repository.shipping_method'
+            - '@sylius.repository.shipment'
+            - '@sylius.checker.shipping_method_eligibility'
+            - '@sylius_abstraction.state_machine'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.checkout.choose_payment_method:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Checkout\ChoosePaymentMethodHandler
+        arguments:
+            - '@sylius.repository.order'
+            - '@sylius.repository.payment_method'
+            - '@sylius.repository.payment'
+            - '@sylius_abstraction.state_machine'
+            - '@sylius_api.changer.payment_method'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.checkout.complete_order:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Checkout\CompleteOrderHandler
+        arguments:
+            - '@sylius.repository.order'
+            - '@sylius_abstraction.state_machine'
+            - '@sylius.command_bus'
+            - '@sylius.event_bus'
+            - '@sylius.checker.order.promotions_integrity'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.checkout.ship_shipment:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Checkout\ShipShipmentHandler
+        arguments:
+            - '@sylius.repository.shipment'
+            - '@sylius_abstraction.state_machine'
+            - '@sylius.command_bus'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.account.change_payment_method:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Account\ChangePaymentMethodHandler
+        arguments:
+            - '@sylius_api.changer.payment_method'
+            - '@sylius.repository.order'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.cart.change_item_quantity_in_cart:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Cart\ChangeItemQuantityInCartHandler
+        arguments:
+            - '@sylius.repository.order_item'
+            - '@sylius.modifier.order_item_quantity'
+            - '@sylius.order_processing.order_processor'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.catalog.add_product_review:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Catalog\AddProductReviewHandler
+        arguments:
+            - '@sylius.factory.product_review'
+            - '@sylius.repository.product_review'
+            - '@sylius.repository.product'
+            - '@sylius.resolver.customer'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.cart.blame_cart:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Cart\BlameCartHandler
+        arguments:
+            - '@sylius.repository.shop_user'
+            - '@sylius.repository.order'
+            - '@sylius.order_processing.order_processor'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.account.change_shop_user_password:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Account\ChangeShopUserPasswordHandler
+        arguments:
+            - '@sylius.security.password_updater'
+            - '@sylius.repository.shop_user'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.account.request_reset_password_token:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Account\RequestResetPasswordTokenHandler
+        arguments:
+            - '@sylius.repository.shop_user'
+            - '@messenger.default_bus'
+            - '@sylius.shop_user.token_generator.password_reset'
+            - '@clock'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.account.request_shop_user_verification:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Account\RequestShopUserVerificationHandler
+        arguments:
+            - '@sylius.repository.shop_user'
+            - '@sylius.shop_user.token_generator.email_verification'
+            - '@sylius.command_bus'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.account.reset_password:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Account\ResetPasswordHandler
+        arguments:
+            - '@sylius.resetter.user_password.shop'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.account.send_account_registration_email:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Account\SendAccountRegistrationEmailHandler
+        arguments:
+            - '@sylius.repository.shop_user'
+            - '@sylius.repository.channel'
+            - '@sylius.mailer.account_registration_email_manager'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.account.send_shop_user_verification_email:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Account\SendShopUserVerificationEmailHandler
+        arguments:
+            - '@sylius.repository.shop_user'
+            - '@sylius.repository.channel'
+            - '@sylius.mailer.account_verification_email_manager'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.checkout.send_order_confirmation:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Checkout\SendOrderConfirmationHandler
+        arguments:
+            - '@sylius.repository.order'
+            - '@sylius.mailer.order_email_manager'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.account.send_reset_password_email:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Account\SendResetPasswordEmailHandler
+        arguments:
+            - '@sylius.repository.channel'
+            - '@sylius.repository.shop_user'
+            - '@sylius.mailer.reset_password_email_manager'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.checkout.send_shipment_confirmation_email:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Checkout\SendShipmentConfirmationEmailHandler
+        arguments:
+            - '@sylius.repository.shipment'
+            - '@sylius.mailer.shipment_email_manager'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.account.verify_shop_user:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Account\VerifyShopUserHandler
+        arguments:
+            - '@sylius.repository.shop_user'
+            - '@clock'
+            - '@sylius.command_bus'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.send_contract_request:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\SendContactRequestHandler
+        arguments:
+            - '@sylius.repository.channel'
+            - '@sylius.mailer.contact_email_manager'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.promotion.generate_promotion_coupon:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Promotion\GeneratePromotionCouponHandler
+        arguments:
+            - '@sylius.repository.promotion'
+            - '@sylius.generator.promotion_coupon'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.customer.remove_shop_user:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Customer\RemoveShopUserHandler
+        arguments:
+            - '@sylius.repository.shop_user'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.payment.add_payment_request:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Payment\AddPaymentRequestHandler
+        arguments:
+            - '@sylius.repository.payment_method'
+            - '@sylius.repository.payment'
+            - '@sylius.factory.payment_request'
+            - '@sylius.repository.payment_request'
+            - '@sylius.provider.payment_request.default_action'
+            - '@sylius.provider.payment_request.default_payload'
+            - '@sylius_api.context.user.token_based'
+            - '@sylius.resolver.payment_methods'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius_api.command_handler.payment.update_payment_request:
+        class: Sylius\Bundle\ApiBundle\CommandHandler\Payment\UpdatePaymentRequestHandler
+        arguments:
+            - '@sylius.repository.payment_request'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }

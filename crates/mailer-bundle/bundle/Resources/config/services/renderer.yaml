@@ -1,0 +1,20 @@
+# Upstream: src/Bundle/Resources/config/services/renderer.php
+
+services:
+    sylius.email_renderer.adapter.abstract:
+        class: Sylius\Component\Mailer\Renderer\Adapter\AbstractAdapter
+        abstract: true
+        public: true
+        calls:
+            - { setEventDispatcher: ['@?event_dispatcher'] }
+    sylius.email_renderer.adapter.default:
+        parent: sylius.email_renderer.adapter.abstract
+        class: Sylius\Bundle\MailerBundle\Renderer\Adapter\EmailDefaultAdapter
+        public: true
+    sylius.email_renderer.adapter.twig:
+        parent: sylius.email_renderer.adapter.abstract
+        class: Sylius\Bundle\MailerBundle\Renderer\Adapter\EmailTwigAdapter
+        public: true
+        arguments:
+            - '@twig'
+            - '@?event_dispatcher'

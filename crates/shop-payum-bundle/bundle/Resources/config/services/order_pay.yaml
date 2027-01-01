@@ -1,0 +1,16 @@
+# Upstream: PayumBundle/Resources/config/services/order_pay.php
+
+services:
+    sylius_payum.provider.order_pay.pay_response:
+        class: Sylius\Bundle\PayumBundle\OrderPay\Provider\PayumPayResponseProvider
+        abstract: true
+        arguments:
+            - '@payum'
+    sylius_payum.provider.order_pay.after_pay_response:
+        class: Sylius\Bundle\PayumBundle\OrderPay\Provider\PayumAfterPayResponseProvider
+        abstract: true
+        arguments:
+            - '@payum'
+            - '@router'
+            - '@sylius_payum.factory.get_status'
+            - '@sylius_payum.factory.resolve_next_route'

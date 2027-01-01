@@ -1,0 +1,10 @@
+# Upstream: CoreBundle/Resources/config/services/payment.php
+
+services:
+    sylius.custom_factory.payment_method:
+        class: Sylius\Component\Core\Factory\PaymentMethodFactory
+        decorates: sylius.factory.payment_method
+        arguments:
+            - '@sylius.custom_factory.payment_method.inner'
+            - '@sylius.factory.gateway_config'
+    Sylius\Component\Core\Factory\PaymentMethodFactoryInterface: '@sylius.custom_factory.payment_method'

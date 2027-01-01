@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 use include_dir::{Dir, DirEntry};
-use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::{Key, Value};
 use symfony_config::FileLocator;
 use symfony_config::loader::{LoaderInterface, LoaderResolver};
 use symfony_dependency_injection::container_builder::ContainerBuilder;
@@ -58,6 +58,18 @@ impl<'a> Services<'a> {
     /// The container.
     pub fn container(&self) -> std::cell::RefMut<'_, &'a mut ContainerBuilder> {
         self.container.borrow_mut()
+    }
+
+    /// The kernel has the bundle `name` (`kernel.bundles`).
+    pub fn has_bundle(&self, name: &str) -> Result<bool> {
+        let mut container = self.container.borrow_mut();
+        if !container.has_parameter("kernel.bundles") {
+            return Ok(false);
+        }
+        let bundles = container.get_parameter("kernel.bundles")?;
+        Ok(bundles
+            .as_array()
+            .is_some_and(|bundles| bundles.get(&Key::from(name)).is_some()))
     }
 
     /// `$loader->load($file)`: a YAML file with the name of the PHP file

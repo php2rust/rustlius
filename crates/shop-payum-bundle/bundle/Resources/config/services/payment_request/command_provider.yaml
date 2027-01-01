@@ -1,0 +1,21 @@
+# Upstream: PayumBundle/Resources/config/services/payment_request/command_provider.php
+
+services:
+    sylius_payum.command_provider.payment_request.offline:
+        class: Sylius\Bundle\PayumBundle\PaymentRequest\CommandProvider\PayumActionsCommandProvider
+        decorates: sylius.command_provider.payment_request.offline
+        arguments:
+            - '@.inner'
+            - !tagged_locator { tag: sylius_payum.command_provider.payment_request.offline, index_by: action, default_index_method: getDefaultActionName, default_priority_method: getDefaultActionPriority }
+    sylius_payum.command_provider.payment_request.offline.capture:
+        class: Sylius\Bundle\PayumBundle\PaymentRequest\CommandProvider\CaptureCommandProvider
+        tags:
+            - { name: sylius_payum.command_provider.payment_request.offline, action: capture }
+    sylius_payum.command_provider.payment_request.offline.status:
+        class: Sylius\Bundle\PayumBundle\PaymentRequest\CommandProvider\StatusCommandProvider
+        tags:
+            - { name: sylius_payum.command_provider.payment_request.offline, action: status }
+    sylius_payum.command_provider.payment_request.offline.notify:
+        class: Sylius\Bundle\PayumBundle\PaymentRequest\CommandProvider\NotifyCommandProvider
+        tags:
+            - { name: sylius_payum.command_provider.payment_request.offline, action: notify }

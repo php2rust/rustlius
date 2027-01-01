@@ -24,7 +24,30 @@ def blocks(path):
         else:
             block = first + "\n"
         found[re.search(r'id="([^"]*)"', first).group(1) if 'id="' in first else first] = block
-    return (params.group(1) if params else "").splitlines(), found
+    return (params.group(1) if params else "").splitlines(), inline(found)
+
+
+# A service without a name of a YAML file.
+ANONYMOUS = re.compile(r"\.\d+_\w+~[\w.]+")
+
+
+def inline(services):
+    """PHP files and YAML files write two things in another way, which mean the same:
+    a service without a name, and an argument that is null without its service."""
+    for id, block in services.items():
+        services[id] = "\n".join(l.strip() for l in block.splitlines()).replace('on-invalid="null"', 'on-invalid="ignore"')
+    nameless = {id: re.sub(r' id="[^"]*"', "", block, count=1) for id, block in services.items() if ANONYMOUS.fullmatch(id)}
+
+    def definition(match):
+        block = nameless.get(match.group(2))
+        if block is None:
+            return match.group(0)
+        return f"<{match.group(1)}>\n{expand(block)}\n</argument>"
+
+    def expand(block):
+        return re.sub(r'<(argument(?: key="[^"]*")? type="service") id="(\.\d+_[^"]*)"/>', definition, block)
+
+    return {id: expand(block) for id, block in services.items() if id not in nameless}
 
 
 total = same_total = 0
@@ -54,6 +77,10 @@ for php in sorted(glob.glob(f"{data}/extensions/*.xml")) + [f"{data}/merged.xml"
         elif rs[k] != v:
             lines += list(difflib.unified_diff(v.splitlines(), rs[k].splitlines(), f"php {k}", f"rust {k}", lineterm="", n=0))
     lines += [f"extra: {k}" for k in extra]
+    if not order:
+        both = [[k for k in a if k in b] for a, b in ((ps, rs), (rs, ps))]
+        moved = list(difflib.unified_diff(*both, "php order", "rust order", lineterm="", n=1))
+        lines += moved
     print("\n".join(l[:400] for l in lines[:limit]))
 if not alias:
     print(f"total {same_total}/{total}")

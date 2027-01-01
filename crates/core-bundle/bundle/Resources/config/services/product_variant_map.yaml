@@ -1,0 +1,34 @@
+# Upstream: CoreBundle/Resources/config/services/product_variant_map.php
+
+services:
+    sylius.provider.product_variant_map:
+        class: Sylius\Component\Core\Provider\ProductVariantMap\ProductVariantsMapProvider
+        arguments:
+            - !tagged_iterator sylius.product_variant_data_map_provider
+    sylius.provider.product_variant_map.options:
+        class: Sylius\Component\Core\Provider\ProductVariantMap\ProductVariantOptionsMapProvider
+        tags:
+            - sylius.product_variant_data_map_provider
+    sylius.provider.product_variant_map.price:
+        class: Sylius\Component\Core\Provider\ProductVariantMap\ProductVariantPriceMapProvider
+        arguments:
+            - '@sylius.calculator.product_variant_catalog_price'
+        tags:
+            - sylius.product_variant_data_map_provider
+    sylius.provider.product_variant_map.original_price:
+        class: Sylius\Component\Core\Provider\ProductVariantMap\ProductVariantOriginalPriceMapProvider
+        arguments:
+            - '@sylius.calculator.product_variant_catalog_price'
+        tags:
+            - sylius.product_variant_data_map_provider
+    sylius.provider.product_variant_map.applied_promotions:
+        class: Sylius\Component\Core\Provider\ProductVariantMap\ProductVariantAppliedPromotionsMapProvider
+        tags:
+            - sylius.product_variant_data_map_provider
+    sylius.provider.product_variant_map.lowest_price:
+        class: Sylius\Component\Core\Provider\ProductVariantMap\ProductVariantLowestPriceMapProvider
+        arguments:
+            - '@sylius.calculator.product_variant_catalog_price'
+        tags:
+            - sylius.product_variant_data_map_provider
+    Sylius\Component\Core\Provider\ProductVariantMap\ProductVariantsMapProviderInterface: '@sylius.provider.product_variant_map'

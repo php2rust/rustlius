@@ -1,0 +1,8 @@
+# Upstream: PayumBundle/Resources/config/services/payment_request/resolver.php
+
+services:
+    sylius_payum.resolver.payment_request.doctrine_proxy_object:
+        class: Sylius\Bundle\PayumBundle\PaymentRequest\Resolver\DoctrineProxyObjectResolver
+        arguments:
+            - '@doctrine.orm.entity_manager'
+    Sylius\Bundle\PayumBundle\PaymentRequest\Resolver\DoctrineProxyObjectResolverInterface: '@sylius_payum.resolver.payment_request.doctrine_proxy_object'

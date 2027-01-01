@@ -1,0 +1,11 @@
+# Upstream: ApiBundle/Resources/config/services/event_handlers.php
+
+services:
+    sylius_api.event_handler.order_completed:
+        class: Sylius\Bundle\ApiBundle\EventHandler\OrderCompletedHandler
+        public: true
+        arguments:
+            - '@sylius.command_bus'
+            - '@sylius.repository.order'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.event_bus }

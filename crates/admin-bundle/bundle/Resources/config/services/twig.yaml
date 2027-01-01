@@ -1,0 +1,70 @@
+# Upstream: AdminBundle/Resources/config/services/twig.php
+
+imports:
+    - { resource: 'twig/**/*.yaml' }
+
+services:
+    sylius_admin.twig.extension.string_loader:
+        class: Twig\Extension\StringLoaderExtension
+        tags:
+            - twig.extension
+    sylius_admin.twig.extension.attribute:
+        class: Sylius\Bundle\AdminBundle\Twig\AttributeExtension
+        arguments:
+            - '@sylius.registry.attribute_type'
+        tags:
+            - twig.extension
+    sylius_admin.twig.extension.shop:
+        class: Sylius\Bundle\AdminBundle\Twig\ShopExtension
+        arguments:
+            - '%sylius.admin.shop_enabled%'
+        tags:
+            - twig.extension
+    sylius_admin.twig.extension.channels_currencies:
+        class: Sylius\Bundle\AdminBundle\Twig\ChannelsCurrenciesExtension
+        arguments:
+            - '@sylius.repository.channel'
+        tags:
+            - twig.extension
+    sylius_admin.twig.extension.order_unit_taxes:
+        class: Sylius\Bundle\AdminBundle\Twig\OrderUnitTaxesExtension
+        tags:
+            - twig.extension
+    sylius_admin.twig.extension.channel_name:
+        class: Sylius\Bundle\AdminBundle\Twig\ChannelNameExtension
+        arguments:
+            - '@sylius.repository.channel'
+        tags:
+            - twig.extension
+    sylius_admin.twig.extension.payment_method:
+        class: Sylius\Bundle\AdminBundle\Twig\PaymentMethodExtension
+        arguments:
+            - '%sylius.gateway_factories%'
+            - '%sylius.admin.twig.payment_method.excluded_gateways%'
+        tags:
+            - twig.extension
+    sylius_admin.twig.extension.payment_method_gateway_factory:
+        class: Sylius\Bundle\AdminBundle\Twig\PaymentMethodGatewayFactoryExtension
+        arguments:
+            - '@Sylius\Component\Payment\Checker\PaymentMethodGatewayFactoryCheckerInterface'
+        tags:
+            - twig.extension
+    sylius_admin.provider.payment_gateway_methods:
+        class: Sylius\Bundle\AdminBundle\Provider\PaymentGatewayMethodsProvider
+        arguments:
+            - { adyen: [visa, master_card, amex, alipay, wechat_pay, klarna], mollie: [visa, master_card, maestro, ideal, bancontact, blik], paypal: [visa, master_card, amex, paypal, venmo, apple_pay], stripe: [visa, master_card, amex, apple_pay, google_pay, klarna] }
+            - { paypal_express_checkout: paypal, stripe_checkout: stripe, stripe_web_element: stripe }
+    sylius_admin.twig.extension.payment_gateway_methods:
+        class: Sylius\Bundle\AdminBundle\Twig\PaymentGatewayMethodsExtension
+        arguments:
+            - '@Sylius\Bundle\AdminBundle\Provider\PaymentGatewayMethodsProviderInterface'
+        tags:
+            - twig.extension
+    sylius_admin.twig.extension.promotion_labels:
+        class: Sylius\Bundle\AdminBundle\Twig\PromotionLabelsExtension
+        arguments:
+            - '%sylius.promotion_rules%'
+            - '%sylius.promotion_actions%'
+        tags:
+            - twig.extension
+    Sylius\Bundle\AdminBundle\Provider\PaymentGatewayMethodsProviderInterface: '@sylius_admin.provider.payment_gateway_methods'

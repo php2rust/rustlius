@@ -1,0 +1,14 @@
+# Upstream: AdminBundle/Resources/config/services/twig/component/product_variant.php
+
+services:
+    sylius_admin.twig.component.product_variant.form:
+        class: Sylius\Bundle\AdminBundle\Twig\Component\ProductVariant\FormComponent
+        arguments:
+            - '@sylius.repository.product_variant'
+            - '@form.factory'
+            - '%sylius.model.product_variant.class%'
+            - Sylius\Bundle\AdminBundle\Form\Type\ProductVariantType
+            - '@sylius.factory.product_variant'
+            - '@sylius.repository.product'
+        tags:
+            - { name: sylius.live_component.admin, key: 'sylius_admin:product_variant:form' }

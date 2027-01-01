@@ -1,0 +1,18 @@
+# Upstream: UiBundle/Resources/config/services/twig.php
+
+services:
+    sylius.twig.extension.percentage:
+        class: Sylius\Bundle\UiBundle\Twig\PercentageExtension
+        tags:
+            - twig.extension
+    sylius.twig.extension.merge_recursive:
+        class: Sylius\Bundle\UiBundle\Twig\MergeRecursiveExtension
+        tags:
+            - twig.extension
+    sylius.twig.extension.redirect_path:
+        class: Sylius\Bundle\UiBundle\Twig\RedirectPathExtension
+        arguments:
+            - '@sylius.grid.filter_storage'
+            - '@router'
+        tags:
+            - twig.extension

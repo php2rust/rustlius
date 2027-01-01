@@ -1,0 +1,30 @@
+# Upstream: src/Bundle/Resources/config/services/console.php
+
+services:
+    Sylius\Bundle\MailerBundle\Console\Command\Dumper\EmailDetailDumperInterface:
+        class: Sylius\Bundle\MailerBundle\Console\Command\Dumper\EmailDetailsDumper
+        public: true
+        arguments:
+            - '%sylius.mailer.emails%'
+            - '@?Symfony\Contracts\Translation\TranslatorInterface'
+            - '@twig.loader'
+    Sylius\Bundle\MailerBundle\Console\Command\Dumper\EmailsListDumper:
+        public: true
+        arguments:
+            - '%sylius.mailer.emails%'
+            - '@?Symfony\Contracts\Translation\TranslatorInterface'
+        tags:
+            - sylius_mailer.dumper
+    Sylius\Bundle\MailerBundle\Console\Command\Dumper\SenderDataDumper:
+        public: true
+        arguments:
+            - '%sylius.mailer.sender_name%'
+            - '%sylius.mailer.sender_address%'
+        tags:
+            - sylius_mailer.dumper
+    Sylius\Bundle\MailerBundle\Console\Command\DebugMailerCommand:
+        public: true
+        autoconfigure: true
+        arguments:
+            - !tagged_iterator sylius_mailer.dumper
+            - '@Sylius\Bundle\MailerBundle\Console\Command\Dumper\EmailDetailDumperInterface'

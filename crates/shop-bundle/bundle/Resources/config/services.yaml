@@ -1,0 +1,32 @@
+# Upstream: ShopBundle/Resources/config/services.php
+
+imports:
+    - { resource: 'services/**.yaml' }
+    - { resource: 'services/order_pay/**/*.yaml' }
+    - { resource: 'services/twig/**/*.yaml' }
+
+services:
+    sylius_shop.section_resolver.shop_uri_based:
+        class: Sylius\Bundle\ShopBundle\SectionResolver\ShopUriBasedSectionResolver
+        arguments:
+            - account
+        tags:
+            - { name: sylius.uri_based_section_resolver, priority: -10 }
+    sylius_shop.context.cart.session_and_channel_based:
+        class: Sylius\Bundle\CoreBundle\Context\SessionAndChannelBasedCartContext
+        arguments:
+            - '@sylius_shop.storage.cart_session'
+            - '@sylius.context.channel'
+        tags:
+            - { name: sylius.context.cart, priority: -777 }
+    sylius_shop.storage.cart_session:
+        class: Sylius\Bundle\CoreBundle\Storage\CartSessionStorage
+        arguments:
+            - '@request_stack'
+            - _sylius.cart
+            - '@sylius.repository.order'
+    sylius_shop.grid_filter.string:
+        class: Sylius\Component\Grid\Filter\StringFilter
+        tags:
+            - { name: sylius.grid_filter, type: shop_string, form_type: Sylius\Bundle\GridBundle\Form\Type\Filter\StringFilterType }
+    Sylius\Component\Core\Storage\CartStorageInterface: '@sylius_shop.storage.cart_session'

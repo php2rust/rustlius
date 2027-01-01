@@ -1,0 +1,19 @@
+# Upstream: CoreBundle/Resources/config/services/fixtures_listeners.php
+
+services:
+    sylius.fixture.listener.catalog_promotion_executor:
+        class: Sylius\Bundle\CoreBundle\Fixture\Listener\CatalogPromotionExecutorListener
+        arguments:
+            - '@sylius.processor.catalog_promotion.all_product_variant'
+            - '@sylius.repository.catalog_promotion'
+            - '@sylius.command_bus'
+            - !tagged_iterator sylius.catalog_promotion.criteria
+        tags:
+            - sylius_fixtures.listener
+    sylius.fixture.listener.images_purger:
+        class: Sylius\Bundle\CoreBundle\Fixture\Listener\ImagesPurgerListener
+        arguments:
+            - '@filesystem'
+            - '%sylius_core.images_dir%'
+        tags:
+            - sylius_fixtures.listener

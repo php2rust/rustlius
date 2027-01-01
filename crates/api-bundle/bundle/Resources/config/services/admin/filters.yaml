@@ -1,0 +1,355 @@
+# Upstream: ApiBundle/Resources/config/services/admin/filters.php
+
+services:
+    sylius_api.search_filter.admin.tax_category:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { code: partial, name: partial }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.admin.payment:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { state: exact, order.channel.code: exact }
+        tags:
+            - api_platform.filter
+    sylius_api.order_filter.admin.payment:
+        parent: api_platform.doctrine.orm.order_filter
+        public: true
+        arguments:
+            - { createdAt: '' }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.admin.payment_request:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { action: exact, method.code: exact, state: exact }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.admin.product_attribute:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { code: partial, type: exact, translations.name: partial }
+        tags:
+            - api_platform.filter
+    sylius_api.boolean_filter.admin.product_attribute:
+        parent: api_platform.doctrine.orm.boolean_filter
+        public: true
+        arguments:
+            - { translatable: '' }
+        tags:
+            - api_platform.filter
+    sylius_api.order_filter.admin.product_attribute:
+        parent: api_platform.doctrine.orm.order_filter
+        public: true
+        arguments:
+            - { position: '' }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.admin.shipment:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { state: exact, order.channel.code: exact, method.code: exact }
+        tags:
+            - api_platform.filter
+    sylius_api.exists_filter.admin.shipping_method:
+        parent: api_platform.doctrine.orm.exists_filter
+        public: true
+        arguments:
+            - { archivedAt: false }
+        tags:
+            - api_platform.filter
+    sylius_api.order_filter.admin.shipping_method:
+        parent: api_platform.doctrine.orm.order_filter
+        public: true
+        arguments:
+            - { code: '' }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.admin.product_association:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { owner.code: partial, type.code: partial }
+        tags:
+            - api_platform.filter
+    sylius_api.order_filter.admin.product_taxon:
+        parent: api_platform.doctrine.orm.order_filter
+        public: true
+        arguments:
+            - { position: '' }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.admin.product_image:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { productVariants: exact, productVariants.code: exact }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.admin.product:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { code: partial, translations.name: partial, productTaxons.taxon.code: exact, mainTaxon.code: exact }
+        tags:
+            - api_platform.filter
+    sylius_api.order_filter.admin.product:
+        parent: api_platform.doctrine.orm.order_filter
+        public: true
+        arguments:
+            - { code: '', createdAt: '' }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.admin.product_variant:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { product: exact, code: partial, translations.name: partial }
+        tags:
+            - api_platform.filter
+    sylius_api.order_filter.admin.product_review:
+        parent: api_platform.doctrine.orm.order_filter
+        public: true
+        arguments:
+            - { createdAt: '', title: '', rating: '', status: '' }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.admin.product_review:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { reviewSubject: exact, status: exact, title: partial }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.admin.order:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { channel.code: '', currencyCode: exact, customer.id: exact, items.productName: exact, shipments.method.code: exact, items.variant.translations.name: exact }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.admin.channel_pricing_log_entry:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { channelPricing.channelCode: exact, channelPricing.productVariant.code: exact }
+        tags:
+            - api_platform.filter
+    sylius_api.date_filter.admin.order:
+        parent: api_platform.doctrine.orm.date_filter
+        public: true
+        arguments:
+            - { checkoutCompletedAt: exclude_null }
+        tags:
+            - api_platform.filter
+    sylius_api.range_filter.admin.order:
+        parent: api_platform.doctrine.orm.range_filter
+        public: true
+        arguments:
+            - { total: exact }
+        tags:
+            - api_platform.filter
+    sylius_api.order_filter.admin.order:
+        parent: api_platform.doctrine.orm.order_filter
+        public: true
+        arguments:
+            - { number: '' }
+        tags:
+            - api_platform.filter
+    sylius_api.order_filter.admin.payment_method:
+        parent: api_platform.doctrine.orm.order_filter
+        public: true
+        arguments:
+            - { code: '' }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.admin.payment_method:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { translations.name: partial, code: partial }
+        tags:
+            - api_platform.filter
+    sylius_api.boolean_filter.admin.payment_method:
+        parent: api_platform.doctrine.orm.boolean_filter
+        public: true
+        arguments:
+            - { enabled: '' }
+        tags:
+            - api_platform.filter
+    sylius_api.order_filter.admin.product_association_type:
+        parent: api_platform.doctrine.orm.order_filter
+        public: true
+        arguments:
+            - { code: '' }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.admin.product_association_type:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { translations.name: partial, code: partial }
+        tags:
+            - api_platform.filter
+    sylius_api.currency_search_filter.admin.exchange_rate:
+        class: Sylius\Bundle\ApiBundle\Doctrine\ORM\Filter\ExchangeRateFilter
+        public: true
+        arguments:
+            - '@doctrine'
+        tags:
+            - api_platform.filter
+    sylius_api.name_with_locale_order_filter.admin.translatable:
+        class: Sylius\Bundle\ApiBundle\Doctrine\ORM\Filter\TranslationOrderNameAndLocaleFilter
+        public: true
+        arguments:
+            - '@doctrine'
+        tags:
+            - api_platform.filter
+    sylius_api.catalog_promotion_search_filter.admin.product_variant:
+        class: Sylius\Bundle\ApiBundle\Doctrine\ORM\Filter\ProductVariantCatalogPromotionFilter
+        public: true
+        arguments:
+            - '@api_platform.symfony.iri_converter'
+            - '@doctrine'
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.admin.catalog_promotion:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { name: partial, code: partial, state: exact }
+        tags:
+            - api_platform.filter
+    sylius_api.boolean_filter.admin.catalog_promotion:
+        parent: api_platform.doctrine.orm.boolean_filter
+        public: true
+        arguments:
+            - { enabled: '' }
+        tags:
+            - api_platform.filter
+    sylius_api.date_filter.admin.catalog_promotion:
+        parent: api_platform.doctrine.orm.date_filter
+        public: true
+        arguments:
+            - { startDate: exclude_null, endDate: exclude_null }
+        tags:
+            - api_platform.filter
+    sylius_api.order_filter.admin.catalog_promotion:
+        parent: api_platform.doctrine.orm.order_filter
+        public: true
+        arguments:
+            - { code: '', name: '', startDate: '', endDate: '', priority: '' }
+        tags:
+            - api_platform.filter
+    sylius_api.channel_search_filter.admin.channel_aware:
+        class: Sylius\Bundle\ApiBundle\Doctrine\ORM\Filter\ChannelsAwareChannelFilter
+        public: true
+        arguments:
+            - '@api_platform.symfony.iri_converter'
+            - '@doctrine'
+        tags:
+            - api_platform.filter
+    sylius_api.date_filter.admin.tax_rate:
+        parent: api_platform.doctrine.orm.date_filter
+        public: true
+        arguments:
+            - { startDate: '', endDate: '' }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.admin.customer:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { email: partial, firstName: partial, lastName: partial, group.name: exact }
+        tags:
+            - api_platform.filter
+    sylius_api.order_filter.admin.customer:
+        parent: api_platform.doctrine.orm.order_filter
+        public: true
+        arguments:
+            - { createdAt: '', email: '', firstName: '', lastName: '' }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.admin.promotion_coupon:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { code: exact, promotion.code: exact }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.admin.promotion:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { coupons.code: exact }
+        tags:
+            - api_platform.filter
+    sylius_api.order_filter.admin.promotion:
+        parent: api_platform.doctrine.orm.order_filter
+        public: true
+        arguments:
+            - { priority: '' }
+        tags:
+            - api_platform.filter
+    sylius_api.order_filter.admin.promotion_coupon:
+        parent: api_platform.doctrine.orm.order_filter
+        public: true
+        arguments:
+            - { code: '', expiresAt: '', usageLimit: '', perCustomerUsageLimit: '', used: '' }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.admin.product_taxon:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { product.code: exact, taxon.code: exact }
+        tags:
+            - api_platform.filter
+    sylius_api.order_filter.admin.product_variant:
+        parent: api_platform.doctrine.orm.order_filter
+        public: true
+        arguments:
+            - { position: '' }
+        tags:
+            - api_platform.filter
+    sylius_api.exists_filter.admin.promotion:
+        parent: api_platform.doctrine.orm.exists_filter
+        public: true
+        arguments:
+            - { archivedAt: '' }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.admin.product_option:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { code: partial, translations.name: partial }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.admin.locale:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { code: partial }
+        tags:
+            - api_platform.filter
+    sylius_api.search_filter.admin.customer_group:
+        parent: api_platform.doctrine.orm.search_filter
+        public: true
+        arguments:
+            - { code: partial, name: partial }
+        tags:
+            - api_platform.filter
+    sylius_api.order_filter.admin.customer_group:
+        parent: api_platform.doctrine.orm.order_filter
+        public: true
+        arguments:
+            - { code: '', name: '' }
+        tags:
+            - api_platform.filter

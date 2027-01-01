@@ -1,0 +1,11 @@
+# Upstream: ShopBundle/Resources/config/services/email.php
+
+services:
+    sylius_shop.mailer.contact_email_manager:
+        class: Sylius\Bundle\CoreBundle\Mailer\ContactEmailManager
+        arguments:
+            - '@sylius.email_sender'
+    sylius_shop.mailer.order_email_manager:
+        class: Sylius\Bundle\CoreBundle\Mailer\OrderEmailManager
+        arguments:
+            - '@sylius.email_sender'

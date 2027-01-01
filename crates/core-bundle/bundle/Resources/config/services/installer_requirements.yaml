@@ -1,0 +1,7 @@
+# Upstream: CoreBundle/Resources/config/services/installer_requirements.php
+
+services:
+    sylius.requirements.installer.sylius:
+        class: Sylius\Bundle\CoreBundle\Installer\Requirement\SyliusRequirements
+        arguments:
+            - [!service { class: Sylius\Bundle\CoreBundle\Installer\Requirement\SettingsRequirements, arguments: ['@translator'] }, !service { class: Sylius\Bundle\CoreBundle\Installer\Requirement\ExtensionsRequirements, arguments: ['@translator'] }, !service { class: Sylius\Bundle\CoreBundle\Installer\Requirement\FilesystemRequirements, arguments: ['@translator', '%kernel.cache_dir%', '%kernel.logs_dir%'] }]

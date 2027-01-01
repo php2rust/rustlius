@@ -1,0 +1,16 @@
+# Upstream: PayumBundle/Resources/config/services.php
+
+imports:
+    - { resource: 'services/**.yaml' }
+    - { resource: 'services/payment_request/**/*.yaml' }
+
+services:
+    sylius_payum.http_client:
+        class: Sylius\Bundle\PayumBundle\HttpClient\HttpClient
+        arguments:
+            - '@Psr\Http\Client\ClientInterface'
+    sylius_payum.http_client.paypal_header_injecting:
+        class: Sylius\Bundle\PayumBundle\Client\PaypalHeaderInjectingClient
+        decorates: sylius_payum.http_client
+        arguments:
+            - '@.inner'

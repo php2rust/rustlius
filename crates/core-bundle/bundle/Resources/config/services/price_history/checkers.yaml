@@ -1,0 +1,6 @@
+# Upstream: CoreBundle/Resources/config/services/price_history/checkers.php
+
+services:
+    sylius.checker.product_variant_lowest_price_display:
+        class: Sylius\Component\Core\Checker\ProductVariantLowestPriceDisplayChecker
+    Sylius\Component\Core\Checker\ProductVariantLowestPriceDisplayCheckerInterface: '@sylius.checker.product_variant_lowest_price_display'

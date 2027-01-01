@@ -1,0 +1,14 @@
+# Upstream: CoreBundle/Resources/config/services/order_pay/controllers.php
+
+services:
+    sylius.controller.order_pay:
+        class: Sylius\Bundle\CoreBundle\OrderPay\Controller\OrderPayController
+        abstract: true
+        arguments:
+            - '@sylius.repository.order'
+    sylius.controller.payment_request_pay:
+        class: Sylius\Bundle\CoreBundle\OrderPay\Action\PaymentRequestPayAction
+        abstract: true
+        arguments:
+            - '@sylius.repository.payment_request'
+            - '@sylius.processor.payment_request.http_response'

@@ -1,0 +1,43 @@
+# Upstream: ApiBundle/Resources/config/services/applicators.php
+
+services:
+    sylius_api.applicator.archiving_shipping_method:
+        class: Sylius\Bundle\ApiBundle\Applicator\ArchivingShippingMethodApplicator
+        public: true
+        arguments:
+            - '@clock'
+    sylius_api.applicator.order_state_machine_transition:
+        class: Sylius\Bundle\ApiBundle\Applicator\OrderStateMachineTransitionApplicator
+        public: true
+        arguments:
+            - '@sylius_abstraction.state_machine'
+    sylius_api.applicator.payment_state_machine_transition:
+        class: Sylius\Bundle\ApiBundle\Applicator\PaymentStateMachineTransitionApplicator
+        public: true
+        arguments:
+            - '@sylius_abstraction.state_machine'
+    sylius_api.applicator.product_review_state_machine_transition:
+        class: Sylius\Bundle\ApiBundle\Applicator\ProductReviewStateMachineTransitionApplicator
+        public: true
+        arguments:
+            - '@sylius_abstraction.state_machine'
+    sylius_api.applicator.archiving_promotion:
+        class: Sylius\Bundle\ApiBundle\Applicator\ArchivingPromotionApplicator
+        public: true
+        arguments:
+            - '@clock'
+    Sylius\Bundle\ApiBundle\Applicator\ArchivingShippingMethodApplicatorInterface:
+        alias: sylius_api.applicator.archiving_shipping_method
+        public: true
+    Sylius\Bundle\ApiBundle\Applicator\OrderStateMachineTransitionApplicatorInterface:
+        alias: sylius_api.applicator.order_state_machine_transition
+        public: true
+    Sylius\Bundle\ApiBundle\Applicator\PaymentStateMachineTransitionApplicatorInterface:
+        alias: sylius_api.applicator.payment_state_machine_transition
+        public: true
+    Sylius\Bundle\ApiBundle\Applicator\ProductReviewStateMachineTransitionApplicatorInterface:
+        alias: sylius_api.applicator.product_review_state_machine_transition
+        public: true
+    Sylius\Bundle\ApiBundle\Applicator\ArchivingPromotionApplicatorInterface:
+        alias: sylius_api.applicator.archiving_promotion
+        public: true

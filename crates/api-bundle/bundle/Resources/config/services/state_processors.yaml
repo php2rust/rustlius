@@ -1,0 +1,116 @@
+# Upstream: ApiBundle/Resources/config/services/state_processors.php
+
+services:
+    sylius_api.state_processor.admin.admin_user.remove:
+        class: Sylius\Bundle\ApiBundle\StateProcessor\Admin\AdminUser\RemoveProcessor
+        arguments:
+            - '@api_platform.doctrine.orm.state.remove_processor'
+            - '@security.token_storage'
+        tags:
+            - api_platform.state_processor
+    sylius_api.state_processor.admin.admin_user.persist:
+        class: Sylius\Bundle\ApiBundle\StateProcessor\Admin\AdminUser\PersistProcessor
+        arguments:
+            - '@api_platform.doctrine.orm.state.persist_processor'
+            - '@sylius.security.password_updater'
+        tags:
+            - api_platform.state_processor
+    sylius_api.state_processor.admin.country.persist:
+        class: Sylius\Bundle\ApiBundle\StateProcessor\Admin\Country\PersistProcessor
+        arguments:
+            - '@api_platform.doctrine.orm.state.persist_processor'
+            - '@sylius.checker.country_provinces_deletion'
+        tags:
+            - api_platform.state_processor
+    sylius_api.state_processor.admin.channel.remove:
+        class: Sylius\Bundle\ApiBundle\StateProcessor\Admin\Channel\RemoveProcessor
+        arguments:
+            - '@api_platform.doctrine.orm.state.remove_processor'
+            - '@sylius.checker.channel_deletion'
+        tags:
+            - api_platform.state_processor
+    sylius_api.state_processor.admin.locale.remove:
+        class: Sylius\Bundle\ApiBundle\StateProcessor\Admin\Locale\RemoveProcessor
+        arguments:
+            - '@api_platform.doctrine.orm.state.remove_processor'
+            - '@sylius.checker.locale_usage'
+        tags:
+            - api_platform.state_processor
+    sylius_api.state_processor.admin.avatar_image.persist:
+        class: Sylius\Bundle\ApiBundle\StateProcessor\Admin\AvatarImage\PersistProcessor
+        arguments:
+            - '@api_platform.doctrine.orm.state.persist_processor'
+            - '@sylius_api.creator.avatar_image'
+            - '@sylius.repository.avatar_image'
+            - '@validator'
+        tags:
+            - api_platform.state_processor
+    sylius_api.state_processor.admin.zone.remove:
+        class: Sylius\Bundle\ApiBundle\StateProcessor\Admin\Zone\RemoveProcessor
+        arguments:
+            - '@api_platform.doctrine.orm.state.remove_processor'
+            - '@sylius.checker.zone_deletion'
+        tags:
+            - api_platform.state_processor
+    sylius_api.state_processor.shop.address.persist:
+        class: Sylius\Bundle\ApiBundle\StateProcessor\Shop\Address\PersistProcessor
+        arguments:
+            - '@api_platform.doctrine.orm.state.persist_processor'
+            - '@sylius_api.context.user.token_based'
+        tags:
+            - api_platform.state_processor
+    sylius_api.state_processor.shop.customer.persist:
+        class: Sylius\Bundle\ApiBundle\StateProcessor\Shop\Customer\PersistProcessor
+        arguments:
+            - '@api_platform.doctrine.orm.state.persist_processor'
+            - '@sylius.context.channel'
+            - '@sylius.context.locale'
+            - '@sylius.command_bus'
+        tags:
+            - api_platform.state_processor
+    sylius_api.state_processor.admin.product_image.persist:
+        class: Sylius\Bundle\ApiBundle\StateProcessor\Admin\ProductImage\PersistProcessor
+        arguments:
+            - '@api_platform.doctrine.orm.state.persist_processor'
+            - '@sylius_api.creator.product_image'
+            - '@validator'
+        tags:
+            - api_platform.state_processor
+    sylius_api.state_processor.admin.taxon_image.persist:
+        class: Sylius\Bundle\ApiBundle\StateProcessor\Admin\TaxonImage\PersistProcessor
+        arguments:
+            - '@api_platform.doctrine.orm.state.persist_processor'
+            - '@sylius_api.creator.taxon_image'
+            - '@validator'
+            - '%sylius.model.taxon_image.class%'
+        tags:
+            - api_platform.state_processor
+    sylius_api.state_processor.common.messenger.persist:
+        class: Sylius\Bundle\ApiBundle\StateProcessor\Common\MessengerPersistProcessor
+        decorates: api_platform.state_processor.write
+        arguments:
+            - '@.inner'
+        tags:
+            - api_platform.state_processor
+    sylius_api.state_processor.admin.common.remove:
+        class: Sylius\Bundle\ApiBundle\StateProcessor\Admin\Common\ResourceRemoveProcessor
+        decorates: api_platform.doctrine.orm.state.remove_processor
+        arguments:
+            - '@.inner'
+        tags:
+            - api_platform.state_processor
+    sylius_api.state_processor.admin.promotion.promotion_coupon.persist:
+        class: Sylius\Bundle\ApiBundle\StateProcessor\Admin\Promotion\PromotionCoupon\PersistProcessor
+        arguments:
+            - '@api_platform.doctrine.orm.state.persist_processor'
+            - '@sylius_api.resolver.uri_template_parent_resource_resolver'
+            - '@validator'
+        tags:
+            - api_platform.state_processor
+    sylius_api.state_processor.admin.customer.persist:
+        class: Sylius\Bundle\ApiBundle\StateProcessor\Admin\Customer\PersistProcessor
+        arguments:
+            - '@api_platform.doctrine.orm.state.persist_processor'
+            - '@sylius.security.password_updater'
+        tags:
+            - api_platform.state_processor

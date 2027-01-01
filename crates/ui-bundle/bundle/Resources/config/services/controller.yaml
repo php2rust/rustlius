@@ -1,0 +1,12 @@
+# Upstream: UiBundle/Resources/config/services/controller.php
+
+services:
+    sylius.controller.security:
+        class: Sylius\Bundle\UiBundle\Controller\SecurityController
+        public: true
+        arguments:
+            - '@security.authentication_utils'
+            - '@form.factory'
+            - '@twig'
+            - '@security.authorization_checker'
+            - '@router'

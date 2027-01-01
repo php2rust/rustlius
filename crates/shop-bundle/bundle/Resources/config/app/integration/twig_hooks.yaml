@@ -1,0 +1,5 @@
+# Upstream: ShopBundle/Resources/config/app/integration/twig_hooks.php
+
+imports:
+    - { resource: '@SyliusShopBundle/Resources/config/app/integration/twig_hooks/sylius_admin/**/*.yaml' }
+

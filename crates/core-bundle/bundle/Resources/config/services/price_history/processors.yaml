@@ -1,0 +1,9 @@
+# Upstream: CoreBundle/Resources/config/services/price_history/processors.php
+
+services:
+    sylius.processor.price_history.product_lowest_price_before_discount:
+        class: Sylius\Bundle\CoreBundle\PriceHistory\Processor\ProductLowestPriceBeforeDiscountProcessor
+        arguments:
+            - '@sylius.repository.channel_pricing_log_entry'
+            - '@sylius.repository.channel'
+    Sylius\Bundle\CoreBundle\PriceHistory\Processor\ProductLowestPriceBeforeDiscountProcessorInterface: '@sylius.processor.price_history.product_lowest_price_before_discount'

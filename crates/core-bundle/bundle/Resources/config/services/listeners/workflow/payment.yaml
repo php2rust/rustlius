@@ -1,0 +1,21 @@
+# Upstream: CoreBundle/Resources/config/services/listeners/workflow/payment.php
+
+services:
+    sylius.listener.workflow.payment.process_order:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\Payment\ProcessOrderListener
+        arguments:
+            - '@sylius.order_processing.order_payment_processor.after_checkout'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_payment.completed.fail, priority: 100 }
+            - { name: kernel.event_listener, event: workflow.sylius_payment.completed.cancel, priority: 100 }
+    sylius.listener.workflow.payment.resolve_order_payment_state:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\Payment\ResolveOrderPaymentStateListener
+        arguments:
+            - '@sylius.state_resolver.order_payment'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_payment.completed.complete, priority: 100 }
+            - { name: kernel.event_listener, event: workflow.sylius_payment.completed.process, priority: 100 }
+            - { name: kernel.event_listener, event: workflow.sylius_payment.completed.refund, priority: 100 }
+            - { name: kernel.event_listener, event: workflow.sylius_payment.completed.authorize, priority: 100 }
+            - { name: kernel.event_listener, event: workflow.sylius_payment.completed.cancel, priority: 50 }
+            - { name: kernel.event_listener, event: workflow.sylius_payment.completed.fail, priority: 50 }

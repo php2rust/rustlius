@@ -1,0 +1,39 @@
+# Upstream: CoreBundle/Resources/config/services/catalog_promotion.php
+
+imports:
+    - { resource: catalog_promotion/applicators.yaml }
+    - { resource: catalog_promotion/calculators.yaml }
+    - { resource: catalog_promotion/checkers.yaml }
+    - { resource: catalog_promotion/command_handlers.yaml }
+    - { resource: catalog_promotion/listeners.yaml }
+    - { resource: catalog_promotion/processors.yaml }
+
+services:
+    sylius.discount_application_criteria.catalog_promotion.exclusive:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\DiscountApplicationCriteria\ExclusiveCriteria
+        tags:
+            - sylius.catalog_promotion.applicator_criteria
+    sylius.discount_application_criteria.catalog_promotion.minimum_price:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\DiscountApplicationCriteria\MinimumPriceCriteria
+        tags:
+            - sylius.catalog_promotion.applicator_criteria
+    sylius.announcer.catalog_promotion:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Announcer\CatalogPromotionAnnouncer
+        public: true
+        arguments:
+            - '@sylius.event_bus'
+            - '@sylius.calculator.delay_stamp'
+            - '@clock'
+    sylius.announcer.catalog_promotion.removal:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\Announcer\CatalogPromotionRemovalAnnouncer
+        public: true
+        arguments:
+            - '@sylius.command_bus'
+    sylius.command_dispatcher.catalog_promotion.batched_apply_on_variants:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\CommandDispatcher\BatchedApplyCatalogPromotionsOnVariantsCommandDispatcher
+        arguments:
+            - '@sylius.command_bus'
+            - '%sylius_core.catalog_promotions.batch_size%'
+    Sylius\Bundle\CoreBundle\CatalogPromotion\Announcer\CatalogPromotionAnnouncerInterface: '@sylius.announcer.catalog_promotion'
+    Sylius\Bundle\CoreBundle\CatalogPromotion\Announcer\CatalogPromotionRemovalAnnouncerInterface: '@sylius.announcer.catalog_promotion.removal'
+    Sylius\Bundle\CoreBundle\CatalogPromotion\CommandDispatcher\ApplyCatalogPromotionsOnVariantsCommandDispatcherInterface: '@sylius.command_dispatcher.catalog_promotion.batched_apply_on_variants'

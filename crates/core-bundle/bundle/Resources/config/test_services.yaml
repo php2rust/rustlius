@@ -1,0 +1,33 @@
+# Upstream: CoreBundle/Resources/config/test_services.php
+
+services:
+    sylius.behat.factory.default_united_states_channel:
+        class: Sylius\Component\Core\Test\Services\DefaultUnitedStatesChannelFactory
+        public: true
+        arguments:
+            - '@sylius.repository.channel'
+            - '@sylius.repository.country'
+            - '@sylius.repository.currency'
+            - '@sylius.repository.locale'
+            - '@sylius.repository.zone'
+            - '@sylius.factory.channel'
+            - '@sylius.factory.country'
+            - '@sylius.factory.currency'
+            - '@sylius.factory.locale'
+            - '@sylius.factory.zone'
+            - '%locale%'
+    sylius.behat.factory.default_channel:
+        class: Sylius\Component\Core\Test\Services\DefaultChannelFactory
+        public: true
+        arguments:
+            - '@sylius.factory.channel'
+            - '@sylius.factory.currency'
+            - '@sylius.factory.locale'
+            - '@sylius.factory.shop_billing_data'
+            - '@sylius.repository.channel'
+            - '@sylius.repository.currency'
+            - '@sylius.repository.locale'
+            - '%locale%'
+    sylius.liip.filter_service:
+        alias: liip_imagine.service.filter
+        public: true

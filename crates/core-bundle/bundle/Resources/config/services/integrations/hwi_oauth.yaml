@@ -1,0 +1,16 @@
+# Upstream: CoreBundle/Resources/config/services/integrations/hwi_oauth.php
+
+services:
+    sylius.oauth.user_provider:
+        class: Sylius\Bundle\CoreBundle\OAuth\UserProvider
+        lazy: true
+        arguments:
+            - '%sylius.model.shop_user.class%'
+            - '@sylius.factory.customer'
+            - '@sylius.factory.shop_user'
+            - '@sylius.repository.shop_user'
+            - '@sylius.factory.oauth_user'
+            - '@sylius.repository.oauth_user'
+            - '@sylius.manager.shop_user'
+            - '@sylius.canonicalizer'
+            - '@sylius.repository.customer'

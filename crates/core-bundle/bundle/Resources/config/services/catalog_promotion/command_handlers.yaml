@@ -1,0 +1,33 @@
+# Upstream: CoreBundle/Resources/config/services/catalog_promotion/command_handlers.php
+
+services:
+    sylius.command_handler.catalog_promotion.apply_variants:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\CommandHandler\ApplyCatalogPromotionsOnVariantsHandler
+        arguments:
+            - '@sylius.provider.eligible_catalog_promotions'
+            - '@sylius.applicator.catalog_promotion'
+            - '@sylius.repository.product_variant'
+            - '@sylius.processor.catalog_promotion.clearer'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius.command_handler.catalog_promotion.disable:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\CommandHandler\DisableCatalogPromotionHandler
+        arguments:
+            - '@sylius.repository.catalog_promotion'
+            - '@sylius.processor.catalog_promotion.all_product_variant'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius.command_handler.catalog_promotion.remove:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\CommandHandler\RemoveCatalogPromotionHandler
+        arguments:
+            - '@sylius.repository.catalog_promotion'
+            - '@sylius.manager.catalog_promotion'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }
+    sylius.command_handler.catalog_promotion.update_state:
+        class: Sylius\Bundle\CoreBundle\CatalogPromotion\CommandHandler\UpdateCatalogPromotionStateHandler
+        arguments:
+            - '@sylius.processor.catalog_promotion.state'
+            - '@sylius.repository.catalog_promotion'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.command_bus }

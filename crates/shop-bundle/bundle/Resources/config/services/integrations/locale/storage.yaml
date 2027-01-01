@@ -1,0 +1,29 @@
+# Upstream: ShopBundle/Resources/config/services/integrations/locale/storage.php
+
+services:
+    sylius_shop.locale_switcher:
+        class: Sylius\Bundle\ShopBundle\Locale\StorageBasedLocaleSwitcher
+        arguments:
+            - '@sylius_shop.storage.locale'
+            - '@sylius.context.channel'
+            - '@router'
+    sylius_shop.storage.locale:
+        class: Sylius\Component\Core\Locale\LocaleStorage
+        arguments:
+            - '@sylius.storage.session'
+    sylius_shop.context.locale.storage_based:
+        class: Sylius\Component\Core\Locale\Context\StorageBasedLocaleContext
+        arguments:
+            - '@sylius.context.channel'
+            - '@sylius_shop.storage.locale'
+            - '@sylius.provider.locale'
+        tags:
+            - { name: sylius.context.locale, priority: 64 }
+    sylius_shop.router.locale_stripping:
+        class: Sylius\Bundle\ShopBundle\Router\LocaleStrippingRouter
+        decorates: router
+        decoration_priority: 1024
+        arguments:
+            - '@.inner'
+            - '@sylius.context.locale'
+    Sylius\Component\Core\Locale\LocaleStorageInterface: '@sylius_shop.storage.locale'

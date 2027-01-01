@@ -1,0 +1,172 @@
+# Upstream: CoreBundle/Resources/config/services/listeners.php
+
+imports:
+    - { resource: 'listeners/workflow/*.yaml' }
+
+services:
+    sylius.listener.channel_deletion:
+        class: Sylius\Bundle\CoreBundle\EventListener\ChannelDeletionListener
+        public: true
+        arguments:
+            - '@sylius.checker.channel_deletion'
+            - '@sylius.updater.shipping_method'
+        tags:
+            - { name: kernel.event_listener, event: sylius.channel.pre_delete, method: onChannelPreDelete }
+            - { name: kernel.event_listener, event: sylius.channel.post_delete, method: removeChannelConfigurationFromShippingMethods }
+    sylius.listener.images_upload:
+        class: Sylius\Bundle\CoreBundle\EventListener\ImagesUploadListener
+        public: true
+        arguments:
+            - '@sylius.uploader.image'
+        tags:
+            - { name: kernel.event_listener, event: sylius.product.pre_create, method: uploadImages }
+            - { name: kernel.event_listener, event: sylius.product.pre_update, method: uploadImages }
+            - { name: kernel.event_listener, event: sylius.taxon.pre_create, method: uploadImages }
+            - { name: kernel.event_listener, event: sylius.taxon.pre_update, method: uploadImages }
+    sylius.listener.images_remove:
+        class: Sylius\Bundle\CoreBundle\EventListener\ImagesRemoveListener
+        public: true
+        arguments:
+            - '@sylius.uploader.image'
+            - '@liip_imagine.cache.manager'
+            - '@liip_imagine.filter.manager'
+        tags:
+            - { name: doctrine.event_listener, event: onFlush, lazy: true }
+            - { name: doctrine.event_listener, event: postFlush, lazy: true }
+    sylius.listener.avatar_upload:
+        class: Sylius\Bundle\CoreBundle\EventListener\ImageUploadListener
+        public: true
+        arguments:
+            - '@sylius.uploader.image'
+        tags:
+            - { name: kernel.event_listener, event: sylius.admin_user.pre_create, method: uploadImage }
+            - { name: kernel.event_listener, event: sylius.admin_user.pre_update, method: uploadImage }
+    sylius.listener.order_recalculation:
+        class: Sylius\Bundle\CoreBundle\EventListener\OrderRecalculationListener
+        public: true
+        arguments:
+            - '@sylius.order_processing.order_processor'
+        tags:
+            - { name: kernel.event_listener, event: sylius.cart_change, method: recalculateOrder }
+    sylius.listener.default_username_orm:
+        class: Sylius\Bundle\CoreBundle\EventListener\DefaultUsernameORMListener
+        public: true
+        tags:
+            - { name: doctrine.event_listener, event: onFlush, lazy: true }
+    sylius.listener.canonicalizer:
+        class: Sylius\Bundle\CoreBundle\EventListener\CanonicalizerListener
+        public: true
+        arguments:
+            - '@sylius.canonicalizer'
+        tags:
+            - { name: doctrine.event_listener, event: prePersist, lazy: true }
+            - { name: doctrine.event_listener, event: preUpdate, lazy: true }
+    sylius.listener.password_updater:
+        class: Sylius\Bundle\CoreBundle\EventListener\PasswordUpdaterListener
+        public: true
+        arguments:
+            - '@sylius.security.password_updater'
+        tags:
+            - { name: kernel.event_listener, event: sylius.user.pre_password_reset, method: genericEventUpdater }
+            - { name: kernel.event_listener, event: sylius.user.pre_password_change, method: genericEventUpdater }
+            - { name: kernel.event_listener, event: sylius.admin_user.pre_update, method: genericEventUpdater }
+            - { name: kernel.event_listener, event: sylius.customer.pre_update, method: customerUpdateEvent }
+            - { name: doctrine.event_listener, event: prePersist, lazy: true }
+            - { name: doctrine.event_listener, event: preUpdate, lazy: true }
+    sylius.listener.review_create:
+        class: Sylius\Bundle\CoreBundle\EventListener\ReviewCreateListener
+        public: true
+        arguments:
+            - '@sylius.context.customer'
+        tags:
+            - { name: kernel.event_listener, event: sylius.product_review.pre_create, method: ensureReviewHasAuthor }
+    sylius.listener.locking:
+        class: Sylius\Bundle\CoreBundle\EventListener\LockingListener
+        public: true
+        arguments:
+            - '@doctrine.orm.entity_manager'
+        tags:
+            - { name: kernel.event_listener, event: sylius.product_variant.initialize_update, method: lock }
+    sylius.listener.simple_product_locking:
+        class: Sylius\Bundle\CoreBundle\EventListener\SimpleProductLockingListener
+        public: true
+        arguments:
+            - '@doctrine.orm.entity_manager'
+        tags:
+            - { name: kernel.event_listener, event: sylius.product.initialize_update, method: lock }
+    sylius.listener.customer_default_address:
+        class: Sylius\Bundle\CoreBundle\EventListener\CustomerDefaultAddressListener
+        public: true
+        tags:
+            - { name: kernel.event_listener, event: sylius.address.pre_create, method: preCreate }
+    sylius.listener.locale_aware:
+        class: Sylius\Bundle\CoreBundle\EventListener\LocaleAwareListener
+        public: true
+        decorates: locale_aware_listener
+        arguments:
+            - '@.inner'
+    sylius.event_subscriber.x_frame_options:
+        class: Sylius\Bundle\CoreBundle\EventListener\XFrameOptionsSubscriber
+        public: true
+        tags:
+            - kernel.event_subscriber
+    sylius.listener.taxon_deletion:
+        class: Sylius\Bundle\CoreBundle\EventListener\TaxonDeletionListener
+        public: true
+        arguments:
+            - '@request_stack'
+            - '@sylius.repository.channel'
+            - '@sylius.checker.promotion.taxon_in_promotion_rule'
+            - '@sylius.updater.promotion_rule.has_taxon'
+        tags:
+            - { name: kernel.event_listener, event: sylius.taxon.pre_delete, method: protectFromRemovingMenuTaxon }
+            - { name: kernel.event_listener, event: sylius.taxon.post_delete, method: removeTaxonFromPromotionRules }
+            - { name: kernel.event_listener, event: sylius.taxon.pre_delete, method: handleRemovingRootTaxonAtPositionZero }
+            - { name: kernel.event_listener, event: sylius.taxon.pre_delete, method: protectFromRemovingTaxonInUseByPromotionRule }
+    sylius.listener.payment_pre_complete:
+        class: Sylius\Bundle\CoreBundle\EventListener\PaymentPreCompleteListener
+        public: true
+        arguments:
+            - '@sylius.checker.inventory.order_item_availability'
+        tags:
+            - { name: kernel.event_listener, event: sylius.payment.pre_complete, method: checkStockAvailability }
+    sylius.listener.product_deletion:
+        class: Sylius\Bundle\CoreBundle\EventListener\ProductDeletionListener
+        public: true
+        arguments:
+            - '@sylius.checker.promotion.product_in_promotion_rule'
+        tags:
+            - { name: kernel.event_listener, event: sylius.product.pre_delete, method: protectFromRemovingProductInUseByPromotionRule }
+    sylius.listener.product_option_value:
+        class: Sylius\Bundle\CoreBundle\EventListener\ProductOptionValueDeletionListener
+        public: true
+        arguments:
+            - '@sylius.repository.product_variant'
+        tags:
+            - { name: doctrine.orm.entity_listener, event: preRemove, entity: '%sylius.model.product_option_value.class%' }
+    sylius.listener.postgre_sql_default_schema:
+        class: Sylius\Bundle\CoreBundle\EventListener\PostgreSQLDefaultSchemaListener
+        public: true
+        tags:
+            - { name: doctrine.event_listener, event: postGenerateSchema, method: postGenerateSchema, lazy: true }
+    sylius.listener.migration_skip:
+        class: Sylius\Bundle\CoreBundle\EventListener\MigrationSkipListener
+        public: true
+        arguments:
+            - '@doctrine.migrations.dependency_factory'
+        tags:
+            - { name: doctrine.event_listener, event: onMigrationsVersionSkipped, method: onMigrationsVersionSkipped, lazy: true }
+    sylius.listener.user_impersonator:
+        class: Sylius\Bundle\CoreBundle\EventListener\UserImpersonatorSubscriber
+        public: true
+        arguments:
+            - '@security.firewall.map'
+        tags:
+            - kernel.event_subscriber
+    sylius.listener.telemetry_index_schema:
+        class: Sylius\Telemetry\EventListener\TelemetryIndexSchemaListener
+        public: true
+        arguments:
+            - '@doctrine.dbal.default_connection'
+        tags:
+            - { name: doctrine.event_listener, event: postGenerateSchema }

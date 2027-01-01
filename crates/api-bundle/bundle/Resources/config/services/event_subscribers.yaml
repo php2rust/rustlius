@@ -1,0 +1,68 @@
+# Upstream: ApiBundle/Resources/config/services/event_subscribers.php
+
+services:
+    sylius_api.event_subscriber.product_variant:
+        class: Sylius\Bundle\ApiBundle\EventSubscriber\ProductVariantEventSubscriber
+        public: true
+        arguments:
+            - '@sylius.event_bus'
+        tags:
+            - kernel.event_subscriber
+    sylius_api.event_subscriber.catalog_promotion:
+        class: Sylius\Bundle\ApiBundle\EventSubscriber\CatalogPromotionEventSubscriber
+        public: true
+        arguments:
+            - '@sylius.announcer.catalog_promotion'
+        tags:
+            - kernel.event_subscriber
+    sylius_api.event_subscriber.kernel_request:
+        class: Sylius\Bundle\ApiBundle\EventSubscriber\KernelRequestEventSubscriber
+        public: true
+        arguments:
+            - '%sylius_api.enabled%'
+            - '%sylius.security.api_route%'
+        tags:
+            - kernel.event_subscriber
+    sylius_api.event_subscriber.payment_request:
+        class: Sylius\Bundle\ApiBundle\EventSubscriber\PaymentRequestEventSubscriber
+        public: true
+        arguments:
+            - '@sylius.announcer.payment_request'
+        tags:
+            - kernel.event_subscriber
+    sylius_api.event_subscriber.product_deletion:
+        class: Sylius\Bundle\ApiBundle\EventSubscriber\ProductDeletionEventSubscriber
+        public: true
+        arguments:
+            - '@sylius.checker.promotion.product_in_promotion_rule'
+        tags:
+            - kernel.event_subscriber
+    sylius_api.event_subscriber.product_slug:
+        class: Sylius\Bundle\ApiBundle\EventSubscriber\ProductSlugEventSubscriber
+        public: true
+        arguments:
+            - '@sylius.generator.slug'
+        tags:
+            - kernel.event_subscriber
+    sylius_api.event_subscriber.taxon_deletion:
+        class: Sylius\Bundle\ApiBundle\EventSubscriber\TaxonDeletionEventSubscriber
+        public: true
+        arguments:
+            - '@sylius.repository.channel'
+            - '@sylius.checker.promotion.taxon_in_promotion_rule'
+        tags:
+            - kernel.event_subscriber
+    sylius_api.event_subscriber.taxon_slug:
+        class: Sylius\Bundle\ApiBundle\EventSubscriber\TaxonSlugEventSubscriber
+        public: true
+        arguments:
+            - '@sylius.generator.taxon_slug'
+        tags:
+            - kernel.event_subscriber
+    sylius_api.event_subscriber.attribute:
+        class: Sylius\Bundle\ApiBundle\EventSubscriber\AttributeEventSubscriber
+        public: true
+        arguments:
+            - '@sylius.registry.attribute_type'
+        tags:
+            - kernel.event_subscriber

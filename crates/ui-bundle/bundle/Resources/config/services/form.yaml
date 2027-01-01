@@ -1,0 +1,7 @@
+# Upstream: UiBundle/Resources/config/services/form.php
+
+services:
+    sylius.form.type.security_login:
+        class: Sylius\Bundle\UiBundle\Form\Type\SecurityLoginType
+        tags:
+            - form.type

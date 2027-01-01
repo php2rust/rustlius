@@ -1,0 +1,12 @@
+# Upstream: UiBundle/Resources/config/services/twig/error_renderer.php
+
+services:
+    sylius.twig.error_renderer:
+        class: Sylius\Bundle\UiBundle\Twig\ErrorRenderer\TwigErrorRenderer
+        decorates: twig.error_renderer.html
+        decoration_priority: 64
+        arguments:
+            - '@.inner'
+            - '@twig'
+            - !tagged_iterator sylius.twig.error_template_finder
+            - '%kernel.debug%'

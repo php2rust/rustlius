@@ -1,0 +1,10 @@
+# Upstream: AdminBundle/Resources/config/services/query_function.php
+
+services:
+    sylius_admin.doctrine.query.taxon.all_taxons:
+        class: Sylius\Bundle\AdminBundle\Doctrine\Query\Taxon\AllTaxons
+        arguments:
+            - '@doctrine.orm.entity_manager'
+            - '@sylius_admin.context.locale.admin_based'
+            - '@sylius.translation_locale_provider'
+    Sylius\Bundle\AdminBundle\Doctrine\Query\Taxon\AllTaxonsInterface: '@sylius_admin.doctrine.query.taxon.all_taxons'

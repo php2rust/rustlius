@@ -1,0 +1,16 @@
+# Upstream: ApiBundle/Resources/config/services/contexts.php
+
+services:
+    sylius_api.context.user.token_based:
+        class: Sylius\Bundle\ApiBundle\Context\TokenBasedUserContext
+        arguments:
+            - '@security.token_storage'
+    sylius_api.context.cart.token_value_based:
+        class: Sylius\Bundle\ApiBundle\Context\TokenValueBasedCartContext
+        arguments:
+            - '@request_stack'
+            - '@sylius.repository.order'
+            - '%sylius.security.api_route%'
+        tags:
+            - { name: sylius.context.cart, priority: -333 }
+    Sylius\Bundle\ApiBundle\Context\UserContextInterface: '@sylius_api.context.user.token_based'

@@ -1,0 +1,5 @@
+# Upstream: PayumBundle/Resources/config/services/integrations/sylius_shop.php
+
+imports:
+    - { resource: 'sylius_shop/**/*.yaml' }
+

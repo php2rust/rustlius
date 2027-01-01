@@ -1,0 +1,29 @@
+# Upstream: AdminBundle/Resources/config/services/twig/component/taxon.php
+
+services:
+    sylius_admin.twig.component.taxon.delete:
+        class: Sylius\Bundle\AdminBundle\Twig\Component\Taxon\DeleteComponent
+        arguments:
+            - '@?security.csrf.token_manager'
+        calls:
+            - { setLiveResponder: ['@ux.live_component.live_responder'] }
+        tags:
+            - { name: sylius.live_component.admin, key: 'sylius_admin:taxon:delete' }
+    sylius_admin.twig.component.taxon.form:
+        class: Sylius\Bundle\AdminBundle\Twig\Component\Taxon\FormComponent
+        arguments:
+            - '@sylius.repository.taxon'
+            - '@form.factory'
+            - '%sylius.model.taxon.class%'
+            - Sylius\Bundle\AdminBundle\Form\Type\TaxonType
+            - '@sylius_admin.generator.taxon_slug'
+        tags:
+            - { name: sylius.live_component.admin, key: 'sylius_admin:taxon:form' }
+    sylius_admin.twig.component.taxon.tree:
+        class: Sylius\Bundle\AdminBundle\Twig\Component\Taxon\TreeComponent
+        arguments:
+            - '@sylius_admin.doctrine.query.taxon.all_taxons'
+            - '@sylius.repository.taxon'
+            - '@sylius.manager.taxon'
+        tags:
+            - { name: sylius.live_component.admin, key: 'sylius_admin:taxon:tree' }

@@ -1,0 +1,24 @@
+# Upstream: ShopBundle/Resources/config/services/twig/component/product_review.php
+
+services:
+    sylius_shop.twig.component.product_review.list:
+        class: Sylius\Bundle\ShopBundle\Twig\Component\ProductReview\ListComponent
+        arguments:
+            - '@sylius.repository.product_review'
+        tags:
+            - { name: sylius.twig_component, key: 'sylius_shop:product_review:list' }
+    sylius_shop.twig.component.product_review.count:
+        class: Sylius\Bundle\ShopBundle\Twig\Component\ProductReview\CountComponent
+        arguments:
+            - '@sylius.repository.product_review'
+        tags:
+            - { name: sylius.twig_component, key: 'sylius_shop:product_review.count' }
+    sylius_shop.twig.component.product_review.form:
+        class: Sylius\Bundle\UiBundle\Twig\Component\ResourceFormComponent
+        arguments:
+            - '@sylius.repository.product_review'
+            - '@form.factory'
+            - '%sylius.model.product_review.class%'
+            - Sylius\Bundle\ShopBundle\Form\Type\Product\ProductReviewType
+        tags:
+            - { name: sylius.live_component.shop, key: 'sylius_shop:product_review:form' }

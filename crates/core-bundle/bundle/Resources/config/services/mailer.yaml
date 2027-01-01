@@ -1,0 +1,65 @@
+# Upstream: CoreBundle/Resources/config/services/mailer.php
+
+services:
+    sylius.listener.user_mailer:
+        class: Sylius\Bundle\CoreBundle\EventListener\MailerListener
+        arguments:
+            - '@sylius.email_sender'
+            - '@sylius.context.channel'
+            - '@sylius.context.locale'
+        tags:
+            - { name: kernel.event_listener, event: sylius.user.password_reset.request.token, method: sendResetPasswordTokenEmail }
+            - { name: kernel.event_listener, event: sylius.user.email_verification.token, method: sendVerificationTokenEmail }
+            - { name: kernel.event_listener, event: sylius.user.post_email_verification, method: sendVerificationSuccessEmail }
+            - { name: kernel.event_listener, event: sylius.customer.post_register, method: sendUserRegistrationEmail }
+    sylius.mailer.contact_email_manager:
+        class: Sylius\Bundle\CoreBundle\Mailer\ContactEmailManager
+        public: true
+        arguments:
+            - '@sylius.email_sender'
+    sylius.mailer.order_email_manager:
+        class: Sylius\Bundle\CoreBundle\Mailer\OrderEmailManager
+        public: true
+        arguments:
+            - '@sylius.email_sender'
+    sylius.mailer.shipment_email_manager:
+        class: Sylius\Bundle\CoreBundle\Mailer\ShipmentEmailManager
+        public: true
+        arguments:
+            - '@sylius.email_sender'
+    sylius.mailer.reset_password_email_manager:
+        class: Sylius\Bundle\CoreBundle\Mailer\ResetPasswordEmailManager
+        public: true
+        arguments:
+            - '@sylius.email_sender'
+            - '@router'
+            - '@sylius.context.channel'
+            - '%sylius.unsecured_urls%'
+    sylius.mailer.account_registration_email_manager:
+        class: Sylius\Bundle\CoreBundle\Mailer\AccountRegistrationEmailManager
+        public: true
+        arguments:
+            - '@sylius.email_sender'
+    sylius.mailer.account_verification_email_manager:
+        class: Sylius\Bundle\CoreBundle\Mailer\AccountVerificationEmailManager
+        public: true
+        arguments:
+            - '@sylius.email_sender'
+    Sylius\Bundle\CoreBundle\Mailer\ContactEmailManagerInterface:
+        alias: sylius.mailer.contact_email_manager
+        public: true
+    Sylius\Bundle\CoreBundle\Mailer\OrderEmailManagerInterface:
+        alias: sylius.mailer.order_email_manager
+        public: true
+    Sylius\Bundle\CoreBundle\Mailer\ShipmentEmailManagerInterface:
+        alias: sylius.mailer.shipment_email_manager
+        public: true
+    Sylius\Bundle\CoreBundle\Mailer\ResetPasswordEmailManagerInterface:
+        alias: sylius.mailer.reset_password_email_manager
+        public: true
+    Sylius\Bundle\CoreBundle\Mailer\AccountRegistrationEmailManagerInterface:
+        alias: sylius.mailer.account_registration_email_manager
+        public: true
+    Sylius\Bundle\CoreBundle\Mailer\AccountVerificationEmailManagerInterface:
+        alias: sylius.mailer.account_verification_email_manager
+        public: true

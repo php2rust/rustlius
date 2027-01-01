@@ -1,0 +1,166 @@
+# Upstream: ApiBundle/Resources/config/services/serializers.php
+
+services:
+    sylius_api.denormalizer.address:
+        class: Sylius\Bundle\ApiBundle\Serializer\Denormalizer\AddressDenormalizer
+        arguments:
+            - '@serializer.normalizer.object'
+            - '%sylius.model.address.class%'
+            - '%sylius.model.address.interface%'
+        tags:
+            - { name: serializer.normalizer, priority: 64 }
+    sylius_api.denormalizer.command_arguments:
+        class: Sylius\Bundle\ApiBundle\Serializer\Denormalizer\CommandArgumentsDenormalizer
+        arguments:
+            - '@sylius_api.denormalizer.command'
+            - '@sylius_api.converter.iri_to_identifier'
+        tags:
+            - { name: serializer.normalizer, priority: 128 }
+    sylius_api.denormalizer.command:
+        class: Sylius\Bundle\ApiBundle\Serializer\Denormalizer\CommandDenormalizer
+        arguments:
+            - '@api_platform.serializer.normalizer.item'
+            - '@serializer.name_converter.metadata_aware'
+        tags:
+            - serializer.normalizer
+    sylius_api.normalizer.product:
+        class: Sylius\Bundle\ApiBundle\Serializer\Normalizer\ProductNormalizer
+        arguments:
+            - '@sylius.resolver.product_variant'
+            - '@api_platform.symfony.iri_converter'
+            - '@sylius.section_resolver.uri_based'
+            - ['sylius:shop:product:index', 'sylius:shop:product:show']
+            - '@serializer.normalizer.object'
+            - ['sylius:shop:product:index:default_variant', 'sylius:shop:product:show:default_variant']
+        tags:
+            - { name: serializer.normalizer, priority: 64 }
+    sylius_api.denormalizer.product_attribute_value:
+        class: Sylius\Bundle\ApiBundle\Serializer\Denormalizer\ProductAttributeValueDenormalizer
+        arguments:
+            - '@api_platform.symfony.iri_converter'
+        tags:
+            - { name: serializer.normalizer, priority: 64 }
+    sylius_api.denormalizer.product:
+        class: Sylius\Bundle\ApiBundle\Serializer\Denormalizer\ProductDenormalizer
+        tags:
+            - { name: serializer.normalizer, priority: 64 }
+    sylius_api.normalizer.product_attribute_value:
+        class: Sylius\Bundle\ApiBundle\Serializer\Normalizer\ProductAttributeValueNormalizer
+        arguments:
+            - '@sylius.provider.locale.channel_based'
+            - '%locale%'
+        tags:
+            - { name: serializer.normalizer, priority: 64 }
+    sylius_api.normalizer.product_option_value:
+        class: Sylius\Bundle\ApiBundle\Serializer\Normalizer\ProductOptionValueNormalizer
+        arguments:
+            - '@sylius.translatable_entity_locale_assigner'
+        tags:
+            - { name: serializer.normalizer, priority: 64 }
+    sylius_api.normalizer.image:
+        class: Sylius\Bundle\ApiBundle\Serializer\Normalizer\ImageNormalizer
+        arguments:
+            - '@liip_imagine.cache.manager'
+            - '@request_stack'
+            - '%sylius_api.default_image_filter%'
+        tags:
+            - { name: serializer.normalizer, priority: 64 }
+    sylius_api.normalizer.command:
+        class: Sylius\Bundle\ApiBundle\Serializer\Normalizer\CommandNormalizer
+        arguments:
+            - '@serializer.normalizer.object'
+        tags:
+            - { name: serializer.normalizer, priority: 64 }
+    sylius_api.normalizer.product_variant:
+        class: Sylius\Bundle\ApiBundle\Serializer\Normalizer\ProductVariantNormalizer
+        arguments:
+            - '@sylius.calculator.product_variant_catalog_price'
+            - '@sylius.checker.inventory.availability'
+            - '@sylius.section_resolver.uri_based'
+            - '@api_platform.symfony.iri_converter'
+            - ['sylius:shop:product_variant:index', 'sylius:shop:product_variant:show', 'sylius:shop:product:index', 'sylius:shop:product:show']
+        tags:
+            - { name: serializer.normalizer, priority: 64 }
+    sylius_api.normalizer.shipping_method:
+        class: Sylius\Bundle\ApiBundle\Serializer\Normalizer\ShippingMethodNormalizer
+        arguments:
+            - '@sylius.section_resolver.uri_based'
+            - '@sylius.repository.order'
+            - '@sylius.repository.shipment'
+            - '@sylius.registry.shipping_calculator'
+            - '@Symfony\Component\HttpFoundation\RequestStack'
+            - ['sylius:shop:shipping_method:index']
+        tags:
+            - { name: serializer.normalizer, priority: 64 }
+    sylius_api.normalizer.generated_promotion_coupons:
+        class: Sylius\Bundle\ApiBundle\Serializer\Normalizer\GeneratedPromotionCouponsNormalizer
+        arguments:
+            - '@sylius.section_resolver.uri_based'
+            - ['sylius:admin:promotion_coupon:index']
+        tags:
+            - { name: serializer.normalizer, priority: 64 }
+    sylius_api.denormalizer.zone:
+        class: Sylius\Bundle\ApiBundle\Serializer\Denormalizer\ZoneDenormalizer
+        arguments:
+            - '@serializer.normalizer.object'
+            - '@sylius.section_resolver.uri_based'
+        tags:
+            - { name: serializer.normalizer, priority: 64 }
+    sylius_api.denormalizer.translatable:
+        class: Sylius\Bundle\ApiBundle\Serializer\Denormalizer\TranslatableDenormalizer
+        arguments:
+            - '@sylius.translation_locale_provider'
+        tags:
+            - { name: serializer.normalizer, priority: 64 }
+    sylius_api.normalizer.date_time:
+        class: Symfony\Component\Serializer\Normalizer\DateTimeNormalizer
+        arguments:
+            - { datetime_format: 'Y-m-d H:i:s' }
+        tags:
+            - serializer.normalizer
+    sylius_api.denormalizer.channel_price_history_config:
+        class: Sylius\Bundle\ApiBundle\Serializer\Denormalizer\ChannelPriceHistoryConfigDenormalizer
+        arguments:
+            - '@api_platform.symfony.iri_converter'
+            - '@sylius.factory.channel_price_history_config'
+        tags:
+            - { name: serializer.normalizer, priority: 64 }
+    sylius_api.denormalizer.channel:
+        class: Sylius\Bundle\ApiBundle\Serializer\Denormalizer\ChannelDenormalizer
+        arguments:
+            - '@sylius.factory.channel_price_history_config'
+            - '@sylius.factory.shop_billing_data'
+        tags:
+            - { name: serializer.normalizer, priority: 64 }
+    sylius_api.denormalizer.numeric_to_string.tax_rate:
+        class: Sylius\Bundle\ApiBundle\Serializer\Denormalizer\NumericToStringDenormalizer
+        arguments:
+            - '%sylius.model.tax_rate.class%'
+            - amount
+        tags:
+            - { name: serializer.normalizer, priority: 64 }
+    sylius_api.denormalizer.numeric_to_string.exchange_rate:
+        class: Sylius\Bundle\ApiBundle\Serializer\Denormalizer\NumericToStringDenormalizer
+        arguments:
+            - '%sylius.model.exchange_rate.class%'
+            - ratio
+        tags:
+            - { name: serializer.normalizer, priority: 64 }
+    sylius_api.denormalizer.customer:
+        class: Sylius\Bundle\ApiBundle\Serializer\Denormalizer\CustomerDenormalizer
+        arguments:
+            - '@clock'
+        tags:
+            - { name: serializer.normalizer, priority: 64 }
+    sylius_api.denormalizer.translatable_locale_key:
+        class: Sylius\Bundle\ApiBundle\Serializer\Denormalizer\TranslatableLocaleKeyDenormalizer
+        tags:
+            - { name: serializer.normalizer, priority: 96 }
+    sylius_api.denormalizer.product_variant_channel_pricings_channel_code_key:
+        class: Sylius\Bundle\ApiBundle\Serializer\Denormalizer\ProductVariantChannelPricingsChannelCodeKeyDenormalizer
+        tags:
+            - { name: serializer.normalizer, priority: 96 }
+    sylius_api.normalizer.doctrine_collection_values:
+        class: Sylius\Bundle\ApiBundle\Serializer\Normalizer\DoctrineCollectionValuesNormalizer
+        tags:
+            - { name: serializer.normalizer, priority: 64 }

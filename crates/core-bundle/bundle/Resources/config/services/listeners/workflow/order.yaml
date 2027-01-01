@@ -1,0 +1,105 @@
+# Upstream: CoreBundle/Resources/config/services/listeners/workflow/order.php
+
+services:
+    sylius.listener.workflow.order.assign_order_number:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\Order\AssignOrderNumberListener
+        arguments:
+            - '@sylius.number_assigner.order_number'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order.transition.create, priority: 200 }
+    sylius.listener.workflow.order.assign_order_token:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\Order\AssignOrderTokenListener
+        arguments:
+            - '@sylius.assigner.order_token.unique_id_based'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order.transition.create, priority: 100 }
+    sylius.listener.workflow.order.remove_unused_promotion_coupon:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\Order\RemoveUnusedPromotionCouponListener
+        arguments:
+            - '@sylius.remover.promotion.unused_promotion_coupon'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order.transition.create, priority: 0 }
+    sylius.listener.workflow.order.create_payment:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\Order\CreatePaymentListener
+        arguments:
+            - '@sylius_abstraction.state_machine'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order.completed.create, priority: 600 }
+    sylius.listener.workflow.order.create_shipment:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\Order\CreateShipmentListener
+        arguments:
+            - '@sylius_abstraction.state_machine'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order.completed.create, priority: 500 }
+    sylius.listener.workflow.order.decrement_promotion_usages:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\Order\DecrementPromotionUsagesListener
+        arguments:
+            - '@sylius.modifier.promotion.order_usage'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order.completed.cancel, priority: 100 }
+    sylius.listener.workflow.order.increment_promotion_usages:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\Order\IncrementPromotionUsagesListener
+        arguments:
+            - '@sylius.modifier.promotion.order_usage'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order.completed.create, priority: 300 }
+    sylius.listener.workflow.order.hold_inventory:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\Order\HoldInventoryListener
+        arguments:
+            - '@sylius.operator.inventory.order_inventory'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order.completed.create, priority: 400 }
+    sylius.listener.workflow.order.give_back_inventory:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\Order\GiveBackInventoryListener
+        arguments:
+            - '@sylius.operator.inventory.order_inventory'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order.completed.cancel, priority: 200 }
+    sylius.listener.workflow.order.request_order_payment:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\Order\RequestOrderPaymentListener
+        arguments:
+            - '@sylius_abstraction.state_machine'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order.completed.create, priority: 700 }
+    sylius.listener.workflow.order.request_order_shipping:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\Order\RequestOrderShippingListener
+        arguments:
+            - '@sylius_abstraction.state_machine'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order.completed.create, priority: 800 }
+    sylius.listener.workflow.order.save_customer_addresses:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\Order\SaveCustomerAddressesListener
+        arguments:
+            - '@sylius.saver.customer.order_addresses'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order.completed.create, priority: 200 }
+    sylius.listener.workflow.order.set_immutable_names:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\Order\SetImmutableNamesListener
+        arguments:
+            - '@sylius.setter.order.item_names'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order.completed.create, priority: 100 }
+    sylius.listener.workflow.order.cancel_order_payment:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\Order\CancelOrderPaymentListener
+        arguments:
+            - '@sylius_abstraction.state_machine'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order.completed.cancel, priority: 400 }
+    sylius.listener.workflow.order.cancel_order_shipping:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\Order\CancelOrderShippingListener
+        arguments:
+            - '@sylius_abstraction.state_machine'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order.completed.cancel, priority: 300 }
+    sylius.listener.workflow.order.cancel_payment:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\Order\CancelPaymentListener
+        arguments:
+            - '@sylius_abstraction.state_machine'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order.completed.cancel, priority: 600 }
+    sylius.listener.workflow.order.cancel_shipment:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\Order\CancelShipmentListener
+        arguments:
+            - '@sylius_abstraction.state_machine'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order.completed.cancel, priority: 500 }

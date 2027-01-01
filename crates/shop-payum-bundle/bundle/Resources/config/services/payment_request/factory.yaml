@@ -1,0 +1,8 @@
+# Upstream: PayumBundle/Resources/config/services/payment_request/factory.php
+
+services:
+    sylius_payum.factory.payment_request.payum_token:
+        class: Sylius\Bundle\PayumBundle\PaymentRequest\Factory\PayumTokenFactory
+        arguments:
+            - '@payum'
+    Sylius\Bundle\PayumBundle\PaymentRequest\Factory\PayumTokenFactoryInterface: '@sylius_payum.factory.payment_request.payum_token'

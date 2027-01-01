@@ -6,13 +6,17 @@
 use std::sync::Arc;
 
 use addressing_bundle::SyliusAddressingBundle;
+use admin_bundle::SyliusAdminBundle;
+use api_bundle::SyliusApiBundle;
 use attribute_bundle::SyliusAttributeBundle;
 use channel_bundle::SyliusChannelBundle;
+use core_bundle::SyliusCoreBundle;
 use currency_bundle::SyliusCurrencyBundle;
 use customer_bundle::SyliusCustomerBundle;
 use doctrine_bundle::DoctrineBundle;
 use inventory_bundle::SyliusInventoryBundle;
 use locale_bundle::SyliusLocaleBundle;
+use mailer_bundle::SyliusMailerBundle;
 use money_bundle::SyliusMoneyBundle;
 use order_bundle::SyliusOrderBundle;
 use package_bundle::{Package, PackageBundle};
@@ -23,6 +27,9 @@ use promotion_bundle::SyliusPromotionBundle;
 use resource_bundle::SyliusResourceBundle;
 use review_bundle::SyliusReviewBundle;
 use shipping_bundle::SyliusShippingBundle;
+use shop_bundle::SyliusShopBundle;
+use shop_payum_bundle::SyliusPayumBundle;
+use state_machine_bundle::SyliusStateMachineAbstractionBundle;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::container_interface::ContainerInterface;
 use symfony_dependency_injection::exception::Result;
@@ -41,6 +48,7 @@ use symfony_ux_twig_component::twig_component_bundle::TwigComponentBundle;
 use taxation_bundle::SyliusTaxationBundle;
 use taxonomy_bundle::SyliusTaxonomyBundle;
 use twig_extra_bundle::TwigExtraBundle;
+use ui_bundle::SyliusUiBundle;
 use user_bundle::SyliusUserBundle;
 
 use crate::classes::RecordedBundle;
@@ -79,6 +87,16 @@ pub fn ported(class: &str, platform: &Platform) -> Option<Arc<dyn BundleInterfac
         SyliusTaxationBundle::CLASS => Arc::new(PackageBundle::<SyliusTaxationBundle>::new()),
         SyliusTaxonomyBundle::CLASS => Arc::new(PackageBundle::<SyliusTaxonomyBundle>::new()),
         SyliusUserBundle::CLASS => Arc::new(PackageBundle::<SyliusUserBundle>::new()),
+        SyliusStateMachineAbstractionBundle::CLASS => {
+            Arc::new(PackageBundle::<SyliusStateMachineAbstractionBundle>::new())
+        }
+        SyliusMailerBundle::CLASS => Arc::new(PackageBundle::<SyliusMailerBundle>::new()),
+        SyliusUiBundle::CLASS => Arc::new(PackageBundle::<SyliusUiBundle>::new()),
+        SyliusCoreBundle::CLASS => Arc::new(PackageBundle::<SyliusCoreBundle>::new()),
+        SyliusPayumBundle::CLASS => Arc::new(PackageBundle::<SyliusPayumBundle>::new()),
+        SyliusAdminBundle::CLASS => Arc::new(PackageBundle::<SyliusAdminBundle>::new()),
+        SyliusShopBundle::CLASS => Arc::new(PackageBundle::<SyliusShopBundle>::new()),
+        SyliusApiBundle::CLASS => Arc::new(PackageBundle::<SyliusApiBundle>::new()),
         _ => return None,
     })
 }

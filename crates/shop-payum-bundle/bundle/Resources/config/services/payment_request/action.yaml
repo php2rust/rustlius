@@ -1,0 +1,17 @@
+# Upstream: PayumBundle/Resources/config/services/payment_request/action.php
+
+services:
+    sylius_payum.action.payment_request.get_http_request:
+        class: Sylius\Bundle\PayumBundle\PaymentRequest\Action\SyliusGetHttpRequestAction
+        public: true
+        arguments:
+            - '@sylius_payum.context.payment_request'
+        tags:
+            - { name: payum.action, all: true, prepend: true }
+    sylius_payum.action.payment_request.render_template:
+        class: Sylius\Bundle\PayumBundle\PaymentRequest\Action\SyliusRenderTemplateAction
+        public: true
+        arguments:
+            - '@sylius_payum.context.payment_request'
+        tags:
+            - { name: payum.action, all: true, prepend: true }

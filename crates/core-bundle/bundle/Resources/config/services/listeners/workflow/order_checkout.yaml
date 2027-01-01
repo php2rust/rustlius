@@ -1,0 +1,48 @@
+# Upstream: CoreBundle/Resources/config/services/listeners/workflow/order_checkout.php
+
+services:
+    sylius.listener.workflow.order_checkout.process_cart:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\OrderCheckout\ProcessCartListener
+        arguments:
+            - '@sylius.order_processing.order_processor'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order_checkout.completed.address, priority: 200 }
+            - { name: kernel.event_listener, event: workflow.sylius_order_checkout.completed.select_shipping, priority: 200 }
+            - { name: kernel.event_listener, event: workflow.sylius_order_checkout.completed.skip_shipping, priority: 200 }
+            - { name: kernel.event_listener, event: workflow.sylius_order_checkout.completed.select_payment, priority: 200 }
+            - { name: kernel.event_listener, event: workflow.sylius_order_checkout.completed.skip_payment, priority: 200 }
+    sylius.listener.workflow.order_checkout.apply_create_transition_on_order:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\OrderCheckout\ApplyCreateTransitionOnOrderListener
+        arguments:
+            - '@sylius_abstraction.state_machine'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order_checkout.completed.complete, priority: 400 }
+    sylius.listener.workflow.order_checkout.save_checkout_completion_date:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\OrderCheckout\SaveCheckoutCompletionDateListener
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order_checkout.completed.complete, priority: 300 }
+    sylius.listener.workflow.order_checkout.resolve_order_checkout_state:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\OrderCheckout\ResolveOrderCheckoutStateListener
+        arguments:
+            - '@sylius.state_resolver.checkout'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order_checkout.completed.address, priority: 100 }
+            - { name: kernel.event_listener, event: workflow.sylius_order_checkout.completed.select_shipping, priority: 100 }
+    sylius.listener.workflow.order_checkout.resolve_order_payment_state:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\OrderCheckout\ResolveOrderPaymentStateListener
+        arguments:
+            - '@sylius.state_resolver.order_payment'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order_checkout.completed.complete, priority: 200 }
+    sylius.listener.workflow.order_checkout.resolve_order_shipping_state:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\OrderCheckout\ResolveOrderShippingStateListener
+        arguments:
+            - '@sylius.state_resolver.order_shipping'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order_checkout.completed.complete, priority: 100 }
+    sylius.listener.workflow.order_checkout.block_select_payment_from_payment_skipped:
+        class: Sylius\Bundle\CoreBundle\EventListener\Workflow\OrderCheckout\BlockSelectPaymentFromPaymentSkippedListener
+        arguments:
+            - '@sylius.checker.order_payment_method_selection_availability'
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order_checkout.guard.select_payment }

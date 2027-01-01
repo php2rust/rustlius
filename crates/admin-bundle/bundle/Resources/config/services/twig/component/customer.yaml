@@ -1,0 +1,10 @@
+# Upstream: AdminBundle/Resources/config/services/twig/component/customer.php
+
+services:
+    sylius_admin.twig.component.customer.order_statistics:
+        class: Sylius\Bundle\AdminBundle\Twig\Component\Customer\OrderStatisticsComponent
+        arguments:
+            - '@sylius.repository.customer'
+            - '@sylius.provider.statistics.customer'
+        tags:
+            - { name: sylius.live_component.admin, key: 'sylius_admin:customer:order_statistics' }

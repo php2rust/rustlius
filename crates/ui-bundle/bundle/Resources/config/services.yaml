@@ -1,0 +1,8 @@
+# Upstream: UiBundle/Resources/config/services.php
+
+imports:
+    - { resource: services/controller.yaml }
+    - { resource: services/form.yaml }
+    - { resource: services/twig.yaml }
+    - { resource: 'services/twig/**/*.yaml' }
+

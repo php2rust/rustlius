@@ -1,0 +1,23 @@
+# Upstream: ApiBundle/Resources/config/services/creators.php
+
+services:
+    sylius_api.creator.avatar_image:
+        class: Sylius\Bundle\ApiBundle\Creator\AvatarImageCreator
+        arguments:
+            - '@sylius.factory.avatar_image'
+            - '@sylius.repository.admin_user'
+            - '@sylius.uploader.image'
+            - '@api_platform.symfony.iri_converter'
+    sylius_api.creator.product_image:
+        class: Sylius\Bundle\ApiBundle\Creator\ProductImageCreator
+        arguments:
+            - '@sylius.factory.product_image'
+            - '@sylius.repository.product'
+            - '@sylius.uploader.image'
+            - '@api_platform.symfony.iri_converter'
+    sylius_api.creator.taxon_image:
+        class: Sylius\Bundle\ApiBundle\Creator\TaxonImageCreator
+        arguments:
+            - '@sylius.factory.taxon_image'
+            - '@sylius.repository.taxon'
+            - '@sylius.uploader.image'

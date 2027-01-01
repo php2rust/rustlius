@@ -1,0 +1,16 @@
+# Upstream: ShopBundle/Resources/config/services/order_pay/controllers.php
+
+services:
+    sylius_shop.controller.order_pay:
+        parent: sylius.controller.order_pay
+        public: true
+        arguments:
+            - !tagged_iterator sylius_shop.provider.order_pay.pay_response
+            - !tagged_iterator sylius_shop.provider.order_pay.after_pay_response
+    sylius_shop.controller.payment_request_pay:
+        parent: sylius.controller.payment_request_pay
+        public: true
+        arguments:
+            - '@sylius_shop.provider.order_pay.after_pay_url'
+        tags:
+            - controller.service_arguments

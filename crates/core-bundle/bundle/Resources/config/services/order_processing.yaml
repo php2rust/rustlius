@@ -1,0 +1,82 @@
+# Upstream: CoreBundle/Resources/config/services/order_processing.php
+
+parameters:
+    sylius.order_payment_processor.checkout.unsupported_states:
+        - cancelled
+        - fulfilled
+    sylius.order_payment_processor.after_checkout.unsupported_states:
+        - cancelled
+        - fulfilled
+    sylius.order_processing.adjustment_clearing_types:
+        - order_item_promotion
+        - order_promotion
+        - order_shipping_promotion
+        - order_unit_promotion
+        - shipping
+        - tax
+services:
+    sylius.order_processing.order_item_unit_adjustments_preloader:
+        class: Sylius\Component\Core\OrderProcessing\OrderItemUnitAdjustmentsPreloader
+        arguments:
+            - '@sylius.repository.order_item_unit'
+        tags:
+            - { name: sylius.order_processor, priority: 70 }
+    sylius.order_processing.order_adjustments_clearer:
+        class: Sylius\Component\Core\OrderProcessing\OrderAdjustmentsClearer
+        arguments:
+            - '%sylius.order_processing.adjustment_clearing_types%'
+        tags:
+            - { name: sylius.order_processor, priority: 60 }
+    sylius.order_processing.order_prices_recalculator:
+        class: Sylius\Component\Core\OrderProcessing\OrderPricesRecalculator
+        arguments:
+            - '@sylius.calculator.product_variant_price'
+        tags:
+            - { name: sylius.order_processor, priority: 50 }
+    sylius.order_processing.order_shipment_processor:
+        class: Sylius\Component\Core\OrderProcessing\OrderShipmentProcessor
+        arguments:
+            - '@sylius.resolver.shipping_method.default'
+            - '@sylius.factory.shipment'
+            - '@sylius.resolver.shipping_methods'
+        tags:
+            - { name: sylius.order_processor, priority: 40 }
+    sylius.order_processing.shipping_charges_processor:
+        class: Sylius\Component\Core\OrderProcessing\ShippingChargesProcessor
+        arguments:
+            - '@sylius.factory.adjustment'
+            - '@sylius.calculator.shipping'
+        tags:
+            - { name: sylius.order_processor, priority: 30 }
+    sylius.order_processing.order_promotion_processor:
+        class: Sylius\Component\Core\OrderProcessing\OrderPromotionProcessor
+        arguments:
+            - '@sylius.processor.promotion'
+        tags:
+            - { name: sylius.order_processor, priority: 20 }
+    sylius.order_processing.order_taxes_processor:
+        class: Sylius\Component\Core\OrderProcessing\OrderTaxesProcessor
+        arguments:
+            - '@sylius.provider.channel_based_default_zone'
+            - '@sylius.matcher.zone'
+            - '@sylius.registry.tax_calculation_strategy'
+            - '@sylius.resolver.taxation_address'
+        tags:
+            - { name: sylius.order_processor, priority: 10 }
+    sylius.order_processing.order_payment_processor.checkout:
+        class: Sylius\Component\Core\OrderProcessing\OrderPaymentProcessor
+        arguments:
+            - '@sylius.provider.payment.order'
+            - '@sylius.remover.payment.order'
+            - '%sylius.order_payment_processor.checkout.unsupported_states%'
+            - cart
+        tags:
+            - { name: sylius.order_processor, priority: 0 }
+    sylius.order_processing.order_payment_processor.after_checkout:
+        class: Sylius\Component\Core\OrderProcessing\OrderPaymentProcessor
+        public: true
+        arguments:
+            - '@sylius.provider.payment.order'
+            - '@sylius.remover.payment.order'
+            - '%sylius.order_payment_processor.after_checkout.unsupported_states%'
+            - new
