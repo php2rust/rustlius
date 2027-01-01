@@ -4,9 +4,13 @@ use std::env;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
+use php2rs_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use shop_kernel::classes::Install;
 use shop_kernel::kernel::ShopKernel;
+use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::kernel::{AbstractKernel, KernelInterface as _};
+use symfony_dependency_injection::service_object::initialize_lazy_object;
+use symfony_doctrine_bridge::form::values::ObjectManagerObject;
 use symfony_dotenv::{Dotenv, Globals};
 use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel};
 use symfony_http_kernel::kernel::Kernel;
@@ -28,10 +32,25 @@ pub fn record() -> PathBuf {
 
 /// The started kernel, with the environment of the `.env` files.
 pub fn kernel() -> Arc<MicroAppKernel<ShopKernel>> {
+    kernel_with(Globals::new())
+}
+
+/// The entity manager of a kernel.
+pub fn entity_manager(kernel: &MicroAppKernel<ShopKernel>) -> Arc<dyn EntityManagerInterface> {
+    let container = kernel.get_container().expect("the container");
+    let manager = container
+        .get("doctrine.orm.entity_manager", InvalidBehavior::Exception)
+        .expect("the entity manager")
+        .expect("a service");
+    let manager = initialize_lazy_object(&manager).expect("the real entity manager");
+    ObjectManagerObject::entity_manager_of(&manager).expect("an entity manager")
+}
+
+/// The started kernel; `globals` win over the `.env` files.
+pub fn kernel_with(mut globals: Globals) -> Arc<MicroAppKernel<ShopKernel>> {
     let root = root();
     let install = Install::read(&record().join("classes.json"), &root).expect("the recording");
     install.declare_packages();
-    let mut globals = Globals::new();
     Dotenv::new()
         .boot_env(
             &mut globals,

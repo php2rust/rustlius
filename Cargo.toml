@@ -10,7 +10,7 @@ package_bundle = { package = "php2rs-shop-package-bundle", path = "crates/packag
 addressing = { package = "php2rs-shop-addressing", path = "crates/addressing" }
 attribute = { package = "php2rs-shop-attribute", path = "crates/attribute" }
 channel = { package = "php2rs-shop-channel", path = "crates/channel" }
-core = { package = "php2rs-shop-core", path = "crates/core" }
+shop_core = { package = "php2rs-shop-core", path = "crates/core" }
 currency = { package = "php2rs-shop-currency", path = "crates/currency" }
 customer = { package = "php2rs-shop-customer", path = "crates/customer" }
 doctrine_extensions = { package = "php2rs-shop-doctrine-extensions", path = "crates/doctrine-extensions" }

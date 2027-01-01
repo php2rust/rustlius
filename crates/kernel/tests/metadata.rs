@@ -10,23 +10,13 @@ use php2rs_doctrine_orm::mapping::ordered_map::OrderedMap;
 use php2rs_doctrine_orm::query::SortDirection;
 use php2rs_doctrine_persistence::mapping::AbstractClassMetadataFactory as _;
 use serde_json::Value as Json;
-use symfony_dependency_injection::container_interface::InvalidBehavior;
-use symfony_dependency_injection::kernel::KernelInterface as _;
-use symfony_dependency_injection::service_object::initialize_lazy_object;
-use symfony_doctrine_bridge::form::values::ObjectManagerObject;
 
 use crate::common;
 
 #[test]
 fn the_entities_have_the_metadata_of_php() {
     let kernel = common::kernel();
-    let container = kernel.get_container().expect("the container");
-    let manager = container
-        .get("doctrine.orm.entity_manager", InvalidBehavior::Exception)
-        .expect("the entity manager")
-        .expect("a service");
-    let manager = initialize_lazy_object(&manager).expect("the real entity manager");
-    let manager = ObjectManagerObject::entity_manager_of(&manager).expect("an entity manager");
+    let manager = common::entity_manager(&kernel);
     let mut classes = Vec::new();
     for class in manager
         .get_metadata_factory()

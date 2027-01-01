@@ -3,3 +3,4 @@
 mod common;
 mod container;
 mod metadata;
+mod schema;

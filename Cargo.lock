@@ -5021,8 +5021,11 @@ version = "0.1.0"
 dependencies = [
  "include_dir",
  "php2rs-compatibility-tools",
+ "php2rs-doctrine-dbal",
+ "php2rs-doctrine-orm",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-orm-listener",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
 ]

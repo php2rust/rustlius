@@ -41,7 +41,7 @@ pub struct ShopKernel {
 
 /// Registers the models, which the entity manager looks for by name.
 fn declare_models() {
-    core::declare();
+    shop_core::declare();
     currency::declare();
     inventory::declare();
     locale::declare();

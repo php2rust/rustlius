@@ -20,7 +20,7 @@ workspace = true
 
 [dependencies]
 php_class.workspace = true
-core.workspace = true
+shop_core.workspace = true
 currency.workspace = true
 inventory.workspace = true
 locale.workspace = true

@@ -9,7 +9,7 @@ autotests = false
 description = "The core component of the shop"
 
 [lib]
-name = "core"
+name = "shop_core"
 
 [[test]]
 name = "integration"

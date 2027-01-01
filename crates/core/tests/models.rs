@@ -165,7 +165,7 @@ fn message(thrown: &Thrown) -> String {
 fn declare() {
     static DECLARED: Once = Once::new();
     DECLARED.call_once(|| {
-        core::declare();
+        shop_core::declare();
         currency::declare();
         inventory::declare();
         locale::declare();
