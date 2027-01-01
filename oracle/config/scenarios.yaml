@@ -276,3 +276,6 @@ services:
     scenario.sylius_admin.provider.logged_in_admin_user: { alias: sylius_admin.provider.logged_in_admin_user, public: true }
     scenario.security.token_storage: { alias: security.token_storage, public: true }
     scenario.security.access.decision_manager: { alias: security.access.decision_manager, public: true }
+    scenario.sylius.query_bus: { alias: sylius.query_bus, public: true }
+    scenario.sylius_api.mapper.address: { alias: sylius_api.mapper.address, public: true }
+    scenario.sylius_api.provider.payment_configuration: { alias: sylius_api.provider.payment_configuration, public: true }

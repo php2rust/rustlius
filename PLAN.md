@@ -12,16 +12,16 @@ PHP on both databases. 134 of them insert, read, change and delete each of the
 67 entities (`oracle/make_entity_scenarios.php`). The example data
 (`sylius:fixtures:load`) is a part of a later phase.
 
-Phase 3 is in progress. The scenarios cover carts, promotions, coupons, catalog
-promotions in combinations, checkout, order states, taxes, shipping, accounts,
-reviews, statistics, the access rules, the validation of all entities, and the
-listeners of the shop's own events, and the services that read the request, the
-session or the signed-in user. The router works: the 222 routes that API
-Platform does not make are the same as in PHP (`oracle/record_routes.php`). Its
-304 routes come in phase 7. Not covered yet: the listeners of kernel events
-(phase 4 compares them with real HTTP requests) and a few methods that no
-scenario calls. The Twig functions of the later phases are partly there, but
-not checked.
+Phase 3 is complete: 369 scenarios give the same results as PHP on both
+databases. They cover carts, promotions, coupons, catalog promotions in
+combinations, checkout, order states, taxes, shipping, accounts, reviews,
+statistics, the access rules, the validation of all entities, the listeners of
+the shop's own events, and the services that read the request, the session or
+the signed-in user. The router works: the 222 routes that API Platform does not
+make are the same as in PHP (`oracle/record_routes.php`). Its 304 routes come in
+phase 7. Left for later phases: the listeners of kernel events and the Twig
+functions (phase 4 compares them with real HTTP requests), and the payment
+requests that need the gateways of Payum (phase 5).
 
 ## Goal
 

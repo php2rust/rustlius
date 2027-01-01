@@ -1,0 +1,14 @@
+[
+  ["include", "account_register.json"],
+  ["keep", "user", "customer", "getUser"],
+  ["keep", "$id", "user", "getId"],
+  ["new", "$c23", "Sylius\\Bundle\\ApiBundle\\Command\\Customer\\RemoveShopUser", "@$id"],
+  ["try", "$bus", "dispatch", "@$c23"],
+  ["new", "$c24", "Sylius\\Bundle\\ApiBundle\\Command\\Customer\\RemoveShopUser", "@$id"],
+  ["try", "$bus", "dispatch", "@$c24"],
+  ["new", "$c25", "Sylius\\Bundle\\ApiBundle\\Command\\Customer\\RemoveShopUser", 999999],
+  ["try", "$bus", "dispatch", "@$c25"],
+  ["clear"],
+  ["find", "customer", "Sylius\\Component\\Core\\Model\\Customer", {"email": "ann@example.com"}],
+  ["show", "customer", "getUser"]
+]
