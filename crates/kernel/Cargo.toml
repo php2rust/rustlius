@@ -1,0 +1,42 @@
+[package]
+name = "php2rs-shop-kernel"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+# Not published before the owner's decision.
+publish = false
+description = "The application kernel of the shop: the bundles, their configuration and the class registry"
+autotests = false
+
+[lib]
+name = "shop_kernel"
+
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+doctrine_bundle.workspace = true
+php2rs-compatibility-tools.workspace = true
+serde_json.workspace = true
+symfony-config.workspace = true
+symfony-console-dependency-injection.workspace = true
+symfony-dependency-injection.workspace = true
+symfony-dotenv.workspace = true
+symfony-framework-bundle.workspace = true
+symfony-http-kernel.workspace = true
+symfony-monolog-bundle.workspace = true
+symfony-security-bundle.workspace = true
+symfony-stimulus-bundle.workspace = true
+symfony-twig-bundle.workspace = true
+symfony-ux-autocomplete.workspace = true
+symfony-ux-icons.workspace = true
+symfony-ux-live-component.workspace = true
+symfony-ux-twig-component.workspace = true
+twig_extra_bundle.workspace = true
+
+[dev-dependencies]
+rstest.workspace = true
