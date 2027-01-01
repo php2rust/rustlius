@@ -1,0 +1,22 @@
+[
+  ["include", "order_address.json"],
+  ["clear"],
+  ["find", "order", "Sylius\\Component\\Core\\Model\\Order", {"tokenValue": "cart1"}],
+  ["find", "channel", "Sylius\\Component\\Core\\Model\\Channel", {}],
+  ["service", "$cart", "scenario.sylius_shop.storage.cart_session"],
+  ["try", "$cart", "hasForChannel", "@channel"],
+  ["request", "$request", {"uri": "https://shop.example.com/en_US/"}],
+  ["keep", "$request_flash", "$request_session", "getFlashBag"],
+  ["try", "$cart", "hasForChannel", "@channel"],
+  ["try", "$cart", "getForChannel", "@channel"],
+  ["try", "$cart", "setForChannel", "@channel", "@order"],
+  ["try", "$request_session", "all"],
+  ["try", "$cart", "hasForChannel", "@channel"],
+  ["try", "$cart", "getForChannel", "@channel"],
+  ["try", "$cart", "removeForChannel", "@channel"],
+  ["try", "$request_session", "all"],
+  ["try", "$cart", "setForChannel", "@channel", "@order"],
+  ["call", "order", "setState", "new"],
+  ["flush"],
+  ["try", "$cart", "getForChannel", "@channel"]
+]

@@ -15,10 +15,13 @@ PHP on both databases. 134 of them insert, read, change and delete each of the
 Phase 3 is in progress. The scenarios cover carts, promotions, coupons, catalog
 promotions in combinations, checkout, order states, taxes, shipping, accounts,
 reviews, statistics, the access rules, the validation of all entities, and the
-listeners of the shop's own events. Not covered yet: the messages that a
-listener writes to the session, the services that need a request, and the
-methods that no scenario calls (measure them). The Twig functions of the later
-phases are partly there, but not checked.
+listeners of the shop's own events, and the services that read the request, the
+session or the signed-in user. The router works: the 222 routes that API
+Platform does not make are the same as in PHP (`oracle/record_routes.php`). Its
+304 routes come in phase 7. Not covered yet: the listeners of kernel events
+(phase 4 compares them with real HTTP requests) and a few methods that no
+scenario calls. The Twig functions of the later phases are partly there, but
+not checked.
 
 ## Goal
 

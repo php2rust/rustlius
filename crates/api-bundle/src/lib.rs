@@ -2,6 +2,7 @@
 //!
 //! Upstream: sylius/api-bundle
 
+mod api_loader;
 pub mod applicator;
 pub mod assigner;
 pub mod changer;
@@ -32,8 +33,14 @@ use package_bundle::{Package, Services};
 use php2rs_compatibility_tools::value::{PhpArray, php_array};
 use symfony_config::definition::builder::TreeBuilder;
 use symfony_dependency_injection::bundle_support::config;
+use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result;
+
+/// Gives the classes of the services their constructors.
+pub fn register_classes(classes: &mut ClassRegistry) {
+    api_loader::register_classes(classes);
+}
 
 /// The bundle of sylius/api-bundle.
 #[derive(Debug)]

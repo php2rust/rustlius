@@ -1,0 +1,16 @@
+[
+  ["include", "parts/shop.json"],
+  ["new", "$c6", "Sylius\\Bundle\\AdminBundle\\Command\\CreateAdminUser", "a@example.com", "ann", "Ann", "Lee", "secret", "en_US", true],
+  ["try", "$bus", "dispatch", "@$c6"],
+  ["new", "$c7", "Sylius\\Bundle\\AdminBundle\\Command\\CreateAdminUser", "a@example.com", "ann", "Ann", "Lee", "secret", "en_US", true],
+  ["try", "$bus", "dispatch", "@$c7"],
+  ["new", "$c8", "Sylius\\Bundle\\AdminBundle\\Command\\CreateAdminUser", "bad", "bob", null, null, "x", "en_US", false, false, true],
+  ["try", "$bus", "dispatch", "@$c8"],
+  ["new", "$c9", "Sylius\\Bundle\\AdminBundle\\Command\\CreateAdminUser", "b@example.com", "bob", null, null, "secret", "de_DE", false, false, true],
+  ["try", "$bus", "dispatch", "@$c9"],
+  ["clear"],
+  ["find", "ann", "Sylius\\Component\\Core\\Model\\AdminUser", {"username": "ann"}],
+  ["find", "bob", "Sylius\\Component\\Core\\Model\\AdminUser", {"username": "bob"}],
+  ["show", "ann", "getRoles"],
+  ["getters", "bob"]
+]

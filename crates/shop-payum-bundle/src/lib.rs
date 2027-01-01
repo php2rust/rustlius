@@ -6,6 +6,7 @@ pub mod checker;
 mod compiler;
 pub mod model;
 mod resources;
+mod routing;
 
 use std::sync::Once;
 
@@ -30,6 +31,7 @@ pub fn declare() {
         payment::declare();
         model::declare();
         checker::declare();
+        routing::declare();
     });
 }
 

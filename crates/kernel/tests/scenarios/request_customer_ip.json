@@ -1,0 +1,12 @@
+[
+  ["include", "order_address.json"],
+  ["clear"],
+  ["find", "order", "Sylius\\Component\\Core\\Model\\Order", {"tokenValue": "cart1"}],
+  ["service", "$ip", "scenario.sylius_shop.listener.order_customer_ip"],
+  ["try", "$ip", "__invoke", "@order"],
+  ["show", "order", "getCustomerIp"],
+  ["request", "$request", {"uri": "https://shop.example.com/en_US/checkout/complete", "server": {"REMOTE_ADDR": "203.0.113.9", "HTTP_X_FORWARDED_FOR": "198.51.100.1"}}],
+  ["keep", "$request_flash", "$request_session", "getFlashBag"],
+  ["try", "$ip", "__invoke", "@order"],
+  ["show", "order", "getCustomerIp"]
+]

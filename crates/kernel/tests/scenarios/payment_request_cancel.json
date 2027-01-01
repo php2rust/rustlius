@@ -1,0 +1,21 @@
+[
+  ["include", "order_complete.json"],
+  ["clear"],
+  ["find", "order", "Sylius\\Component\\Core\\Model\\Order", {"tokenValue": "cart1"}],
+  ["keep", "$p", "order", "getPayments"],
+  ["keep", "payment", "$p", "first"],
+  ["keep", "$pid", "payment", "getId"],
+  ["keep", "$s", "order", "getShipments"],
+  ["keep", "shipment", "$s", "first"],
+  ["keep", "$sid", "shipment", "getId"],
+  ["new", "$c9", "Sylius\\Bundle\\ApiBundle\\Command\\Payment\\AddPaymentRequest", "cart1", "@$pid", "bank", "capture", {"target_path": "https://example.com/", "after_path": "https://example.com/after"}],
+  ["call", "$bus", "dispatch", "@$c9"],
+  ["find", "request", "Sylius\\Component\\Payment\\Model\\PaymentRequest", {"action": "capture"}],
+  ["new", "$c10", "Sylius\\Bundle\\ApiBundle\\Command\\Payment\\AddPaymentRequest", "cart1", "@$pid", "bank", "status", {"target_path": "https://example.com/", "after_path": "https://example.com/after"}],
+  ["call", "$bus", "dispatch", "@$c10"],
+  ["find", "request2", "Sylius\\Component\\Payment\\Model\\PaymentRequest", {"action": "status"}],
+  ["service", "$cancel", "scenario.sylius.canceller.payment_request"],
+  ["try", "$cancel", "cancelPaymentRequests", "@$pid", "bank"],
+  ["try", "$cancel", "cancelPaymentRequests", "@$pid", "other"],
+  ["flush"]
+]

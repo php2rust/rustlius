@@ -9,7 +9,7 @@ mod event;
 mod exceptions;
 mod generic_event;
 mod security;
-mod session;
+pub mod session;
 pub mod slug;
 mod twig;
 mod validator;

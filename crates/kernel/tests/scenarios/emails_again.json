@@ -1,0 +1,23 @@
+[
+  ["include", "order_complete.json"],
+  ["clear"],
+  ["find", "order", "Sylius\\Component\\Core\\Model\\Order", {"tokenValue": "cart1"}],
+  ["keep", "$p", "order", "getPayments"],
+  ["keep", "payment", "$p", "first"],
+  ["keep", "$pid", "payment", "getId"],
+  ["keep", "$s", "order", "getShipments"],
+  ["keep", "shipment", "$s", "first"],
+  ["keep", "$sid", "shipment", "getId"],
+  ["new", "$c11", "Sylius\\Bundle\\CoreBundle\\Command\\ResendOrderConfirmationEmail", "cart1"],
+  ["try", "$bus", "dispatch", "@$c11"],
+  ["new", "$c12", "Sylius\\Bundle\\CoreBundle\\Command\\ResendOrderConfirmationEmail", "none"],
+  ["try", "$bus", "dispatch", "@$c12"],
+  ["new", "$c13", "Sylius\\Bundle\\CoreBundle\\Command\\ResendShipmentConfirmationEmail", "@$sid"],
+  ["try", "$bus", "dispatch", "@$c13"],
+  ["new", "$c14", "Sylius\\Bundle\\CoreBundle\\Command\\ResendShipmentConfirmationEmail", 99],
+  ["try", "$bus", "dispatch", "@$c14"],
+  ["service", "$d1", "scenario.sylius.command_dispatcher.resend_order_confirmation_email"],
+  ["service", "$d2", "scenario.sylius.command_dispatcher.resend_shipment_confirmation_email"],
+  ["try", "$d1", "dispatch", "@order"],
+  ["try", "$d2", "dispatch", "@shipment"]
+]

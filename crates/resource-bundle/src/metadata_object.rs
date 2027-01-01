@@ -3,11 +3,11 @@
 //!
 //! Upstream: sylius/resource-bundle src/Component/src/Metadata/Metadata.php
 
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError, RwLock};
 
 use package_bundle::service::{Service, text};
 use php2rs_compatibility_tools::value::{Thrown, Value};
-use php2rs_doctrine_inflector::InflectorFactory;
+use php2rs_doctrine_inflector::{Inflector, InflectorError, InflectorFactory};
 
 use crate::metadata::Metadata;
 
@@ -72,11 +72,26 @@ fn call(metadata: &Metadata, method: &str, arguments: &[Value]) -> Option<Result
     }))
 }
 
-/// `InflectorFactory::create()->build()->pluralize($name)`.
-fn plural(name: &str) -> Result<Value, Thrown> {
-    let inflector = InflectorFactory::create()
-        .and_then(|factory| factory.build())
-        .map_err(|error| Thrown::new("InvalidArgumentException", error.to_string(), 0))?;
+/// Makes the inflector that gives the plural names.
+pub type InflectorBuilder = fn() -> Result<Inflector, InflectorError>;
+
+static BUILDER: RwLock<InflectorBuilder> = RwLock::new(default_inflector);
+
+/// `InflectorFactory::create()->build()`.
+fn default_inflector() -> Result<Inflector, InflectorError> {
+    InflectorFactory::create()?.build()
+}
+
+/// `Metadata::setInflector($inflector)`.
+pub fn set_inflector(builder: InflectorBuilder) {
+    *BUILDER.write().unwrap_or_else(PoisonError::into_inner) = builder;
+}
+
+/// `getPluralName()` of the resource `name`.
+pub(crate) fn plural(name: &str) -> Result<Value, Thrown> {
+    let builder = *BUILDER.read().unwrap_or_else(PoisonError::into_inner);
+    let inflector =
+        builder().map_err(|error| Thrown::new("InvalidArgumentException", error.to_string(), 0))?;
     Ok(inflector.pluralize(name.as_bytes()).into())
 }
 

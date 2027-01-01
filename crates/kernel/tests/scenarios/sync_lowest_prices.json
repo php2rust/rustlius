@@ -1,0 +1,22 @@
+[
+  ["include", "sync_price_changes.json"],
+  ["new", "$c26", "Sylius\\Bundle\\CoreBundle\\PriceHistory\\Command\\ApplyLowestPriceOnChannelPricings", [1, 2, 77]],
+  ["try", "$bus", "dispatch", "@$c26"],
+  ["clear"],
+  ["find", "channel", "Sylius\\Component\\Core\\Model\\Channel", {}],
+  ["new", "config", "Sylius\\Component\\Core\\Model\\ChannelPriceHistoryConfig"],
+  ["call", "config", "setLowestPriceForDiscountedProductsCheckingPeriod", 1],
+  ["call", "channel", "setChannelPriceHistoryConfig", "@config"],
+  ["flush"],
+  ["clear"],
+  ["find", "config", "Sylius\\Component\\Core\\Model\\ChannelPriceHistoryConfig", {}],
+  ["call", "config", "setLowestPriceForDiscountedProductsVisible", false],
+  ["flush"],
+  ["clear"],
+  ["find", "p", "Sylius\\Component\\Core\\Model\\ChannelPricing", {"id": 1}],
+  ["getters", "p"],
+  ["service", "$rm", "scenario.sylius.remover.channel_pricing_log_entries"],
+  ["try", "$rm", "remove", 5],
+  ["try", "$rm", "remove", -1],
+  ["try", "$rm", "remove", 0]
+]
