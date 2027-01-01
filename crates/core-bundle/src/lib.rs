@@ -5,15 +5,37 @@
 //!
 //! Upstream: sylius/core-bundle
 
+pub mod assigner;
 mod attributes;
+pub mod calculator;
+pub mod catalog_promotion;
+pub mod checkout;
+pub mod command;
+pub mod command_dispatcher;
+pub mod command_handler;
 mod compiler;
 mod configuration;
+pub mod context;
 pub mod doctrine;
 pub mod event_listener;
+pub mod factory;
+pub mod installer;
+pub mod mailer;
+pub mod order;
+pub mod order_pay;
 mod prepend;
 pub mod price_history;
+pub mod provider;
+pub mod remover;
+pub mod resolver;
+pub mod resource;
 mod resources;
 mod schema_listeners;
+pub mod section_resolver;
+pub mod security;
+pub mod shipping_method;
+pub mod storage;
+pub mod taxation;
 
 use std::env;
 
@@ -56,6 +78,28 @@ impl Package for SyliusCoreBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        resource::declare();
+        remover::declare();
+        order_pay::declare();
+        mailer::declare();
+        installer::declare();
+        command_handler::declare();
+        command_dispatcher::declare();
+        command::declare();
+        assigner::declare();
+        taxation::declare();
+        storage::declare();
+        shipping_method::declare();
+        security::declare();
+        section_resolver::declare();
+        resolver::declare();
+        provider::declare();
+        order::declare();
+        factory::declare();
+        context::declare();
+        checkout::declare();
+        catalog_promotion::declare();
+        calculator::declare();
         association_hydrator::declare();
         price_history::declare();
         event_listener::declare();

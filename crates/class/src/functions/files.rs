@@ -110,3 +110,14 @@ pub fn pathinfo(arguments: &[&Value]) -> Outcome {
         },
     })
 }
+
+/// `is_writable()`, which opens a file to know it.
+pub fn is_writable(arguments: &[&Value]) -> Outcome {
+    let path = file(arguments, 0)?;
+    Ok(if path.is_dir() {
+        fs::metadata(path).is_ok_and(|data| !data.permissions().readonly())
+    } else {
+        fs::OpenOptions::new().append(true).open(path).is_ok()
+    }
+    .into())
+}

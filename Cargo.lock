@@ -4955,7 +4955,9 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
+ "php2rs-shop-resource",
 ]
 
 [[package]]
@@ -5083,7 +5085,9 @@ dependencies = [
  "php2rs-shop-association-hydrator",
  "php2rs-shop-class",
  "php2rs-shop-orm-listener",
+ "php2rs-shop-orm-object",
  "php2rs-shop-package-bundle",
+ "php2rs-shop-resource",
  "php2rs-shop-resource-bundle",
 ]
 
@@ -5358,6 +5362,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-shop-mailer"
+version = "0.1.0"
+dependencies = [
+ "php2rs-shop-class",
+]
+
+[[package]]
 name = "php2rs-shop-mailer-bundle"
 version = "0.1.0"
 dependencies = [
@@ -5365,6 +5376,8 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
+ "php2rs-shop-mailer",
  "php2rs-shop-package-bundle",
 ]
 
@@ -5418,6 +5431,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
 ]
 
@@ -5583,6 +5597,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-shop-registry"
+version = "0.1.0"
+dependencies = [
+ "php2rs-shop-class",
+]
+
+[[package]]
 name = "php2rs-shop-resource"
 version = "0.1.0"
 dependencies = [
@@ -5605,6 +5626,7 @@ dependencies = [
  "php2rs-shop-class",
  "php2rs-shop-orm-listener",
  "php2rs-shop-package-bundle",
+ "php2rs-shop-registry",
  "rstest",
 ]
 
@@ -5658,7 +5680,9 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
+ "php2rs-shop-resource",
 ]
 
 [[package]]

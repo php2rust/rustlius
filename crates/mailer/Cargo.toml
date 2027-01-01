@@ -1,0 +1,17 @@
+[package]
+name = "php2rs-shop-mailer"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+# Not published before the owner's decision.
+publish = false
+description = "The mailer component of the shop"
+
+[lib]
+name = "mailer"
+
+[lints]
+workspace = true
+
+[dependencies]
+php_class.workspace = true

@@ -4,6 +4,7 @@
 
 pub mod command;
 pub mod command_dispatcher;
+pub mod command_handler;
 pub mod entity_observer;
 pub mod event;
 pub mod event_listener;
@@ -15,6 +16,7 @@ pub mod remover;
 pub(crate) fn declare() {
     command::declare();
     command_dispatcher::declare();
+    command_handler::declare();
     entity_observer::declare();
     event::declare();
     event_listener::declare();

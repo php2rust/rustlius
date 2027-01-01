@@ -4,6 +4,13 @@
 
 mod checkout;
 mod configuration;
+pub mod controller;
+pub mod event_listener;
+pub mod locale;
+pub mod modifier;
+pub mod router;
+pub mod section_resolver;
+pub mod theme;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::pass::add_passes;
@@ -28,6 +35,15 @@ impl Package for SyliusShopBundle {
         "Sylius\\Bundle\\ShopBundle\\DependencyInjection\\SyliusShopExtension";
     const PATH: &'static str = "sylius/sylius/src/Sylius/Bundle/ShopBundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        theme::declare();
+        section_resolver::declare();
+        router::declare();
+        modifier::declare();
+        locale::declare();
+        event_listener::declare();
+    }
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         add_passes(

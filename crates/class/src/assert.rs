@@ -4,7 +4,7 @@
 
 use php2rs_compatibility_tools::value::{Thrown, Value, ops};
 
-use crate::{Outcome, Php, loose, php, same};
+use crate::{Outcome, Php, loose, php, value};
 
 /// `reportInvalidArgument()`. `$message` has the place of the value as its
 /// first parameter, and the one of the expectation as its second.
@@ -200,7 +200,7 @@ pub fn not_eq(arguments: &[&Value]) -> Outcome<()> {
 pub fn not_same(arguments: &[&Value]) -> Outcome<()> {
     let [value, expect] = [arguments[0], arguments[1]];
     check(
-        !same(value, expect),
+        !value::same(value, expect),
         "Expected a value not identical to %s.",
         expect,
         &[],
@@ -315,7 +315,10 @@ pub fn not_null(arguments: &[&Value]) -> Outcome<()> {
 /// `oneOf($value, $values, $message)`.
 pub fn one_of(arguments: &[&Value]) -> Outcome<()> {
     let values = arguments[1].pairs()?;
-    if values.iter().any(|(_, value)| same(value, arguments[0])) {
+    if values
+        .iter()
+        .any(|(_, value)| value::same(value, arguments[0]))
+    {
         return Ok(());
     }
     let expected: Vec<String> = values
@@ -414,4 +417,43 @@ fn implements_interface(arguments: &[&Value]) -> Outcome<()> {
 /// `allImplementsInterface($values, $interface, $message)`.
 pub fn all_implements_interface(arguments: &[&Value]) -> Outcome<()> {
     all(arguments, implements_interface)
+}
+
+/// `same($value, $expect, $message)`.
+pub fn same(arguments: &[&Value]) -> Outcome<()> {
+    if value::same(arguments[0], arguments[1]) {
+        return Ok(());
+    }
+    Err(report(
+        arguments.get(2).copied(),
+        "Expected a value identical to %2$s. Got: %s",
+        text_of(arguments[0])?,
+        text_of(arguments[1])?,
+    ))
+}
+
+/// `nullOrString($value, $message)`.
+pub fn null_or_string(arguments: &[&Value]) -> Outcome<()> {
+    if arguments[0].is_null() {
+        return Ok(());
+    }
+    string(arguments)
+}
+
+/// `allString($values, $message)`.
+pub fn all_string(arguments: &[&Value]) -> Outcome<()> {
+    all(arguments, string)
+}
+
+/// `methodExists($classOrObject, $method, $message)`.
+pub fn method_exists(arguments: &[&Value]) -> Outcome<()> {
+    if php::method_exists(&[arguments[0], arguments[1]])?.is_truthy() {
+        return Ok(());
+    }
+    Err(report(
+        arguments.get(2).copied(),
+        "Expected the method %s to exist.",
+        text_of(arguments[1])?,
+        String::new(),
+    ))
 }

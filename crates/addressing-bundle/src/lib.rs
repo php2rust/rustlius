@@ -3,6 +3,7 @@
 //! Upstream: sylius/addressing-bundle
 
 pub mod doctrine;
+pub mod event_listener;
 pub mod repository;
 mod resources;
 
@@ -35,6 +36,7 @@ impl Package for SyliusAddressingBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        event_listener::declare();
         repository::declare();
         doctrine::declare();
     }

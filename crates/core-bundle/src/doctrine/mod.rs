@@ -2,7 +2,7 @@
 //!
 //! Upstream: sylius/sylius src/Sylius/Bundle/CoreBundle/Doctrine
 
-mod dql;
+pub mod dql;
 pub mod orm;
 
 /// Registers the classes, each after its parent.

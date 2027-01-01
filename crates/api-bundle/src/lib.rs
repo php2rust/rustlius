@@ -2,7 +2,28 @@
 //!
 //! Upstream: sylius/api-bundle
 
+pub mod applicator;
+pub mod assigner;
+pub mod changer;
+pub mod checker;
+pub mod command;
+pub mod command_handler;
 mod configuration;
+pub mod context;
+pub mod creator;
+pub mod event;
+pub mod event_handler;
+pub mod event_listener;
+pub mod event_subscriber;
+pub mod exception;
+pub mod mapper;
+pub mod modifier;
+pub mod provider;
+pub mod query;
+pub mod query_handler;
+pub mod resolver;
+pub mod section_resolver;
+pub mod security;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::autoconfiguration::{TagValue, tag_attribute};
@@ -25,6 +46,30 @@ impl Package for SyliusApiBundle {
         "Sylius\\Bundle\\ApiBundle\\DependencyInjection\\SyliusApiExtension";
     const PATH: &'static str = "sylius/sylius/src/Sylius/Bundle/ApiBundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        security::declare();
+        section_resolver::declare();
+        resolver::declare();
+        query_handler::declare();
+        query::declare();
+        provider::declare();
+        modifier::declare();
+        mapper::declare();
+        exception::declare();
+        event_subscriber::declare();
+        event_listener::declare();
+        event_handler::declare();
+        event::declare();
+        creator::declare();
+        context::declare();
+        command_handler::declare();
+        command::declare();
+        checker::declare();
+        changer::declare();
+        assigner::declare();
+        applicator::declare();
+    }
 
     fn configuration() -> std::result::Result<TreeBuilder, symfony_config::Error> {
         configuration::tree()

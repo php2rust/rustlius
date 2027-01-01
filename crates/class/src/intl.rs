@@ -1,7 +1,7 @@
 //! The names of countries, currencies and locales, as the models read them.
 
 use php2rs_compatibility_tools::value::{Thrown, Value};
-use symfony_intl::{Countries, Currencies, Error, Locales};
+use symfony_intl::{Countries, Currencies, Error, Languages, Locales};
 
 use crate::{Outcome, Php};
 
@@ -43,4 +43,9 @@ pub fn currency(arguments: &[&Value]) -> Outcome {
 /// `Locales::getName($locale, $displayLocale)`.
 pub fn locale(arguments: &[&Value]) -> Outcome {
     name("Locales", "locale", arguments, Locales::get_name)
+}
+
+/// `Languages::getName($language, $displayLocale)`.
+pub fn language(arguments: &[&Value]) -> Outcome {
+    name("Languages", "language", arguments, Languages::get_name)
 }

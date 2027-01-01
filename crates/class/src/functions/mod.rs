@@ -17,6 +17,7 @@ use std::sync::{PoisonError, RwLock};
 pub use arrays::*;
 pub use files::*;
 use php2rs_compatibility_tools::value::constants::Registry;
+use php2rs_compatibility_tools::value::filter::{self, FilterError};
 use php2rs_compatibility_tools::value::object::is_instance;
 use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer, try_serialize};
 use php2rs_compatibility_tools::value::{
@@ -82,6 +83,28 @@ pub fn is_a(arguments: &[&Value]) -> Outcome {
         _ => false,
     }
     .into())
+}
+
+/// `is_subclass_of()`.
+pub fn is_subclass_of(arguments: &[&Value]) -> Outcome {
+    let name = match argument(arguments, 0) {
+        Value::Object(object) => object.class().to_owned(),
+        value => value.text()?,
+    };
+    let class = argument(arguments, 1).text()?;
+    let same = name.eq_ignore_ascii_case(&class);
+    Ok((!same && php_reflection::is_a(&name, &class)).into())
+}
+
+/// `filter_var($value, $filter, $options)`.
+pub fn filter_var(arguments: &[&Value]) -> Outcome {
+    let filter = ops::to_int(argument(arguments, 1));
+    filter::filter_var(argument(arguments, 0), filter, argument(arguments, 2)).map_err(|error| {
+        match error {
+            FilterError::Thrown(thrown) => thrown,
+            error @ FilterError::Unsupported(_) => Thrown::new("Error", error.to_string(), 0),
+        }
+    })
 }
 
 /// `strlen()`.

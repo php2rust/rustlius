@@ -3,7 +3,9 @@
 //! Upstream: sylius/promotion-bundle
 
 mod configuration;
+pub mod criteria;
 pub mod doctrine;
+pub mod provider;
 mod resources;
 
 use include_dir::{Dir, include_dir};
@@ -35,6 +37,8 @@ impl Package for SyliusPromotionBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        provider::declare();
+        criteria::declare();
         doctrine::declare();
     }
 

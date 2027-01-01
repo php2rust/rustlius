@@ -3,6 +3,7 @@
 //! Upstream: sylius/review-bundle
 
 mod configuration;
+pub mod doctrine;
 pub mod event_listener;
 mod resources;
 pub mod updater;
@@ -36,6 +37,7 @@ impl Package for SyliusReviewBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        doctrine::declare();
         updater::declare();
         event_listener::declare();
     }

@@ -130,3 +130,32 @@ pub fn array_uintersect(arguments: &[&Value]) -> Outcome {
     }
     Ok(common.into())
 }
+
+/// `array_chunk($array, $length)`.
+pub fn array_chunk(arguments: &[&Value]) -> Outcome {
+    let length = usize::try_from(ops::to_int(argument(arguments, 1))).unwrap_or(0);
+    if length == 0 {
+        return Err(Thrown::new(
+            "ValueError",
+            "array_chunk(): Argument #2 ($length) must be greater than 0",
+            0,
+        ));
+    }
+    let values: Vec<Value> = array(arguments, 0).values().cloned().collect();
+    let chunks = values
+        .chunks(length)
+        .map(|chunk| Value::from(PhpArray::list(chunk.iter().cloned())));
+    Ok(Value::from(PhpArray::list(chunks)))
+}
+
+/// `array_column($array, $column_key)`.
+pub fn array_column(arguments: &[&Value]) -> Outcome {
+    let column = argument(arguments, 1);
+    let mut values = Vec::new();
+    for row in array(arguments, 0).values() {
+        if row.has_item(column)? {
+            values.push(row.item(column)?);
+        }
+    }
+    Ok(PhpArray::list(values).into())
+}

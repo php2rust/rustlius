@@ -2,6 +2,8 @@
 //!
 //! Upstream: sylius/money-bundle
 
+pub mod formatter;
+
 use include_dir::{Dir, include_dir};
 use package_bundle::{Package, Services};
 use php2rs_compatibility_tools::value::PhpArray;
@@ -21,6 +23,10 @@ impl Package for SyliusMoneyBundle {
         "Sylius\\Bundle\\MoneyBundle\\DependencyInjection\\SyliusMoneyExtension";
     const PATH: &'static str = "sylius/sylius/src/Sylius/Bundle/MoneyBundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        formatter::declare();
+    }
 
     fn configuration() -> std::result::Result<TreeBuilder, symfony_config::Error> {
         let tree = TreeBuilder::new("sylius_money")?;

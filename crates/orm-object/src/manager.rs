@@ -14,6 +14,11 @@ use symfony_doctrine_bridge::form::values::{ENTITY_MANAGER, ObjectManagerObject}
 use crate::arguments::{array, object, optional_int, text, value};
 use crate::{add_methods, connection, expr, metadata, query, query_builder, unit_of_work};
 
+/// `LockMode::OPTIMISTIC`.
+pub const OPTIMISTIC: i64 = 1;
+/// `LockMode::PESSIMISTIC_WRITE`.
+pub const PESSIMISTIC_WRITE: i64 = 4;
+
 /// The entity manager as a PHP value.
 pub fn object_of(manager: &Arc<dyn EntityManagerInterface>) -> Value {
     ObjectManagerObject::value(&object_manager_of(Arc::clone(manager)))
@@ -34,9 +39,9 @@ fn lock_mode(value: &Value) -> Outcome<Option<LockMode>> {
         value => value.int(),
     };
     Ok(Some(match number {
-        1 => LockMode::Optimistic,
+        OPTIMISTIC => LockMode::Optimistic,
         2 => LockMode::PessimisticRead,
-        4 => LockMode::PessimisticWrite,
+        PESSIMISTIC_WRITE => LockMode::PessimisticWrite,
         _ => LockMode::None,
     }))
 }
@@ -132,7 +137,8 @@ pub(crate) fn declare() {
             }),
             ("refresh", |this, arguments| {
                 let entity = object(arguments, 0, "refresh")?;
-                done(run_now(manager_of(this)?.refresh(&entity)))
+                let mode = lock_mode(&value(arguments, 1))?;
+                done(run_now(manager_of(this)?.refresh_with_lock(&entity, mode)))
             }),
             ("detach", |this, arguments| {
                 done(manager_of(this)?.detach(&object(arguments, 0, "detach")?))

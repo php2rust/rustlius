@@ -23,6 +23,8 @@ payment = { package = "php2rs-shop-payment", path = "crates/payment" }
 payum = { package = "php2rs-shop-payum", path = "crates/payum" }
 product = { package = "php2rs-shop-product", path = "crates/product" }
 promotion = { package = "php2rs-shop-promotion", path = "crates/promotion" }
+mailer = { package = "php2rs-shop-mailer", path = "crates/mailer" }
+registry = { package = "php2rs-shop-registry", path = "crates/registry" }
 resource = { package = "php2rs-shop-resource", path = "crates/resource" }
 review = { package = "php2rs-shop-review", path = "crates/review" }
 shipping = { package = "php2rs-shop-shipping", path = "crates/shipping" }

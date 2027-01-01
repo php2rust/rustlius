@@ -3,7 +3,10 @@
 //! Upstream: sylius/resource src/Component
 
 pub mod exception;
+pub mod factory;
+pub mod generator;
 pub mod model;
+pub mod translation;
 
 use std::sync::Once;
 
@@ -13,5 +16,8 @@ pub fn declare() {
     DECLARED.call_once(|| {
         doctrine_extensions::declare();
         model::declare();
+        factory::declare();
+        generator::declare();
+        translation::declare();
     });
 }

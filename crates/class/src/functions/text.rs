@@ -62,6 +62,28 @@ pub fn mb_strpos(arguments: &[&Value]) -> Outcome {
     ))
 }
 
+/// `strpos()`.
+pub fn strpos(arguments: &[&Value]) -> Outcome {
+    let subject = ops::to_string(argument(arguments, 0))?;
+    let needle = ops::to_string(argument(arguments, 1))?;
+    let (subject, needle) = (subject.as_bytes(), needle.as_bytes());
+    let position = (0..=subject.len()).find(|&at| subject[at..].starts_with(needle));
+    Ok(position.map_or_else(|| false.into(), length))
+}
+
+/// `parse_url($url, PHP_URL_PATH)`.
+pub fn url_path(arguments: &[&Value]) -> Outcome {
+    let address = ops::to_string(argument(arguments, 0))?;
+    Ok(url::parse_url(address.as_bytes()).map_or_else(
+        || false.into(),
+        |parts| {
+            parts
+                .path
+                .map_or(Value::Null, |path| PhpString::from(path).into())
+        },
+    ))
+}
+
 /// `mb_substr()`.
 pub fn mb_substr(arguments: &[&Value]) -> Outcome {
     let subject = argument(arguments, 0).text()?;
@@ -233,6 +255,29 @@ pub fn array_slice(arguments: &[&Value]) -> Outcome {
         arguments.get(3).is_some_and(|keys| keys.is_truthy()),
     )
     .map(Value::from)
+}
+
+/// `str_pad()` with the types `STR_PAD_LEFT` (0) and `STR_PAD_RIGHT` (1).
+pub fn str_pad(arguments: &[&Value]) -> Outcome {
+    let text = ops::to_string(argument(arguments, 0))?;
+    let length = usize::try_from(ops::to_int(argument(arguments, 1))).unwrap_or(0);
+    let pad = match arguments.get(2) {
+        Some(pad) => ops::to_string(pad)?,
+        None => " ".into(),
+    };
+    let padding = pad
+        .as_bytes()
+        .iter()
+        .copied()
+        .cycle()
+        .take(length.saturating_sub(text.len()));
+    let on_the_left = arguments.get(3).is_some_and(|side| ops::to_int(side) == 0);
+    let bytes: Vec<u8> = if on_the_left {
+        padding.chain(text.as_bytes().iter().copied()).collect()
+    } else {
+        text.as_bytes().iter().copied().chain(padding).collect()
+    };
+    Ok(Value::String(bytes.into()))
 }
 
 /// `var_export($value, true)` of a scalar.

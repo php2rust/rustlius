@@ -2,7 +2,14 @@
 //!
 //! Upstream: sylius/order-bundle
 
+pub mod adder;
+pub mod context;
 pub mod doctrine;
+pub mod factory;
+pub mod number_assigner;
+pub mod number_generator;
+pub mod remover;
+pub mod resetter;
 mod resources;
 
 use include_dir::{Dir, include_dir};
@@ -37,6 +44,13 @@ impl Package for SyliusOrderBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        number_generator::declare();
+        context::declare();
+        resetter::declare();
+        remover::declare();
+        number_assigner::declare();
+        factory::declare();
+        adder::declare();
         doctrine::declare();
     }
 

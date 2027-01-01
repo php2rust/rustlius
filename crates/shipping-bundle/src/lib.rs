@@ -2,6 +2,7 @@
 //!
 //! Upstream: sylius/shipping-bundle
 
+pub mod assigner;
 pub mod doctrine;
 mod resources;
 
@@ -37,6 +38,7 @@ impl Package for SyliusShippingBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        assigner::declare();
         doctrine::declare();
     }
 

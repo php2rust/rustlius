@@ -3,6 +3,8 @@
 //! Upstream: sylius/taxonomy-bundle
 
 pub mod doctrine;
+pub mod provider;
+pub mod repository;
 mod resources;
 
 use include_dir::{Dir, include_dir};
@@ -34,6 +36,8 @@ impl Package for SyliusTaxonomyBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        repository::declare();
+        provider::declare();
         doctrine::declare();
     }
 

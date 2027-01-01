@@ -2,9 +2,15 @@
 //!
 //! Upstream: sylius/user-bundle
 
+pub mod authentication;
 mod configuration;
 pub mod doctrine;
+pub mod event;
 pub mod event_listener;
+pub mod exception;
+pub mod mailer;
+pub mod provider;
+pub mod reloader;
 mod users;
 
 use include_dir::{Dir, include_dir};
@@ -33,6 +39,12 @@ impl Package for SyliusUserBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        reloader::declare();
+        provider::declare();
+        mailer::declare();
+        exception::declare();
+        event::declare();
+        authentication::declare();
         event_listener::declare();
         doctrine::declare();
     }

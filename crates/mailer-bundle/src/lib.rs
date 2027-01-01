@@ -3,6 +3,8 @@
 //! Upstream: sylius/mailer-bundle
 
 mod configuration;
+pub mod renderer;
+pub mod sender;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::pass::add_pass;
@@ -40,6 +42,12 @@ impl Package for SyliusMailerBundle {
         "Sylius\\Bundle\\MailerBundle\\DependencyInjection\\SyliusMailerExtension";
     const PATH: &'static str = "sylius/mailer-bundle/src/Bundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        mailer::declare();
+        sender::declare();
+        renderer::declare();
+    }
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         add_pass(

@@ -2,7 +2,18 @@
 //!
 //! Upstream: sylius/admin-bundle
 
+pub mod command;
+pub mod command_handler;
 pub mod context;
+pub mod doctrine;
+pub mod event;
+pub mod event_listener;
+pub mod exception;
+pub mod generator;
+pub mod notification;
+pub mod pending_action;
+pub mod provider;
+pub mod section_resolver;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::{Package, Services};
@@ -25,6 +36,17 @@ impl Package for SyliusAdminBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        section_resolver::declare();
+        provider::declare();
+        pending_action::declare();
+        notification::declare();
+        generator::declare();
+        exception::declare();
+        event_listener::declare();
+        event::declare();
+        doctrine::declare();
+        command_handler::declare();
+        command::declare();
         context::declare();
     }
 

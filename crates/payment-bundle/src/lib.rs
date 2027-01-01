@@ -2,13 +2,22 @@
 //!
 //! Upstream: sylius/payment-bundle
 
+pub mod announcer;
 pub mod canceller;
 pub mod checker;
+pub mod command;
+pub mod command_handler;
+pub mod command_provider;
 mod configuration;
 pub mod doctrine;
 pub mod event_listener;
+pub mod exception;
+pub mod generator;
 pub mod listener;
+pub mod normalizer;
 pub mod object_type;
+pub mod processor;
+pub mod provider;
 mod resources;
 
 use include_dir::{Dir, include_dir};
@@ -47,6 +56,15 @@ impl Package for SyliusPaymentBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        generator::declare();
+        provider::declare();
+        processor::declare();
+        normalizer::declare();
+        exception::declare();
+        command_provider::declare();
+        command_handler::declare();
+        command::declare();
+        announcer::declare();
         listener::declare();
         event_listener::declare();
         doctrine::declare();

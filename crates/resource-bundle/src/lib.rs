@@ -28,6 +28,7 @@ mod pagerfanta;
 pub mod registry;
 mod repository_factory;
 pub mod resource_node;
+pub mod storage;
 
 use std::sync::Arc;
 
@@ -63,6 +64,8 @@ impl Package for SyliusResourceBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        ::registry::declare();
+        storage::declare();
         doctrine::declare();
     }
 
