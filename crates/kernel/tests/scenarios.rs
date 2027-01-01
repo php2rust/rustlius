@@ -7,7 +7,7 @@
 )]
 
 use std::collections::BTreeMap;
-use std::fmt::Debug;
+use std::fmt::{Debug, Write as _};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Once};
@@ -236,11 +236,42 @@ fn recent(text: &str) -> Option<Json> {
     ((seconds("now")? - seconds(text)?).abs() < 86400).then(|| json!("now"))
 }
 
+/// The length of each encrypted value in the place of the value.
+fn without_secrets(text: &str) -> String {
+    const SUFFIX: &str = "#ENCRYPTED";
+    let is_base64 =
+        |character: char| character.is_ascii_alphanumeric() || "-_=".contains(character);
+    let mut parts = text.split(SUFFIX).peekable();
+    let mut shown = String::new();
+    while let Some(part) = parts.next() {
+        if parts.peek().is_none() {
+            shown.push_str(part);
+            break;
+        }
+        let start = part.trim_end_matches(is_base64);
+        let length = part.len() - start.len() + SUFFIX.len();
+        let _ = write!(shown, "{start}{length} encrypted characters");
+    }
+    shown
+}
+
+/// Whether `text` is a UUID.
+fn is_uuid(text: &str) -> bool {
+    let lengths = text.split('-').map(str::len);
+    lengths.eq([8, 4, 4, 4, 12])
+        && text
+            .bytes()
+            .all(|byte| byte == b'-' || byte.is_ascii_hexdigit())
+}
+
 /// The part of a text that is not random.
 fn without_random(text: &str) -> Option<Json> {
     let is_random = |byte: u8| byte.is_ascii_alphanumeric() || b"_~-".contains(&byte);
     if text.len() == 64 && text.bytes().all(is_random) {
         return Some(json!("64 random characters"));
+    }
+    if is_uuid(text) {
+        return Some(json!("UUID"));
     }
     // `$argon2i$v=19$m=65536,t=4,p=1$` and the salt.
     let mut ends = text.match_indices('$').skip(3);
@@ -254,10 +285,14 @@ fn scalar(value: &Value) -> Json {
     if let Value::String(text) = value {
         return std::str::from_utf8(text.as_bytes()).map_or_else(
             |_| {
+                if text.as_bytes().len() == 16 {
+                    return json!("UUID");
+                }
                 let hex = text.as_bytes().iter().map(|byte| format!("{byte:02x}"));
                 json!(hex.collect::<String>())
             },
             |text| {
+                let text = &without_secrets(text);
                 recent(text)
                     .or_else(|| without_random(text))
                     .unwrap_or_else(|| json!(text))

@@ -6,8 +6,8 @@ of API Platform (it rewrites PHP files) is not ported, and the lists of live
 components stay empty until their classes exist.
 
 Phase 2 is in work. Ready: entities, mappings, tables, migrations, the Doctrine
-extensions, the repositories and the listeners, on MySQL and PostgreSQL. Open:
-the encryption of payment settings, and the same rows after the same changes of
+extensions, the repositories, the listeners and the encryption of payment
+settings, on MySQL and PostgreSQL. Open: the same rows after the same changes of
 all entities. The PHP classes of the later phases (logic, constraints, Twig
 functions) are partly there, but not checked.
 
@@ -35,8 +35,8 @@ Bolt had 36,000 lines. Only the used parts of the libraries are necessary.
 ## Rules
 
 - Licence: MIT. All libraries have MIT or BSD licences, except Halite
-  (MPL-2.0). Do not translate Halite: write its documented file format with a
-  Rust library for sodium.
+  (MPL-2.0). `crates/halite` is not a translation: it is written from the
+  documents and the results of the program.
 - Do not use the name or the logo of Sylius for the product. The README says
   that the port is based on Sylius and not affiliated with it.
 - Do not port the telemetry, which sends data of the shop to the makers of

@@ -123,6 +123,9 @@ final class Scenario
 
 function recent(mixed $value): mixed
 {
+    if (is_string($value)) {
+        $value = preg_replace_callback('/[\w-]+=*#ENCRYPTED/', static fn (array $found) => strlen($found[0]) . ' encrypted characters', $value) ?? $value;
+    }
     if (is_string($value) && preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/', $value)
         && abs(time() - strtotime($value)) < 86400) {
         return 'now';
@@ -132,6 +135,9 @@ function recent(mixed $value): mixed
     }
     if (is_string($value) && preg_match('/^[\w~-]{64}$/', $value)) {
         return '64 random characters';
+    }
+    if (is_string($value) && (preg_match('/^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/', $value) || 16 === strlen($value) && !mb_check_encoding($value, 'UTF-8'))) {
+        return 'UUID';
     }
     if (is_resource($value)) {
         return bin2hex(stream_get_contents($value));
