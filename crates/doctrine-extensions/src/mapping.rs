@@ -67,6 +67,11 @@ impl<M: Mapping> Configurations<M> {
                 return Ok(entry.clone());
             }
         }
+        // Another listener can make an entity of the class later, so this
+        // answer is not kept.
+        if class.read().is_mapped_superclass {
+            return Ok(None);
+        }
         let entry = read::<M>(manager, class)?.map(Arc::new);
         self.0
             .write()
@@ -90,9 +95,6 @@ fn read<M: Mapping>(
     class: &ClassMetadata,
 ) -> Outcome<Option<Configuration<M>>> {
     let class = class.read();
-    if class.is_mapped_superclass {
-        return Ok(None);
-    }
     let Some(driver) = manager.get_configuration().get_metadata_driver_impl() else {
         return Ok(None);
     };

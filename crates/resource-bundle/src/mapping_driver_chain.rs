@@ -78,4 +78,8 @@ impl MappingDriver for ResourceMappingDriverChain {
     fn is_transient(&self, class_name: &str) -> Result<bool, Thrown> {
         self.chain.is_transient(class_name)
     }
+
+    fn parent(&self) -> Option<&dyn MappingDriver> {
+        Some(&self.chain)
+    }
 }

@@ -326,13 +326,13 @@ fn start(url: &str) -> Started {
 }
 
 fn files(directory: &Path) -> Vec<PathBuf> {
-    let only = std::env::var("SHOP_SCENARIO").ok();
+    let only = std::env::var("SHOP_SCENARIO").ok().filter(|only| !only.is_empty());
     let mut files: Vec<PathBuf> = fs::read_dir(directory)
         .expect("the scenarios")
         .map(|entry| entry.expect("a file").path())
         .filter(|file| {
             only.as_ref()
-                .is_none_or(|only| file.file_stem().is_some_and(|stem| stem == only.as_str()))
+                .is_none_or(|only| file.file_stem().is_some_and(|stem| stem.to_string_lossy().contains(only.as_str())))
         })
         .collect();
     files.sort();
