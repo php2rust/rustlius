@@ -1,0 +1,5 @@
+[
+  ["include", "parts/shop.json"],
+  ["new", "$c12", "Sylius\\Bundle\\ApiBundle\\Command\\Account\\RegisterShopUser", "WEB", "en_US", "", "", "no-address", "x", false],
+  ["call", "$bus", "dispatch", "@$c12"]
+]

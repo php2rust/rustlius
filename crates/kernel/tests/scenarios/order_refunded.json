@@ -1,0 +1,15 @@
+[
+  ["include", "order_complete.json"],
+  ["service", "$sm", "sylius_abstraction.state_machine"],
+  ["keep", "payment", "order", "getPayments"],
+  ["keep", "payment", "payment", "first"],
+  ["call", "$sm", "apply", "@payment", "sylius_payment", "complete"],
+  ["flush"],
+  ["call", "$sm", "apply", "@payment", "sylius_payment", "refund"],
+  ["flush"],
+  ["clear"],
+  ["find", "order", "Sylius\\Component\\Core\\Model\\Order", {"tokenValue": "cart1"}],
+  ["show", "order", "getState"],
+  ["show", "order", "getPaymentState"],
+  ["show", "order", "getShippingState"]
+]

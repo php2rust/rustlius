@@ -1,0 +1,8 @@
+[
+  ["include", "order_complete.json"],
+  ["service", "$sm", "sylius_abstraction.state_machine"],
+  ["keep", "payment", "order", "getPayments"],
+  ["keep", "payment", "payment", "first"],
+  ["show", "$sm", "can", "@payment", "sylius_payment", "refund"],
+  ["call", "$sm", "apply", "@payment", "sylius_payment", "refund"]
+]

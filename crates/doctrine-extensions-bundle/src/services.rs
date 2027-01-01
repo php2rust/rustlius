@@ -25,6 +25,17 @@ const SET_READER: EventListenerMethod = ("setAnnotationReader", |_, _| Ok(Value:
 
 const METHODS: &[EventListenerMethod] = &[SET_CACHE, SET_READER];
 
+const SORTABLE: &[EventListenerMethod] = &[
+    SET_CACHE,
+    SET_READER,
+    ("reset", |listener, _| {
+        with(listener, |listener: &SortableListener| {
+            listener.reset();
+            Ok(())
+        })
+    }),
+];
+
 const TIMESTAMPABLE: &[EventListenerMethod] = &[
     SET_CACHE,
     SET_READER,
@@ -70,7 +81,7 @@ fn with<T: 'static>(
 /// Gives the classes of the listeners their constructors.
 pub fn register_classes(classes: &mut ClassRegistry) {
     add::<TimestampableListener>(classes, timestampable::CLASS, TIMESTAMPABLE);
-    add::<SortableListener>(classes, sortable::CLASS, METHODS);
+    add::<SortableListener>(classes, sortable::CLASS, SORTABLE);
     add::<SluggableListener>(classes, sluggable::CLASS, METHODS);
     add::<TreeListener>(classes, tree::CLASS, METHODS);
     add::<LoggableListener>(classes, loggable::CLASS, LOGGABLE);

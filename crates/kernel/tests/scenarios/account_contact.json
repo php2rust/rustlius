@@ -1,0 +1,5 @@
+[
+  ["include", "parts/shop.json"],
+  ["new", "$c13", "Sylius\\Bundle\\ApiBundle\\Command\\SendContactRequest", "WEB", "en_US", "ann@example.com", "Hello"],
+  ["call", "$bus", "dispatch", "@$c13"]
+]

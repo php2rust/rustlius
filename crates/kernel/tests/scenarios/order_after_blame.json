@@ -1,0 +1,11 @@
+[
+  ["include", "account_register.json"],
+  ["keep", "user", "customer", "getUser"],
+  ["keep", "$uid", "user", "getId"],
+  ["new", "$c24", "Sylius\\Bundle\\ApiBundle\\Command\\Cart\\PickupCart", "WEB", "en_US", null, "cart1"],
+  ["call", "$bus", "dispatch", "@$c24"],
+  ["new", "$c25", "Sylius\\Bundle\\ApiBundle\\Command\\Cart\\BlameCart", "ann@example.com", "cart1"],
+  ["call", "$bus", "dispatch", "@$c25"],
+  ["new", "$c26", "Sylius\\Bundle\\ApiBundle\\Command\\Cart\\AddItemToCart", "cart1", "mug", 1],
+  ["call", "$bus", "dispatch", "@$c26"]
+]

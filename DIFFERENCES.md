@@ -36,6 +36,9 @@ What the port does not do in the same way, on purpose.
 - `StringInflector::nameToSlug()`, which the example data uses, is not ready:
   the library of PHP (`behat/transliterator`) has the Artistic licence 1.0 and
   is not ported.
+- `SortableListener` forgets its data when the services are reset
+  (`kernel.reset`). In PHP a worker that handles many messages keeps the last
+  position of a list, which can be wrong for the next message.
 
 ## Queries
 

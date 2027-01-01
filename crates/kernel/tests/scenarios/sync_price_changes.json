@@ -1,0 +1,14 @@
+[
+  ["include", "parts/shop.json"],
+  ["clear"],
+  ["find", "p", "Sylius\\Component\\Core\\Model\\ChannelPricing", {"id": 1}],
+  ["call", "p", "setOriginalPrice", 2000],
+  ["flush"],
+  ["call", "p", "setPrice", 500],
+  ["flush"],
+  ["call", "p", "setPrice", 900],
+  ["flush"],
+  ["call", "p", "setOriginalPrice", null],
+  ["flush"],
+  ["show", "p", "getLowestPriceBeforeDiscount"]
+]

@@ -1,0 +1,7 @@
+[
+  ["include", "parts/shop.json"],
+  ["clear"],
+  ["find", "mug", "Sylius\\Component\\Core\\Model\\Product", {"code": "mug"}],
+  ["remove", "mug"],
+  ["flush"]
+]
