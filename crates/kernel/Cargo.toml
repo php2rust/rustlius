@@ -79,6 +79,7 @@ symfony-ux-autocomplete.workspace = true
 symfony-ux-icons.workspace = true
 symfony-ux-live-component.workspace = true
 symfony-ux-twig-component.workspace = true
+symfony-validator.workspace = true
 twig_extra_bundle.workspace = true
 
 [dev-dependencies]

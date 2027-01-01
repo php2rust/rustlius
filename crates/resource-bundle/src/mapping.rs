@@ -22,7 +22,7 @@ pub fn add_mapping_pass<P: Package>(
         &[(directory, namespace.to_owned())],
         vec![format!("{prefix}.object_manager")],
         Some(&format!("{prefix}.driver.{DOCTRINE_ORM}")),
-        true,
+        false,
     );
     container
         .add_compiler_pass(Pass::new(pass), PassType::BeforeOptimization, 0)

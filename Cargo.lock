@@ -4555,6 +4555,7 @@ dependencies = [
  "php2rs-rustfony-type-info",
  "php2rs-rustfony-var-dumper",
  "php2rs-rustfony-var-exporter",
+ "php2rs-rustfony-yaml",
  "sha1",
 ]
 
@@ -4880,6 +4881,7 @@ dependencies = [
  "php2rs-rustfony-monolog-bundle",
  "php2rs-rustfony-security-bundle",
  "php2rs-rustfony-twig-bundle",
+ "php2rs-rustfony-validator",
  "php2rs-shop-addressing-bundle",
  "php2rs-shop-admin-bundle",
  "php2rs-shop-api-bundle",

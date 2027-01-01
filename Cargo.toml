@@ -62,7 +62,9 @@ symfony-framework-bundle = { package = "php2rs-rustfony-framework-bundle", git =
 symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-monolog-bundle = { package = "php2rs-rustfony-monolog-bundle", git = "https://github.com/php2rust/symfony--monolog-bundle-rs", branch = "main" }
 symfony-security-bundle = { package = "php2rs-rustfony-security-bundle", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
-symfony-serializer = { package = "php2rs-rustfony-serializer", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-serializer = { package = "php2rs-rustfony-serializer", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main", features = ["xml-mapping", "yaml"] }
+# The mapping files of the bundles are XML files.
+symfony-validator = { package = "php2rs-rustfony-validator", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main", features = ["xml", "yaml"] }
 symfony-stimulus-bundle = { git = "https://github.com/php2rust/symfony--ux-rs", branch = "main" }
 symfony-twig-bundle = { package = "php2rs-rustfony-twig-bundle", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-ux-autocomplete = { git = "https://github.com/php2rust/symfony--ux-rs", branch = "main" }

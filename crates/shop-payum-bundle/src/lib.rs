@@ -10,6 +10,7 @@ use package_bundle::pass::add_passes;
 use package_bundle::{Package, Services};
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use resource_bundle::extension::register_resources;
+use resource_bundle::mapping::add_mapping_pass;
 use resource_bundle::resource_node::{add_driver, add_resources_section};
 use symfony_config::definition::builder::TreeBuilder;
 use symfony_dependency_injection::bundle_support::config;
@@ -34,6 +35,7 @@ impl Package for SyliusPayumBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {
+        add_mapping_pass::<Self>(container, ALIAS, "Sylius\\Bundle\\PayumBundle\\Model")?;
         add_passes(container, &compiler::PASSES)
     }
 

@@ -3,6 +3,7 @@
 services:
     sylius.cache.metadata.resource_collection:
         parent: cache.system
+        public: false
         tags:
             - cache.pool
     sylius.resource_metadata_collection.factory.attributes:
