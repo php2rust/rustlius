@@ -9,8 +9,11 @@ mod generic_event;
 
 use std::sync::Once;
 
+use php_class::register_static_method;
 use php_class::service::register_constructor;
 use php2rs_compatibility_tools::value::{Handle, Value};
+use symfony_finder::Finder;
+use symfony_finder::object::FinderObject;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_object::RequestObject;
 
@@ -25,6 +28,8 @@ pub fn declare() {
             r"Symfony\Component\HttpFoundation\ParameterBag",
             parameter_bag,
         );
+        register_constructor(FinderObject::CLASS, finder);
+        register_static_method(FinderObject::CLASS, "create", |_| Ok(finder()));
     });
 }
 
@@ -35,4 +40,9 @@ fn parameter_bag() -> Value {
         .as_object()
         .and_then(|request| request.property(b"attributes"))
         .unwrap_or_default()
+}
+
+/// `new Finder()`.
+fn finder() -> Value {
+    Value::new_object(FinderObject::from(Finder::new()))
 }

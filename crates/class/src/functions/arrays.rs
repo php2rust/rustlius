@@ -99,6 +99,36 @@ pub fn reset(arguments: &[&Value]) -> Outcome {
     super::current(arguments)
 }
 
+/// `end()`, for the value that it gives.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "each function of this module has the same form"
+)]
+pub fn end(arguments: &[&Value]) -> Outcome {
+    let last = array(arguments, 0).values().last().cloned();
+    Ok(last.unwrap_or_else(|| false.into()))
+}
+
+/// `array_reverse()`, with `$preserve_keys`.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "each function of this module has the same form"
+)]
+pub fn array_reverse(arguments: &[&Value]) -> Outcome {
+    let keep = argument(arguments, 1).is_truthy();
+    let mut reversed = PhpArray::new();
+    let given = array(arguments, 0);
+    let pairs: Vec<_> = given.iter().collect();
+    for (key, value) in pairs.into_iter().rev() {
+        if keep || !matches!(key, Key::Int(_)) {
+            reversed.insert(key.clone(), value.clone());
+        } else {
+            let _ = reversed.push(value.clone());
+        }
+    }
+    Ok(reversed.into())
+}
+
 /// `sort()` with the flag `SORT_REGULAR` or `SORT_NUMERIC`.
 pub fn sort(list: &mut Value, arguments: &[&Value]) -> Outcome {
     let numeric = ops::to_int(argument(arguments, 0)) == SORT_NUMERIC;

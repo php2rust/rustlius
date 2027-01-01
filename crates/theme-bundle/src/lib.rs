@@ -3,15 +3,28 @@
 //!
 //! Upstream: sylius/theme-bundle
 
+pub mod asset;
 mod compiler;
-mod configuration;
+pub mod configuration;
+pub mod context;
+mod extension_configuration;
+pub mod factory;
+pub mod filesystem;
+pub mod hierarchy_provider;
+pub mod loader;
+pub mod locator;
+pub mod model;
+pub mod repository;
 mod sources;
+pub mod translation;
+pub mod twig;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::pass::add_passes;
 use package_bundle::{Package, Services};
 use php2rs_compatibility_tools::value::PhpArray;
 use symfony_config::definition::builder::TreeBuilder;
+use symfony_dependency_injection::ClassRegistry;
 use symfony_dependency_injection::bundle_support::config;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result;
@@ -22,6 +35,12 @@ const INTEGRATIONS: [(&str, &str); 3] = [
     ("templating", "templates"),
     ("translations", "translations"),
 ];
+
+/// Gives the translators of the bundle their constructors.
+pub fn register_classes(classes: &mut ClassRegistry) {
+    translation::translator::register(classes);
+    translation::theme_aware_translator::register(classes);
+}
 
 /// The bundle of sylius/theme-bundle.
 #[derive(Debug)]
@@ -36,12 +55,27 @@ impl Package for SyliusThemeBundle {
     const PATH: &'static str = "sylius/theme-bundle/src";
     const FILES: &'static Dir<'static> = &FILES;
 
+    fn declare() {
+        twig::declare();
+        translation::declare();
+        repository::declare();
+        model::declare();
+        locator::declare();
+        loader::declare();
+        hierarchy_provider::declare();
+        filesystem::declare();
+        factory::declare();
+        configuration::declare();
+        context::declare();
+        asset::declare();
+    }
+
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         add_passes(container, &compiler::PASSES)
     }
 
     fn configuration() -> std::result::Result<TreeBuilder, symfony_config::Error> {
-        configuration::tree()
+        extension_configuration::tree()
     }
 
     fn load(config: &PhpArray, services: &Services<'_>) -> Result<()> {

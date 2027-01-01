@@ -4,6 +4,7 @@
 //! Upstream: none
 
 use std::path::PathBuf;
+use std::time::UNIX_EPOCH;
 use std::{env, fs, process};
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, path, random};
@@ -80,6 +81,25 @@ pub fn tempnam(arguments: &[&Value]) -> Outcome {
 /// `dirname()` of one level.
 pub fn dirname(arguments: &[&Value]) -> Outcome {
     Ok(path::dirname_str(&argument(arguments, 0).text()?).into())
+}
+
+/// `basename()`, with the end that it removes.
+pub fn basename(arguments: &[&Value]) -> Outcome {
+    let text = argument(arguments, 0).text()?;
+    let name = path::basename_str(&text);
+    let end = argument(arguments, 1).text()?;
+    let shorter = name.strip_suffix(&end).filter(|rest| !rest.is_empty());
+    Ok(shorter.unwrap_or(name).into())
+}
+
+/// `filemtime()`.
+pub fn filemtime(arguments: &[&Value]) -> Outcome {
+    let time = fs::metadata(file(arguments, 0)?).and_then(|data| data.modified());
+    let since = time
+        .ok()
+        .and_then(|time| time.duration_since(UNIX_EPOCH).ok());
+    let seconds = since.and_then(|since| i64::try_from(since.as_secs()).ok());
+    Ok(seconds.map_or_else(|| false.into(), Value::Int))
 }
 
 /// `pathinfo()`: all parts, or the one of the flag.

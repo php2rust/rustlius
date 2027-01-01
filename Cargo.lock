@@ -5729,6 +5729,7 @@ name = "php2rs-shop-symfony"
 version = "0.1.0"
 dependencies = [
  "php2rs-compatibility-tools",
+ "php2rs-rustfony-finder",
  "php2rs-rustfony-http-foundation",
  "php2rs-shop-class",
  "serde_json",
@@ -5784,7 +5785,11 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-rustfony-translation",
+ "php2rs-rustfony-translation-contracts",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
+ "rstest",
 ]
 
 [[package]]

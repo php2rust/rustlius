@@ -126,6 +126,7 @@ impl Install {
         migrations_bundle::register_classes(&mut registry);
         migrations_extra_bundle::register_classes(&mut registry);
         doctrine_extensions_bundle::register_classes(&mut registry);
+        theme_bundle::register_classes(&mut registry);
         // Last: the bundles registered their classes when they were made.
         php_class::service::register_classes(&mut registry);
         registry
