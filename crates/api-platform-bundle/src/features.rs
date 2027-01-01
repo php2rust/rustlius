@@ -31,10 +31,10 @@ pub fn load(services: &Services<'_>, options: &PhpArray, formats: &Formats) -> R
     set_oauth(services, options)?;
     load_open_api(services, options)?;
     load_swagger(services, options, uses_listeners)?;
-    if config::isset(&formats.formats, "jsonapi") {
+    if config::isset(&formats.request, "jsonapi") {
         return Err(missing("JSON-API", "JSON-API", "api-platform/json-api"));
     }
-    if config::isset(&formats.formats, "jsonld") {
+    if config::isset(&formats.request, "jsonld") {
         let folder = if uses_listeners { "symfony" } else { "state" };
         services.load(&format!("{folder}/jsonld"))?;
         for file in ["state/hydra", "jsonld", "hydra"] {
@@ -43,7 +43,7 @@ pub fn load(services: &Services<'_>, options: &PhpArray, formats: &Formats) -> R
     }
     if ["jsonhal", "halforms"]
         .iter()
-        .any(|format| config::isset(&formats.formats, format))
+        .any(|format| config::isset(&formats.request, format))
     {
         return Err(missing("HAL", "HAL", "api-platform/hal"));
     }

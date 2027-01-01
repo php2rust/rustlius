@@ -13,6 +13,10 @@ use crate::driver::DOCTRINE_ORM;
 
 /// One class of a resource: a scalar node.
 #[derive(Clone, Copy, Debug)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "the options of a config node"
+)]
 pub struct ClassNode {
     name: &'static str,
     default: Option<&'static str>,

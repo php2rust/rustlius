@@ -142,8 +142,7 @@ fn validate_connections(container: &mut ContainerBuilder) -> Result<()> {
     let configs = bag.resolve_value(&Value::from(PhpArray::list(configs)), &[])?;
     let configs: Vec<_> = configs
         .as_array()
-        .map(|configs| configs.values().cloned().collect())
-        .unwrap_or_default();
+        .map_or_default(|configs| configs.values().cloned().collect());
     let config = PackageExtension::<StofDoctrineExtensionsBundle>::new().process(&configs)?;
     for (option, service, kind) in [
         ("orm", "doctrine.dbal.%s_connection", "DBAL connection"),

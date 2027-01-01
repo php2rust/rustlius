@@ -108,7 +108,7 @@ pub fn set_common(
         &[("exception_to_status", &["exception_to_status"])],
     )?;
     for (name, formats) in [
-        ("formats", formats.formats.clone()),
+        ("formats", formats.request.clone()),
         ("patch_formats", formats.patch.clone()),
         ("error_formats", formats.errors.clone()),
         ("docs_formats", formats.docs.clone()),

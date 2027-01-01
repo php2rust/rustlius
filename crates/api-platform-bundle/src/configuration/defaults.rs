@@ -63,14 +63,14 @@ fn convert_names(defaults: Value) -> Result<Value, Error> {
         return Ok(defaults);
     };
     let converter = CamelCaseToSnakeCaseNameConverter::default();
-    let mut converted = PhpArray::new();
+    let mut names = PhpArray::new();
     for (name, value) in options {
         let name = converter
             .normalize(&config::key(name), None, None, &PhpArray::new())
             .map_err(|error| invalid(error.to_string()))?;
-        converted.insert(name.as_str(), value.clone());
+        names.insert(name.as_str(), value.clone());
     }
-    Ok(Value::Array(converted))
+    Ok(Value::Array(names))
 }
 
 fn refuse_objects(defaults: Value) -> Result<Value, Error> {

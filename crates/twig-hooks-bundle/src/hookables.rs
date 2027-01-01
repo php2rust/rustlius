@@ -25,10 +25,10 @@ pub fn register(config: &PhpArray, container: &mut ContainerBuilder) -> Result<(
         for (name, hookable) in hookables.as_array().into_iter().flatten() {
             let name = config::key(name);
             let hookable = hookable.as_array().cloned().unwrap_or_default();
-            let type_ = config::string(config::get(&hookable, "type"));
-            let Some(class) = config::opt_string(&types, &type_) else {
+            let kind = config::string(config::get(&hookable, "type"));
+            let Some(class) = config::opt_string(&types, &kind) else {
                 return Err(Error::invalid_argument(format!(
-                    "Hookable type \"{type_}\" is not supported."
+                    "Hookable type \"{kind}\" is not supported."
                 )));
             };
             if let Some(condition) = config::opt_string(&hookable, "condition") {

@@ -120,6 +120,7 @@ impl Package for KnpMenuBundle {
 }
 
 /// A method with `#[AsMenuBuilder]` makes the menu with its name.
+#[expect(clippy::unnecessary_wraps, reason = "the signature of the callback")]
 fn tag_menu_builder(
     definition: &Definition,
     attribute: &AttributeMetadata,

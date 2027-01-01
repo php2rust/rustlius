@@ -89,6 +89,11 @@ pub fn tree() -> Result<TreeBuilder, Error> {
 }
 
 /// A program without Swagger has no versions of it.
+#[expect(
+    clippy::needless_pass_by_value,
+    clippy::unnecessary_wraps,
+    reason = "the signature of the callback"
+)]
 fn disable_versions(value: Value) -> Result<Value, Error> {
     let mut options = value.as_array().cloned().unwrap_or_default();
     let mut swagger = config::array(&options, "swagger");
@@ -396,6 +401,11 @@ fn add_formats<P: BuilderParent>(options: &NodeBuilder<P>) -> Result<(), Error> 
 }
 
 /// A format can be written as the list of its MIME types.
+#[expect(
+    clippy::needless_pass_by_value,
+    clippy::unnecessary_wraps,
+    reason = "the signature of the callback"
+)]
 fn add_mime_types(formats: Value) -> Result<Value, Error> {
     let mut complete = PhpArray::new();
     for (format, value) in formats.as_array().into_iter().flat_map(PhpArray::iter) {

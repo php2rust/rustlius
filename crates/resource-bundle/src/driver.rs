@@ -199,13 +199,13 @@ fn add_argument_aliases(
 fn add_repository(container: &mut ContainerBuilder, metadata: &Metadata) -> Result<()> {
     let id = metadata.service_id("repository");
     let parameter = format!("{id}.class");
-    let mut class = ENTITY_REPOSITORY.to_owned();
-    if container.has_parameter(&parameter) {
-        class = config::string(&container.get_parameter(&parameter)?);
-    }
-    if let Some(configured) = metadata.class("repository") {
-        class = configured;
-    }
+    let class = if let Some(configured) = metadata.class("repository") {
+        configured
+    } else if container.has_parameter(&parameter) {
+        config::string(&container.get_parameter(&parameter)?)
+    } else {
+        ENTITY_REPOSITORY.to_owned()
+    };
     let mut generic = if container.has_parameter(GENERIC_ENTITIES) {
         let entities = container.get_parameter(GENERIC_ENTITIES)?;
         entities.as_array().cloned().unwrap_or_default()

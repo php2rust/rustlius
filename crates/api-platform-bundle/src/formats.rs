@@ -9,7 +9,7 @@ use symfony_dependency_injection::bundle_support::config;
 #[derive(Debug)]
 pub struct Formats {
     /// Of the requests and responses.
-    pub formats: PhpArray,
+    pub request: PhpArray,
     /// Of the `PATCH` requests.
     pub patch: PhpArray,
     /// Of the errors.
@@ -51,7 +51,7 @@ impl Formats {
             PhpArray::new()
         };
         Self {
-            formats,
+            request: formats,
             patch,
             errors,
             docs,

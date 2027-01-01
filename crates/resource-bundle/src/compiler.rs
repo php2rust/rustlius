@@ -432,7 +432,7 @@ fn target_entities(classes: &ClassRegistry, resources: &PhpArray) -> Result<IdMa
         let interface = config::at(config::at(configuration, "classes"), "interface");
         if *interface != Value::Null {
             targets.insert(
-                &config::string(interface),
+                config::string(interface),
                 model(&config::key(alias), configuration)?,
             );
         }

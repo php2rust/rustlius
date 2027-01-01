@@ -151,11 +151,11 @@ fn path(name: &str, default: &str) -> PathBuf {
 }
 
 /// Writes what Rust made next to what PHP made, for `diff`.
-fn write(out: &Path, name: &str, root: &str, xml: &str) {
+fn write(out: &Path, name: &str, root: &str, xml: &str) -> std::io::Result<()> {
     let xml = xml
         .replace(root, "ROOT")
         .replace("vendor://", "ROOT/vendor/");
-    fs::write(out.join(name), xml).expect("the output");
+    fs::write(out.join(name), xml)
 }
 
 #[test]
@@ -192,9 +192,9 @@ fn the_container_is_the_one_of_php() {
     let mut container = container.lock().expect("the container");
     let result = container.compile(false);
     for (alias, xml) in recording.lock().expect("the recording").iter() {
-        write(&out, &format!("{alias}.xml"), root, xml);
+        write(&out, &format!("{alias}.xml"), root, xml).expect("the output");
     }
     result.expect("compile()");
     let xml = XmlDumper::new(&mut container).dump_xml().expect("the XML");
-    write(&out, "compiled.xml", root, &xml.to_string_lossy());
+    write(&out, "compiled.xml", root, &xml.to_string_lossy()).expect("the output");
 }

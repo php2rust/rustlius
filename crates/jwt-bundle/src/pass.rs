@@ -47,7 +47,7 @@ pub fn describe_sign_in(container: &mut ContainerBuilder) -> Result<()> {
     let options = firewalls
         .as_array()
         .into_iter()
-        .flat_map(|firewalls| firewalls.values())
+        .flat_map(php2rs_compatibility_tools::value::PhpArray::values)
         .map(|name| format!("security.authenticator.json_login.{}", config::string(name)))
         .find(|id| container.has_definition(id))
         .map(|id| container.get_definition(&id)?.argument(4))

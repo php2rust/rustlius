@@ -41,7 +41,7 @@ pub fn tree() -> Result<TreeBuilder, Error> {
             .set_deprecated(
                 "league/flysystem-bundle",
                 "3.5",
-                &format!("The \"{name}\" option is deprecated and will be removed in 4.0."),
+                format!("The \"{name}\" option is deprecated and will be removed in 4.0."),
             );
     }
     options

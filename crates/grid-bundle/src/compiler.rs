@@ -128,11 +128,7 @@ fn register_filters(container: &mut ContainerBuilder) -> Result<()> {
         };
         let type_ = value(TYPE_AWARE, "getType", "type")?;
         let form_type = value(FORM_AWARE, "getFormType", "form_type")?;
-        registry.add_method_call(
-            "register",
-            php_array![type_.clone(), reference(id.clone())],
-            false,
-        )?;
+        registry.add_method_call("register", php_array![type_.clone(), reference(id)], false)?;
         forms.add_method_call(
             "add",
             php_array![type_.clone(), "default", form_type],

@@ -65,9 +65,8 @@ impl Package for SyliusUiBundle {
             .variable_prototype()?
             .validate()
             .if_true_with(|options| {
-                !options
-                    .as_array()
-                    .is_some_and(|options| options.get(&Key::from("route")).is_some())
+                options
+                    .as_array().is_none_or(|options| options.get(&Key::from("route")).is_none())
             })
             .then_invalid("The \"route\" attribute is required for the child of \"sylius_ui.twig_ux.live_component_tags\".")
             .end()?;

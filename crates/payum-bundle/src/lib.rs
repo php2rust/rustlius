@@ -171,8 +171,7 @@ fn prepend_mapping(container: &mut ContainerBuilder) {
         configs
             .iter()
             .filter_map(Value::as_array)
-            .filter(|config| config.contains_key(&section.into()))
-            .next_back()
+            .rfind(|config| config.contains_key(&section.into()))
             .is_some_and(|config| config::truthy(config, section))
     };
     if !has("dbal") || !has("orm") {

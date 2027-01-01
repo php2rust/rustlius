@@ -1,4 +1,4 @@
-//! The options of the documentation: OAuth, Swagger and OpenAPI.
+//! The options of the documentation: OAuth, Swagger and `OpenAPI`.
 //!
 //! Upstream: api-platform/symfony Bundle/DependencyInjection/Configuration.php
 

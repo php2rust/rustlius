@@ -221,11 +221,11 @@ fn check_orders_totals_providers(container: &mut ContainerBuilder) -> Result<()>
         )?;
         types.push(config::string(config::get(&attributes, "type")));
     }
-    for (type_, _) in intervals.as_array().into_iter().flatten() {
-        let type_ = config::key(type_);
-        if !types.contains(&type_) {
+    for (kind, _) in intervals.as_array().into_iter().flatten() {
+        let kind = config::key(kind);
+        if !types.contains(&kind) {
             return Err(Error::invalid_argument(format!(
-                "There is no orders totals provider for interval type \"{type_}\""
+                "There is no orders totals provider for interval type \"{kind}\""
             )));
         }
     }

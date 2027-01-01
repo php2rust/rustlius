@@ -55,7 +55,7 @@ fn add_encryption<P: BuilderParent + Clone>(root: &NodeBuilder<P>) -> Result<(),
         .if_true_with(|value| *value == Value::Bool(true))
         .then(|value| {
             trigger_deprecation(b"sylius/payment-bundle", b"2.3", ALL_CLASSES.as_bytes());
-            Ok(value.clone())
+            Ok(value)
         })
         .end()?;
     Ok(())

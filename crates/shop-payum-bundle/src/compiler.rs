@@ -73,7 +73,7 @@ fn give_container_to_controllers(container: &mut ContainerBuilder) -> Result<()>
     Ok(())
 }
 
-/// PayPal Express is called with the HTTP client of the shop.
+/// `PayPal` Express is called with the HTTP client of the shop.
 fn give_http_client_to_paypal(container: &mut ContainerBuilder) -> Result<()> {
     if !container.has("payum.builder") {
         return Ok(());

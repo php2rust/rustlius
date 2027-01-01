@@ -34,6 +34,7 @@ pub fn tree() -> Result<TreeBuilder, Error> {
 }
 
 /// A fixture without a name has the one of its key.
+#[expect(clippy::unnecessary_wraps, reason = "the signature of the callback")]
 fn name_fixtures(suite: Value) -> Result<Value, Error> {
     let Some(array) = suite
         .as_array()

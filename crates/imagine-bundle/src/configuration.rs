@@ -112,6 +112,10 @@ fn require_kind(places: Value, title: &str) -> Result<Value, Error> {
 }
 
 /// The places `default`, when the application does not set them.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "the signature of the callback"
+)]
 fn add_default_places(value: Value) -> Result<Value, Error> {
     let mut options = value.as_array().cloned().unwrap_or_default();
     for (name, kind, title) in [
