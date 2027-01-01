@@ -5,11 +5,17 @@ compiled container is the same as in PHP. Known differences: the upgrade command
 of API Platform (it rewrites PHP files) is not ported, and the lists of live
 components stay empty until their classes exist.
 
-Phase 2 is in work. Ready: entities, mappings, tables, migrations, the Doctrine
+Phase 2 is complete: entities, mappings, tables, migrations, the Doctrine
 extensions, the repositories, the listeners and the encryption of payment
-settings, on MySQL and PostgreSQL. Open: the same rows after the same changes of
-all entities. The PHP classes of the later phases (logic, constraints, Twig
-functions) are partly there, but not checked.
+settings, on MySQL and PostgreSQL. 220 scenarios give the same database rows as
+PHP on both databases. 134 of them insert, read, change and delete each of the
+67 entities (`oracle/make_entity_scenarios.php`). The example data
+(`sylius:fixtures:load`) is a part of a later phase.
+
+Phase 3 is next. The scenarios of phase 2 already cover carts, promotions,
+coupons, catalog promotions, checkout, order states, accounts, reviews and the
+access rules. The PHP classes of the later phases (constraints, Twig functions)
+are partly there, but not checked.
 
 ## Goal
 

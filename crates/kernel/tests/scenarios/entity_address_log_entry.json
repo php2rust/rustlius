@@ -1,0 +1,20 @@
+[
+  ["new","e1","Sylius\\Component\\Addressing\\Model\\AddressLogEntry"],
+  ["call","e1","setAction","action 1"],
+  ["set","e1","loggedAt","date:2022-03-04 05:06:01"],
+  ["call","e1","setObjectId","objectId 1"],
+  ["call","e1","setObjectClass","objectClass 1"],
+  ["call","e1","setVersion",11],
+  ["call","e1","setData",{"number":1,"list":[1,"two",null,2.5],"text":"é/\""}],
+  ["call","e1","setUsername","username 1"],
+  ["persist","e1"],
+  ["flush"],
+  ["clear"],
+  ["find","found","Sylius\\Component\\Addressing\\Model\\AddressLogEntry",{}],
+  ["set","found","loggedAt","date:2022-03-04 05:06:42"],
+  ["call","found","setObjectClass","objectClass 42"],
+  ["call","found","setData",{"number":42,"list":[1,"two",null,2.5],"text":"é/\""}],
+  ["flush"],
+  ["clear"],
+  ["find","found","Sylius\\Component\\Addressing\\Model\\AddressLogEntry",{}]
+]

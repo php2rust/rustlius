@@ -1,0 +1,14 @@
+[
+  ["new","e1","Sylius\\Component\\Locale\\Model\\Locale"],
+  ["call","e1","setCode","1code"],
+  ["call","e1","setCreatedAt","date:2022-03-04 05:06:01"],
+  ["call","e1","setUpdatedAt","date:2022-03-04 05:06:01"],
+  ["persist","e1"],
+  ["flush"],
+  ["clear"],
+  ["find","found","Sylius\\Component\\Locale\\Model\\Locale",{}],
+  ["call","found","setCreatedAt","date:2022-03-04 05:06:42"],
+  ["flush"],
+  ["clear"],
+  ["find","found","Sylius\\Component\\Locale\\Model\\Locale",{}]
+]

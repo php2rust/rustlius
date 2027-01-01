@@ -1,0 +1,23 @@
+[
+  ["include", "order_complete.json"],
+  ["keep", "item", "order", "getItems"],
+  ["keep", "shipment", "order", "getShipments"],
+  ["keep", "payment", "order", "getPayments"],
+  ["keep", "adjustment", "order", "getAdjustments"],
+  ["keep", "item", "item", "first"],
+  ["keep", "shipment", "shipment", "first"],
+  ["keep", "payment", "payment", "first"],
+  ["keep", "adjustment", "adjustment", "first"],
+  ["keep", "unit", "item", "getUnits"],
+  ["keep", "unit", "unit", "first"],
+  ["keep", "customer", "order", "getCustomer"],
+  ["keep", "bill", "order", "getBillingAddress"],
+  ["getters", "order"],
+  ["getters", "item"],
+  ["getters", "unit"],
+  ["getters", "shipment"],
+  ["getters", "payment"],
+  ["getters", "adjustment"],
+  ["getters", "customer"],
+  ["getters", "bill"]
+]

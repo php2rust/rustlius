@@ -1,0 +1,13 @@
+[
+  ["new","e1","Sylius\\Component\\Customer\\Model\\CustomerGroup"],
+  ["call","e1","setCode","code 1"],
+  ["call","e1","setName","name 1"],
+  ["persist","e1"],
+  ["flush"],
+  ["clear"],
+  ["find","found","Sylius\\Component\\Customer\\Model\\CustomerGroup",{}],
+  ["call","found","setName","name 42"],
+  ["flush"],
+  ["clear"],
+  ["find","found","Sylius\\Component\\Customer\\Model\\CustomerGroup",{}]
+]

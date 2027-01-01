@@ -7,8 +7,12 @@ mod email_validator;
 mod event;
 mod exceptions;
 mod generic_event;
+mod security;
+mod session;
+pub mod slug;
 mod twig;
 mod validator;
+mod voter;
 
 use std::sync::Once;
 
@@ -31,8 +35,12 @@ pub fn declare() {
         event::declare();
         generic_event::declare();
         exceptions::declare();
+        security::declare();
+        session::declare();
+        slug::declare();
         twig::declare();
         validator::declare();
+        voter::declare();
         register_constructor(r"Symfony\Component\HttpFoundation\ParameterBag", |_| {
             Ok(parameter_bag())
         });

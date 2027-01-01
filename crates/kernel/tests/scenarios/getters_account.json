@@ -1,0 +1,6 @@
+[
+  ["include", "account_register.json"],
+  ["keep", "user", "customer", "getUser"],
+  ["getters", "user"],
+  ["getters", "customer"]
+]

@@ -1,0 +1,19 @@
+[
+  ["include", "parts/shop.json"],
+  ["getters", "channel"],
+  ["getters", "zone"],
+  ["getters", "member"],
+  ["getters", "us"],
+  ["getters", "usd"],
+  ["getters", "en"],
+  ["getters", "tax"],
+  ["getters", "rate"],
+  ["getters", "ups"],
+  ["getters", "dhl"],
+  ["getters", "gateway"],
+  ["getters", "bank"],
+  ["getters", "mug"],
+  ["getters", "mug_v"],
+  ["getters", "mug_p"],
+  ["getters", "shirt"]
+]

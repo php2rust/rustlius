@@ -46,6 +46,9 @@ final class Scenario
         if (is_string($value) && str_starts_with($value, 'date:')) {
             return new DateTime(substr($value, 5));
         }
+        if (is_string($value) && str_starts_with($value, 'immutable:')) {
+            return new DateTimeImmutable(substr($value, 10));
+        }
 
         return $value;
     }
@@ -86,6 +89,8 @@ final class Scenario
             'service' => $this->objects[$name] = $this->container->get($rest[0]),
             // What a method gives, under a new name.
             'keep' => $this->objects[$name] = $this->objects[ltrim($step[2], '@')]->{$rest[1]}(...array_slice($rest, 2)),
+            // A private property: the service that an object got.
+            'part' => $this->objects[$name] = (new ReflectionProperty($rest[0], $rest[1]))->getValue($rest[0]),
             'new' => $this->objects[$name] = new $rest[0](...array_slice($rest, 1)),
             'call' => $this->objects[$name]->{$rest[0]}(...array_slice($rest, 1)),
             'set' => $this->manager->getClassMetadata($this->objects[$name]::class)
@@ -97,7 +102,45 @@ final class Scenario
             'find' => $this->objects[$name] = $this->manager->getRepository($rest[0])->findOneBy($rest[1]),
             'flush' => $this->manager->flush(),
             'clear' => $this->manager->clear(),
+            'getters' => $this->log[] = [$name, 'getters', $this->getters($this->objects[$name])],
+            'violations' => $this->log[] = [$name, 'violations', $this->attempt(fn () => $this->violations($this->objects[$name], $rest[0] ?? null))],
+            // What a method gives, or its error.
+            'try' => $this->log[] = [$name, $rest[0], $this->attempt(fn () => $this->objects[$name]->{$rest[0]}(...array_slice($rest, 1)))],
         };
+    }
+
+    private function attempt(Closure $call): mixed
+    {
+        try {
+            return $this->show($call());
+        } catch (Throwable $thrown) {
+            return [$thrown::class, $thrown->getMessage()];
+        }
+    }
+
+    /** What each public method without arguments says about an object. */
+    private function getters(object $object): array
+    {
+        $values = [];
+        foreach ((new ReflectionClass($object))->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+            if (preg_match('/^(get|is|has)[A-Z]/', $method->name) && 0 === $method->getNumberOfRequiredParameters()) {
+                $values[] = $method->name;
+            }
+        }
+        sort($values);
+
+        return array_map(fn (string $name) => [$name, $this->attempt(fn () => $object->$name())], $values);
+    }
+
+    /** The errors that the validator finds in an object. */
+    private function violations(object $object, ?array $groups): array
+    {
+        $found = [];
+        foreach ($this->container->get('validator')->validate($object, null, $groups) as $violation) {
+            $found[] = [$violation->getPropertyPath(), $violation->getMessageTemplate(), $this->show($violation->getParameters()), $violation->getCode()];
+        }
+
+        return $found;
     }
 
     /** The values of all entities that have a name. */
@@ -133,8 +176,8 @@ function recent(mixed $value): mixed
     if (is_string($value) && preg_match('/^(\$argon2id?\$[^$]+\$)/', $value, $matches)) {
         return $matches[1];
     }
-    if (is_string($value) && preg_match('/^[\w~-]{64}$/', $value)) {
-        return '64 random characters';
+    if (is_string($value) && preg_match('/^(?:[\w~-]{64}|[\w~-]{43})$/', $value)) {
+        return strlen($value) . ' random characters';
     }
     if (is_string($value) && preg_match('/^PRE-([\dA-Fa-f]*)-END$/', $value, $matches)) {
         return 'PRE-' . str_repeat('*', strlen($matches[1])) . '-END';

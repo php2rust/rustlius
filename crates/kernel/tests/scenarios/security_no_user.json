@@ -1,0 +1,15 @@
+[
+  ["include", "account_register.json"],
+  ["keep", "user", "customer", "getUser"],
+  ["service", "$context", "sylius.context.customer"],
+  ["part", "$storage", "@$context", "tokenStorage"],
+  ["part", "$checker", "@$context", "authorizationChecker"],
+  ["show", "$storage", "getToken"],
+  ["show", "$context", "getCustomer"],
+  ["show", "$checker", "isGranted", "SYLIUS_SHOP_USER"],
+  ["show", "$checker", "isGranted", "ROLE_USER"],
+  ["show", "$checker", "isGranted", "ROLE_ADMINISTRATION_ACCESS"],
+  ["show", "$checker", "isGranted", "IS_AUTHENTICATED_FULLY"],
+  ["show", "$checker", "isGranted", "IS_AUTHENTICATED_REMEMBERED"],
+  ["show", "$checker", "isGranted", "PUBLIC_ACCESS"]
+]

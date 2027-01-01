@@ -1,0 +1,13 @@
+[
+  ["new","e1","Sylius\\Component\\Addressing\\Model\\Country"],
+  ["call","e1","setCode","1c"],
+  ["call","e1","setEnabled",true],
+  ["persist","e1"],
+  ["flush"],
+  ["clear"],
+  ["find","found","Sylius\\Component\\Addressing\\Model\\Country",{}],
+  ["call","found","setEnabled",false],
+  ["flush"],
+  ["clear"],
+  ["find","found","Sylius\\Component\\Addressing\\Model\\Country",{}]
+]

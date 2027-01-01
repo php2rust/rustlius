@@ -8,7 +8,7 @@ mod adapter;
 mod configuration;
 mod storage;
 
-use include_dir::{Dir, include_dir};
+use include_dir::Dir;
 use package_bundle::pass::add_passes;
 use package_bundle::registry::{reference, tagged};
 use package_bundle::{Package, Services};
@@ -28,7 +28,8 @@ const LAZY_FACTORY: &str = "flysystem.adapter.lazy.factory";
 #[derive(Debug)]
 pub struct FlysystemBundle;
 
-static FILES: Dir<'static> = include_dir!("$CARGO_MANIFEST_DIR/bundle");
+/// The package has no files that the program needs.
+static FILES: Dir<'static> = Dir::new("", &[]);
 
 impl Package for FlysystemBundle {
     const CLASS: &'static str = "League\\FlysystemBundle\\FlysystemBundle";

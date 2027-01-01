@@ -1,0 +1,13 @@
+[
+  ["new","e1","Sylius\\Bundle\\PayumBundle\\Model\\GatewayConfig"],
+  ["call","e1","setGatewayName","gatewayName 1"],
+  ["call","e1","setFactoryName","factoryName 1"],
+  ["call","e1","setConfig",{"number":1,"list":[1,"two",null,2.5],"text":"é/\""}],
+  ["call","e1","setUsePayum",true],
+  ["persist","e1"],
+  ["flush"],
+  ["clear"],
+  ["find","found","Sylius\\Bundle\\PayumBundle\\Model\\GatewayConfig",{}],
+  ["remove","found"],
+  ["flush"]
+]
