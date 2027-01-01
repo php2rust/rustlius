@@ -3,6 +3,7 @@
 //!
 //! Upstream: none
 
+mod date_period;
 mod email_validator;
 mod event;
 mod exceptions;
@@ -14,7 +15,7 @@ mod twig;
 mod validator;
 mod voter;
 
-use std::sync::Once;
+use std::sync::{Arc, Once};
 
 use php_class::register_static_method;
 use php_class::service::register_constructor;
@@ -26,11 +27,16 @@ use symfony_http_foundation::request_object::RequestObject;
 use symfony_messenger::stamp::{DelayStamp, DispatchAfterCurrentBusStamp};
 use symfony_mime::address;
 use symfony_mime::objects::{AddressObject, EMAIL, EmailObject};
+use symfony_property_access::PropertyAccess;
+use symfony_property_access::dependency_injection::PropertyAccessorObject;
+
+const PROPERTY_ACCESS: &str = r"Symfony\Component\PropertyAccess\PropertyAccess";
 
 /// Registers the classes.
 pub fn declare() {
     static DECLARED: Once = Once::new();
     DECLARED.call_once(|| {
+        date_period::declare();
         email_validator::declare();
         event::declare();
         generic_event::declare();
@@ -57,6 +63,10 @@ pub fn declare() {
         register_static_method(address::CLASS, "create", |arguments| {
             let arguments: Vec<Value> = arguments.iter().copied().cloned().collect();
             AddressObject::create(&arguments)
+        });
+        register_static_method(PROPERTY_ACCESS, "createPropertyAccessor", |_| {
+            let accessor = Arc::new(PropertyAccess::create_property_accessor());
+            Ok(Value::new_object(PropertyAccessorObject(accessor)))
         });
         register_static_method(FinderObject::CLASS, "create", |_| Ok(finder()));
     });

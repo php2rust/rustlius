@@ -10,10 +10,12 @@ use php2rs_compatibility_tools::value::{Thrown, Value};
 use php2rs_doctrine_orm::object::{method, register_listener_method, register_method};
 use php2rs_doctrine_persistence::php_reflection;
 use symfony_doctrine_bridge::entity_classes;
-use symfony_type_info::class_table;
+use symfony_type_info::class_table::{self, ClassKind};
+use symfony_validator::constraints::choice;
+use symfony_validator::exception::Error as ValidatorError;
 
 use crate::signature::{Names, Property, Signature};
-use crate::value::{Php, construct_object};
+use crate::value::{Php, call_static, construct_object};
 use crate::{Outcome, collection, event, exception, property_types, service, validation};
 
 /// The body of a method. It gets `$this`, and a value for each parameter.
@@ -22,6 +24,19 @@ pub type Body = Arc<dyn Fn(&Value, &[Value]) -> Outcome + Send + Sync>;
 /// A [`Body`] from a closure.
 pub fn body(body: impl Fn(&Value, &[Value]) -> Outcome + Send + Sync + 'static) -> Body {
     Arc::new(body)
+}
+
+/// Registers an interface with its methods, for a validation file that has
+/// rules for what they give. An interface without this has no methods.
+pub fn interface(name: &str, methods: &[&str]) {
+    let names = Names {
+        namespace: String::new(),
+        imports: Vec::new(),
+    };
+    let info = methods.iter().fold(ClassInfo::new(name), |info, method| {
+        info.method(Signature::parse(method, &names).0)
+    });
+    class_table::declare(info, ClassKind::Interface);
 }
 
 /// A PHP class that is not registered yet.
@@ -212,6 +227,9 @@ impl Class {
             .iter()
             .find(|(signature, _)| signature.0.name == "__construct");
         let signatures = self.methods.iter().map(|(signature, _)| signature);
+        for (signature, _) in &self.methods {
+            self.register_choices(signature);
+        }
         service::add(
             &self.name,
             constructor.map(|(signature, _)| signature),
@@ -221,11 +239,31 @@ impl Class {
         if self.parent.as_deref() == Some(symfony_validator::constraint::CLASS) {
             validation::register(&self.name, constructor.map(|(signature, _)| signature));
         }
+        if self.parent.as_deref() == Some(validation::VALIDATOR) {
+            validation::register_validator(&self.name);
+        }
         // The forms clone and make objects with the ORM.
         entity_classes::declare(&self.name);
         let name = self.name.clone();
         symfony_form::php::register_constructor(&self.name, move |arguments| {
             construct_object(&name, arguments)
+        });
+    }
+
+    /// Lets a `Choice` constraint call a method without arguments, such as
+    /// `callback: getTypes`.
+    fn register_choices(&self, signature: &Signature) {
+        let method = &signature.0;
+        if method.visibility != Visibility::Public || method.number_of_required_parameters() > 0 {
+            return;
+        }
+        let (class, name) = (self.name.clone(), method.name.clone());
+        choice::register_method(&self.name, &method.name, move |this| {
+            let result = match this {
+                Value::Null => call_static(&class, &name, &[]),
+                this => this.call(&name, &[]),
+            };
+            result.map_err(ValidatorError::php)
         });
     }
 
@@ -365,6 +403,10 @@ fn checked(class: &str, method: MethodInfo, body: Body) -> Body {
         let result = body(this, &passed)?;
         match &method.return_type {
             Some(Type::Named(name)) if name == "void" => Ok(Value::Null),
+            // A generator is given as the list of its values.
+            Some(Type::Named(name)) if name == "Generator" && matches!(result, Value::Array(_)) => {
+                Ok(result)
+            }
             Some(kind) => types::check_strict(kind, &result, scope).map_err(|_| {
                 Thrown::new(
                     "TypeError",

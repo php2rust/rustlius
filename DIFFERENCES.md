@@ -63,3 +63,10 @@ What the port does not do in the same way, on purpose.
   `supports()` stops with a `TypeError`.
 - `new Session()` needs a storage. The session of a request comes from the
   session factory of the kernel.
+
+## PHP code as Rust
+
+- A PHP method that is a generator (`yield`) gives the list of its values. It
+  runs to its end at the call, and not step by step.
+- A listener gets the event and its name, but not the dispatcher as a third
+  argument.

@@ -1,0 +1,14 @@
+[
+  ["include","parts/shop.json"],
+  ["new","$locale_empty","Sylius\\Component\\Locale\\Model\\Locale"],
+  ["violations","$locale_empty",["sylius"]],
+  ["new","$locale_small","Sylius\\Component\\Locale\\Model\\Locale"],
+  ["try","$locale_small","setCode","a"],
+  ["violations","$locale_small",["sylius"]],
+  ["new","$locale_large","Sylius\\Component\\Locale\\Model\\Locale"],
+  ["try","$locale_large","setCode","xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"],
+  ["violations","$locale_large",["sylius"]],
+  ["new","$locale_wrong","Sylius\\Component\\Locale\\Model\\Locale"],
+  ["try","$locale_wrong","setCode","<not valid>"],
+  ["violations","$locale_wrong",["sylius"]]
+]

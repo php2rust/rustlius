@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use std::sync::{Mutex, MutexGuard, PoisonError, RwLock};
 
 use php2rs_compatibility_tools::value::datetime::{DateTime, DateTimeImmutable};
+use php2rs_compatibility_tools::value::object::ArrayIterator;
 use php2rs_compatibility_tools::value::spl::SplObjectStorage;
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, ops};
 use symfony_options_resolver::OptionsResolver;
@@ -11,9 +12,15 @@ use symfony_options_resolver::object::resolver_value;
 
 use crate::{Outcome, Php as _, construct as construct_value};
 
-/// `new $class()` of one of these classes.
-pub fn construct(class: &str) -> Option<Value> {
+/// `new $class(...$arguments)` of one of these classes.
+pub fn construct(class: &str, arguments: &[&Value]) -> Option<Value> {
     Some(match class {
+        ArrayIterator::CLASS => {
+            let array = arguments.first().and_then(|array| array.as_array());
+            let flags = arguments.get(1).map_or(0, |flags| flags.int());
+            let array = array.cloned().unwrap_or_default();
+            Value::new_object(ArrayIterator::with_flags(array, flags))
+        }
         PriorityQueue::CLASS => Value::new_object(PriorityQueue::default()),
         SplObjectStorage::CLASS => Value::new_object(SplObjectStorage::new()),
         OptionsResolver::CLASS => resolver_value(&OptionsResolver::new()),

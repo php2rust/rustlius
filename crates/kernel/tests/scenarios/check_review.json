@@ -1,0 +1,23 @@
+[
+  ["include","parts/shop.json"],
+  ["new","$review_empty","Sylius\\Component\\Review\\Model\\Review"],
+  ["violations","$review_empty",["sylius_review","sylius"]],
+  ["new","$review_small","Sylius\\Component\\Review\\Model\\Review"],
+  ["try","$review_small","setTitle","a"],
+  ["try","$review_small","setRating",0],
+  ["try","$review_small","setComment","a"],
+  ["try","$review_small","setStatus","a"],
+  ["violations","$review_small",["sylius_review","sylius"]],
+  ["new","$review_large","Sylius\\Component\\Review\\Model\\Review"],
+  ["try","$review_large","setTitle","xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"],
+  ["try","$review_large","setRating",3000000000],
+  ["try","$review_large","setComment","xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"],
+  ["try","$review_large","setStatus","xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"],
+  ["violations","$review_large",["sylius_review","sylius"]],
+  ["new","$review_wrong","Sylius\\Component\\Review\\Model\\Review"],
+  ["try","$review_wrong","setTitle","<not valid>"],
+  ["try","$review_wrong","setRating",-5],
+  ["try","$review_wrong","setComment","<not valid>"],
+  ["try","$review_wrong","setStatus","<not valid>"],
+  ["violations","$review_wrong",["sylius_review","sylius"]]
+]

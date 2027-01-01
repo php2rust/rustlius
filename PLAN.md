@@ -12,10 +12,13 @@ PHP on both databases. 134 of them insert, read, change and delete each of the
 67 entities (`oracle/make_entity_scenarios.php`). The example data
 (`sylius:fixtures:load`) is a part of a later phase.
 
-Phase 3 is next. The scenarios of phase 2 already cover carts, promotions,
-coupons, catalog promotions, checkout, order states, accounts, reviews and the
-access rules. The PHP classes of the later phases (constraints, Twig functions)
-are partly there, but not checked.
+Phase 3 is in progress. The scenarios cover carts, promotions, coupons, catalog
+promotions in combinations, checkout, order states, taxes, shipping, accounts,
+reviews, statistics, the access rules, the validation of all entities, and the
+listeners of the shop's own events. Not covered yet: the messages that a
+listener writes to the session, the services that need a request, and the
+methods that no scenario calls (measure them). The Twig functions of the later
+phases are partly there, but not checked.
 
 ## Goal
 
