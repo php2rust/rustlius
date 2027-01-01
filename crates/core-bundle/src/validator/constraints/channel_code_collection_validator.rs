@@ -137,7 +137,7 @@ fn validate_in_channel_collection(this: &Value, args: &[Value]) -> Outcome {
         }
         php::assign(
             &mut fields,
-            &[Some(channel.clone())],
+            &[Some(channel)],
             constraint.get("constraints")?,
         )?;
     }

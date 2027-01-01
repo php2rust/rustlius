@@ -22,6 +22,7 @@ pub fn declare() {
 }
 
 /// `load()`.
+#[expect(clippy::useless_let_if_seq, reason = "the same steps as in PHP")]
 fn load(_: &Value, args: &[Value]) -> Outcome {
     let mut image = args[0].clone();
     let options = &args[1];
@@ -81,7 +82,7 @@ fn load(_: &Value, args: &[Value]) -> Outcome {
             width = calculated.clone();
         }
         if height.is_null() {
-            height = calculated.clone();
+            height = calculated;
         }
     }
     if ops::less(&width, &orig_width)

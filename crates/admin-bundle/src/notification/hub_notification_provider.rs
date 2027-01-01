@@ -85,7 +85,7 @@ fn get_notifications(this: &Value, _: &[Value]) -> Outcome {
         return Ok(Value::from(PhpArray::new()));
     }
     Ok(Value::from(
-        php_array!["latest_sylius_version" => Value::from(php_array!["message" => "sylius.ui.notifications.new_version_of_sylius_available", "latest_version" => latest_version.clone()])],
+        php_array!["latest_sylius_version" => Value::from(php_array!["message" => "sylius.ui.notifications.new_version_of_sylius_available", "latest_version" => latest_version])],
     ))
 }
 

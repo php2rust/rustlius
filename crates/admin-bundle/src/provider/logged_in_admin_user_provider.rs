@@ -123,15 +123,15 @@ fn get_serialized_token_from_session(this: &Value, _: &[Value]) -> Outcome {
             .call("getSession", &[])?
             .call("get", &[&Value::from("_security_admin")])
     }) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(
                 &thrown,
                 &[r"Symfony\Component\HttpFoundation\Exception\SessionNotFoundException"],
             ) =>
         {
-            return Ok(Value::Null);
+            Ok(Value::Null)
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }

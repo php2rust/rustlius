@@ -79,10 +79,7 @@ fn on_jwt_decoded(this: &Value, args: &[Value]) -> Outcome {
             object => object.call("getName", &[])?,
         }
     };
-    let expectations = match this.get("firewallExpectations")?.item(&firewall_name)? {
-        Value::Null => Value::Null,
-        value => value,
-    };
+    let expectations = this.get("firewallExpectations")?.item(&firewall_name)?;
     let payload = event.call("getPayload", &[])?;
     let audience = php::to_array(&match payload.item(&Value::from("aud"))? {
         Value::Null => Value::from(PhpArray::new()),
@@ -103,7 +100,7 @@ fn on_jwt_decoded(this: &Value, args: &[Value]) -> Outcome {
             &expectations.item(&Value::from("principal"))?,
         )
     {
-        this.get("logger")?.call("warning", &[&Value::from("Rejected JWT due to audience/principal-type mismatch."), &Value::from(php_array!["firewall" => firewall_name.clone(), "aud" => match payload.item(&Value::from("aud"))? { Value::Null => Value::Null, value => value }, "principal_type" => match payload.item(&Value::from("principal_type"))? { Value::Null => Value::Null, value => value }])])?;
+        this.get("logger")?.call("warning", &[&Value::from("Rejected JWT due to audience/principal-type mismatch."), &Value::from(php_array!["firewall" => firewall_name, "aud" => match payload.item(&Value::from("aud"))? { Value::Null => Value::Null, value => value }, "principal_type" => match payload.item(&Value::from("principal_type"))? { Value::Null => Value::Null, value => value }])])?;
         event.call("markAsInvalid", &[])?;
     }
     Ok(Value::Null)

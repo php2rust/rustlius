@@ -62,8 +62,5 @@ fn is_eligible(this: &Value, args: &[Value]) -> Outcome {
     });
     this.get("promotionApplicator")?
         .call("apply", &[promotion_subject, promotion])?;
-    match outcome {
-        Ok(value) => return Ok(value),
-        Err(thrown) => return Err(thrown),
-    }
+    outcome
 }

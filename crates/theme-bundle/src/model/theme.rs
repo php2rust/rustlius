@@ -142,7 +142,7 @@ fn remove_screenshot(this: &Value, args: &[Value]) -> Outcome {
 fn assert_name_is_valid(_: &Value, args: &[Value]) -> Outcome {
     let name = &args[0];
     let pattern = r"/^[a-zA-Z0-9\-]+\/[a-zA-Z0-9\-]+$/".into();
-    if false == php::preg_match(&[&pattern, name])?.is_truthy() {
+    if !php::preg_match(&[&pattern, name])?.is_truthy() {
         return Err(php::exception(
             "InvalidArgumentException",
             &[&php::sprintf(&[

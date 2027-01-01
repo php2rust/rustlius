@@ -38,6 +38,7 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `getArrayResult()`.
+#[expect(clippy::too_many_lines, reason = "one method of PHP")]
 fn get_array_result(this: &Value, _: &[Value]) -> Outcome {
     let mut current_locale = Value::Null;
     let fallback_locale = this

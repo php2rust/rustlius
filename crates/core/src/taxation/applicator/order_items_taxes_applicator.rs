@@ -86,11 +86,7 @@ fn apply(this: &Value, args: &[Value]) -> Outcome {
             ],
         )?;
         if tax_rate.is_null() {
-            php::assign(
-                &mut item_tax_float_amounts,
-                &[Some(index.clone())],
-                Value::from(0),
-            )?;
+            php::assign(&mut item_tax_float_amounts, &[Some(index)], Value::from(0))?;
             continue;
         }
         php::assign(
@@ -99,11 +95,7 @@ fn apply(this: &Value, args: &[Value]) -> Outcome {
             this.get("calculator")?
                 .call("calculate", &[&item.call("getTotal", &[])?, &tax_rate])?,
         )?;
-        php::assign(
-            &mut item_tax_rates,
-            &[Some(index.clone())],
-            tax_rate.clone(),
-        )?;
+        php::assign(&mut item_tax_rates, &[Some(index)], tax_rate)?;
     }
     let item_tax_whole_amounts = php::array_map(&[
         &php::closure(move |args| {

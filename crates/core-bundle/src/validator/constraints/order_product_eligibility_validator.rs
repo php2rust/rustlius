@@ -45,13 +45,11 @@ fn validate(this: &Value, args: &[Value]) -> Outcome {
             .call("getProduct", &[])?
             .call("isEnabled", &[])?
             .is_truthy()
-        {
-            this.get("context")?.call("addViolation", &[&constraint.get("message")?, &Value::from(php_array!["%productName%" => order_item.call("getProduct", &[])?.call("getName", &[])?])])?;
-        } else if !channel.is_null()
-            && !order_item
-                .call("getProduct", &[])?
-                .call("hasChannel", &[&channel])?
-                .is_truthy()
+            || (!channel.is_null()
+                && !order_item
+                    .call("getProduct", &[])?
+                    .call("hasChannel", &[&channel])?
+                    .is_truthy())
         {
             this.get("context")?.call("addViolation", &[&constraint.get("message")?, &Value::from(php_array!["%productName%" => order_item.call("getProduct", &[])?.call("getName", &[])?])])?;
         }

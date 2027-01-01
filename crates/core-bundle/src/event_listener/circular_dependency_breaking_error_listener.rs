@@ -122,7 +122,7 @@ fn break_circular_dependency(this: &Value, args: &[Value]) -> Outcome {
         }
         throwable = throwable.call("getPrevious", &[])?;
 
-        if !(!throwable.is_null()) {
+        if throwable.is_null() {
             break;
         }
     }

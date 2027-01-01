@@ -187,6 +187,7 @@ impl LoggableListener {
     /// # Errors
     ///
     /// The mapping of the entity is wrong.
+    #[expect(clippy::unused_self, reason = "the signature of a method")]
     pub fn load_class_metadata(&self, args: &LoadClassMetadataEventArgs) -> Outcome<()> {
         CONFIGURATIONS
             .get(args.get_object_manager(), args.get_class_metadata())
@@ -346,7 +347,7 @@ fn has_late_identifier(entity: &Entity<'_>) -> bool {
         || class
             .id_generator
             .as_ref()
-            .is_some_and(|generator| generator.is_post_insert_generator())
+            .is_some_and(php2rs_doctrine_orm::id::IdGenerator::is_post_insert_generator)
 }
 
 /// Changes an entry that the flush writes already.

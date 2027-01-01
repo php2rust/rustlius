@@ -64,7 +64,7 @@ fn validate(this: &Value, args: &[Value]) -> Outcome {
     let order = this
         .get("orderRepository")?
         .call("findCartByTokenValue", &[&value.get("orderTokenValue")?])?;
-    let channel = match order.clone() {
+    let channel = match order {
         Value::Null => Value::Null,
         object => object.call("getChannel", &[])?,
     };
@@ -89,7 +89,7 @@ fn validate(this: &Value, args: &[Value]) -> Outcome {
             "addViolation",
             &[
                 &constraint.get("message")?,
-                &Value::from(php_array!["%addressName%" => address_name.clone()]),
+                &Value::from(php_array!["%addressName%" => address_name]),
             ],
         )?;
     }

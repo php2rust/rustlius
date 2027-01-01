@@ -78,11 +78,7 @@ fn remove_reviews_and_extract_subject(this: &Value, args: &[Value]) -> Outcome {
     let mut review_subjects_to_recalculate = args[1].clone();
     let review_subject = review.call("getReviewSubject", &[])?;
     if !php::in_array(&[&review_subject, &review_subjects_to_recalculate])?.is_truthy() {
-        php::assign(
-            &mut review_subjects_to_recalculate,
-            &[None],
-            review_subject.clone(),
-        )?;
+        php::assign(&mut review_subjects_to_recalculate, &[None], review_subject)?;
     }
     this.get("reviewManager")?.call("remove", &[review])?;
     Ok(review_subjects_to_recalculate)

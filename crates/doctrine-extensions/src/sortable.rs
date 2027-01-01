@@ -80,16 +80,16 @@ struct Delta {
     start: i64,
     /// The first position that stays; negative for no end.
     stop: i64,
-    delta: i64,
+    by: i64,
     exclude: Vec<Object>,
 }
 
 impl Delta {
-    const fn new(start: i64, stop: i64, delta: i64) -> Self {
+    const fn new(start: i64, stop: i64, by: i64) -> Self {
         Self {
             start,
             stop,
-            delta,
+            by,
             exclude: Vec::new(),
         }
     }
@@ -139,12 +139,12 @@ impl State {
         let deltas = &mut self.relocations[index].1.deltas;
         for known in deltas.iter_mut() {
             if known.start == new.start && known.stop == new.stop {
-                known.delta += new.delta;
+                known.by += new.by;
                 known.exclude.extend(new.exclude);
                 return;
             }
             // The queries for the deleted entities must not move a new one.
-            if known.delta == -1 && new.delta == 1 {
+            if known.by == -1 && new.by == 1 {
                 known.exclude.extend(new.exclude.iter().cloned());
             }
         }
@@ -168,6 +168,7 @@ impl SortableListener {
     /// # Errors
     ///
     /// The mapping of the entity is wrong.
+    #[expect(clippy::unused_self, reason = "the signature of a method")]
     pub fn load_class_metadata(&self, args: &LoadClassMetadataEventArgs) -> Outcome<()> {
         CONFIGURATIONS
             .get(args.get_object_manager(), args.get_class_metadata())
@@ -254,7 +255,7 @@ impl SortableListener {
         for (hash, relocation) in relocations {
             let max = self.known_max(&hash);
             for delta in &relocation.deltas {
-                if delta.start <= max && delta.delta != 0 {
+                if delta.start <= max && delta.by != 0 {
                     move_entities(manager, &relocation, delta, &mut moved)?;
                 }
             }
@@ -297,7 +298,7 @@ impl SortableListener {
                 let deltas = known.deltas.iter();
                 deltas
                     .filter(|delta| delta.start <= new && (delta.stop > new || delta.stop < 0))
-                    .map(|delta| delta.delta)
+                    .map(|delta| delta.by)
                     .sum()
             });
             new += moved;
@@ -406,7 +407,7 @@ impl SortableListener {
         for (hash, relocation) in &relocations {
             let max = self.known_max(hash);
             for delta in &relocation.deltas {
-                if delta.start <= max && delta.delta != 0 {
+                if delta.start <= max && delta.by != 0 {
                     update_positions(manager, relocation, delta)?;
                 }
             }
@@ -517,11 +518,11 @@ fn read_max_position(entity: &Entity<'_>, config: &Config, groups: &Groups) -> O
 /// `updatePositions()`.
 fn update_positions(manager: &Manager, relocation: &Relocation, delta: &Delta) -> Outcome<()> {
     let position = &relocation.config.mapping.position;
-    let sign = if delta.delta < 0 { '-' } else { '+' };
+    let sign = if delta.by < 0 { '-' } else { '+' };
     let mut dql = format!(
         "UPDATE {} n SET n.{position} = n.{position} {sign} {} WHERE n.{position} >= {}",
         relocation.config.class,
-        delta.delta.abs(),
+        delta.by.abs(),
         delta.start
     );
     if delta.stop > 0 {
@@ -624,7 +625,7 @@ fn move_entities<'a>(
         if !is_inside || !has_groups(&entity, &relocation.groups)? {
             continue;
         }
-        let new = Value::Int(place + delta.delta);
+        let new = Value::Int(place + delta.by);
         entity.set(position, new.clone())?;
         let mut known = moved.iter_mut();
         if let Some(known) = known.find(|known| Arc::ptr_eq(&known.entity.object, &object)) {

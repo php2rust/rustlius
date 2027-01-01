@@ -83,16 +83,15 @@ fn is_any_taxon_excluded(this: &Value, args: &[Value]) -> Outcome {
     }
     for (_, excluded_taxon) in excluded_taxons.pairs()? {
         let children = excluded_taxon.call("getChildren", &[])?;
-        if !children.call("isEmpty", &[])?.is_truthy() {
-            if this
+        if !children.call("isEmpty", &[])?.is_truthy()
+            && this
                 .call(
                     "isAnyTaxonExcluded",
                     &[taxons, &children.call("toArray", &[])?],
                 )?
                 .is_truthy()
-            {
-                return Ok(Value::from(true));
-            }
+        {
+            return Ok(Value::from(true));
         }
     }
     Ok(Value::from(false))

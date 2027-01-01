@@ -62,7 +62,7 @@ fn get_supported_methods(this: &Value, args: &[Value]) -> Outcome {
             .call("isEligible", &[subject, &shipping_method])?
             .is_truthy()
         {
-            php::assign(&mut methods, &[None], shipping_method.clone())?;
+            php::assign(&mut methods, &[None], shipping_method)?;
         }
     }
     Ok(methods)

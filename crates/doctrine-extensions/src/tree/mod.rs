@@ -39,6 +39,7 @@ impl TreeListener {
     /// # Errors
     ///
     /// The mapping of the entity is wrong.
+    #[expect(clippy::unused_self, reason = "the signature of a method")]
     pub fn load_class_metadata(&self, args: &LoadClassMetadataEventArgs) -> Outcome<()> {
         CONFIGURATIONS
             .get(args.get_object_manager(), args.get_class_metadata())

@@ -73,9 +73,7 @@ fn distribute(this: &Value, args: &[Value]) -> Outcome {
         php::assign(
             &mut order_items_to_process,
             &[Some(php::concat(&[&Value::from("order-item-"), &index])?)],
-            Value::from(
-                php_array!["orderItem" => order_item.clone(), "minimumPrice" => minimum_price.clone()],
-            ),
+            Value::from(php_array!["orderItem" => order_item, "minimumPrice" => minimum_price]),
         )?;
     }
     php::array_values(&[&php::array_map(&[
@@ -96,6 +94,7 @@ fn distribute(this: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `processDistributionWithMinimumPrice()`.
+#[expect(clippy::too_many_lines, reason = "one method of PHP")]
 fn process_distribution_with_minimum_price(this: &Value, args: &[Value]) -> Outcome {
     let mut order_items = args[0].clone();
     let amount = &args[1];
@@ -130,8 +129,8 @@ fn process_distribution_with_minimum_price(this: &Value, args: &[Value]) -> Outc
     for (index, promotion) in promotions_to_distribute.pairs()? {
         php::assign(
             &mut order_items,
-            &[Some(index.clone()), Some("promotion".into())],
-            promotion.clone(),
+            &[Some(index), Some("promotion".into())],
+            promotion,
         )?;
     }
     let mut left_amount = Value::from(0);
@@ -161,7 +160,7 @@ fn process_distribution_with_minimum_price(this: &Value, args: &[Value]) -> Outc
             )?;
             php::assign(
                 &mut order_items,
-                &[Some(index.clone()), Some("promotion".into())],
+                &[Some(index), Some("promotion".into())],
                 ops::sub(
                     &minimum_price_adjusted_by_current_discount,
                     &order_item.call("getTotal", &[])?,
@@ -171,9 +170,9 @@ fn process_distribution_with_minimum_price(this: &Value, args: &[Value]) -> Outc
         }
         php::assign(
             &mut distributable_items,
-            &[Some(index.clone())],
+            &[Some(index)],
             Value::from(
-                php_array!["orderItem" => order_item.clone(), "minimumPrice" => ops::sub(&distribution.item(&Value::from("minimumPrice"))?, &proposed_promotion)?],
+                php_array!["orderItem" => order_item, "minimumPrice" => ops::sub(&distribution.item(&Value::from("minimumPrice"))?, &proposed_promotion)?],
             ),
         )?;
     }
@@ -197,7 +196,7 @@ fn process_distribution_with_minimum_price(this: &Value, args: &[Value]) -> Outc
             )?;
             php::assign(
                 &mut order_items,
-                &[Some(index.clone()), Some("promotion".into())],
+                &[Some(index), Some("promotion".into())],
                 value,
             )?;
         }

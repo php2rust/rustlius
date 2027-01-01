@@ -60,7 +60,7 @@ fn provide(this: &Value, args: &[Value]) -> Outcome {
         "findTranslationWithSlugForLocales",
         &[
             &product_translations,
-            &Value::from(php_array![context_locale_code.clone()]),
+            &Value::from(php_array![context_locale_code]),
         ],
     )?;
     if !product_translation.is_null() {
@@ -73,7 +73,7 @@ fn provide(this: &Value, args: &[Value]) -> Outcome {
         "findTranslationWithSlugForLocales",
         &[
             &product_translations,
-            &Value::from(php_array![channel_default_locale_code.clone()]),
+            &Value::from(php_array![channel_default_locale_code]),
         ],
     )?;
     if !product_translation.is_null() {

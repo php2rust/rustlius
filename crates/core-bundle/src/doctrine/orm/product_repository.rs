@@ -122,6 +122,7 @@ fn create_list_query_builder(this: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `createShopListQueryBuilder()`.
+#[expect(clippy::too_many_lines, reason = "one method of PHP")]
 fn create_shop_list_query_builder(this: &Value, args: &[Value]) -> Outcome {
     let channel = &args[0];
     let taxon = &args[1];

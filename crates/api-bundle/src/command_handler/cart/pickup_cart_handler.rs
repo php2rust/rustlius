@@ -70,6 +70,7 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `__invoke()`.
+#[expect(clippy::useless_let_if_seq, reason = "the same steps as in PHP")]
 fn invoke(this: &Value, args: &[Value]) -> Outcome {
     let pickup_cart = &args[0];
     let channel = this

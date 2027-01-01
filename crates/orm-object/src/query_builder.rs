@@ -237,7 +237,6 @@ fn join<'a>(
         )
     }
 }
-
 fn step(this: &Object, name: &'static str, arguments: &[Value]) -> Outcome {
     if let Some(builder) = this.downcast_ref::<BuilderObject>() {
         builder.steps().push((name, arguments.to_vec()));

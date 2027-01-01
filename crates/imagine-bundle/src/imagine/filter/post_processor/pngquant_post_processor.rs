@@ -94,6 +94,7 @@ fn process(this: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `getProcessArguments()`.
+#[expect(clippy::too_many_lines, reason = "one method of PHP")]
 fn get_process_arguments(this: &Value, args: &[Value]) -> Outcome {
     let options = &args[0];
     let mut quality;

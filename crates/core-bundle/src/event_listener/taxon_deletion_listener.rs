@@ -54,7 +54,7 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
     this.set("channelRepository", args[1].clone())?;
     this.set("taxonInPromotionRuleChecker", args[2].clone())?;
     let rule_updaters = php::rest(args, 3);
-    this.set("ruleUpdaters", rule_updaters.clone())?;
+    this.set("ruleUpdaters", rule_updaters)?;
     Ok(Value::Null)
 }
 
@@ -68,7 +68,7 @@ fn protect_from_removing_menu_taxon(this: &Value, args: &[Value]) -> Outcome {
     ])?;
     let channel = this.get("channelRepository")?.call(
         "findOneBy",
-        &[&Value::from(php_array!["menuTaxon" => taxon.clone()])],
+        &[&Value::from(php_array!["menuTaxon" => taxon])],
     )?;
     if !channel.is_null() {
         let flashes = call_static(

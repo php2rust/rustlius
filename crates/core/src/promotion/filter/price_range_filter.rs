@@ -56,7 +56,7 @@ fn filter(this: &Value, args: &[Value]) -> Outcome {
             )?
             .is_truthy()
         {
-            php::assign(&mut filtered_items, &[None], item.clone())?;
+            php::assign(&mut filtered_items, &[None], item)?;
         }
     }
     Ok(filtered_items)

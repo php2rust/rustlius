@@ -58,7 +58,7 @@ fn provide(this: &Value, args: &[Value]) -> Outcome {
         if range.is_null() {
             continue;
         }
-        let list = range.clone();
+        let list = range;
         let minimum_days = list.item(&Value::from(0))?;
         let maximum_days = list.item(&Value::from(1))?;
         if best.is_null()
@@ -67,7 +67,7 @@ fn provide(this: &Value, args: &[Value]) -> Outcome {
                 && ops::less(&minimum_days, &best.item(&Value::from("minimumDays"))?))
         {
             best = Value::from(
-                php_array!["minimumDays" => minimum_days.clone(), "maximumDays" => maximum_days.clone()],
+                php_array!["minimumDays" => minimum_days, "maximumDays" => maximum_days.clone()],
             );
         }
     }
@@ -94,5 +94,5 @@ fn normalize_delivery_range(_: &Value, args: &[Value]) -> Outcome {
         },
         value => value,
     };
-    Ok(Value::from(php_array![value.clone(), value.clone()]))
+    Ok(Value::from(php_array![value.clone(), value]))
 }

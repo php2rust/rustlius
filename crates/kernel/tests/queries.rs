@@ -182,8 +182,7 @@ fn is_same_without_order(made: &Json, case: &Json) -> bool {
     let sorted = |call: &Json| {
         let mut rows: Vec<String> = call["value"]
             .as_array()
-            .map(|rows| rows.iter().map(Json::to_string).collect())
-            .unwrap_or_default();
+            .map_or_default(|rows| rows.iter().map(Json::to_string).collect());
         rows.sort();
         rows
     };

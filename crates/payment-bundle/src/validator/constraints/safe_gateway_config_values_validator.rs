@@ -22,6 +22,10 @@ pub fn declare() {
 }
 
 /// `validate()`.
+#[expect(
+    clippy::suspicious_operation_groupings,
+    reason = "the same condition as in PHP"
+)]
 fn validate(this: &Value, args: &[Value]) -> Outcome {
     let value = &args[0];
     let constraint = &args[1];

@@ -81,7 +81,7 @@ fn get_response(this: &Value, args: &[Value]) -> Outcome {
     let payment = payment_request.call("getPayment", &[])?;
     this.get("paymentStateFlashHandler")?
         .call("handle", &[request, &payment.call("getState", &[])?])?;
-    Ok(match response.clone() {
+    Ok(match response {
         Value::Null => construct(
             r"Symfony\Component\HttpFoundation\RedirectResponse",
             &[&this

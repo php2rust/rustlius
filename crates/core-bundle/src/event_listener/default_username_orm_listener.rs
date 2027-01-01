@@ -66,10 +66,10 @@ fn process_entities(_: &Value, args: &[Value]) -> Outcome {
             continue;
         }
         if entity.is_a(r"Sylius\Component\Core\Model\ShopUserInterface") {
-            user = entity.clone();
+            user = entity;
             customer = user.call("getCustomer", &[])?;
         } else {
-            customer = entity.clone();
+            customer = entity;
             user = customer.call("getUser", &[])?;
         }
         if !customer.is_truthy() || !user.is_truthy() {

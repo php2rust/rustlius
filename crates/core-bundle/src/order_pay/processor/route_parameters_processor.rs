@@ -49,7 +49,7 @@ fn process(this: &Value, args: &[Value]) -> Outcome {
     for (key, raw_parameter) in raw_parameters.pairs()? {
         php::assign(
             &mut parameters,
-            &[Some(key.clone())],
+            &[Some(key)],
             php::strval(
                 &this
                     .get("expressionLanguage")?

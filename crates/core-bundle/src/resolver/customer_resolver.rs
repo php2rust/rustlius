@@ -39,7 +39,7 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
 fn resolve(this: &Value, args: &[Value]) -> Outcome {
     let email = &args[0];
     match php::attempt(|| this.get("customerProvider")?.call("provide", &[email])) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(
                 &thrown,
@@ -48,8 +48,8 @@ fn resolve(this: &Value, args: &[Value]) -> Outcome {
         {
             let customer = this.get("customerFactory")?.call("createNew", &[])?;
             customer.call("setEmail", &[email])?;
-            return Ok(customer);
+            Ok(customer)
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }

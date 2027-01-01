@@ -48,7 +48,7 @@ fn normalize_path(this: &Value, args: &[Value]) -> Outcome {
                 }
                 php::array_pop(&mut parts, &[])?;
             } else {
-                php::assign(&mut parts, &[None], part.clone())?;
+                php::assign(&mut parts, &[None], part)?;
             }
         }
     }

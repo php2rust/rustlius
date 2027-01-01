@@ -43,14 +43,14 @@ fn route_exists(this: &Value, args: &[Value]) -> Outcome {
         this.get("router")?.call("generate", &[route_name])?;
         Ok(Value::from(true))
     }) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(
                 &thrown,
                 &[r"Symfony\Component\Routing\Exception\RouteNotFoundException"],
             ) =>
         {
-            return Ok(Value::from(false));
+            Ok(Value::from(false))
         }
         Err(thrown)
             if php::is_thrown(
@@ -58,8 +58,8 @@ fn route_exists(this: &Value, args: &[Value]) -> Outcome {
                 &[r"Symfony\Component\Routing\Exception\MissingMandatoryParametersException"],
             ) =>
         {
-            return Ok(Value::from(true));
+            Ok(Value::from(true))
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }

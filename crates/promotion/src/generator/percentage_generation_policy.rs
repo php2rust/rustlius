@@ -68,10 +68,7 @@ fn calculate_possible_generation_amount(this: &Value, args: &[Value]) -> Outcome
     let expected_amount = instruction.call("getAmount", &[])?;
     let expected_code_length = instruction.call("getCodeLength", &[])?;
     assert::all_not_null(&[
-        &Value::from(php_array![
-            expected_amount.clone(),
-            expected_code_length.clone()
-        ]),
+        &Value::from(php_array![expected_amount, expected_code_length.clone()]),
         &Value::from("Code length or amount cannot be null."),
     ])?;
     let generated_amount = this.get("couponRepository")?.call(
@@ -86,8 +83,8 @@ fn calculate_possible_generation_amount(this: &Value, args: &[Value]) -> Outcome
         &ops::pow(&Value::from(16), &expected_code_length)?,
         &this.get("ratio")?,
     )?;
-    if !ops::less(&code_combination, &Value::from(9223372036854775807)) {
-        return ops::sub(&Value::from(9223372036854775807), &generated_amount);
+    if !ops::less(&code_combination, &Value::from(i64::MAX)) {
+        return ops::sub(&Value::from(i64::MAX), &generated_amount);
     }
     ops::sub(&php::intval(&code_combination), &generated_amount)
 }

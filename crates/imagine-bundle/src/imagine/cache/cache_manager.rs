@@ -337,7 +337,7 @@ fn remove(this: &Value, args: &[Value]) -> Outcome {
         } else {
             Value::from(PhpArray::new())
         };
-        php::assign(&mut list, &[None], filter.clone())?;
+        php::assign(&mut list, &[None], filter)?;
         php::assign(&mut mapping, &[Some(resolver.clone())], list.clone())?;
     }
     for (_, resolver) in mapping.pairs()? {
@@ -357,6 +357,8 @@ fn remove(this: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `getResolver()`.
+#[expect(clippy::useless_let_if_seq, reason = "the same steps as in PHP")]
+#[expect(clippy::needless_late_init, reason = "the same steps as in PHP")]
 fn get_resolver(this: &Value, args: &[Value]) -> Outcome {
     let filter = &args[0];
     let resolver = &args[1];

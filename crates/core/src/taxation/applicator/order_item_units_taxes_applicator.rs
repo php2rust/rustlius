@@ -79,11 +79,7 @@ fn apply(this: &Value, args: &[Value]) -> Outcome {
                 this.get("calculator")?
                     .call("calculate", &[&unit.call("getTotal", &[])?, &tax_rate])?,
             )?;
-            php::assign(
-                &mut unit_tax_rates,
-                &[Some(index.clone())],
-                tax_rate.clone(),
-            )?;
+            php::assign(&mut unit_tax_rates, &[Some(index)], tax_rate.clone())?;
         }
         let unit_tax_whole_amounts = php::array_map(&[
             &php::closure(move |args| {

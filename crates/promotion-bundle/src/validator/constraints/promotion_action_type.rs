@@ -78,7 +78,7 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
             ),
             &php::class_of(this),
         ])?;
-        this.set("invalidTypeMessage", invalid_type.clone())?;
+        this.set("invalidTypeMessage", invalid_type)?;
     }
     this.call_of(
         r"Symfony\Component\Validator\Constraint",

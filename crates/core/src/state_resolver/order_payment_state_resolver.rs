@@ -50,8 +50,8 @@ fn resolve(this: &Value, args: &[Value]) -> Outcome {
         &Value::from(r"Sylius\Component\Core\Model\OrderInterface"),
     ])?;
     let target_transition = this.call("getTargetTransition", &[order])?;
-    if !target_transition.is_null() {
-        if this
+    if !target_transition.is_null()
+        && this
             .get("stateMachine")?
             .call(
                 "can",
@@ -62,16 +62,15 @@ fn resolve(this: &Value, args: &[Value]) -> Outcome {
                 ],
             )?
             .is_truthy()
-        {
-            this.get("stateMachine")?.call(
-                "apply",
-                &[
-                    order,
-                    &Value::from("sylius_order_payment"),
-                    &target_transition,
-                ],
-            )?;
-        }
+    {
+        this.get("stateMachine")?.call(
+            "apply",
+            &[
+                order,
+                &Value::from("sylius_order_payment"),
+                &target_transition,
+            ],
+        )?;
     }
     Ok(Value::Null)
 }

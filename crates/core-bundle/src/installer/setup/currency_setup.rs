@@ -133,15 +133,15 @@ fn get_new_currency_code(this: &Value, args: &[Value]) -> Outcome {
 fn get_currency_name(_: &Value, args: &[Value]) -> Outcome {
     let code = &args[0];
     match php::attempt(|| intl::currency(&[code])) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(
                 &thrown,
                 &[r"Symfony\Component\Intl\Exception\MissingResourceException"],
             ) =>
         {
-            return Ok(Value::Null);
+            Ok(Value::Null)
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }

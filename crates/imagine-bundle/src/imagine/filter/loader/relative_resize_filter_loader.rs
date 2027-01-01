@@ -20,7 +20,7 @@ pub fn declare() {
 fn load(_: &Value, args: &[Value]) -> Outcome {
     let image = &args[0];
     let options = &args[1];
-    for (method, parameter) in options.pairs()? {
+    if let Some((method, parameter)) = options.pairs()?.into_iter().next() {
         let filter = construct(
             r"Liip\ImagineBundle\Imagine\Filter\RelativeResize",
             &[&method, &parameter],

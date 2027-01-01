@@ -47,10 +47,10 @@ fn get_configurations(this: &Value, _: &[Value]) -> Outcome {
                 .call("locateFilesNamed", &[&this.get("configurationFilename")?])?,
         ])
     }) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown) if php::is_thrown(&thrown, &["InvalidArgumentException"]) => {
-            return Ok(Value::from(PhpArray::new()));
+            Ok(Value::from(PhpArray::new()))
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }

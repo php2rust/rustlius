@@ -109,16 +109,16 @@ fn get_default_payment_method(this: &Value, args: &[Value]) -> Outcome {
         ])?;
         Ok(payment_method)
     }) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(
                 &thrown,
                 &[r"Sylius\Component\Payment\Exception\UnresolvedDefaultPaymentMethodException"],
             ) =>
         {
-            return Ok(Value::Null);
+            Ok(Value::Null)
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }
 

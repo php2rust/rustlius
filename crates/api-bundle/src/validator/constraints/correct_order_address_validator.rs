@@ -95,7 +95,7 @@ fn validate_address(this: &Value, args: &[Value]) -> Outcome {
             "addViolation",
             &[
                 &constraint.get("countryCodeNotExistMessage")?,
-                &Value::from(php_array!["%countryCode%" => country_code.clone()]),
+                &Value::from(php_array!["%countryCode%" => country_code]),
             ],
         )?;
     }

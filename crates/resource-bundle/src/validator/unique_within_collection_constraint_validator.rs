@@ -47,8 +47,8 @@ fn validate(this: &Value, args: &[Value]) -> Outcome {
         {
             php::assign(
                 &mut collection_of_entities_codes,
-                &[Some(checking_attribute.clone())],
-                key.clone(),
+                &[Some(checking_attribute)],
+                key,
             )?;
             continue;
         }
@@ -80,7 +80,7 @@ fn validate(this: &Value, args: &[Value]) -> Outcome {
                 .call("addViolation", &[])?;
             php::assign(
                 &mut collection_of_entities_codes,
-                &[Some(checking_attribute.clone())],
+                &[Some(checking_attribute)],
                 Value::from(false),
             )?;
         }

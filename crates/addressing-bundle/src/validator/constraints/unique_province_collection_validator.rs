@@ -59,8 +59,8 @@ fn validate(this: &Value, args: &[Value]) -> Outcome {
                 .call("addViolation", &[&constraint.get("message")?])?;
             return Ok(Value::Null);
         }
-        php::assign(&mut codes, &[None], code.clone())?;
-        php::assign(&mut names, &[None], name.clone())?;
+        php::assign(&mut codes, &[None], code)?;
+        php::assign(&mut names, &[None], name)?;
     }
     Ok(Value::Null)
 }

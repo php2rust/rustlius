@@ -121,8 +121,8 @@ fn initialize_source(_: &Value, args: &[Value]) -> Outcome {
                 r"Sylius\Bundle\ThemeBundle\Configuration\Filesystem\FilesystemConfigurationProvider",
             ),
             &Value::from(php_array![
-                recursive_file_locator.clone(),
-                configuration_loader.clone(),
+                recursive_file_locator,
+                configuration_loader,
                 config.item(&Value::from("filename"))?
             ]),
         ],

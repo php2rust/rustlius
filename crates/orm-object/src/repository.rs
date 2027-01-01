@@ -58,14 +58,13 @@ fn manager(
     std::sync::Arc<dyn php2rs_doctrine_orm::entity_manager_interface::EntityManagerInterface>,
 > {
     let manager = this.get("em")?;
-    match manager.as_object() {
-        Some(manager) => manager_of(manager),
-        None => {
-            let class = this.as_object().map(|object| object.class().to_owned());
-            let class = class.unwrap_or_default();
-            let message = format!("The repository \"{class}\" has no manager");
-            Err(Thrown::new("Error", message, 0))
-        }
+    if let Some(manager) = manager.as_object() {
+        manager_of(manager)
+    } else {
+        let class = this.as_object().map(|object| object.class().to_owned());
+        let class = class.unwrap_or_default();
+        let message = format!("The repository \"{class}\" has no manager");
+        Err(Thrown::new("Error", message, 0))
     }
 }
 

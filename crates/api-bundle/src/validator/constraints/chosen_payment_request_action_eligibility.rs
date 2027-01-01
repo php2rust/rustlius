@@ -34,6 +34,7 @@ pub fn declare() {
 }
 
 /// `__construct()`.
+#[expect(clippy::too_many_lines, reason = "one method of PHP")]
 fn constructor(this: &Value, args: &[Value]) -> Outcome {
     this.set("notAvailableMessage", args[1].clone())?;
     this.set("notExistMessage", args[2].clone())?;
@@ -116,7 +117,7 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
             ),
             &php::class_of(this),
         ])?;
-        this.set("notAvailableMessage", not_available.clone())?;
+        this.set("notAvailableMessage", not_available)?;
     }
     if !not_exist.is_null() {
         php::trigger_deprecation(&[
@@ -128,7 +129,7 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
             ),
             &php::class_of(this),
         ])?;
-        this.set("notExistMessage", not_exist.clone())?;
+        this.set("notExistMessage", not_exist)?;
     }
     if !not_allowed.is_null() {
         php::trigger_deprecation(&[
@@ -140,7 +141,7 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
             ),
             &php::class_of(this),
         ])?;
-        this.set("notAllowedMessage", not_allowed.clone())?;
+        this.set("notAllowedMessage", not_allowed)?;
     }
     this.call_of(
         r"Symfony\Component\Validator\Constraint",

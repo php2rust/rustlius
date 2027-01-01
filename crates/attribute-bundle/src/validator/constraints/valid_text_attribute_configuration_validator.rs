@@ -21,6 +21,7 @@ pub fn declare() {
 }
 
 /// `validate()`.
+#[expect(clippy::useless_let_if_seq, reason = "the same steps as in PHP")]
 fn validate(this: &Value, args: &[Value]) -> Outcome {
     let value = &args[0];
     let constraint = &args[1];

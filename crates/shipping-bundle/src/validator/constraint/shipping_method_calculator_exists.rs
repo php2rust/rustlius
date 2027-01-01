@@ -84,7 +84,7 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
         ])?;
         this.set(
             "invalidShippingCalculatorMessage",
-            invalid_shipping_calculator.clone(),
+            invalid_shipping_calculator,
         )?;
     }
     this.call_of(

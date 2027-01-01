@@ -61,7 +61,7 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
         "__construct",
         &[&Value::Null, &groups, &payload],
     )?;
-    this.set("message", message.clone())?;
+    this.set("message", message)?;
     Ok(Value::Null)
 }
 

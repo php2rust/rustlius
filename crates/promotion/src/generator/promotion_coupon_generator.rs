@@ -90,15 +90,11 @@ fn generate(this: &Value, args: &[Value]) -> Outcome {
                 &[&if expires_at.is_a("DateTimeImmutable") {
                     call_static("DateTime", "createFromImmutable", &[&expires_at])?
                 } else {
-                    expires_at.clone()
+                    expires_at
                 }],
             )?;
             coupon.call("setTrackUsage", &[&instruction.call("isTrackUsage", &[])?])?;
-            php::assign(
-                &mut generated_coupons,
-                &[Some(code.clone())],
-                coupon.clone(),
-            )?;
+            php::assign(&mut generated_coupons, &[Some(code)], coupon.clone())?;
             this.get("objectManager")?.call("persist", &[&coupon])?;
             i = ops::add(&i, &Value::from(1))?;
         }

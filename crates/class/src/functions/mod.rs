@@ -69,9 +69,7 @@ pub fn get_class(arguments: &[&Value]) -> Outcome {
 
 /// `get_debug_type()`.
 pub fn get_debug_type(arguments: &[&Value]) -> Outcome {
-    Ok(Value::from(
-        argument(arguments, 0).debug_type().to_string().as_str(),
-    ))
+    Ok(Value::from(argument(arguments, 0).debug_type().as_str()))
 }
 
 /// `is_a($object, $class, $allow_string)`.
@@ -311,7 +309,7 @@ pub fn interface_exists(arguments: &[&Value]) -> Outcome {
 pub fn method_exists(arguments: &[&Value]) -> Outcome {
     let class = match argument(arguments, 0) {
         Value::Object(object) => object.class().to_owned(),
-        value => value.text()?.into(),
+        value => value.text()?,
     };
     let method = argument(arguments, 1).text()?;
     Ok(class_table::method(&class, &method).is_some().into())

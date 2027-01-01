@@ -62,10 +62,7 @@ fn validate(this: &Value, args: &[Value]) -> Outcome {
         .get("context")?
         .call("getValidator", &[])?
         .call("inContext", &[&this.get("context")?])?;
-    let groups = match this.get("validationGroups")?.item(&type_)? {
-        Value::Null => Value::Null,
-        value => value,
-    };
+    let groups = this.get("validationGroups")?.item(&type_)?;
     if groups.is_null() {
         return Ok(Value::Null);
     }

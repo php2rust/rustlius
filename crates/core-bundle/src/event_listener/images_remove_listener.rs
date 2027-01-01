@@ -57,7 +57,7 @@ fn on_flush(this: &Value, args: &[Value]) -> Outcome {
             continue;
         }
         if !php::in_array(&[&path, &this.get("imagesToDelete")?, &Value::from(true)])?.is_truthy() {
-            this.assign_item("imagesToDelete", &[None], path.clone())?;
+            this.assign_item("imagesToDelete", &[None], path)?;
         }
     }
     Ok(Value::Null)

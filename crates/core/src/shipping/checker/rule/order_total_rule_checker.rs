@@ -44,13 +44,9 @@ fn is_eligible(this: &Value, args: &[Value]) -> Outcome {
     if channel.is_null() {
         return Ok(Value::from(false));
     }
-    let amount = match configuration
+    let amount = configuration
         .item(&channel.call("getCode", &[])?)?
-        .item(&Value::from("amount"))?
-    {
-        Value::Null => Value::Null,
-        value => value,
-    };
+        .item(&Value::from("amount"))?;
     if amount.is_null() {
         return Ok(Value::from(false));
     }

@@ -58,7 +58,7 @@ fn convert_code_to_name(_: &Value, args: &[Value]) -> Outcome {
             },
         ])
     }) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(
                 &thrown,
@@ -66,7 +66,7 @@ fn convert_code_to_name(_: &Value, args: &[Value]) -> Outcome {
             ) =>
         {
             let e = php::caught(thrown);
-            return Err(php::exception(
+            Err(php::exception(
                 "InvalidArgumentException",
                 &[
                     &php::sprintf(&[
@@ -76,8 +76,8 @@ fn convert_code_to_name(_: &Value, args: &[Value]) -> Outcome {
                     &Value::from(0),
                     &e,
                 ],
-            )?);
+            )?)
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }

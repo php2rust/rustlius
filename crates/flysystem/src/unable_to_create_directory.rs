@@ -76,9 +76,9 @@ fn due_to_failure(_: &Value, args: &[Value]) -> Outcome {
     e.set("location", dirname.clone())?;
     e.set(
         "reason",
-        match reason.clone() {
+        match reason {
             value if value.is_truthy() => value,
-            _ => message.clone(),
+            _ => message,
         },
     )?;
     Ok(e)

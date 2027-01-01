@@ -148,37 +148,37 @@ fn address_belongs_to_zone_member(this: &Value, args: &[Value]) -> Outcome {
             type_.clone()
         };
         if loose(&subject, &Value::from("province")) {
-            return Ok(Value::from(
+            Ok(Value::from(
                 !address.call("getProvinceCode", &[])?.is_null()
                     && same(
                         &address.call("getProvinceCode", &[])?,
                         &member.call("getCode", &[])?,
                     ),
-            ));
+            ))
         } else if loose(&subject, &Value::from("country")) {
-            return Ok(Value::from(
+            Ok(Value::from(
                 !address.call("getCountryCode", &[])?.is_null()
                     && same(
                         &address.call("getCountryCode", &[])?,
                         &member.call("getCode", &[])?,
                     ),
-            ));
+            ))
         } else if loose(&subject, &Value::from("zone")) {
             let zone = this.call("getZoneByCode", &[&member.call("getCode", &[])?])?;
-            return Ok(Value::from(
+            Ok(Value::from(
                 !zone.is_null()
                     && this
                         .call("addressBelongsToZone", &[address, &zone])?
                         .is_truthy(),
-            ));
+            ))
         } else {
-            return Err(php::exception(
+            Err(php::exception(
                 "InvalidArgumentException",
                 &[&php::sprintf(&[
                     &Value::from("Unexpected zone type \"%s\"."),
                     &type_,
                 ])?],
-            )?);
+            )?)
         }
     }
 }

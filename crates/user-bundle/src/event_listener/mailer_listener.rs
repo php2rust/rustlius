@@ -74,7 +74,7 @@ fn send_email(this: &Value, args: &[Value]) -> Outcome {
         "send",
         &[
             email_code,
-            &Value::from(php_array![email.clone()]),
+            &Value::from(php_array![email]),
             &Value::from(php_array!["user" => user.clone()]),
         ],
     )?;

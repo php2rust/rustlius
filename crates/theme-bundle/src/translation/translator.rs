@@ -105,7 +105,7 @@ fn fallback_locales(locale: &str, computed: Vec<String>) -> Vec<String> {
             fallbacks.push(fallback);
         }
     };
-    for fallback in [plain].into_iter().chain(computed) {
+    for fallback in std::iter::once(plain).chain(computed) {
         if fallback == locale {
             continue;
         }

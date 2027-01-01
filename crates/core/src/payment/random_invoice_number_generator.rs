@@ -25,8 +25,8 @@ pub fn declare() {
 /// `generate()`.
 fn generate(_: &Value, _: &[Value]) -> Outcome {
     php::concat(&[
-        &php::random_int(&[&Value::from(1), &Value::from(100000)])?,
+        &php::random_int(&[&Value::from(1), &Value::from(100_000)])?,
         &Value::from("-"),
-        &php::random_int(&[&Value::from(1), &Value::from(100000)])?,
+        &php::random_int(&[&Value::from(1), &Value::from(100_000)])?,
     ])
 }

@@ -102,8 +102,8 @@ pub fn is_thrown(thrown: &Thrown, classes: &[&str]) -> bool {
 
 /// Keeps the classes and interfaces above each exception of the libraries,
 /// for [`is_thrown`].
-pub fn register_exceptions(above: std::collections::HashMap<String, Vec<String>>) {
-    exception::register_exceptions(above);
+pub fn register_exceptions(above: impl IntoIterator<Item = (String, Vec<String>)>) {
+    exception::register_exceptions(above.into_iter().collect());
 }
 
 /// The exception object that a `catch` gets.

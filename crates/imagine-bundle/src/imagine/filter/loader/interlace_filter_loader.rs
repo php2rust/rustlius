@@ -17,6 +17,7 @@ pub fn declare() {
 }
 
 /// `load()`.
+#[expect(clippy::useless_let_if_seq, reason = "the same steps as in PHP")]
 fn load(_: &Value, args: &[Value]) -> Outcome {
     let image = &args[0];
     let options = &args[1];

@@ -94,7 +94,7 @@ fn execute(this: &Value, args: &[Value]) -> Outcome {
             continue;
         }
         if ops::less(&max_discount, &adjustment_amount) {
-            adjustment_amount = max_discount.clone();
+            adjustment_amount = max_discount;
         }
         let adjustment = this.call("createAdjustment", &[promotion])?;
         adjustment.call("setAmount", &[&ops::neg(&adjustment_amount)?])?;

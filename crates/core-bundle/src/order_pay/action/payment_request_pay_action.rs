@@ -58,7 +58,7 @@ fn invoke(this: &Value, args: &[Value]) -> Outcome {
     let response = this
         .get("httpResponseProcessor")?
         .call("process", &[request, &payment_request])?;
-    Ok(match response.clone() {
+    Ok(match response {
         Value::Null => construct(
             r"Symfony\Component\HttpFoundation\RedirectResponse",
             &[&this

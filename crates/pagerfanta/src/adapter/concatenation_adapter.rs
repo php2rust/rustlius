@@ -100,7 +100,7 @@ fn get_slice(this: &Value, args: &[Value]) -> Outcome {
         }
         let fetch_slice = adapter.call("getSlice", &[&fetch_offset, &fetch_length])?;
         for (_, item) in fetch_slice.pairs()? {
-            php::assign(&mut slice, &[None], item.clone())?;
+            php::assign(&mut slice, &[None], item)?;
         }
     }
     Ok(slice)
@@ -114,7 +114,7 @@ fn refresh_adapters_nb_results(this: &Value, _: &[Value]) -> Outcome {
     for (index, adapter) in this.get("adapters")?.pairs()? {
         this.assign_item(
             "adaptersNbResultsCache",
-            &[Some(index.clone())],
+            &[Some(index)],
             adapter.call("getNbResults", &[])?,
         )?;
     }

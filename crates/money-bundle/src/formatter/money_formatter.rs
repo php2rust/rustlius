@@ -50,9 +50,9 @@ fn format(_: &Value, args: &[Value]) -> Outcome {
             currency_code,
         ])?,
     ])?;
-    Ok(if !ops::less(amount, &Value::from(0)) {
-        result.clone()
-    } else {
+    Ok(if ops::less(amount, &Value::from(0)) {
         php::concat(&[&Value::from("-"), &result])?
+    } else {
+        result
     })
 }

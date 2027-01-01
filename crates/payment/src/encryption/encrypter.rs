@@ -48,7 +48,7 @@ fn encrypt(this: &Value, args: &[Value]) -> Outcome {
             &Value::from("#ENCRYPTED"),
         ])
     }) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(
                 &thrown,
@@ -60,13 +60,13 @@ fn encrypt(this: &Value, args: &[Value]) -> Outcome {
             ) =>
         {
             let exception = php::caught(thrown);
-            return Err(php::to_thrown(&call_static(
+            Err(php::to_thrown(&call_static(
                 r"Sylius\Component\Payment\Encryption\Exception\EncryptionException",
                 "cannotEncrypt",
                 &[&exception],
-            )?));
+            )?))
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }
 
@@ -95,7 +95,7 @@ fn decrypt(this: &Value, args: &[Value]) -> Outcome {
         )?
         .call("getString", &[])
     }) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(
                 &thrown,
@@ -107,13 +107,13 @@ fn decrypt(this: &Value, args: &[Value]) -> Outcome {
             ) =>
         {
             let exception = php::caught(thrown);
-            return Err(php::to_thrown(&call_static(
+            Err(php::to_thrown(&call_static(
                 r"Sylius\Component\Payment\Encryption\Exception\EncryptionException",
                 "cannotDecrypt",
                 &[&exception],
-            )?));
+            )?))
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }
 
