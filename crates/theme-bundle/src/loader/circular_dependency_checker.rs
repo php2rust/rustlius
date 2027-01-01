@@ -36,7 +36,7 @@ fn check(this: &Value, args: &[Value]) -> Outcome {
                 r"Sylius\Bundle\ThemeBundle\Loader\CircularDependencyFoundException",
                 &[&php::array_merge(&[
                     &previous_themes,
-                    &Value::from(php_array![parent.clone()]),
+                    &Value::from(php_array![parent]),
                 ])?],
             )?);
         }

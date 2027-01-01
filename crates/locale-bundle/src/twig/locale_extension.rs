@@ -73,11 +73,9 @@ fn convert_code_to_name(this: &Value, args: &[Value]) -> Outcome {
             &[code, &this.call("getLocaleCode", &[locale_code])?],
         )
     }) {
-        Ok(value) => return Ok(value),
-        Err(thrown) if php::is_thrown(&thrown, &["InvalidArgumentException"]) => {
-            return Ok(code.clone());
-        }
-        Err(thrown) => return Err(thrown),
+        Ok(value) => Ok(value),
+        Err(thrown) if php::is_thrown(&thrown, &["InvalidArgumentException"]) => Ok(code.clone()),
+        Err(thrown) => Err(thrown),
     }
 }
 
@@ -88,16 +86,16 @@ fn get_locale_code(this: &Value, args: &[Value]) -> Outcome {
         return Ok(locale_code.clone());
     }
     match php::attempt(|| this.get("localeContext")?.call("getLocaleCode", &[])) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(
                 &thrown,
                 &[r"Sylius\Component\Locale\Context\LocaleNotFoundException"],
             ) =>
         {
-            return Ok(Value::Null);
+            Ok(Value::Null)
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }
 

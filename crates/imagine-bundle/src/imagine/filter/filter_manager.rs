@@ -133,6 +133,7 @@ fn apply(this: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `applyFilters()`.
+#[expect(clippy::useless_let_if_seq, reason = "the same steps as in PHP")]
 fn apply_filters(this: &Value, args: &[Value]) -> Outcome {
     let binary = &args[0];
     let config = &args[1];

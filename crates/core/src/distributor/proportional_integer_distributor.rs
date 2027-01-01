@@ -79,13 +79,13 @@ fn distribute_remainder(_: &Value, args: &[Value]) -> Outcome {
         {
             let value = ops::add(
                 &distributed_amounts.item(&key)?,
-                &if !ops::less(remainder, &Value::from(0)) {
-                    Value::from(1)
-                } else {
+                &if ops::less(remainder, &Value::from(0)) {
                     Value::from(-1)
+                } else {
+                    Value::from(1)
                 },
             )?;
-            php::assign(&mut distributed_amounts, &[Some(key.clone())], value)?;
+            php::assign(&mut distributed_amounts, &[Some(key)], value)?;
         }
         i = ops::add(&i, &Value::from(1))?;
     }

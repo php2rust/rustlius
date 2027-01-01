@@ -45,7 +45,7 @@ fn distribute(_: &Value, args: &[Value]) -> Outcome {
         }
     }
     {
-        i = remainder.clone();
+        i = remainder;
         while ops::less(&i, number_of_targets) {
             php::assign(&mut result, &[None], ops::mul(&low, &sign)?)?;
             i = ops::add(&i, &Value::from(1))?;

@@ -114,8 +114,8 @@ fn calculate_start_and_end_page(this: &Value, _: &[Value]) -> Outcome {
         )?;
         end_page = this.get("nbPages")?;
     }
-    this.set("startPage", start_page.clone())?;
-    this.set("endPage", end_page.clone())?;
+    this.set("startPage", start_page)?;
+    this.set("endPage", end_page)?;
     Ok(Value::Null)
 }
 

@@ -51,9 +51,7 @@ fn invoke(this: &Value, args: &[Value]) -> Outcome {
     this.get("contactEmailManager")?.call(
         "sendContactRequest",
         &[
-            &Value::from(
-                php_array!["email" => email.clone(), "message" => command.get("message")?],
-            ),
+            &Value::from(php_array!["email" => email, "message" => command.get("message")?]),
             &Value::from(php_array![channel.call("getContactEmail", &[])?]),
             &channel,
             &command.get("localeCode")?,

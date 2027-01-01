@@ -9,7 +9,7 @@ use php2rs_doctrine_persistence::php_reflection;
 use symfony_dependency_injection::exception::to_thrown;
 use symfony_dependency_injection::service_object::{initialize_lazy_object, is_lazy_object};
 
-use crate::{Outcome, native, property_types};
+use crate::{Outcome, exception, native, property_types};
 
 fn error(message: String) -> Thrown {
     Thrown::new("Error", message, 0)
@@ -56,6 +56,17 @@ pub trait Php {
 
     /// `(int) $this`.
     fn int(&self) -> i64;
+}
+
+/// The byte of `$text[$key]`; `None` when it is not there. A negative key
+/// counts from the end.
+fn string_offset<'t>(text: &'t [u8], key: &Value) -> Option<&'t [u8]> {
+    let Key::Int(key) = Key::from_value(key)? else {
+        return None;
+    };
+    let length = i64::try_from(text.len()).ok()?;
+    let start = usize::try_from(if key < 0 { key + length } else { key }).ok()?;
+    text.get(start..start.checked_add(1)?)
 }
 
 /// The object behind a lazy service, which is made now; `None` for each
@@ -169,6 +180,12 @@ impl Php for Value {
                     object.class()
                 )))
             }),
+            // PHP gives an empty text (and a warning) after the end.
+            Self::String(text) => Ok(Self::String(
+                string_offset(text.as_bytes(), key)
+                    .unwrap_or_default()
+                    .into(),
+            )),
             _ => Ok(Self::Null),
         }
     }
@@ -176,6 +193,7 @@ impl Php for Value {
     fn has_item(&self, key: &Value) -> Outcome<bool> {
         match self {
             Self::Object(object) => object.offset_exists(key).unwrap_or(Ok(false)),
+            Self::String(text) => Ok(string_offset(text.as_bytes(), key).is_some()),
             _ => self.item(key).map(|value| !value.is_null()),
         }
     }
@@ -228,6 +246,9 @@ pub fn construct(class: &str, arguments: &[&Value]) -> Outcome {
     if let Some(date) = crate::php::date(class, arguments) {
         return date;
     }
+    if exception::is_native(class) {
+        return exception::plain(class, arguments).map(exception::caught);
+    }
     if !is_declared(class)
         && let Some(made) = crate::service::construct(class, &owned(arguments))
     {
@@ -265,4 +286,28 @@ pub fn same(a: &Value, b: &Value) -> bool {
 /// `$a == $b`.
 pub fn loose(a: &Value, b: &Value) -> bool {
     loose_equals(a, b)
+}
+
+#[cfg(test)]
+mod tests {
+    use php2rs_compatibility_tools::value::Value;
+    use rstest::rstest;
+
+    use crate::{Php, php};
+
+    #[rstest]
+    fn a_text_has_elements_as_in_php(#[values(0, 1, 2, 3, 4, 5, 6, 7)] case: i64) {
+        let recorded: Value = include_str!("../tests/data/string_offsets.json").into();
+        let recorded = php::json_decode(&[&recorded, &true.into()]).unwrap();
+        let case = recorded.item(&case.into()).unwrap();
+        let part = |index: i64| case.item(&index.into()).unwrap();
+        let (text, key) = (part(0), part(1));
+
+        let found = (
+            text.item(&key).unwrap(),
+            text.has_item(&key).unwrap().into(),
+        );
+
+        assert_eq!(found, (part(2), part(3)));
+    }
 }

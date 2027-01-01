@@ -51,32 +51,30 @@ fn sanitize_options(_: &Value, args: &[Value]) -> Outcome {
                 let value = &args[1];
                 Ok(if same(&Value::from("horizontal"), value) {
                     "x".into()
+                } else if same(&Value::from("vertical"), value) {
+                    "y".into()
                 } else {
-                    if same(&Value::from("vertical"), value) {
-                        "y".into()
-                    } else {
-                        value.clone()
-                    }
+                    value.clone()
                 })
             }),
         ],
     )?;
     match php::attempt(|| resolver.call("resolve", &[options])) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(
                 &thrown,
                 &[r"Symfony\Component\OptionsResolver\Exception\ExceptionInterface"],
             ) =>
         {
-            return Err(php::exception(
+            Err(php::exception(
                 r"Liip\ImagineBundle\Exception\InvalidArgumentException",
                 &[&Value::from(
                     "The \"axis\" option must be set to \"x\", \"horizontal\", \"y\", or \
                  \"vertical\".",
                 )],
-            )?);
+            )?)
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }

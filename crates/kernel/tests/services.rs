@@ -1,6 +1,7 @@
 //! Makes each public service of the shop.
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 use std::fs;
 
 use symfony_dependency_injection::container_interface::InvalidBehavior;
@@ -26,16 +27,13 @@ fn each_public_service_can_be_made() {
                     .transpose()
             });
         if let Err(error) = made {
-            failures
-                .entry(error.message().to_owned())
-                .or_default()
-                .push(id);
+            failures.entry(error.message()).or_default().push(id);
         }
     }
     let out = common::path("SHOP_OUT", "/tmp/sylius/out").join("services.txt");
     let mut text = String::new();
     for (message, ids) in &failures {
-        text += &format!("{} {message}: {}\n", ids.len(), ids.join(" "));
+        writeln!(text, "{} {message}: {}", ids.len(), ids.join(" ")).unwrap();
     }
     fs::write(out, text).expect("the file");
     assert!(failures.is_empty(), "{} reasons", failures.len());

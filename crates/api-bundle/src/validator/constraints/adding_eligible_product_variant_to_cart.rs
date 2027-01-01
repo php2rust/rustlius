@@ -104,7 +104,7 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
         ])?;
         this.set(
             "productVariantNotSufficientMessage",
-            product_variant_not_sufficient.clone(),
+            product_variant_not_sufficient,
         )?;
     }
     this.call_of(

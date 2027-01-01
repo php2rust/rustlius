@@ -3,6 +3,7 @@
 //! Upstream: gedmo/doctrine-extensions src/Tree/Strategy/ORM/Nested.php
 
 use std::collections::HashMap;
+use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php_class::{Outcome, Php as _, same};
@@ -483,7 +484,7 @@ fn max(manager: &Manager, config: &Config, root: &Value) -> Outcome<i64> {
         .filter(|_| root.is_truthy())
         .map(|name| (name, root));
     if let Some((name, _)) = root {
-        dql.push_str(&format!(" WHERE node.{name} = :rid"));
+        let _ = write!(dql, " WHERE node.{name} = :rid");
     }
     let query = manager.create_query(&dql);
     if let Some((_, root)) = root {
@@ -551,16 +552,17 @@ fn shift_range(
         config.class
     );
     if let Some(root) = &config.mapping.root {
-        dql.push_str(&format!(", node.{root} = :drid"));
+        let _ = write!(dql, ", node.{root} = :drid");
     }
     if let Some(level) = level {
         let delta = added(range.level);
-        dql.push_str(&format!(", node.{level} = node.{level} {delta}"));
+        let _ = write!(dql, ", node.{level} = node.{level} {delta}");
     }
     let Range { first, last, .. } = range;
-    dql.push_str(&format!(
+    let _ = write!(
+        dql,
         " WHERE node.{left} >= {first} AND node.{right} <= {last}"
-    ));
+    );
     in_root(&mut dql, config);
     let query = manager.create_query(&dql);
     if config.mapping.root.is_some() {

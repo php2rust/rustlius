@@ -73,11 +73,7 @@ fn generate(this: &Value, args: &[Value]) -> Outcome {
                 &[Some(key.clone()), None],
                 value.call("getCode", &[])?,
             )?;
-            php::assign(
-                &mut option_map,
-                &[Some(value.call("getCode", &[])?)],
-                value.clone(),
-            )?;
+            php::assign(&mut option_map, &[Some(value.call("getCode", &[])?)], value)?;
         }
     }
     if !option_set.is_truthy() {

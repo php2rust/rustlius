@@ -130,6 +130,7 @@ fn is_binary_type_webp_image(this: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `configureOptions()`.
+#[expect(clippy::too_many_lines, reason = "one method of PHP")]
 fn configure_options(this: &Value, args: &[Value]) -> Outcome {
     let resolver = &args[0];
     resolver
@@ -295,27 +296,27 @@ fn get_process_arguments(this: &Value, args: &[Value]) -> Outcome {
     let q = options.item(&Value::from("q"))?;
     if q.is_truthy() {
         php::assign(&mut arguments, &[None], "-q".into())?;
-        php::assign(&mut arguments, &[None], q.clone())?;
+        php::assign(&mut arguments, &[None], q)?;
     }
     let alpha_q = options.item(&Value::from("alphaQ"))?;
     if alpha_q.is_truthy() {
         php::assign(&mut arguments, &[None], "-alpha_q".into())?;
-        php::assign(&mut arguments, &[None], alpha_q.clone())?;
+        php::assign(&mut arguments, &[None], alpha_q)?;
     }
     let m = options.item(&Value::from("m"))?;
     if m.is_truthy() {
         php::assign(&mut arguments, &[None], "-m".into())?;
-        php::assign(&mut arguments, &[None], m.clone())?;
+        php::assign(&mut arguments, &[None], m)?;
     }
     let alpha_filter = options.item(&Value::from("alphaFilter"))?;
     if alpha_filter.is_truthy() {
         php::assign(&mut arguments, &[None], "-alpha_filter".into())?;
-        php::assign(&mut arguments, &[None], alpha_filter.clone())?;
+        php::assign(&mut arguments, &[None], alpha_filter)?;
     }
     let alpha_method = options.item(&Value::from("alphaMethod"))?;
     if !alpha_method.is_null() {
         php::assign(&mut arguments, &[None], "-alpha_method".into())?;
-        php::assign(&mut arguments, &[None], alpha_method.clone())?;
+        php::assign(&mut arguments, &[None], alpha_method)?;
     }
     if options.item(&Value::from("exact"))?.is_truthy() {
         php::assign(&mut arguments, &[None], "-exact".into())?;

@@ -171,7 +171,7 @@ fn find_lowest_price_set_in_period(this: &Value, args: &[Value]) -> Outcome {
         .call("setMaxResults", &[&Value::from(1)])?
         .call("getQuery", &[])?
         .call("getOneOrNullResult", &[])?;
-    Ok(match channel_pricing_log_entry.clone() {
+    Ok(match channel_pricing_log_entry {
         Value::Null => Value::Null,
         object => object.call("getPrice", &[])?,
     })
@@ -197,7 +197,7 @@ fn find_latest_price_set_beyond_period(this: &Value, args: &[Value]) -> Outcome 
         .call("setMaxResults", &[&Value::from(1)])?
         .call("getQuery", &[])?
         .call("getOneOrNullResult", &[])?;
-    Ok(match channel_pricing_log_entry.clone() {
+    Ok(match channel_pricing_log_entry {
         Value::Null => Value::Null,
         object => object.call("getPrice", &[])?,
     })

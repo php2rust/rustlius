@@ -83,6 +83,7 @@ fn process(this: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `getTaxZone()`.
+#[expect(clippy::useless_let_if_seq, reason = "the same steps as in PHP")]
 fn get_tax_zone(this: &Value, args: &[Value]) -> Outcome {
     let order = &args[0];
     let taxation_address = this
@@ -94,7 +95,7 @@ fn get_tax_zone(this: &Value, args: &[Value]) -> Outcome {
             .get("zoneMatcher")?
             .call("match", &[&taxation_address, &Value::from("tax")])?;
     }
-    Ok(match zone.clone() {
+    Ok(match zone {
         value if value.is_truthy() => value,
         _ => this
             .get("defaultTaxZoneProvider")?

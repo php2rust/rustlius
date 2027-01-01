@@ -60,12 +60,12 @@ struct Timestamps {
     change: Vec<Tracked>,
 }
 
-/// A field that gets the time when `tracked` changes, or when it changes to
+/// A field that gets the time when `source` changes, or when it changes to
 /// `value`.
 #[derive(Clone, Debug, PartialEq)]
 struct Tracked {
     field: String,
-    tracked: String,
+    source: String,
     value: Option<String>,
 }
 
@@ -91,7 +91,7 @@ impl Mapping for Timestamps {
                     };
                     self.change.push(Tracked {
                         field,
-                        tracked: tracked.to_owned(),
+                        source: tracked.to_owned(),
                         value: element.attr("value").map(str::to_owned),
                     });
                 }
@@ -124,6 +124,7 @@ impl TimestampableListener {
     /// # Errors
     ///
     /// The mapping of the entity is wrong.
+    #[expect(clippy::unused_self, reason = "the signature of a method")]
     pub fn load_class_metadata(&self, args: &LoadClassMetadataEventArgs) -> Outcome<()> {
         CONFIGURATIONS
             .get(args.get_object_manager(), args.get_class_metadata())
@@ -244,8 +245,9 @@ impl TimestampableListener {
 }
 
 /// Whether a tracked field of the entity changed as the mapping wants.
+#[expect(clippy::useless_let_if_seq, reason = "the same steps as in PHP")]
 fn is_reached(entity: &Entity<'_>, config: &Tracked, changes: &PhpArray) -> Outcome<bool> {
-    let mut tracked = config.tracked.as_str();
+    let mut tracked = config.source.as_str();
     let mut child = None;
     if change(changes, tracked).is_none()
         && let Some((field, rest)) = tracked.split_once('.')

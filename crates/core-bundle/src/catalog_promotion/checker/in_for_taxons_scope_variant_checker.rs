@@ -85,7 +85,7 @@ fn in_scope(this: &Value, args: &[Value]) -> Outcome {
     product.call("getTaxons", &[])?.call(
         "exists",
         &[&{
-            let promotion_taxons = promotion_taxons.clone();
+            let promotion_taxons = promotion_taxons;
             php::closure(move |args| {
                 let taxon = &args[1];
                 php::in_array(&[

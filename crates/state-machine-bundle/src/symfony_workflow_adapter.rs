@@ -59,7 +59,7 @@ fn can(this: &Value, args: &[Value]) -> Outcome {
             .call("get", &[subject, graph_name])?
             .call("can", &[subject, transition])
     }) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(
                 &thrown,
@@ -67,16 +67,16 @@ fn can(this: &Value, args: &[Value]) -> Outcome {
             ) =>
         {
             let exception = php::caught(thrown);
-            return Err(php::exception(
+            Err(php::exception(
                 r"Sylius\Abstraction\StateMachine\Exception\StateMachineExecutionException",
                 &[
                     &exception.call("getMessage", &[])?,
                     &exception.call("getCode", &[])?,
                     &exception,
                 ],
-            )?);
+            )?)
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }
 

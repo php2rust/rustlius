@@ -74,13 +74,9 @@ fn provide(this: &Value, args: &[Value]) -> Outcome {
         return Ok(data);
     }
     if !same(&Value::from("html"), &format) {
-        let validation_groups = match operation
+        let validation_groups = operation
             .call("getValidationContext", &[])?
-            .item(&Value::from("groups"))?
-        {
-            Value::Null => Value::Null,
-            value => value,
-        };
+            .item(&Value::from("groups"))?;
         let violations = this
             .get("validator")?
             .call("validate", &[&data, &Value::Null, &validation_groups])?;

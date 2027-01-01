@@ -52,10 +52,7 @@ fn get_cart(this: &Value, _: &[Value]) -> Outcome {
                 if php::is_thrown(
                     &thrown,
                     &[r"Sylius\Component\Order\Context\CartNotFoundException"],
-                ) =>
-            {
-                continue;
-            }
+                ) => {}
             Err(thrown) => return Err(thrown),
         }
     }

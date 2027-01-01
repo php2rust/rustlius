@@ -66,7 +66,7 @@ fn is_deletable(this: &Value, args: &[Value]) -> Outcome {
     let zone_member = this.get("zoneMemberRepository")?.call(
         "findOneBy",
         &[&Value::from(
-            php_array!["code" => provinces_codes_to_delete.clone()],
+            php_array!["code" => provinces_codes_to_delete],
         )],
     )?;
     Ok(Value::from(zone_member.is_null()))

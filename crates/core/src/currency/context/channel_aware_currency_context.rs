@@ -52,16 +52,16 @@ fn get_currency_code(this: &Value, _: &[Value]) -> Outcome {
         }
         Ok(currency_code)
     }) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(
                 &thrown,
                 &[r"Sylius\Component\Currency\Context\CurrencyNotFoundException"],
             ) =>
         {
-            return channel.call("getBaseCurrency", &[])?.call("getCode", &[]);
+            channel.call("getBaseCurrency", &[])?.call("getCode", &[])
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }
 

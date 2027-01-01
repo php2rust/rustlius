@@ -137,6 +137,9 @@ unstable_features = "deny"
 broken_intra_doc_links = "warn"
 
 [workspace.lints.clippy]
+# The methods of a declared PHP class all have one signature, which gives a
+# result, also when a method cannot fail.
+unnecessary_wraps = "allow"
 # The default groups (correctness, suspicious, style, complexity, perf) cover the
 # lints the guide names: ptr_arg, borrowed_box, should_implement_trait,
 # new_without_default, len_without_is_empty and wrong_self_convention, plus the
@@ -222,7 +225,8 @@ wildcard_imports = "warn"
 
 # Ownership and borrowing
 # #prefer-borrows-over-deep-copies
-redundant_clone = "warn"
+# Wrong for a PHP assignment inside a condition: the variable is read later.
+redundant_clone = "allow"
 implicit_clone = "warn"
 needless_pass_by_value = "warn"
 

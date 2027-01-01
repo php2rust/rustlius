@@ -50,10 +50,10 @@ fn generate(this: &Value, _: &[Value]) -> Outcome {
             .get("generator")?
             .call("generateUriSafeString", &[&this.get("tokenLength")?])?;
 
-        if !(!this
+        if this
             .get("uniquenessChecker")?
             .call("isUnique", &[&token])?
-            .is_truthy())
+            .is_truthy()
         {
             break;
         }

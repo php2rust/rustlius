@@ -52,12 +52,11 @@ fn create_from_immutable(arguments: &[&Value]) -> Outcome {
     let known = date
         .as_object()
         .and_then(|date| date.downcast_ref::<DateTimeImmutable>());
-    match known {
-        Some(date) => Ok(DateTime::object(date.clone())),
-        None => {
-            let text = date.call("format", &[&Value::from("Y-m-d\\TH:i:s.uP")])?;
-            construct_value("DateTime", &[&text])
-        }
+    if let Some(date) = known {
+        Ok(DateTime::object(date.clone()))
+    } else {
+        let text = date.call("format", &[&Value::from("Y-m-d\\TH:i:s.uP")])?;
+        construct_value("DateTime", &[&text])
     }
 }
 

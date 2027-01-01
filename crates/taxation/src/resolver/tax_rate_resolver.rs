@@ -47,10 +47,7 @@ fn resolve(this: &Value, args: &[Value]) -> Outcome {
     if category.is_null() {
         return Ok(Value::Null);
     }
-    criteria = php::array_merge(&[
-        &Value::from(php_array!["category" => category.clone()]),
-        &criteria,
-    ])?;
+    criteria = php::array_merge(&[&Value::from(php_array!["category" => category]), &criteria])?;
     let tax_rates = this
         .get("taxRateRepository")?
         .call("findBy", &[&criteria])?;

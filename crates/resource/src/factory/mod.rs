@@ -2,6 +2,10 @@
 //!
 //! Upstream: sylius/resource/Factory
 
+#[expect(
+    clippy::module_inception,
+    reason = "the class has the name of its namespace"
+)]
 pub mod factory;
 pub mod translatable_factory;
 

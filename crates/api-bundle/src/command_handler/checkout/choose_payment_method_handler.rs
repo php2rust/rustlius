@@ -71,9 +71,7 @@ fn invoke(this: &Value, args: &[Value]) -> Outcome {
     }
     let payment_method = this.get("paymentMethodRepository")?.call(
         "findOneBy",
-        &[&Value::from(
-            php_array!["code" => payment_method_code.clone()],
-        )],
+        &[&Value::from(php_array!["code" => payment_method_code])],
     )?;
     assert::not_null(&[
         &payment_method,

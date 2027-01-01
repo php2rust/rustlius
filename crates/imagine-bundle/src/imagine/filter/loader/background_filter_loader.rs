@@ -22,6 +22,7 @@ pub fn declare() {
 }
 
 /// `load()`.
+#[expect(clippy::too_many_lines, reason = "one method of PHP")]
 fn load(this: &Value, args: &[Value]) -> Outcome {
     let image = &args[0];
     let options = &args[1];

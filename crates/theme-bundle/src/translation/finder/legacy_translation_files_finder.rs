@@ -64,7 +64,7 @@ fn find_translation_files(this: &Value, args: &[Value]) -> Outcome {
         {
             continue;
         }
-        php::assign(&mut translations_files, &[None], theme_filepath.clone())?;
+        php::assign(&mut translations_files, &[None], theme_filepath)?;
     }
     Ok(translations_files)
 }

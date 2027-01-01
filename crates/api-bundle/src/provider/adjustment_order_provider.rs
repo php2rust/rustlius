@@ -35,7 +35,7 @@ fn provide(_: &Value, args: &[Value]) -> Outcome {
                     .is_a(r"Sylius\Component\Order\Model\OrderInterface"),
             ),
         ) {
-            return adjustment.call("getOrder", &[]);
+            adjustment.call("getOrder", &[])
         } else if loose(
             &subject,
             &Value::from(
@@ -44,7 +44,7 @@ fn provide(_: &Value, args: &[Value]) -> Outcome {
                     .is_a(r"Sylius\Component\Core\Model\OrderItemInterface"),
             ),
         ) {
-            return adjustment.call("getOrderItem", &[])?.call("getOrder", &[]);
+            adjustment.call("getOrderItem", &[])?.call("getOrder", &[])
         } else if loose(
             &subject,
             &Value::from(
@@ -53,12 +53,12 @@ fn provide(_: &Value, args: &[Value]) -> Outcome {
                     .is_a(r"Sylius\Component\Core\Model\OrderItemUnitInterface"),
             ),
         ) {
-            return adjustment
+            adjustment
                 .call("getOrderItemUnit", &[])?
                 .call("getOrderItem", &[])?
-                .call("getOrder", &[]);
+                .call("getOrder", &[])
         } else {
-            return Ok(Value::Null);
+            Ok(Value::Null)
         }
     }
 }

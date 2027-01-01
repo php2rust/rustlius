@@ -101,12 +101,11 @@ impl Scenario<'_> {
             Value::Array(array) => show_array(array, |value| self.show(value))?,
             Value::Object(object) if value.is_a("DateTimeInterface") => {
                 let text = value.call("format", &[&"Y-m-d H:i:s".into()])?.text()?;
-                match recent(&text) {
-                    Some(now) => now,
-                    None => {
-                        debug_assert!(object.class().starts_with("DateTime"), "a date");
-                        json!(value.call("format", &[&"c".into()])?.text()?)
-                    }
+                if let Some(now) = recent(&text) {
+                    now
+                } else {
+                    debug_assert!(object.class().starts_with("DateTime"), "a date");
+                    json!(value.call("format", &[&"c".into()])?.text()?)
                 }
             }
             Value::Object(object) => {
@@ -201,7 +200,7 @@ impl Scenario<'_> {
                 .chain(class.get_association_names())
             {
                 let value = class.get_field_value(object, &field)?;
-                fields.insert(field.to_string(), self.show(&value)?);
+                fields.insert(field, self.show(&value)?);
             }
             entities.insert(name.clone(), fields.into());
         }
@@ -388,11 +387,11 @@ fn declare_mail_recorder() {
 
 /// A new kernel with its entity manager.
 fn start(url: &str) -> Started {
+    static DECLARED: Once = Once::new();
     let mut globals = Globals::new();
     globals.env.insert("DATABASE_URL", url.into());
     globals.server.insert("DATABASE_URL", url.into());
     let kernel = common::kernel_with(globals);
-    static DECLARED: Once = Once::new();
     DECLARED.call_once(declare_mail_recorder);
     let mails = construct(MAIL_RECORDER, &[]).expect("the recorder");
     let container = kernel.get_container().expect("the container");

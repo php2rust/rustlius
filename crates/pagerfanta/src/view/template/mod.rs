@@ -5,6 +5,10 @@
 pub mod default_template;
 pub mod foundation6_template;
 pub mod semantic_ui_template;
+#[expect(
+    clippy::module_inception,
+    reason = "the class has the name of its namespace"
+)]
 pub mod template;
 pub mod twitter_bootstrap3_template;
 pub mod twitter_bootstrap4_template;

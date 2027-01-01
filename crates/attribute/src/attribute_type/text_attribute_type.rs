@@ -68,6 +68,7 @@ fn validate(this: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `getValidationErrors()`.
+#[expect(clippy::useless_let_if_seq, reason = "the same steps as in PHP")]
 fn get_validation_errors(_: &Value, args: &[Value]) -> Outcome {
     let context = &args[0];
     let value = &args[1];

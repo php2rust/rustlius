@@ -64,18 +64,17 @@ fn get_source_context(this: &Value, args: &[Value]) -> Outcome {
             ],
         )
     }) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(
                 &thrown,
                 &[r"Sylius\Bundle\ThemeBundle\Twig\Locator\TemplateNotFoundException"],
             ) =>
         {
-            return this
-                .get("decoratedLoader")?
-                .call("getSourceContext", &[name]);
+            this.get("decoratedLoader")?
+                .call("getSourceContext", &[name])
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }
 
@@ -83,16 +82,16 @@ fn get_source_context(this: &Value, args: &[Value]) -> Outcome {
 fn get_cache_key(this: &Value, args: &[Value]) -> Outcome {
     let name = &args[0];
     match php::attempt(|| this.call("locateTemplate", &[name])) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(
                 &thrown,
                 &[r"Sylius\Bundle\ThemeBundle\Twig\Locator\TemplateNotFoundException"],
             ) =>
         {
-            return this.get("decoratedLoader")?.call("getCacheKey", &[name]);
+            this.get("decoratedLoader")?.call("getCacheKey", &[name])
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }
 
@@ -106,16 +105,16 @@ fn is_fresh(this: &Value, args: &[Value]) -> Outcome {
             &php::filemtime(&[&this.call("locateTemplate", &[name])?])?,
         )))
     }) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(
                 &thrown,
                 &[r"Sylius\Bundle\ThemeBundle\Twig\Locator\TemplateNotFoundException"],
             ) =>
         {
-            return this.get("decoratedLoader")?.call("isFresh", &[name, time]);
+            this.get("decoratedLoader")?.call("isFresh", &[name, time])
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }
 
@@ -128,16 +127,16 @@ fn exists(this: &Value, args: &[Value]) -> Outcome {
             &Value::from(false),
         )))
     }) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(
                 &thrown,
                 &[r"Sylius\Bundle\ThemeBundle\Twig\Locator\TemplateNotFoundException"],
             ) =>
         {
-            return this.get("decoratedLoader")?.call("exists", &[name]);
+            this.get("decoratedLoader")?.call("exists", &[name])
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }
 

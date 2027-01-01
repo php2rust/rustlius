@@ -68,12 +68,12 @@ fn guess(this: &Value, args: &[Value]) -> Outcome {
         php::unlink(&[&tmp_file])?;
         Ok(mime_type)
     }) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown) if php::is_thrown(&thrown, &["Exception"]) => {
             let e = php::caught(thrown);
             php::unlink(&[&tmp_file])?;
-            return Err(php::to_thrown(&e));
+            Err(php::to_thrown(&e))
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }

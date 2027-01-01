@@ -86,7 +86,7 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
     for (type_, interval_map) in intervals_map.pairs()? {
         this.assign_item(
             "formatsMap",
-            &[Some(type_.clone())],
+            &[Some(type_)],
             interval_map.item(&Value::from("period_format"))?,
         )?;
     }
@@ -160,7 +160,7 @@ fn provide(this: &Value, args: &[Value]) -> Outcome {
                 let interval_type = interval_type.clone();
                 let date_period = date_period.clone();
                 let channel = channel.clone();
-                let format = format.clone();
+                let format = format;
                 php::closure(move |args| {
                     let this = &this;
                     let item = &args[0];
@@ -197,7 +197,7 @@ fn get_statistics_data(this: &Value, args: &[Value]) -> Outcome {
             .call("getByType", &[interval_type])?
             .call("provideForPeriodInChannel", &[date_period, channel])?;
         data = if same(&data, &Value::from(PhpArray::new())) {
-            result.clone()
+            result
         } else {
             this.call("mergeArraysByPeriod", &[&data, &result])?
         };
@@ -299,7 +299,7 @@ fn generate_merged_by_period(this: &Value, args: &[Value]) -> Outcome {
         php::unset(&mut item_from_first_array, &Value::from("period"))?;
         php::unset(&mut item_from_second_array, &Value::from("period"))?;
         merged.push(php::array_merge(&[
-            &Value::from(php_array!["period" => period.clone()]),
+            &Value::from(php_array!["period" => period]),
             &item_from_first_array,
             &item_from_second_array,
         ])?);
@@ -313,14 +313,11 @@ fn index_by_period_with_keys(_: &Value, args: &[Value]) -> Outcome {
     let mut result = Value::from(PhpArray::new());
     let mut keys = Value::from(PhpArray::new());
     for (_, item) in items.pairs()? {
-        let period = match item.item(&Value::from("period"))? {
-            Value::Null => Value::Null,
-            value => value,
-        };
+        let period = item.item(&Value::from("period"))?;
         assert::is_instance_of(&[&period, &Value::from("DateTimeInterface")])?;
         let key = period.call("format", &[&Value::from("c")])?;
-        php::assign(&mut result, &[Some(key.clone())], item.clone())?;
-        php::assign(&mut keys, &[None], key.clone())?;
+        php::assign(&mut result, &[Some(key.clone())], item)?;
+        php::assign(&mut keys, &[None], key)?;
     }
     Ok(Value::from(php_array![result.clone(), keys.clone()]))
 }

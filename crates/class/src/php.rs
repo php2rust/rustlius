@@ -102,8 +102,8 @@ pub fn is_thrown(thrown: &Thrown, classes: &[&str]) -> bool {
 
 /// Keeps the classes and interfaces above each exception of the libraries,
 /// for [`is_thrown`].
-pub fn register_exceptions(above: std::collections::HashMap<String, Vec<String>>) {
-    exception::register_exceptions(above);
+pub fn register_exceptions(above: impl IntoIterator<Item = (String, Vec<String>)>) {
+    exception::register_exceptions(above.into_iter().collect());
 }
 
 /// The exception object that a `catch` gets.
@@ -118,7 +118,7 @@ pub fn to_thrown(exception: &Value) -> Thrown {
 
 /// `throw new $class(...$arguments)`.
 pub fn exception(class: &str, arguments: &[&Value]) -> Outcome<Thrown> {
-    if object::find_method(class, "__construct").is_some() {
+    if !exception::is_native(class) && object::find_method(class, "__construct").is_some() {
         return construct(class, arguments).map(|exception| to_thrown(&exception));
     }
     exception::plain(class, arguments)

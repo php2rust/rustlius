@@ -101,7 +101,7 @@ fn get_session(this: &Value, _: &[Value]) -> Outcome {
         }
         this.get("requestStack")?.call("getSession", &[])
     }) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(
                 &thrown,
@@ -109,11 +109,11 @@ fn get_session(this: &Value, _: &[Value]) -> Outcome {
             ) =>
         {
             let exception = php::caught(thrown);
-            return Err(php::exception(
+            Err(php::exception(
                 r"Sylius\Resource\Exception\StorageUnavailableException",
                 &[&exception.call("getMessage", &[])?, &exception],
-            )?);
+            )?)
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }

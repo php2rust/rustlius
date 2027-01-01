@@ -70,11 +70,7 @@ fn load_themes_if_needed(this: &Value, _: &[Value]) -> Outcome {
     }
     let themes = this.get("themeLoader")?.call("load", &[])?;
     for (_, theme) in themes.pairs()? {
-        this.assign_item(
-            "themes",
-            &[Some(theme.call("getName", &[])?)],
-            theme.clone(),
-        )?;
+        this.assign_item("themes", &[Some(theme.call("getName", &[])?)], theme)?;
     }
     this.set("themesLoaded", Value::from(true))?;
     Ok(Value::Null)

@@ -162,6 +162,7 @@ fn get_file_url(this: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `getBaseUrl()`.
+#[expect(clippy::useless_let_if_seq, reason = "the same steps as in PHP")]
 fn get_base_url(this: &Value, _: &[Value]) -> Outcome {
     let mut port = "".into();
     if same(

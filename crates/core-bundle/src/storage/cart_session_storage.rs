@@ -65,16 +65,16 @@ fn has_for_channel(this: &Value, args: &[Value]) -> Outcome {
             .call("getSession", &[])?
             .call("has", &[&this.call("getCartKeyName", &[channel])?])
     }) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(
                 &thrown,
                 &[r"Symfony\Component\HttpFoundation\Exception\SessionNotFoundException"],
             ) =>
         {
-            return Ok(Value::from(false));
+            Ok(Value::from(false))
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }
 

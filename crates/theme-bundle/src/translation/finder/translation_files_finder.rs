@@ -44,7 +44,7 @@ fn find_translation_files(this: &Value, args: &[Value]) -> Outcome {
         {
             continue;
         }
-        php::assign(&mut translations_files, &[None], theme_filepath.clone())?;
+        php::assign(&mut translations_files, &[None], theme_filepath)?;
     }
     Ok(translations_files)
 }
@@ -60,16 +60,16 @@ fn get_files(this: &Value, args: &[Value]) -> Outcome {
         )?;
         Ok(finder)
     }) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(
                 &thrown,
                 &[r"Symfony\Component\Finder\Exception\DirectoryNotFoundException"],
             ) =>
         {
-            return Ok(Value::from(PhpArray::new()));
+            Ok(Value::from(PhpArray::new()))
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }
 

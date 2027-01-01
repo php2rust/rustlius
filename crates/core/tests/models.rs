@@ -114,7 +114,7 @@ impl Replay {
                 }
                 json!({ "class": object.class(), "id": self.id(value) })
             }
-            other => json!(format!("{other:?}")),
+            other @ Value::Resource(_) => json!(format!("{other:?}")),
         }
     }
 

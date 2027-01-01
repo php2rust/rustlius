@@ -8,6 +8,7 @@ use php_class::prelude::*;
 pub const CLASS: &str = r"Sylius\Bundle\CoreBundle\Doctrine\ORM\OrderRepository";
 
 /// Registers the class.
+#[expect(clippy::too_many_lines, reason = "one method of PHP")]
 pub fn declare() {
     Class::new(CLASS)
         .extends(r"Sylius\Bundle\OrderBundle\Doctrine\ORM\OrderRepository")

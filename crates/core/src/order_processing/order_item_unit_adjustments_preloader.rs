@@ -42,7 +42,7 @@ fn process(this: &Value, args: &[Value]) -> Outcome {
             if unit.call("getId", &[])?.is_null() {
                 continue;
             }
-            php::assign(&mut units, &[None], unit.clone())?;
+            php::assign(&mut units, &[None], unit)?;
         }
     }
     this.get("orderItemUnitRepository")?

@@ -246,11 +246,7 @@ fn assert_per_customer_coupon_usage_limit_not_reached(this: &Value, args: &[Valu
     let track_usage_since = coupon.call("getTrackUsageSince", &[])?;
     if !track_usage_since.is_null() {
         sql = php::concat(&[&sql, &Value::from(" AND o.checkout_completed_at >= :since")])?;
-        php::assign(
-            &mut params,
-            &[Some("since".into())],
-            track_usage_since.clone(),
-        )?;
+        php::assign(&mut params, &[Some("since".into())], track_usage_since)?;
         php::assign(
             &mut types,
             &[Some("since".into())],

@@ -40,7 +40,7 @@ fn send_confirmation_email(this: &Value, args: &[Value]) -> Outcome {
     let order = shipment.call("getOrder", &[])?;
     let email = order.call("getCustomer", &[])?.call("getEmail", &[])?;
     assert::not_null(&[&email])?;
-    this.get("emailSender")?.call("send", &[&Value::from("shipment_confirmation"), &Value::from(php_array![email.clone()]), &Value::from(php_array!["shipment" => shipment.clone(), "order" => order.clone(), "channel" => order.call("getChannel", &[])?, "localeCode" => order.call("getLocaleCode", &[])?])])?;
+    this.get("emailSender")?.call("send", &[&Value::from("shipment_confirmation"), &Value::from(php_array![email]), &Value::from(php_array!["shipment" => shipment.clone(), "order" => order.clone(), "channel" => order.call("getChannel", &[])?, "localeCode" => order.call("getLocaleCode", &[])?])])?;
     Ok(Value::Null)
 }
 
@@ -51,6 +51,6 @@ fn resend_confirmation_email(this: &Value, args: &[Value]) -> Outcome {
     assert::not_null(&[&order])?;
     let email = order.call("getCustomer", &[])?.call("getEmail", &[])?;
     assert::not_null(&[&email])?;
-    this.get("emailSender")?.call("send", &[&Value::from("shipment_confirmation_resent"), &Value::from(php_array![email.clone()]), &Value::from(php_array!["shipment" => shipment.clone(), "order" => order.clone(), "channel" => order.call("getChannel", &[])?, "localeCode" => order.call("getLocaleCode", &[])?])])?;
+    this.get("emailSender")?.call("send", &[&Value::from("shipment_confirmation_resent"), &Value::from(php_array![email]), &Value::from(php_array!["shipment" => shipment.clone(), "order" => order.clone(), "channel" => order.call("getChannel", &[])?, "localeCode" => order.call("getLocaleCode", &[])?])])?;
     Ok(Value::Null)
 }

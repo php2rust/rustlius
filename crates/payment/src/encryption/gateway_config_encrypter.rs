@@ -52,7 +52,7 @@ fn encrypt(this: &Value, args: &[Value]) -> Outcome {
     for (key, value) in resource.call("getConfig", &[])?.pairs()? {
         php::assign(
             &mut encrypted_config,
-            &[Some(key.clone())],
+            &[Some(key)],
             this.get("encrypter")?
                 .call("encrypt", &[&php::serialize(&[&value])?])?,
         )?;
@@ -80,7 +80,7 @@ fn decrypt(this: &Value, args: &[Value]) -> Outcome {
     for (key, value) in config.pairs()? {
         php::assign(
             &mut decrypted_config,
-            &[Some(key.clone())],
+            &[Some(key)],
             php::unserialize(&[
                 &this.get("encrypter")?.call("decrypt", &[&value])?,
                 &Value::from(php_array!["allowed_classes" => this.get("allowedClasses")?]),

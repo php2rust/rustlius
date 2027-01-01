@@ -36,6 +36,7 @@ fn is_stored(_: &Value, _: &[Value]) -> Outcome {
 }
 
 /// `resolve()`.
+#[expect(clippy::useless_let_if_seq, reason = "the same steps as in PHP")]
 fn resolve(this: &Value, args: &[Value]) -> Outcome {
     let path = &args[0];
     let mut port = "".into();

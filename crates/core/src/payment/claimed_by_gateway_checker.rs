@@ -21,8 +21,8 @@ fn is_claimed_by_gateway(_: &Value, args: &[Value]) -> Outcome {
     let claiming_payment_requests = payment.call("getPaymentRequests", &[])?.call(
         "filter",
         &[&{
-            let claiming_actions = claiming_actions.clone();
-            let non_claiming_states = non_claiming_states.clone();
+            let claiming_actions = claiming_actions;
+            let non_claiming_states = non_claiming_states;
             php::closure(move |args| {
                 let payment_request = &args[0];
                 Ok(Value::from(

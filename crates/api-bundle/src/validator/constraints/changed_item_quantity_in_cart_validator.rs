@@ -113,7 +113,7 @@ fn validate(this: &Value, args: &[Value]) -> Outcome {
             "addViolation",
             &[
                 &constraint.get("productVariantNotSufficientMessage")?,
-                &Value::from(php_array!["%productVariantCode%" => product_variant_code.clone()]),
+                &Value::from(php_array!["%productVariantCode%" => product_variant_code]),
             ],
         )?;
         return Ok(Value::Null);

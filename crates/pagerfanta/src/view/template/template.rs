@@ -183,9 +183,9 @@ fn render_link(this: &Value, args: &[Value]) -> Outcome {
     )?;
     let outcome = php::attempt(|| render.run(&[]));
     this.set("link", Value::Null)?;
-    match outcome {
-        Ok(value) => return Ok(value),
-        Err(thrown) => return Err(thrown),
+    {
+        let value = outcome?;
+        Ok(value)
     }
 }
 

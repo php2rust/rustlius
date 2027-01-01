@@ -53,8 +53,7 @@ fn get_currency_code(this: &Value, _: &[Value]) -> Outcome {
                 ) =>
             {
                 let exception = php::caught(thrown);
-                last_exception = exception.clone();
-                continue;
+                last_exception = exception;
             }
             Err(thrown) => return Err(thrown),
         }

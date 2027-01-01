@@ -42,7 +42,7 @@ fn provide(this: &Value, args: &[Value]) -> Outcome {
     let customer = this.get("customerRepository")?.call(
         "findOneBy",
         &[&Value::from(
-            php_array!["emailCanonical" => email_canonical.clone()],
+            php_array!["emailCanonical" => email_canonical],
         )],
     )?;
     if customer.is_null() {

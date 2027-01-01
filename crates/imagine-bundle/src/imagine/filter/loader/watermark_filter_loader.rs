@@ -35,6 +35,7 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `load()`.
+#[expect(clippy::too_many_lines, reason = "one method of PHP")]
 fn load(this: &Value, args: &[Value]) -> Outcome {
     let image = &args[0];
     let mut options = args[1].clone();

@@ -29,6 +29,7 @@ pub fn declare() {
 }
 
 /// `__construct()`.
+#[expect(clippy::too_many_lines, reason = "one method of PHP")]
 fn constructor(this: &Value, args: &[Value]) -> Outcome {
     this.set("productNotExistMessage", args[1].clone())?;
     this.set("productVariantNotLongerAvailableMessage", args[2].clone())?;
@@ -109,7 +110,7 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
         ])?;
         this.set(
             "productVariantNotLongerAvailableMessage",
-            product_variant_not_longer_available.clone(),
+            product_variant_not_longer_available,
         )?;
     }
     if !product_variant_not_sufficient.is_null() {
@@ -125,7 +126,7 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
         ])?;
         this.set(
             "productVariantNotSufficientMessage",
-            product_variant_not_sufficient.clone(),
+            product_variant_not_sufficient,
         )?;
     }
     this.call_of(

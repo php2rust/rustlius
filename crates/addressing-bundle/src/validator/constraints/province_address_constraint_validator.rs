@@ -87,7 +87,7 @@ fn is_province_valid(this: &Value, args: &[Value]) -> Outcome {
     let country_code = address.call("getCountryCode", &[])?;
     let country = this.get("countryRepository")?.call(
         "findOneBy",
-        &[&Value::from(php_array!["code" => country_code.clone()])],
+        &[&Value::from(php_array!["code" => country_code])],
     )?;
     if country.is_null() {
         return Ok(Value::from(true));

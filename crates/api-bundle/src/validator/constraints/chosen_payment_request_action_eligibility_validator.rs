@@ -97,9 +97,11 @@ fn validate(this: &Value, args: &[Value]) -> Outcome {
     if gateway_factory_command_provider.is_null() {
         this.get("context")?.call("addViolation", &[&constraint.get("notAvailableMessage")?, &Value::from(php_array!["%code%" => value.get("paymentMethodCode")?, "%id%" => value.get("paymentId")?])])?;
     }
-    if false == gateway_factory_command_provider.is_a(r"Sylius\Bundle\PaymentBundle\CommandProvider\ServiceProviderAwareCommandProviderInterface") {
-return Ok(Value::Null);
-}
+    if !gateway_factory_command_provider.is_a(
+        r"Sylius\Bundle\PaymentBundle\CommandProvider\ServiceProviderAwareCommandProviderInterface",
+    ) {
+        return Ok(Value::Null);
+    }
     let actions_command_provider =
         gateway_factory_command_provider.call("getCommandProvider", &[&value.get("action")?])?;
     if !actions_command_provider.is_null() {

@@ -13,6 +13,10 @@ pub mod twitter_bootstrap3_view;
 pub mod twitter_bootstrap4_view;
 pub mod twitter_bootstrap5_view;
 pub mod twitter_bootstrap_view;
+#[expect(
+    clippy::module_inception,
+    reason = "the class has the name of its namespace"
+)]
 pub mod view;
 pub mod view_factory;
 

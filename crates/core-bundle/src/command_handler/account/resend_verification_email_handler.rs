@@ -73,6 +73,6 @@ fn invoke(this: &Value, args: &[Value]) -> Outcome {
         &[&this.get("tokenGenerator")?.call("generate", &[])?],
     )?;
     this.get("shopUserManager")?.call("flush", &[])?;
-    this.get("emailSender")?.call("send", &[&if command.get("sendVerificationLink")?.is_truthy() { "verification_token".into() } else { "account_verification".into() }, &Value::from(php_array![user.call("getEmail", &[])?]), &Value::from(php_array!["user" => user.clone(), "channel" => channel.clone(), "localeCode" => command.get("localeCode")?])])?;
+    this.get("emailSender")?.call("send", &[&if command.get("sendVerificationLink")?.is_truthy() { "verification_token".into() } else { "account_verification".into() }, &Value::from(php_array![user.call("getEmail", &[])?]), &Value::from(php_array!["user" => user, "channel" => channel.clone(), "localeCode" => command.get("localeCode")?])])?;
     Ok(Value::Null)
 }

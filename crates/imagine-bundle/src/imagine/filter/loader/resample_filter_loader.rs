@@ -69,9 +69,9 @@ fn get_temporary_file(_: &Value, args: &[Value]) -> Outcome {
     let path = &args[0];
     let file;
     if !php::is_dir(&[path])?.is_truthy()
-        || same(&Value::from(false), &{
+        || same(&Value::from(false), {
             file = php::tempnam(&[path, &Value::from("liip-imagine-bundle")])?;
-            file.clone()
+            &file
         })
     {
         return Err(php::exception(
@@ -187,7 +187,7 @@ fn resolve_options(_: &Value, args: &[Value]) -> Outcome {
         ],
     )?;
     match php::attempt(|| resolver.call("resolve", &[options])) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(
                 &thrown,
@@ -195,7 +195,7 @@ fn resolve_options(_: &Value, args: &[Value]) -> Outcome {
             ) =>
         {
             let exception = php::caught(thrown);
-            return Err(php::exception(
+            Err(php::exception(
                 r"Liip\ImagineBundle\Exception\InvalidArgumentException",
                 &[
                     &php::sprintf(&[
@@ -207,8 +207,8 @@ fn resolve_options(_: &Value, args: &[Value]) -> Outcome {
                     &exception.call("getCode", &[])?,
                     &exception,
                 ],
-            )?);
+            )?)
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }

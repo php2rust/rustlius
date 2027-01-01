@@ -214,11 +214,7 @@ fn format_recipients(_: &Value, args: &[Value]) -> Outcome {
             )?;
             continue;
         }
-        php::assign(
-            &mut transformed_recipients,
-            &[None],
-            name_or_address.clone(),
-        )?;
+        php::assign(&mut transformed_recipients, &[None], name_or_address)?;
     }
     Ok(transformed_recipients)
 }

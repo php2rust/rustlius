@@ -61,7 +61,7 @@ fn encrypt(this: &Value, args: &[Value]) -> Outcome {
     for (key, value) in resource.call("getResponseData", &[])?.pairs()? {
         php::assign(
             &mut encrypted_request_data,
-            &[Some(key.clone())],
+            &[Some(key)],
             this.get("encrypter")?
                 .call("encrypt", &[&php::serialize(&[&value])?])?,
         )?;
@@ -110,7 +110,7 @@ fn decrypt(this: &Value, args: &[Value]) -> Outcome {
     for (key, value) in response_data.pairs()? {
         php::assign(
             &mut decrypted_request_data,
-            &[Some(key.clone())],
+            &[Some(key)],
             php::unserialize(&[
                 &this.get("encrypter")?.call("decrypt", &[&value])?,
                 &Value::from(php_array!["allowed_classes" => this.get("allowedClasses")?]),

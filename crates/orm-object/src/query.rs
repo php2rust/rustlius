@@ -38,7 +38,7 @@ pub(crate) fn parameter_name(value: &Value) -> Outcome<ParameterName> {
 struct ParameterObject(Parameter);
 
 impl PhpObject for ParameterObject {
-    fn class(&self) -> &str {
+    fn class(&self) -> &'static str {
         "Doctrine\\ORM\\Query\\Parameter"
     }
 

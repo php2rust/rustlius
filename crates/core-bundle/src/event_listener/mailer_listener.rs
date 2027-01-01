@@ -136,6 +136,6 @@ fn send_email(this: &Value, args: &[Value]) -> Outcome {
     let email_code = &args[1];
     let email = user.call("getEmail", &[])?;
     assert::not_null(&[&email])?;
-    this.get("emailSender")?.call("send", &[email_code, &Value::from(php_array![email.clone()]), &Value::from(php_array!["user" => user.clone(), "channel" => this.get("channelContext")?.call("getChannel", &[])?, "localeCode" => this.get("localeContext")?.call("getLocaleCode", &[])?])])?;
+    this.get("emailSender")?.call("send", &[email_code, &Value::from(php_array![email]), &Value::from(php_array!["user" => user.clone(), "channel" => this.get("channelContext")?.call("getChannel", &[])?, "localeCode" => this.get("localeContext")?.call("getLocaleCode", &[])?])])?;
     Ok(Value::Null)
 }

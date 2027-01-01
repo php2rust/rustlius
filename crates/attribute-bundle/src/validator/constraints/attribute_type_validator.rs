@@ -55,6 +55,6 @@ fn validate(this: &Value, args: &[Value]) -> Outcome {
     {
         return Ok(Value::Null);
     }
-    this.get("context")?.call("buildViolation", &[&constraint.get("unregisteredAttributeTypeMessage")?, &Value::from(php_array!["%type%" => type_.clone(), "%available_types%" => php::implode(&[&Value::from(", "), &php::array_keys(&[&this.get("attributeTypeRegistry")?.call("all", &[])?])?])?])])?.call("atPath", &[&Value::from("type")])?.call("addViolation", &[])?;
+    this.get("context")?.call("buildViolation", &[&constraint.get("unregisteredAttributeTypeMessage")?, &Value::from(php_array!["%type%" => type_, "%available_types%" => php::implode(&[&Value::from(", "), &php::array_keys(&[&this.get("attributeTypeRegistry")?.call("all", &[])?])?])?])])?.call("atPath", &[&Value::from("type")])?.call("addViolation", &[])?;
     Ok(Value::Null)
 }

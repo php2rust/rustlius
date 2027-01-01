@@ -79,10 +79,7 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
             ),
             &php::class_of(this),
         ])?;
-        this.set(
-            "invalidGatewayFactoryMessage",
-            invalid_gateway_factory.clone(),
-        )?;
+        this.set("invalidGatewayFactoryMessage", invalid_gateway_factory)?;
     }
     this.call_of(
         r"Symfony\Component\Validator\Constraint",
