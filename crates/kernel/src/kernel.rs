@@ -39,13 +39,29 @@ pub struct ShopKernel {
     decorator: Decorator,
 }
 
+/// Registers the models, which the entity manager looks for by name.
+fn declare_models() {
+    core::declare();
+    currency::declare();
+    inventory::declare();
+    locale::declare();
+    payum::declare();
+    shop_payum_bundle::declare();
+}
+
 impl ShopKernel {
     /// The kernel of `install` in the project directory `root`.
     pub fn new(install: &Install, root: &str, decorator: Decorator) -> Self {
+        declare_models();
+        let bundles = install.bundles();
+        // A bundle registers its PHP classes when it is made.
+        for bundle in &bundles {
+            drop(ported(&bundle.class, &install.platform()));
+        }
         Self {
             root: root.to_owned(),
             platform: install.platform(),
-            bundles: install.bundles(),
+            bundles,
             bundles_file: install.bundles_file(),
             classes: Arc::new(install.classes()),
             decorator,

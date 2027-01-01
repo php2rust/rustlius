@@ -6,6 +6,7 @@
 mod configuration;
 mod listeners;
 mod services;
+pub mod tool;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::pass::{Process, add_passes};
@@ -43,6 +44,10 @@ impl Package for StofDoctrineExtensionsBundle {
         "Stof\\DoctrineExtensionsBundle\\DependencyInjection\\StofDoctrineExtensionsExtension";
     const PATH: &'static str = "stof/doctrine-extensions-bundle/src";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        tool::declare();
+    }
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         add_passes(container, &PASSES)

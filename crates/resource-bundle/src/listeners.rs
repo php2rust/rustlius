@@ -83,10 +83,7 @@ fn move_associations(args: &LoadClassMetadataEventArgs) -> Result<(), Thrown> {
         }
         return Ok(());
     }
-    add_parent_associations(
-        &mut metadata,
-        &args.get_object_manager().get_configuration(),
-    )
+    add_parent_associations(&mut metadata, args.get_object_manager().get_configuration())
 }
 
 fn add_parent_associations(
@@ -127,7 +124,7 @@ fn add_parent_associations(
             }
             if let Some(mapping) = loaded.association_mappings.get(&name) {
                 let mut mapping = mapping.clone();
-                mapping.source_entity = metadata.name.clone();
+                mapping.source_entity.clone_from(&metadata.name);
                 metadata.association_mappings.insert(name, mapping);
             }
         }

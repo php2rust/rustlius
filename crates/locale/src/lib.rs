@@ -2,7 +2,9 @@
 //!
 //! Upstream: sylius/sylius src/Sylius/Component/Locale
 
+pub mod context;
 pub mod model;
+pub mod provider;
 
 use std::sync::Once;
 
@@ -12,5 +14,7 @@ pub fn declare() {
     DECLARED.call_once(|| {
         resource::declare();
         model::declare();
+        context::declare();
+        provider::declare();
     });
 }

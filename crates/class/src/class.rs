@@ -14,7 +14,7 @@ use symfony_type_info::class_table;
 
 use crate::signature::{Names, Property, Signature};
 use crate::value::{Php, construct_object};
-use crate::{Outcome, collection, property_types};
+use crate::{Outcome, collection, exception, property_types, service};
 
 /// The body of a method. It gets `$this`, and a value for each parameter.
 pub type Body = Arc<dyn Fn(&Value, &[Value]) -> Outcome + Send + Sync>;
@@ -74,6 +74,9 @@ impl Class {
     #[must_use]
     pub fn extends(mut self, class: &str) -> Self {
         self.parent = Some(class.to_owned());
+        if exception::is_native(class) {
+            return exception::with_properties(self);
+        }
         self
     }
 
@@ -188,6 +191,11 @@ impl Class {
                 method(move |this, call| body(&Value::Object(Arc::clone(this)), call.arguments)),
             );
         }
+        let constructor = self
+            .methods
+            .iter()
+            .find(|(signature, _)| signature.0.name == "__construct");
+        service::add(&self.name, constructor.map(|(signature, _)| signature));
         class_table::declare_class(self.class_info());
         // The forms clone and make objects with the ORM.
         entity_classes::declare(&self.name);
@@ -208,6 +216,8 @@ impl Class {
             info = info.extends(parent);
         }
         for interface in &self.interfaces {
+            // One that the table has already stays as it is.
+            php_reflection::register_class(ClassInfo::interface(interface));
             info = info.implements(interface);
         }
         for property in &self.properties {

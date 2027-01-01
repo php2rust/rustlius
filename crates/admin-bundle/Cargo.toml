@@ -14,6 +14,7 @@ name = "admin_bundle"
 workspace = true
 
 [dependencies]
+php_class.workspace = true
 include_dir.workspace = true
 package_bundle.workspace = true
 php2rs-compatibility-tools.workspace = true

@@ -1,0 +1,164 @@
+//! The exceptions: a PHP class below `Exception` that the shop declares is
+//! an object with its own properties and methods, and one that a port throws
+//! is the object [`Caught`].
+
+use std::sync::{Arc, Once};
+
+use php2rs_compatibility_tools::value::object::is_instance;
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value, ops};
+use php2rs_doctrine_orm::object::{method, register_method};
+use php2rs_doctrine_persistence::php_reflection::{self, ClassInfo};
+
+use crate::Php as _;
+use crate::class::Class;
+
+/// The classes of PHP that an exception can extend, each after its parent.
+const NATIVE: &[(&str, &str)] = &[
+    ("Exception", ""),
+    ("LogicException", "Exception"),
+    ("BadFunctionCallException", "LogicException"),
+    ("BadMethodCallException", "BadFunctionCallException"),
+    ("DomainException", "LogicException"),
+    ("InvalidArgumentException", "LogicException"),
+    ("LengthException", "LogicException"),
+    ("OutOfRangeException", "LogicException"),
+    ("RuntimeException", "Exception"),
+    ("OutOfBoundsException", "RuntimeException"),
+    ("OverflowException", "RuntimeException"),
+    ("RangeException", "RuntimeException"),
+    ("UnderflowException", "RuntimeException"),
+    ("UnexpectedValueException", "RuntimeException"),
+];
+
+const PROPERTIES: [(&str, &str); 3] = [
+    ("getMessage", "message"),
+    ("getCode", "code"),
+    ("getPrevious", "previous"),
+];
+
+/// Whether `class` is one of PHP's own exceptions.
+pub fn is_native(class: &str) -> bool {
+    NATIVE.iter().any(|(name, _)| *name == class)
+}
+
+/// The class with the properties that it has from `Exception`.
+pub fn with_properties(class: Class) -> Class {
+    static DECLARED: Once = Once::new();
+    DECLARED.call_once(declare);
+    class
+        .property("protected $message = ''")
+        .property("protected $code = 0")
+        .property("private $previous = null")
+}
+
+fn declare() {
+    for (name, parent) in NATIVE {
+        let info = ClassInfo::class(*name);
+        // One that the table has already stays as it is.
+        php_reflection::register_class(if parent.is_empty() {
+            info.implements("Throwable")
+        } else {
+            info.extends(*parent)
+        });
+    }
+    for (getter, property) in PROPERTIES {
+        let body = method(move |this, _| Value::Object(Arc::clone(this)).get(property));
+        register_method("Exception", getter, body);
+    }
+    let constructor = method(|this, call| {
+        let this = Value::Object(Arc::clone(this));
+        for ((_, property), value) in PROPERTIES.iter().zip(call.arguments) {
+            this.set(property, value.clone())?;
+        }
+        Ok(Value::Null)
+    });
+    register_method("Exception", "__construct", constructor);
+}
+
+/// An exception that a port threw, which has no PHP object.
+#[derive(Debug)]
+pub struct Caught(Thrown);
+
+/// The object of `thrown`.
+pub fn caught(thrown: Thrown) -> Value {
+    match thrown.object.clone() {
+        Some(object) => Value::Object(object),
+        None => Value::new_object(Caught(thrown)),
+    }
+}
+
+/// What `throw $exception` throws.
+pub fn thrown(exception: &Value) -> Thrown {
+    match exception.as_object() {
+        Some(object) => object.downcast_ref::<Caught>().map_or_else(
+            || Thrown::from_object(Object::clone(object)),
+            |caught| caught.0.clone(),
+        ),
+        None => Thrown::new("Error", "Can only throw objects", 0),
+    }
+}
+
+/// `$thrown instanceof $class`.
+pub fn is_a(thrown: &Thrown, class: &str) -> bool {
+    if thrown.class.eq_ignore_ascii_case(class) || class == "Throwable" {
+        return true;
+    }
+    if let Some(object) = &thrown.object {
+        return is_instance(&**object, class);
+    }
+    if php_reflection::class_info(&thrown.class).is_some() {
+        return php_reflection::is_a(&thrown.class, class);
+    }
+    // A class of a port that the table does not know.
+    class == "Exception"
+}
+
+impl PhpObject for Caught {
+    fn class(&self) -> &str {
+        &self.0.class
+    }
+
+    fn properties(&self) -> PhpArray {
+        self.0.properties.clone()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        is_a(&self.0, class)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        PROPERTIES
+            .iter()
+            .map(|(name, _)| (*name).to_owned())
+            .collect()
+    }
+
+    fn call_method(&self, name: &str, _: &[Value]) -> Option<Result<Value, Thrown>> {
+        Some(Ok(match name.to_ascii_lowercase().as_str() {
+            "getmessage" => self.0.message.clone().into(),
+            "getcode" => self.0.get_code(),
+            "getprevious" => self
+                .0
+                .previous
+                .as_ref()
+                .map_or(Value::Null, |previous| caught((**previous).clone())),
+            _ => return None,
+        }))
+    }
+}
+
+/// `new $class(...$arguments)` of an exception that the shop does not
+/// declare: a message, a code and the exception before it.
+pub fn plain(class: &str, arguments: &[&Value]) -> Result<Thrown, Thrown> {
+    let message = arguments.first().map_or_else(
+        || Ok(Value::from("")),
+        |message| ops::to_string(message).map(Value::from),
+    )?;
+    let code = arguments.get(1).map_or(0, |code| ops::to_int(code));
+    let mut made = Thrown::new(class, message.to_php_string().unwrap_or_default(), code);
+    made.previous = arguments
+        .get(2)
+        .filter(|previous| !previous.is_null())
+        .map(|previous| Box::new(thrown(previous)));
+    Ok(made)
+}

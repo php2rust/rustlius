@@ -58,6 +58,9 @@ pub trait Package: Send + Sync + 'static {
         files::url(Self::PATH)
     }
 
+    /// Registers the PHP classes of the package, and those that it needs.
+    fn declare() {}
+
     /// `Bundle::build()`.
     fn build(_container: &mut ContainerBuilder) -> Result<()> {
         Ok(())
@@ -91,6 +94,7 @@ pub struct PackageBundle<P>(PhantomData<fn() -> P>);
 impl<P: Package> PackageBundle<P> {
     /// The bundle; its files are embedded in the program now.
     pub fn new() -> Bundle<Self> {
+        P::declare();
         files::embed(P::ROOT, P::FILES);
         for (path, files) in P::OTHER_FILES {
             files::embed(path, files);

@@ -11,17 +11,21 @@
 pub mod assert;
 mod class;
 pub mod collection;
+mod exception;
 pub mod intl;
+mod native;
 pub mod php;
 pub mod prelude;
 mod property_types;
+pub mod service;
 mod signature;
 mod value;
 
 pub use class::{Body, Class, body};
+pub use php::Flow;
 use php2rs_compatibility_tools::value::{Thrown, Value};
 pub use signature::{Property, Signature};
-pub use value::{Php, construct, loose, same};
+pub use value::{Php, call_static, construct, loose, same};
 
 /// What a PHP expression gives, or the exception that it throws.
 pub type Outcome<T = Value> = Result<T, Thrown>;

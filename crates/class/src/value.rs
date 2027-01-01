@@ -6,7 +6,7 @@ use php2rs_compatibility_tools::value::object::is_instance;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, ops};
 use php2rs_doctrine_orm::object::{Call, EntityObject, find_method, invoke};
 
-use crate::{Outcome, property_types};
+use crate::{Outcome, native, property_types};
 
 fn error(message: String) -> Thrown {
     Thrown::new("Error", message, 0)
@@ -190,12 +190,24 @@ fn owned(arguments: &[&Value]) -> Vec<Value> {
 
 /// `new $class(...$arguments)`.
 pub fn construct(class: &str, arguments: &[&Value]) -> Outcome {
+    if let Some(object) = native::construct(class) {
+        return Ok(object);
+    }
     crate::php::date(class, arguments)
         .unwrap_or_else(|| construct_object(class, &owned(arguments)).map(Value::Object))
 }
 
 pub(crate) fn construct_object(class: &str, arguments: &[Value]) -> Outcome<Object> {
     php2rs_doctrine_orm::object::construct(class, arguments)
+}
+
+/// `$class::$method(...$arguments)`.
+pub fn call_static(class: &str, method: &str, arguments: &[&Value]) -> Outcome {
+    let body = find_method(class, method)
+        .ok_or_else(|| error(format!("Call to undefined method {class}::{method}()")))?;
+    let class =
+        EntityObject::object(class).ok_or_else(|| error(format!("Class \"{class}\" not found")))?;
+    body(&class, Call::with(&owned(arguments)))
 }
 
 /// `$a === $b`.

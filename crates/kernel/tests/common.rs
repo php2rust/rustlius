@@ -28,11 +28,6 @@ pub fn record() -> PathBuf {
 
 /// The started kernel, with the environment of the `.env` files.
 pub fn kernel() -> Arc<MicroAppKernel<ShopKernel>> {
-    core::declare();
-    currency::declare();
-    inventory::declare();
-    locale::declare();
-    shop_payum_bundle::declare();
     let root = root();
     let install = Install::read(&record().join("classes.json"), &root).expect("the recording");
     install.declare_packages();

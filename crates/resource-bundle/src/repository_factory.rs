@@ -31,7 +31,9 @@ pub(crate) fn register_classes(classes: &mut ClassRegistry) {
             ServiceObject::<dyn RepositoryFactory>::of,
         )?;
         let Value::Array(generic) = argument(arguments, 1, "genericEntities") else {
-            return Err(Error::logic("The argument $genericEntities is not an array."));
+            return Err(Error::logic(
+                "The argument $genericEntities is not an array.",
+            ));
         };
         let factory: Arc<dyn RepositoryFactory> = Arc::new(ContainerRepositoryFactory {
             doctrine,

@@ -2,6 +2,7 @@
 //!
 //! Upstream: sylius/locale-bundle
 
+pub mod context;
 mod resources;
 
 use include_dir::{Dir, include_dir};
@@ -34,6 +35,10 @@ impl Package for SyliusLocaleBundle {
         "Sylius\\Bundle\\LocaleBundle\\DependencyInjection\\SyliusLocaleExtension";
     const PATH: &'static str = "sylius/sylius/src/Sylius/Bundle/LocaleBundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        context::declare();
+    }
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         add_mapping_pass::<Self>(container, ALIAS, "Sylius\\Component\\Locale\\Model")?;

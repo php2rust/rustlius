@@ -2,6 +2,8 @@
 //!
 //! Upstream: sylius/admin-bundle
 
+pub mod context;
+
 use include_dir::{Dir, include_dir};
 use package_bundle::{Package, Services};
 use php2rs_compatibility_tools::value::{PhpArray, Value};
@@ -21,6 +23,10 @@ impl Package for SyliusAdminBundle {
         "Sylius\\Bundle\\AdminBundle\\DependencyInjection\\SyliusAdminExtension";
     const PATH: &'static str = "sylius/sylius/src/Sylius/Bundle/AdminBundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        context::declare();
+    }
 
     fn configuration() -> std::result::Result<TreeBuilder, symfony_config::Error> {
         let tree = TreeBuilder::new("sylius_admin")?;

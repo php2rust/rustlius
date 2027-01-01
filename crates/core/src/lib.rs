@@ -2,7 +2,10 @@
 //!
 //! Upstream: sylius/sylius src/Sylius/Component/Core
 
+pub mod checker;
 pub mod model;
+pub mod provider;
+pub mod translation;
 
 use std::sync::Once;
 
@@ -24,5 +27,8 @@ pub fn declare() {
         taxonomy::declare();
         user::declare();
         model::declare();
+        checker::declare();
+        provider::declare();
+        translation::declare();
     });
 }

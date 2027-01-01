@@ -1,6 +1,8 @@
 //! The functions and the language constructs of PHP that the methods use. A
 //! function gets its arguments as one list, as the methods do.
 
+use std::collections::BTreeSet;
+
 use php2rs_compatibility_tools::value::date_interval::DateInterval;
 use php2rs_compatibility_tools::value::datetime::{DateTime, date_default_timezone_get};
 use php2rs_compatibility_tools::value::object::Closure;
@@ -11,7 +13,7 @@ use php2rs_doctrine_orm::object;
 use symfony_deprecation_contracts as deprecation;
 
 use crate::value::same;
-use crate::{Outcome, Php, loose};
+use crate::{Outcome, Php, construct, exception, loose};
 
 static NULL: Value = Value::Null;
 
@@ -67,14 +69,45 @@ pub fn abstract_method(class: &str, method: &str) -> Thrown {
     )
 }
 
-/// `new $class($message, $code)` of an exception.
+/// What the code in a `try` does when it does not throw.
+#[derive(Clone, Debug)]
+pub enum Flow {
+    /// It goes on after the `try`.
+    Next,
+    /// `return $value`.
+    Return(Value),
+    /// `continue`.
+    Continue,
+    /// `break`.
+    Break,
+}
+
+/// The code in a `try`.
+pub fn attempt<T>(body: impl FnOnce() -> Outcome<T>) -> Outcome<T> {
+    body()
+}
+
+/// Whether a `catch` of `classes` gets `thrown`.
+pub fn is_thrown(thrown: &Thrown, classes: &[&str]) -> bool {
+    classes.iter().any(|class| exception::is_a(thrown, class))
+}
+
+/// The exception object that a `catch` gets.
+pub fn caught(thrown: Thrown) -> Value {
+    exception::caught(thrown)
+}
+
+/// `throw $exception`.
+pub fn to_thrown(exception: &Value) -> Thrown {
+    exception::thrown(exception)
+}
+
+/// `throw new $class(...$arguments)`.
 pub fn exception(class: &str, arguments: &[&Value]) -> Outcome<Thrown> {
-    let message = ops::to_string(argument(arguments, 0))?;
-    Ok(Thrown::new(
-        class,
-        message,
-        ops::to_int(argument(arguments, 1)),
-    ))
+    if object::find_method(class, "__construct").is_some() {
+        return construct(class, arguments).map(|exception| to_thrown(&exception));
+    }
+    exception::plain(class, arguments)
 }
 
 /// `new DateTime($text)` or `new DateInterval($text)`; `None` for a class that is not one of the dates.
@@ -331,11 +364,81 @@ pub fn array_map(arguments: &[&Value]) -> Outcome {
     Ok(result.into())
 }
 
+/// `array_filter()` without flags.
+pub fn array_filter(arguments: &[&Value]) -> Outcome {
+    let callback = argument(arguments, 1);
+    let mut result = PhpArray::new();
+    for (key, value) in array(argument(arguments, 0))?.iter() {
+        let keeps = if callback.is_null() {
+            value.is_truthy()
+        } else {
+            callback.run(&[value])?.is_truthy()
+        };
+        if keeps {
+            result.insert(key.clone(), value.clone());
+        }
+    }
+    Ok(result.into())
+}
+
+/// `array_unique()`: the first one of the elements with the same text.
+pub fn array_unique(arguments: &[&Value]) -> Outcome {
+    let mut texts = BTreeSet::new();
+    let mut result = PhpArray::new();
+    for (key, value) in array(argument(arguments, 0))?.iter() {
+        if texts.insert(ops::to_string(value)?.as_bytes().to_vec()) {
+            result.insert(key.clone(), value.clone());
+        }
+    }
+    Ok(result.into())
+}
+
+/// `implode()`.
+pub fn implode(arguments: &[&Value]) -> Outcome {
+    let separator = ops::to_string(argument(arguments, 0))?;
+    let parts = array(argument(arguments, 1))?
+        .values()
+        .map(|value| ops::to_string(value).map(|text| text.as_bytes().to_vec()))
+        .collect::<Outcome<Vec<_>>>()?;
+    Ok(PhpString::from(parts.join(separator.as_bytes())).into())
+}
+
+/// `str_starts_with()`.
+pub fn str_starts_with(arguments: &[&Value]) -> Outcome {
+    let text = ops::to_string(argument(arguments, 0))?;
+    let start = ops::to_string(argument(arguments, 1))?;
+    Ok(text.as_bytes().starts_with(start.as_bytes()).into())
+}
+
+/// `array_unshift()`.
+pub fn array_unshift(list: &mut Value, arguments: &[&Value]) -> Outcome {
+    let before = PhpArray::list(arguments.iter().map(|&value| value.clone()));
+    *list = functions::array_merge(&[before.into(), list.clone()])?.into();
+    Ok(Value::from(
+        i64::try_from(array(list)?.len()).unwrap_or(i64::MAX),
+    ))
+}
+
 /// `array_sum()`.
 pub fn array_sum(arguments: &[&Value]) -> Outcome {
     array(argument(arguments, 0))?
         .values()
         .try_fold(Value::from(0), |sum, value| ops::add(&sum, value))
+}
+
+/// `array_key_exists()`.
+pub fn array_key_exists(arguments: &[&Value]) -> Outcome {
+    let key = key(argument(arguments, 0))?;
+    Ok(array(argument(arguments, 1))?.contains_key(&key).into())
+}
+
+/// `iterator_to_array()`.
+pub fn iterator_to_array(arguments: &[&Value]) -> Outcome {
+    let mut array = PhpArray::new();
+    for (name, value) in argument(arguments, 0).pairs()? {
+        array.insert(key(&name)?, value);
+    }
+    Ok(array.into())
 }
 
 /// `array_values()`.
