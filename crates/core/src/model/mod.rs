@@ -1,0 +1,72 @@
+//! The models.
+
+pub mod address;
+pub mod adjustment;
+pub mod admin_user;
+pub mod avatar_image;
+pub mod catalog_promotion;
+pub mod catalog_promotion_scope;
+pub mod channel;
+pub mod channel_price_history_config;
+pub mod channel_pricing;
+pub mod channel_pricing_log_entry;
+pub mod customer;
+pub mod image;
+pub mod order;
+pub mod order_item;
+pub mod order_item_unit;
+pub mod order_sequence;
+pub mod payment;
+pub mod payment_method;
+pub mod product;
+pub mod product_image;
+pub mod product_review;
+pub mod product_taxon;
+pub mod product_translation;
+pub mod product_variant;
+pub mod promotion;
+pub mod promotion_coupon;
+pub mod shipment;
+pub mod shipping_method;
+pub mod shop_billing_data;
+pub mod shop_user;
+pub mod tax_rate;
+pub mod taxon;
+pub mod taxon_image;
+
+/// Registers the classes, each after its parent.
+pub(crate) fn declare() {
+    address::declare();
+    adjustment::declare();
+    admin_user::declare();
+    image::declare();
+    avatar_image::declare();
+    catalog_promotion::declare();
+    catalog_promotion_scope::declare();
+    channel::declare();
+    channel_price_history_config::declare();
+    channel_pricing::declare();
+    channel_pricing_log_entry::declare();
+    customer::declare();
+    order::declare();
+    order_item::declare();
+    order_item_unit::declare();
+    order_sequence::declare();
+    payment::declare();
+    payment_method::declare();
+    product::declare();
+    product_image::declare();
+    product_review::declare();
+    product_taxon::declare();
+    product_translation::declare();
+    product_variant::declare();
+    promotion::declare();
+    promotion_coupon::declare();
+    shipment::declare();
+    shipping_method::declare();
+    shop_billing_data::declare();
+    shop_user::declare();
+    tax_rate::declare();
+    taxon::declare();
+    taxon_image::declare();
+}

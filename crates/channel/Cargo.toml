@@ -1,0 +1,18 @@
+[package]
+name = "php2rs-shop-channel"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+# Not published before the owner's decision.
+publish = false
+description = "The channel component of the shop"
+
+[lib]
+name = "channel"
+
+[lints]
+workspace = true
+
+[dependencies]
+php_class.workspace = true
+resource.workspace = true

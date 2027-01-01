@@ -1,0 +1,18 @@
+[package]
+name = "php2rs-shop-user"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+# Not published before the owner's decision.
+publish = false
+description = "The user component of the shop"
+
+[lib]
+name = "user"
+
+[lints]
+workspace = true
+
+[dependencies]
+php_class.workspace = true
+resource.workspace = true

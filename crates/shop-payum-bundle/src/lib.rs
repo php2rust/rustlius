@@ -3,7 +3,10 @@
 //! Upstream: sylius/payum-bundle
 
 mod compiler;
+pub mod model;
 mod resources;
+
+use std::sync::Once;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::pass::add_passes;
@@ -18,6 +21,15 @@ use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result;
 
 use crate::resources::RESOURCES;
+
+/// Registers the classes of the models, and those that they need.
+pub fn declare() {
+    static DECLARED: Once = Once::new();
+    DECLARED.call_once(|| {
+        payment::declare();
+        model::declare();
+    });
+}
 
 const ALIAS: &str = "sylius_payum";
 

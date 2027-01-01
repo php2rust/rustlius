@@ -1,0 +1,17 @@
+[package]
+name = "php2rs-shop-inventory"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+# Not published before the owner's decision.
+publish = false
+description = "The inventory component of the shop"
+
+[lib]
+name = "inventory"
+
+[lints]
+workspace = true
+
+[dependencies]
+php_class.workspace = true

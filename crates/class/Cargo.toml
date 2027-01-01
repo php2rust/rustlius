@@ -1,0 +1,28 @@
+[package]
+name = "php2rs-shop-class"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+# Not published before the owner's decision.
+publish = false
+description = "Declares a PHP class, its properties and its methods once for all the ports that read it"
+
+[lib]
+name = "php_class"
+
+[lints]
+workspace = true
+
+[dependencies]
+php2rs-compatibility-tools.workspace = true
+php2rs-doctrine-orm.workspace = true
+php2rs-doctrine-persistence.workspace = true
+symfony-config.workspace = true
+symfony-deprecation-contracts.workspace = true
+symfony-doctrine-bridge.workspace = true
+symfony-form.workspace = true
+symfony-intl.workspace = true
+symfony-type-info.workspace = true
+
+[dev-dependencies]
+rstest.workspace = true

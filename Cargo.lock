@@ -75,6 +75,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860"
 dependencies = [
  "cfg-if",
+ "getrandom 0.3.4",
  "getrandom 0.4.4",
  "once_cell",
  "serde",
@@ -3007,7 +3008,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-orm"
 version = "0.1.0+3.8.0"
-source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#2c972d248247355b09141afd23cb7856e48a1136"
+source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#4e7a243fcc5e6bc014d7ab23878265c239bd0e33"
 dependencies = [
  "md-5",
  "php2rs-compatibility-tools",
@@ -4667,6 +4668,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-shop-addressing"
+version = "0.1.0"
+dependencies = [
+ "php2rs-shop-class",
+ "php2rs-shop-resource",
+]
+
+[[package]]
 name = "php2rs-shop-addressing-bundle"
 version = "0.1.0"
 dependencies = [
@@ -4715,6 +4724,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-shop-attribute"
+version = "0.1.0"
+dependencies = [
+ "php2rs-shop-class",
+ "php2rs-shop-resource",
+]
+
+[[package]]
 name = "php2rs-shop-attribute-bundle"
 version = "0.1.0"
 dependencies = [
@@ -4724,6 +4741,14 @@ dependencies = [
  "php2rs-rustfony-dependency-injection",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
+]
+
+[[package]]
+name = "php2rs-shop-channel"
+version = "0.1.0"
+dependencies = [
+ "php2rs-shop-class",
+ "php2rs-shop-resource",
 ]
 
 [[package]]
@@ -4739,6 +4764,42 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-shop-class"
+version = "0.1.0"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-orm",
+ "php2rs-doctrine-persistence",
+ "php2rs-rustfony-config",
+ "php2rs-rustfony-deprecation-contracts",
+ "php2rs-rustfony-doctrine-bridge",
+ "php2rs-rustfony-form",
+ "php2rs-rustfony-intl",
+ "php2rs-rustfony-type-info",
+ "rstest",
+]
+
+[[package]]
+name = "php2rs-shop-core"
+version = "0.1.0"
+dependencies = [
+ "php2rs-shop-addressing",
+ "php2rs-shop-channel",
+ "php2rs-shop-class",
+ "php2rs-shop-customer",
+ "php2rs-shop-order",
+ "php2rs-shop-payment",
+ "php2rs-shop-product",
+ "php2rs-shop-promotion",
+ "php2rs-shop-resource",
+ "php2rs-shop-review",
+ "php2rs-shop-shipping",
+ "php2rs-shop-taxation",
+ "php2rs-shop-taxonomy",
+ "php2rs-shop-user",
+]
+
+[[package]]
 name = "php2rs-shop-core-bundle"
 version = "0.1.0"
 dependencies = [
@@ -4748,6 +4809,14 @@ dependencies = [
  "php2rs-rustfony-dependency-injection",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
+]
+
+[[package]]
+name = "php2rs-shop-currency"
+version = "0.1.0"
+dependencies = [
+ "php2rs-shop-class",
+ "php2rs-shop-resource",
 ]
 
 [[package]]
@@ -4763,6 +4832,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-shop-customer"
+version = "0.1.0"
+dependencies = [
+ "php2rs-shop-class",
+ "php2rs-shop-resource",
+]
+
+[[package]]
 name = "php2rs-shop-customer-bundle"
 version = "0.1.0"
 dependencies = [
@@ -4772,6 +4849,13 @@ dependencies = [
  "php2rs-rustfony-dependency-injection",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
+]
+
+[[package]]
+name = "php2rs-shop-doctrine-extensions"
+version = "0.1.0"
+dependencies = [
+ "php2rs-shop-class",
 ]
 
 [[package]]
@@ -4840,6 +4924,13 @@ dependencies = [
  "php2rs-rustfony-dependency-injection",
  "php2rs-rustfony-deprecation-contracts",
  "php2rs-shop-package-bundle",
+]
+
+[[package]]
+name = "php2rs-shop-inventory"
+version = "0.1.0"
+dependencies = [
+ "php2rs-shop-class",
 ]
 
 [[package]]
@@ -4936,6 +5027,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-shop-locale"
+version = "0.1.0"
+dependencies = [
+ "php2rs-shop-class",
+ "php2rs-shop-resource",
+]
+
+[[package]]
 name = "php2rs-shop-locale-bundle"
 version = "0.1.0"
 dependencies = [
@@ -5003,6 +5102,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-shop-order"
+version = "0.1.0"
+dependencies = [
+ "php2rs-shop-class",
+ "php2rs-shop-resource",
+]
+
+[[package]]
 name = "php2rs-shop-order-bundle"
 version = "0.1.0"
 dependencies = [
@@ -5038,6 +5145,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-shop-payment"
+version = "0.1.0"
+dependencies = [
+ "php2rs-shop-class",
+ "php2rs-shop-resource",
+]
+
+[[package]]
 name = "php2rs-shop-payment-bundle"
 version = "0.1.0"
 dependencies = [
@@ -5051,6 +5166,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-shop-payum"
+version = "0.1.0"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "php2rs-shop-class",
+]
+
+[[package]]
 name = "php2rs-shop-payum-bundle"
 version = "0.1.0"
 dependencies = [
@@ -5059,6 +5182,15 @@ dependencies = [
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
  "php2rs-shop-package-bundle",
+]
+
+[[package]]
+name = "php2rs-shop-product"
+version = "0.1.0"
+dependencies = [
+ "php2rs-shop-attribute",
+ "php2rs-shop-class",
+ "php2rs-shop-resource",
 ]
 
 [[package]]
@@ -5074,6 +5206,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-shop-promotion"
+version = "0.1.0"
+dependencies = [
+ "php2rs-shop-class",
+ "php2rs-shop-resource",
+]
+
+[[package]]
 name = "php2rs-shop-promotion-bundle"
 version = "0.1.0"
 dependencies = [
@@ -5083,6 +5223,14 @@ dependencies = [
  "php2rs-rustfony-dependency-injection",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
+]
+
+[[package]]
+name = "php2rs-shop-resource"
+version = "0.1.0"
+dependencies = [
+ "php2rs-shop-class",
+ "php2rs-shop-doctrine-extensions",
 ]
 
 [[package]]
@@ -5099,6 +5247,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-shop-review"
+version = "0.1.0"
+dependencies = [
+ "php2rs-shop-class",
+ "php2rs-shop-resource",
+]
+
+[[package]]
 name = "php2rs-shop-review-bundle"
 version = "0.1.0"
 dependencies = [
@@ -5108,6 +5264,14 @@ dependencies = [
  "php2rs-rustfony-dependency-injection",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
+]
+
+[[package]]
+name = "php2rs-shop-shipping"
+version = "0.1.0"
+dependencies = [
+ "php2rs-shop-class",
+ "php2rs-shop-resource",
 ]
 
 [[package]]
@@ -5141,7 +5305,10 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
+ "php2rs-shop-payment",
+ "php2rs-shop-payum",
  "php2rs-shop-resource-bundle",
 ]
 
@@ -5168,6 +5335,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-shop-taxation"
+version = "0.1.0"
+dependencies = [
+ "php2rs-shop-class",
+ "php2rs-shop-resource",
+]
+
+[[package]]
 name = "php2rs-shop-taxation-bundle"
 version = "0.1.0"
 dependencies = [
@@ -5177,6 +5352,14 @@ dependencies = [
  "php2rs-rustfony-dependency-injection",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
+]
+
+[[package]]
+name = "php2rs-shop-taxonomy"
+version = "0.1.0"
+dependencies = [
+ "php2rs-shop-class",
+ "php2rs-shop-resource",
 ]
 
 [[package]]
@@ -5223,6 +5406,14 @@ dependencies = [
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
  "php2rs-shop-package-bundle",
+]
+
+[[package]]
+name = "php2rs-shop-user"
+version = "0.1.0"
+dependencies = [
+ "php2rs-shop-class",
+ "php2rs-shop-resource",
 ]
 
 [[package]]
@@ -5320,7 +5511,7 @@ dependencies = [
 [[package]]
 name = "php2rust-doctrine-orm"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#2c972d248247355b09141afd23cb7856e48a1136"
+source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#4e7a243fcc5e6bc014d7ab23878265c239bd0e33"
 dependencies = [
  "php2rs-doctrine-orm",
 ]

@@ -1,0 +1,205 @@
+//! What PHP code does with a value: properties, calls and elements.
+
+use php2rs_compatibility_tools::value::compare::loose_equals;
+use php2rs_compatibility_tools::value::iteration::{Foreach, Keys, foreach};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, ops};
+use php2rs_doctrine_orm::object::{Call, EntityObject, find_method, invoke};
+
+use crate::Outcome;
+
+fn error(message: String) -> Thrown {
+    Thrown::new("Error", message, 0)
+}
+
+/// A PHP value in the code of a method.
+pub trait Php {
+    /// `$this->$name`.
+    fn get(&self, name: &str) -> Outcome;
+
+    /// `$this->$name = $value`.
+    fn set(&self, name: &str, value: impl Into<Value>) -> Outcome<()>;
+
+    /// `$this->$name[$a][$b] = $value`; `None` in the path is `[]`.
+    fn assign_item(&self, name: &str, path: &[Option<Value>], value: Value) -> Outcome<()>;
+
+    /// `unset($this->$name[$key])`.
+    fn unset_item(&self, name: &str, key: &Value) -> Outcome<()>;
+
+    /// `$this->$method(...$arguments)`.
+    fn call(&self, method: &str, arguments: &[&Value]) -> Outcome;
+
+    /// `parent::$method(...$arguments)`, where `$parent` is the parent of the
+    /// class that has the code.
+    fn call_of(&self, parent: &str, method: &str, arguments: &[&Value]) -> Outcome;
+
+    /// `$this($arguments)`.
+    fn run(&self, arguments: &[&Value]) -> Outcome;
+
+    /// `$this[$key]`; `null` when there is no such element.
+    fn item(&self, key: &Value) -> Outcome;
+
+    /// `isset($this[$key])`.
+    fn has_item(&self, key: &Value) -> Outcome<bool>;
+
+    /// `$this instanceof $class`.
+    fn is_a(&self, class: &str) -> bool;
+
+    /// The elements that `foreach` gives.
+    fn pairs(&self) -> Outcome<Vec<(Value, Value)>>;
+
+    /// `(string) $this`.
+    fn text(&self) -> Outcome<String>;
+
+    /// `(int) $this`.
+    fn int(&self) -> i64;
+}
+
+impl Php for Value {
+    fn get(&self, name: &str) -> Outcome {
+        let Some(object) = self.as_object() else {
+            return Ok(Self::Null);
+        };
+        let Some(entity) = object.downcast_ref::<EntityObject>() else {
+            return Ok(object.try_property(name.as_bytes())?.unwrap_or(Self::Null));
+        };
+        entity.read(name)?.ok_or_else(|| {
+            error(format!(
+                "Typed property {}::${name} must not be accessed before initialization",
+                object.class()
+            ))
+        })
+    }
+
+    fn set(&self, name: &str, value: impl Into<Self>) -> Outcome<()> {
+        let object = self
+            .as_object()
+            .ok_or_else(|| error(format!("Attempt to assign property \"{name}\" on null")))?;
+        match object.downcast_ref::<EntityObject>() {
+            Some(entity) => entity.assign(name, value.into()).map(drop),
+            None => object
+                .set_property(name.as_bytes(), value.into())
+                .unwrap_or_else(|| {
+                    Err(error(format!(
+                        "Cannot create dynamic property {}::${name}",
+                        object.class()
+                    )))
+                }),
+        }
+    }
+
+    fn assign_item(&self, name: &str, path: &[Option<Self>], value: Self) -> Outcome<()> {
+        let mut items = self.get(name)?;
+        crate::php::assign(&mut items, path, value)?;
+        self.set(name, items)
+    }
+
+    fn unset_item(&self, name: &str, key: &Self) -> Outcome<()> {
+        let mut items = self.get(name)?;
+        crate::php::unset(&mut items, key)?;
+        self.set(name, items)
+    }
+
+    fn call(&self, method: &str, arguments: &[&Self]) -> Outcome {
+        let object = self.as_object().ok_or_else(|| {
+            error(format!(
+                "Call to a member function {method}() on {}",
+                self.debug_type()
+            ))
+        })?;
+        invoke(object, method, Call::with(&owned(arguments)))
+    }
+
+    fn call_of(&self, parent: &str, method: &str, arguments: &[&Value]) -> Outcome {
+        let body = find_method(parent, method)
+            .ok_or_else(|| error(format!("Call to undefined method {parent}::{method}()")))?;
+        match self.as_object() {
+            Some(object) => body(object, Call::with(&owned(arguments))),
+            None => Err(error("Using $this when not in object context".to_owned())),
+        }
+    }
+
+    fn run(&self, arguments: &[&Value]) -> Outcome {
+        self.call("__invoke", arguments)
+    }
+
+    fn item(&self, key: &Value) -> Outcome {
+        match self {
+            Self::Array(array) => Ok(Key::from_value(key)
+                .and_then(|key| array.get(&key).cloned())
+                .unwrap_or(Self::Null)),
+            Self::Object(object) => object.offset_get(key).unwrap_or_else(|| {
+                Err(error(format!(
+                    "Cannot use object of type {} as array",
+                    object.class()
+                )))
+            }),
+            _ => Ok(Self::Null),
+        }
+    }
+
+    fn has_item(&self, key: &Value) -> Outcome<bool> {
+        match self {
+            Self::Object(object) => object.offset_exists(key).unwrap_or(Ok(false)),
+            _ => self.item(key).map(|value| !value.is_null()),
+        }
+    }
+
+    fn is_a(&self, class: &str) -> bool {
+        self.as_object()
+            .is_some_and(|object| object.instance_of(class))
+    }
+
+    fn pairs(&self) -> Outcome<Vec<(Value, Value)>> {
+        match self {
+            Self::Array(array) => Ok(pairs(array)),
+            Self::Object(object) => match foreach(&**object, Keys::With) {
+                Some(elements) => collect(elements?),
+                None => Ok(pairs(&object.public_properties())),
+            },
+            _ => Ok(Vec::new()),
+        }
+    }
+
+    fn text(&self) -> Outcome<String> {
+        ops::to_string(self).map(|text| text.to_string_lossy().into_owned())
+    }
+
+    fn int(&self) -> i64 {
+        ops::to_int(self)
+    }
+}
+
+fn pairs(array: &PhpArray) -> Vec<(Value, Value)> {
+    array
+        .iter()
+        .map(|(key, value)| (key.clone().into(), value.clone()))
+        .collect()
+}
+
+fn collect(elements: Foreach) -> Outcome<Vec<(Value, Value)>> {
+    elements.collect()
+}
+
+fn owned(arguments: &[&Value]) -> Vec<Value> {
+    arguments.iter().map(|&value| value.clone()).collect()
+}
+
+/// `new $class(...$arguments)`.
+pub fn construct(class: &str, arguments: &[&Value]) -> Outcome {
+    crate::php::date(class, arguments)
+        .unwrap_or_else(|| construct_object(class, &owned(arguments)).map(Value::Object))
+}
+
+pub(crate) fn construct_object(class: &str, arguments: &[Value]) -> Outcome<Object> {
+    php2rs_doctrine_orm::object::construct(class, arguments)
+}
+
+/// `$a === $b`.
+pub fn same(a: &Value, b: &Value) -> bool {
+    a.identical(b)
+}
+
+/// `$a == $b`.
+pub fn loose(a: &Value, b: &Value) -> bool {
+    loose_equals(a, b)
+}

@@ -1,0 +1,30 @@
+[package]
+name = "php2rs-shop-core"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+# Not published before the owner's decision.
+publish = false
+description = "The core component of the shop"
+
+[lib]
+name = "core"
+
+[lints]
+workspace = true
+
+[dependencies]
+addressing.workspace = true
+channel.workspace = true
+customer.workspace = true
+order.workspace = true
+payment.workspace = true
+php_class.workspace = true
+product.workspace = true
+promotion.workspace = true
+resource.workspace = true
+review.workspace = true
+shipping.workspace = true
+taxation.workspace = true
+taxonomy.workspace = true
+user.workspace = true

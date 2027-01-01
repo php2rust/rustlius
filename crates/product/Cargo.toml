@@ -1,0 +1,19 @@
+[package]
+name = "php2rs-shop-product"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+# Not published before the owner's decision.
+publish = false
+description = "The product component of the shop"
+
+[lib]
+name = "product"
+
+[lints]
+workspace = true
+
+[dependencies]
+attribute.workspace = true
+php_class.workspace = true
+resource.workspace = true

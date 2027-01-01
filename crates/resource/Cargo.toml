@@ -1,0 +1,18 @@
+[package]
+name = "php2rs-shop-resource"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+# Not published before the owner's decision.
+publish = false
+description = "The resource component of the shop"
+
+[lib]
+name = "resource"
+
+[lints]
+workspace = true
+
+[dependencies]
+doctrine_extensions.workspace = true
+php_class.workspace = true
