@@ -1,0 +1,14 @@
+{"start":{"new":"Sylius\\Component\\Inventory\\Model\\InventoryUnit","args":[],"id":0},"steps":[
+{"call":"getId","args":[],"gives":null},
+{"call":"getStockable","args":[],"gives":null},
+{"call":"getId","args":[],"gives":null},
+{"call":"getStockable","args":[],"gives":null},
+{"call":"getStockable","args":[],"gives":null},
+{"call":"getId","args":[],"gives":null},
+{"call":"getId","args":[],"gives":null},
+{"call":"getStockable","args":[],"gives":null},
+{"call":"getId","args":[],"gives":null},
+{"call":"getStockable","args":[],"gives":null},
+{"call":"getId","args":[],"gives":null},
+{"call":"getStockable","args":[],"gives":null}
+]}

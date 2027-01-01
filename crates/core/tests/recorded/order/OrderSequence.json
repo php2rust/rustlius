@@ -1,0 +1,17 @@
+{"start":{"new":"Sylius\\Component\\Order\\Model\\OrderSequence","args":[],"id":0},"steps":[
+{"call":"getId","args":[],"gives":null},
+{"call":"getIndex","args":[],"gives":0},
+{"call":"incrementIndex","args":[],"gives":null},
+{"call":"getId","args":[],"gives":null},
+{"call":"getIndex","args":[],"gives":1},
+{"call":"getId","args":[],"gives":null},
+{"call":"getIndex","args":[],"gives":1},
+{"call":"incrementIndex","args":[],"gives":null},
+{"call":"getId","args":[],"gives":null},
+{"call":"getIndex","args":[],"gives":2},
+{"call":"getIndex","args":[],"gives":2},
+{"call":"getId","args":[],"gives":null},
+{"call":"incrementIndex","args":[],"gives":null},
+{"call":"getId","args":[],"gives":null},
+{"call":"getIndex","args":[],"gives":3}
+]}

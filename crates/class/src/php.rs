@@ -1,6 +1,7 @@
 //! The functions and the language constructs of PHP that the methods use. A
 //! function gets its arguments as one list, as the methods do.
 
+use php2rs_compatibility_tools::value::date_interval::DateInterval;
 use php2rs_compatibility_tools::value::datetime::{DateTime, date_default_timezone_get};
 use php2rs_compatibility_tools::value::object::Closure;
 use php2rs_compatibility_tools::value::{
@@ -76,8 +77,23 @@ pub fn exception(class: &str, arguments: &[&Value]) -> Outcome<Thrown> {
     ))
 }
 
-/// `new DateTime($text)`; `None` for a class that is not one of the dates.
+/// `new DateTime($text)` or `new DateInterval($text)`; `None` for a class that is not one of the dates.
 pub(crate) fn date(class: &str, arguments: &[&Value]) -> Option<Outcome> {
+    if class == "DateInterval" {
+        let text = match ops::to_string(argument(arguments, 0)) {
+            Ok(text) => text,
+            Err(thrown) => return Some(Err(thrown)),
+        };
+        return Some(match DateInterval::new(text.as_bytes()) {
+            Ok(Ok(interval)) => Ok(Value::new_object(interval)),
+            Ok(Err(message)) => Err(Thrown::new(
+                "DateMalformedIntervalStringException",
+                [b"DateInterval::__construct(): ", message.as_bytes()].concat(),
+                0,
+            )),
+            Err(unsupported) => Err(Thrown::new("Error", format!("{unsupported:?}"), 0)),
+        });
+    }
     let is_mutable = match class {
         "DateTime" => true,
         "DateTimeImmutable" => false,
@@ -149,6 +165,12 @@ pub fn assign(array: &mut Value, path: &[Option<Value>], value: Value) -> Outcom
     };
     if array.is_null() {
         *array = PhpArray::new().into();
+    }
+    if let Value::Object(object) = array
+        && rest.is_empty()
+        && let Some(done) = object.offset_set(first.as_ref(), value.clone())
+    {
+        return done;
     }
     let Value::Array(items) = array else {
         return Err(Thrown::new(

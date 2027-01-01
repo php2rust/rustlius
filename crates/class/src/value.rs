@@ -2,10 +2,11 @@
 
 use php2rs_compatibility_tools::value::compare::loose_equals;
 use php2rs_compatibility_tools::value::iteration::{Foreach, Keys, foreach};
+use php2rs_compatibility_tools::value::object::is_instance;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, ops};
 use php2rs_doctrine_orm::object::{Call, EntityObject, find_method, invoke};
 
-use crate::Outcome;
+use crate::{Outcome, property_types};
 
 fn error(message: String) -> Thrown {
     Thrown::new("Error", message, 0)
@@ -75,7 +76,10 @@ impl Php for Value {
             .as_object()
             .ok_or_else(|| error(format!("Attempt to assign property \"{name}\" on null")))?;
         match object.downcast_ref::<EntityObject>() {
-            Some(entity) => entity.assign(name, value.into()).map(drop),
+            Some(entity) => {
+                let value = property_types::check(object.class(), name, value.into())?;
+                entity.assign(name, value).map(drop)
+            }
             None => object
                 .set_property(name.as_bytes(), value.into())
                 .unwrap_or_else(|| {
@@ -146,7 +150,7 @@ impl Php for Value {
 
     fn is_a(&self, class: &str) -> bool {
         self.as_object()
-            .is_some_and(|object| object.instance_of(class))
+            .is_some_and(|object| is_instance(&**object, class))
     }
 
     fn pairs(&self) -> Outcome<Vec<(Value, Value)>> {

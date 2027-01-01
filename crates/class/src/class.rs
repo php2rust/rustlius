@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::reflection::types::{self, Scope};
+use php2rs_compatibility_tools::value::reflection::types::{self, Scope, Type};
 use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, MethodInfo, ParameterKind, PropertyInfo, PropertyKind, Visibility,
 };
@@ -14,7 +14,7 @@ use symfony_type_info::class_table;
 
 use crate::signature::{Names, Property, Signature};
 use crate::value::{Php, construct_object};
-use crate::{Outcome, collection};
+use crate::{Outcome, collection, property_types};
 
 /// The body of a method. It gets `$this`, and a value for each parameter.
 pub type Body = Arc<dyn Fn(&Value, &[Value]) -> Outcome + Send + Sync>;
@@ -178,6 +178,7 @@ impl Class {
 
     /// Adds the class to the tables of the ports.
     pub fn register(self) {
+        property_types::add(&self.name, self.parent.as_deref(), &self.properties);
         self.register_reflection();
         for (signature, body) in &self.methods {
             let body = checked(&self.name, signature.0.clone(), Arc::clone(body));
@@ -290,6 +291,11 @@ fn checked(class: &str, method: MethodInfo, body: Body) -> Body {
         if arguments.len() < required {
             return Err(too_few(&class, &method, arguments.len()));
         }
+        let scope = Scope {
+            declaring_class: &class,
+            parent_class: None,
+            called_class: this.as_object().map_or(&class, |this| this.class()),
+        };
         let mut passed = Vec::with_capacity(method.parameters.len().max(arguments.len()));
         for (index, argument) in arguments.iter().enumerate() {
             let parameter = method.parameters.get(index).or_else(|| {
@@ -299,11 +305,6 @@ fn checked(class: &str, method: MethodInfo, body: Body) -> Body {
             let Some(kind) = parameter.and_then(|parameter| parameter.ty.as_ref()) else {
                 passed.push(argument.clone());
                 continue;
-            };
-            let scope = Scope {
-                declaring_class: &class,
-                parent_class: None,
-                called_class: this.as_object().map_or(&class, |this| this.class()),
             };
             let value = types::check_strict(kind, argument, scope).map_err(|_| {
                 let name = parameter.map_or("", |parameter| &parameter.name);
@@ -326,7 +327,23 @@ fn checked(class: &str, method: MethodInfo, body: Body) -> Body {
                 passed.push(parameter.default.clone().unwrap_or(Value::Null));
             }
         }
-        body(this, &passed)
+        let result = body(this, &passed)?;
+        match &method.return_type {
+            Some(Type::Named(name)) if name == "void" => Ok(Value::Null),
+            Some(kind) => types::check_strict(kind, &result, scope).map_err(|_| {
+                Thrown::new(
+                    "TypeError",
+                    format!(
+                        "{class}::{}(): Return value must be of type {}, {} returned",
+                        method.name,
+                        kind.for_messages(scope),
+                        result.value_name(),
+                    ),
+                    0,
+                )
+            }),
+            None => Ok(result),
+        }
     })
 }
 
