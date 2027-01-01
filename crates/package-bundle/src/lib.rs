@@ -13,6 +13,7 @@ pub mod extension;
 pub mod files;
 pub mod pass;
 pub mod registry;
+pub mod service;
 pub mod validation;
 pub mod value;
 

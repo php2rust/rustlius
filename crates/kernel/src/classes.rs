@@ -109,9 +109,14 @@ impl Install {
         registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
         registry.adopt_implementations(&symfony_security_bundle::run_time_classes());
         registry.adopt_implementations(&doctrine_bundle::services::run_time_classes());
+        symfony_monolog_bundle::register_classes(&mut registry);
         symfony_twig_bundle::register_classes(&mut registry);
         symfony_ux_twig_component::register_classes(&mut registry);
         symfony_ux_live_component::register_classes(&mut registry);
+        resource_bundle::register_classes(&mut registry);
+        payment_bundle::register_classes(&mut registry);
+        migrations_bundle::register_classes(&mut registry);
+        doctrine_extensions_bundle::register_classes(&mut registry);
         registry
     }
 }

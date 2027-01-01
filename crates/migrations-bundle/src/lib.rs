@@ -6,14 +6,21 @@
 mod compiler;
 mod configuration;
 mod extension;
+pub mod schema_filter;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::pass::add_passes;
 use package_bundle::{Package, Services};
 use php2rs_compatibility_tools::value::PhpArray;
 use symfony_config::definition::builder::TreeBuilder;
+use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result;
+
+/// Gives the classes of the services their constructors.
+pub fn register_classes(classes: &mut ClassRegistry) {
+    schema_filter::register_class(classes);
+}
 
 /// The bundle of doctrine/doctrine-migrations-bundle.
 #[derive(Debug)]

@@ -5,6 +5,7 @@
 
 mod configuration;
 mod listeners;
+mod services;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::pass::{Process, add_passes};
@@ -27,6 +28,8 @@ const PASSES: [(&str, Process); 2] = [
         choose_reader,
     ),
 ];
+
+pub use services::register_classes;
 
 /// The bundle of stof/doctrine-extensions-bundle.
 #[derive(Debug)]

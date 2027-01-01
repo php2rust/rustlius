@@ -83,4 +83,11 @@ symfony-validator.workspace = true
 twig_extra_bundle.workspace = true
 
 [dev-dependencies]
+core.workspace = true
+currency.workspace = true
+inventory.workspace = true
+locale.workspace = true
+php2rs-doctrine-orm.workspace = true
+php2rs-doctrine-persistence.workspace = true
+symfony-doctrine-bridge.workspace = true
 rstest.workspace = true

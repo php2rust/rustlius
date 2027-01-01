@@ -67,6 +67,16 @@ $container = (function () {
 })->bindTo($kernel, $kernel::class)();
 file_put_contents("$out/compiled.xml", $root((new XmlDumper($container))->dump()));
 
+// The container loads these classes when it makes its services.
+preg_match_all('/ class="([^"]+)"/', file_get_contents("$out/compiled.xml"), $matches);
+foreach (array_unique($matches[1]) as $class) {
+    try {
+        class_exists($class) || interface_exists($class);
+    } catch (\Throwable $e) {
+        fprintf(STDERR, "%s: %s\n", $class, $e->getMessage());
+    }
+}
+
 $installed = require "$site/vendor/composer/installed.php";
 file_put_contents("$out/classes.json", json_encode([
     'versions' => array_map(static fn ($v) => ['version' => $v['version'] ?? null, 'dev_requirement' => $v['dev_requirement'] ?? false], $installed['versions']),

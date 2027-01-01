@@ -69,6 +69,9 @@ imagine_bundle = { package = "php2rs-shop-imagine-bundle", path = "crates/imagin
 payum_bundle = { package = "php2rs-shop-payum-bundle", path = "crates/payum-bundle" }
 api_platform_bundle = { package = "php2rs-shop-api-platform-bundle", path = "crates/api-platform-bundle" }
 resource_bundle = { package = "php2rs-shop-resource-bundle", path = "crates/resource-bundle" }
+orm_listener = { package = "php2rs-shop-orm-listener", path = "crates/orm-listener" }
+php2rs-doctrine-dbal = { git = "https://github.com/php2rust/doctrine--dbal-rs", branch = "main" }
+php2rs-doctrine-event-manager = { git = "https://github.com/php2rust/doctrine--event-manager-rs", branch = "main" }
 php2rs-doctrine-orm = { git = "https://github.com/php2rust/doctrine--orm-rs", branch = "main" }
 php2rs-doctrine-persistence = { git = "https://github.com/php2rust/doctrine--persistence-rs", branch = "main" }
 php_class = { package = "php2rs-shop-class", path = "crates/class" }

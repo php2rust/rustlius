@@ -3,6 +3,7 @@
 //! Upstream: sylius/payment-bundle
 
 mod configuration;
+pub mod object_type;
 mod resources;
 
 use include_dir::{Dir, include_dir};
@@ -16,10 +17,16 @@ use resource_bundle::extension::register_resources;
 use resource_bundle::mapping::add_mapping_pass;
 use symfony_config::definition::builder::TreeBuilder;
 use symfony_dependency_injection::bundle_support::config;
+use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result;
 
 const ALIAS: &str = "sylius_payment";
+
+/// Gives the classes of the services their constructors.
+pub fn register_classes(classes: &mut ClassRegistry) {
+    object_type::register_class(classes);
+}
 
 /// The bundle of sylius/payment-bundle.
 #[derive(Debug)]
