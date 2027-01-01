@@ -1,0 +1,13 @@
+[
+  ["new","e1","Sylius\\Bundle\\PayumBundle\\Model\\PaymentSecurityToken"],
+  ["call","e1","setDetails",{"number":1,"list":[1,"two",null,2.5],"text":"é/\""}],
+  ["call","e1","setAfterUrl","afterUrl 1"],
+  ["call","e1","setTargetUrl","targetUrl 1"],
+  ["call","e1","setGatewayName","gatewayName 1"],
+  ["persist","e1"],
+  ["flush"],
+  ["clear"],
+  ["find","found","Sylius\\Bundle\\PayumBundle\\Model\\PaymentSecurityToken",{}],
+  ["remove","found"],
+  ["flush"]
+]

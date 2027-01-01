@@ -1,0 +1,14 @@
+[
+  ["new","e1","Sylius\\Component\\Shipping\\Model\\ShippingCategory"],
+  ["call","e1","setCode","code 1"],
+  ["call","e1","setName","name 1"],
+  ["call","e1","setDescription","description 1"],
+  ["call","e1","setCreatedAt","date:2022-03-04 05:06:01"],
+  ["call","e1","setUpdatedAt","date:2022-03-04 05:06:01"],
+  ["persist","e1"],
+  ["flush"],
+  ["clear"],
+  ["find","found","Sylius\\Component\\Shipping\\Model\\ShippingCategory",{}],
+  ["remove","found"],
+  ["flush"]
+]

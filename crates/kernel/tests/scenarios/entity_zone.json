@@ -1,0 +1,17 @@
+[
+  ["new","e1","Sylius\\Component\\Addressing\\Model\\Zone"],
+  ["call","e1","setCode","code 1"],
+  ["call","e1","setName","name 1"],
+  ["call","e1","setType","1type"],
+  ["call","e1","setScope","scope 1"],
+  ["call","e1","setPriority",11],
+  ["persist","e1"],
+  ["flush"],
+  ["clear"],
+  ["find","found","Sylius\\Component\\Addressing\\Model\\Zone",{}],
+  ["call","found","setName","name 42"],
+  ["call","found","setScope","scope 42"],
+  ["flush"],
+  ["clear"],
+  ["find","found","Sylius\\Component\\Addressing\\Model\\Zone",{}]
+]

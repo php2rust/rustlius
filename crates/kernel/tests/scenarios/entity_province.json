@@ -1,0 +1,19 @@
+[
+  ["new","e1","Sylius\\Component\\Addressing\\Model\\Province"],
+  ["new","e2","Sylius\\Component\\Addressing\\Model\\Country"],
+  ["call","e2","setCode","2c"],
+  ["call","e2","setEnabled",false],
+  ["persist","e2"],
+  ["call","e1","setCountry","@e2"],
+  ["call","e1","setCode","code 1"],
+  ["call","e1","setName","name 1"],
+  ["call","e1","setAbbreviation","abbreviation 1"],
+  ["persist","e1"],
+  ["flush"],
+  ["clear"],
+  ["find","found","Sylius\\Component\\Addressing\\Model\\Province",{}],
+  ["call","found","setName","name 42"],
+  ["flush"],
+  ["clear"],
+  ["find","found","Sylius\\Component\\Addressing\\Model\\Province",{}]
+]

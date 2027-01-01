@@ -5,15 +5,22 @@ edition = "2024"
 license = "MIT"
 # Not published before the owner's decision.
 publish = false
+autotests = false
 description = "The classes of Symfony that the code of the shop makes, extends or catches"
 
 [lib]
 name = "symfony_objects"
 
+[[test]]
+name = "integration"
+path = "tests/main.rs"
+
 [lints]
 workspace = true
 
 [dependencies]
+# The ASCII letters of a slug.
+deunicode = "1.6.2"
 php2rs-compatibility-tools.workspace = true
 php_class.workspace = true
 email-validator.workspace = true
@@ -22,5 +29,9 @@ symfony-finder.workspace = true
 symfony-http-foundation.workspace = true
 symfony-messenger.workspace = true
 symfony-mime.workspace = true
+symfony-security-core.workspace = true
 symfony-twig-bridge.workspace = true
 symfony-validator.workspace = true
+
+[dev-dependencies]
+rstest.workspace = true

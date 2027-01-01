@@ -1,0 +1,10 @@
+[
+  ["new","e1","Sylius\\Component\\Core\\Model\\OrderSequence"],
+  ["set","e1","index",11],
+  ["persist","e1"],
+  ["flush"],
+  ["clear"],
+  ["find","found","Sylius\\Component\\Core\\Model\\OrderSequence",{}],
+  ["remove","found"],
+  ["flush"]
+]

@@ -33,9 +33,6 @@ What the port does not do in the same way, on purpose.
   `recover()`) are not ported. Sylius does not use them.
 - `getPrevSiblings()` of a top entity stops with an error in PHP (`Method name
   must be a string`). The port gives no entities, as `getNextSiblings()` does.
-- `StringInflector::nameToSlug()`, which the example data uses, is not ready:
-  the library of PHP (`behat/transliterator`) has the Artistic licence 1.0 and
-  is not ported.
 - `SortableListener` forgets its data when the services are reset
   (`kernel.reset`). In PHP a worker that handles many messages keeps the last
   position of a list, which can be wrong for the next message.
@@ -52,3 +49,17 @@ What the port does not do in the same way, on purpose.
 
 - Streams, the file system of several file systems (`MountManager`) and
   addresses of files of Flysystem are not ported.
+
+## Slugs
+
+- `behat/transliterator` has the Artistic licence 1.0 and is not ported. The
+  crate `deunicode` gives the ASCII letters. The slugs of 48 texts in many
+  languages are the same as in PHP. Some rare characters differ, such as 21 of
+  the first 1,025 Chinese characters (`价` gives `jia` and not `jie`).
+
+## Access rules
+
+- `Voter` skips an attribute that is not a text. PHP does the same when
+  `supports()` stops with a `TypeError`.
+- `new Session()` needs a storage. The session of a request comes from the
+  session factory of the kernel.

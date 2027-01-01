@@ -1,0 +1,22 @@
+[
+  ["include", "account_register.json"],
+  ["keep", "user", "customer", "getUser"],
+  ["service", "$context", "sylius.context.customer"],
+  ["part", "$storage", "@$context", "tokenStorage"],
+  ["part", "$checker", "@$context", "authorizationChecker"],
+  ["new", "$token", "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken", "@user", "shop", ["ROLE_USER"]],
+  ["call", "$storage", "setToken", "@$token"],
+  ["show", "$checker", "isGranted", "IS_IMPERSONATOR_SYLIUS", "shop"],
+  ["new", "$request", "Symfony\\Component\\HttpFoundation\\Request"],
+  ["new", "$data", "Symfony\\Component\\HttpFoundation\\Session\\Storage\\MockArraySessionStorage"],
+  ["new", "$session", "Symfony\\Component\\HttpFoundation\\Session\\Session", "@$data"],
+  ["call", "$request", "setSession", "@$session"],
+  ["service", "$stack", "request_stack"],
+  ["call", "$stack", "push", "@$request"],
+  ["show", "$checker", "isGranted", "IS_IMPERSONATOR_SYLIUS", "shop"],
+  ["show", "$checker", "isGranted", "IS_IMPERSONATOR_SYLIUS"],
+  ["call", "$session", "set", "_security_impersonate_sylius_shop", true],
+  ["show", "$checker", "isGranted", "IS_IMPERSONATOR_SYLIUS", "shop"],
+  ["show", "$checker", "isGranted", "IS_IMPERSONATOR_SYLIUS", "admin"],
+  ["show", "$session", "get", "_security_impersonate_sylius_shop"]
+]

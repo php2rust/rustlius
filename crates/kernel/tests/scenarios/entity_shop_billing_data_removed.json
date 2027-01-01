@@ -1,0 +1,15 @@
+[
+  ["new","e1","Sylius\\Component\\Core\\Model\\ShopBillingData"],
+  ["call","e1","setCompany","company 1"],
+  ["call","e1","setTaxId","taxId 1"],
+  ["call","e1","setCountryCode","countryCode 1"],
+  ["call","e1","setStreet","street 1"],
+  ["call","e1","setCity","city 1"],
+  ["call","e1","setPostcode","postcode 1"],
+  ["persist","e1"],
+  ["flush"],
+  ["clear"],
+  ["find","found","Sylius\\Component\\Core\\Model\\ShopBillingData",{}],
+  ["remove","found"],
+  ["flush"]
+]

@@ -46,6 +46,9 @@ final class Scenario
         if (is_string($value) && str_starts_with($value, 'date:')) {
             return new DateTime(substr($value, 5));
         }
+        if (is_string($value) && str_starts_with($value, 'immutable:')) {
+            return new DateTimeImmutable(substr($value, 10));
+        }
 
         return $value;
     }
@@ -86,6 +89,8 @@ final class Scenario
             'service' => $this->objects[$name] = $this->container->get($rest[0]),
             // What a method gives, under a new name.
             'keep' => $this->objects[$name] = $this->objects[ltrim($step[2], '@')]->{$rest[1]}(...array_slice($rest, 2)),
+            // A private property: the service that an object got.
+            'part' => $this->objects[$name] = (new ReflectionProperty($rest[0], $rest[1]))->getValue($rest[0]),
             'new' => $this->objects[$name] = new $rest[0](...array_slice($rest, 1)),
             'call' => $this->objects[$name]->{$rest[0]}(...array_slice($rest, 1)),
             'set' => $this->manager->getClassMetadata($this->objects[$name]::class)
@@ -133,8 +138,8 @@ function recent(mixed $value): mixed
     if (is_string($value) && preg_match('/^(\$argon2id?\$[^$]+\$)/', $value, $matches)) {
         return $matches[1];
     }
-    if (is_string($value) && preg_match('/^[\w~-]{64}$/', $value)) {
-        return '64 random characters';
+    if (is_string($value) && preg_match('/^(?:[\w~-]{64}|[\w~-]{43})$/', $value)) {
+        return strlen($value) . ' random characters';
     }
     if (is_string($value) && preg_match('/^PRE-([\dA-Fa-f]*)-END$/', $value, $matches)) {
         return 'PRE-' . str_repeat('*', strlen($matches[1])) . '-END';

@@ -58,10 +58,12 @@ impl Scenario<'_> {
                 Some(value) => value.into(),
                 None => value.as_f64().expect("a number").into(),
             },
-            Json::String(text) => match (text.strip_prefix('@'), text.strip_prefix("date:")) {
-                (Some(name), _) => self.named(name),
-                (_, Some(date)) => construct("DateTime", &[&date.into()])?,
-                _ => text.as_str().into(),
+            Json::String(text) => match text.split_once(':') {
+                Some(("date", date)) => construct("DateTime", &[&date.into()])?,
+                Some(("immutable", date)) => construct("DateTimeImmutable", &[&date.into()])?,
+                _ => text
+                    .strip_prefix('@')
+                    .map_or_else(|| text.as_str().into(), |name| self.named(name)),
             },
             Json::Array(list) => {
                 let mut array = PhpArray::new();
@@ -149,6 +151,11 @@ impl Scenario<'_> {
                 let made = self
                     .named(&first()?)
                     .call(&rest[1].text()?, &arguments[1..])?;
+                self.keep(name, made);
+            }
+            // A private property: the service that an object got.
+            "part" => {
+                let made = rest[0].get(&rest[1].text()?)?;
                 self.keep(name, made);
             }
             "new" => self.keep(name, construct(&first()?, &arguments)?),
@@ -274,8 +281,8 @@ fn is_uuid(text: &str) -> bool {
 /// The part of a text that is not random.
 fn without_random(text: &str) -> Option<Json> {
     let is_random = |byte: u8| byte.is_ascii_alphanumeric() || b"_~-".contains(&byte);
-    if text.len() == 64 && text.bytes().all(is_random) {
-        return Some(json!("64 random characters"));
+    if [43, 64].contains(&text.len()) && text.bytes().all(is_random) {
+        return Some(json!(format!("{} random characters", text.len())));
     }
     if is_uuid(text) {
         return Some(json!("UUID"));
@@ -400,7 +407,13 @@ fn run((kernel, manager, mails): &Started, platform: &str, file: &Path) -> Json 
 }
 
 /// The rows of each table in one order, because a database gives them in any.
+/// PHP writes an empty map as a list.
 fn sorted(mut result: Json) -> Json {
+    for name in ["rows", "entities"] {
+        if result[name].as_array().is_some_and(Vec::is_empty) {
+            result[name] = json!({});
+        }
+    }
     if let Some(tables) = result["rows"].as_object_mut() {
         for rows in tables.values_mut() {
             let rows = rows.as_array_mut().expect("the rows");
