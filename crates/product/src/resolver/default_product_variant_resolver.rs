@@ -46,10 +46,7 @@ fn get_variant(this: &Value, args: &[Value]) -> Outcome {
                 &Value::from(1),
             ],
         )?;
-        return Ok(match product_variants.item(&Value::from(0))? {
-            Value::Null => Value::Null,
-            value => value,
-        });
+        return product_variants.item(&Value::from(0));
     }
     if subject
         .call("getEnabledVariants", &[])?

@@ -14,6 +14,7 @@ use symfony_type_info::class_table::{self, ClassKind};
 use symfony_validator::constraints::choice;
 use symfony_validator::exception::Error as ValidatorError;
 
+use crate::attributes::{self, Attribute};
 use crate::signature::{Names, Property, Signature};
 use crate::value::{Php, call_static, construct_object};
 use crate::{Outcome, collection, event, exception, property_types, service, validation};
@@ -49,6 +50,7 @@ pub struct Class {
     is_abstract: bool,
     properties: Vec<Property>,
     methods: Vec<(Signature, Body)>,
+    attributes: Vec<Attribute>,
 }
 
 impl Class {
@@ -67,6 +69,7 @@ impl Class {
             is_abstract: false,
             properties: Vec::new(),
             methods: Vec::new(),
+            attributes: Vec::new(),
         }
     }
 
@@ -194,8 +197,25 @@ impl Class {
         self
     }
 
+    /// An attribute of the class (`""`), of a property (`$name`), of a
+    /// method (`name`) or of a parameter (`name($parameter)`). An argument
+    /// without a name has its position.
+    #[must_use]
+    pub fn attribute(mut self, member: &str, name: &str, arguments: &[(&str, Value)]) -> Self {
+        self.attributes.push(Attribute {
+            member: member.to_owned(),
+            name: name.to_owned(),
+            arguments: arguments
+                .iter()
+                .map(|(key, value)| ((*key).to_owned(), value.clone()))
+                .collect(),
+        });
+        self
+    }
+
     /// Adds the class to the tables of the ports.
     pub fn register(self) {
+        attributes::add(&self.name, self.parent.as_deref(), &self.attributes);
         property_types::add(&self.name, self.parent.as_deref(), &self.properties);
         self.register_reflection();
         for (signature, body) in &self.methods {

@@ -91,10 +91,7 @@ fn lock_for_update(this: &Value, args: &[Value]) -> Outcome {
         .call("getUnitOfWork", &[])?
         .call("getOriginalEntityData", &[sequence])?;
     if !same(
-        &match original_data.item(&Value::from("index"))? {
-            Value::Null => Value::Null,
-            value => value,
-        },
+        &original_data.item(&Value::from("index"))?,
         &sequence.call("getIndex", &[])?,
     ) {
         return Ok(Value::Null);

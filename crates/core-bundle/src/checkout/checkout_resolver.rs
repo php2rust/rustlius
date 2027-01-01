@@ -113,37 +113,25 @@ fn on_kernel_request(this: &Value, args: &[Value]) -> Outcome {
 /// `getRequestedGraph()`.
 fn get_requested_graph(_: &Value, args: &[Value]) -> Outcome {
     let request = &args[0];
-    Ok(
-        match request
-            .get("attributes")?
-            .call(
-                "get",
-                &[&Value::from("_sylius"), &Value::from(PhpArray::new())],
-            )?
-            .item(&Value::from("state_machine"))?
-            .item(&Value::from("graph"))?
-        {
-            Value::Null => Value::Null,
-            value => value,
-        },
-    )
+    request
+        .get("attributes")?
+        .call(
+            "get",
+            &[&Value::from("_sylius"), &Value::from(PhpArray::new())],
+        )?
+        .item(&Value::from("state_machine"))?
+        .item(&Value::from("graph"))
 }
 
 /// `getRequestedTransition()`.
 fn get_requested_transition(_: &Value, args: &[Value]) -> Outcome {
     let request = &args[0];
-    Ok(
-        match request
-            .get("attributes")?
-            .call(
-                "get",
-                &[&Value::from("_sylius"), &Value::from(PhpArray::new())],
-            )?
-            .item(&Value::from("state_machine"))?
-            .item(&Value::from("transition"))?
-        {
-            Value::Null => Value::Null,
-            value => value,
-        },
-    )
+    request
+        .get("attributes")?
+        .call(
+            "get",
+            &[&Value::from("_sylius"), &Value::from(PhpArray::new())],
+        )?
+        .item(&Value::from("state_machine"))?
+        .item(&Value::from("transition"))
 }

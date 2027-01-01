@@ -93,10 +93,7 @@ fn on_jwt_decoded(this: &Value, args: &[Value]) -> Outcome {
         ])?
         .is_truthy()
         || !same(
-            &match payload.item(&Value::from("principal_type"))? {
-                Value::Null => Value::Null,
-                value => value,
-            },
+            &payload.item(&Value::from("principal_type"))?,
             &expectations.item(&Value::from("principal"))?,
         )
     {

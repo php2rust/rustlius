@@ -32,19 +32,10 @@ fn create_from_array(_: &Value, args: &[Value]) -> Outcome {
         r"Sylius\Bundle\ThemeBundle\Model\ThemeScreenshot",
         &[&data.item(&Value::from("path"))?],
     )?;
-    theme_screenshot.call(
-        "setTitle",
-        &[&match data.item(&Value::from("title"))? {
-            Value::Null => Value::Null,
-            value => value,
-        }],
-    )?;
+    theme_screenshot.call("setTitle", &[&data.item(&Value::from("title"))?])?;
     theme_screenshot.call(
         "setDescription",
-        &[&match data.item(&Value::from("description"))? {
-            Value::Null => Value::Null,
-            value => value,
-        }],
+        &[&data.item(&Value::from("description"))?],
     )?;
     Ok(theme_screenshot)
 }

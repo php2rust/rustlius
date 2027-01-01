@@ -2,7 +2,7 @@
 //! function gets its arguments as one list, as the methods do.
 
 use std::collections::BTreeSet;
-use std::sync::{PoisonError, RwLock};
+use std::sync::{Arc, PoisonError, RwLock};
 
 use php2rs_compatibility_tools::value::date_interval::DateInterval;
 use php2rs_compatibility_tools::value::datetime::{DateTime, date_default_timezone_get};
@@ -12,6 +12,9 @@ use php2rs_compatibility_tools::value::{
 };
 use php2rs_doctrine_orm::object;
 use symfony_deprecation_contracts as deprecation;
+use symfony_property_access::PropertyAccessorInterface as _;
+use symfony_property_access::dependency_injection::PropertyAccessorObject;
+use symfony_type_info::class_table;
 
 pub use crate::functions::*;
 use crate::value::same;
@@ -43,8 +46,38 @@ pub fn closure(body: impl Fn(&[Value]) -> Outcome + Send + Sync + 'static) -> Va
 
 /// `$object->$method(...)`.
 pub fn bound(object: &Value, method: &'static str) -> Value {
+    let function = object
+        .as_object()
+        .and_then(|object| class_table::method(object.class(), method));
     let object = object.clone();
-    closure(move |arguments| object.call(method, &arguments.iter().collect::<Vec<_>>()))
+    let closure = Closure::throwing(move |arguments| {
+        object.call(method, &arguments.iter().collect::<Vec<_>>())
+    });
+    let closure = match function {
+        Some(function) => closure.with_reflection(function),
+        None => closure,
+    };
+    Value::Object(Arc::new(closure))
+}
+
+/// `$accessor->setValue($target, $path, $value)`: the changed `$target`,
+/// which PHP has by reference. `arguments` are those of the call.
+pub fn set_at_path(accessor: &Value, arguments: &[&Value]) -> Outcome {
+    let [target, path, value] = [0, 1, 2].map(|index| argument(arguments, index));
+    let Some(accessor) = PropertyAccessorObject::of(accessor) else {
+        accessor.call("setValue", arguments)?;
+        return Ok(target.clone());
+    };
+    let text = match path {
+        Value::Object(path) => Value::Object(Arc::clone(path)).call("__toString", &[])?,
+        text => text.clone(),
+    }
+    .text()?;
+    let mut target = target.clone();
+    accessor
+        .set_value(&mut target, text.as_str().into(), value.clone())
+        .map_err(|error| error.to_thrown())?;
+    Ok(target)
 }
 
 /// The arguments of a variadic parameter.

@@ -39,10 +39,7 @@ fn constructor(this: &Value, _: &[Value]) -> Outcome {
 /// `getFactoryName()`.
 fn get_factory_name(this: &Value, _: &[Value]) -> Outcome {
     Ok(match this.get("factoryName")? {
-        Value::Null => match this.get("config")?.item(&Value::from("factory"))? {
-            Value::Null => Value::Null,
-            value => value,
-        },
+        Value::Null => this.get("config")?.item(&Value::from("factory"))?,
         value => value,
     })
 }

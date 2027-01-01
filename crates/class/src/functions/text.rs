@@ -7,7 +7,7 @@ use std::cmp::Ordering;
 use php2rs_compatibility_tools::hash::{self, Output};
 use php2rs_compatibility_tools::regex::Pcre;
 use php2rs_compatibility_tools::value::html::{
-    Doctype, InvalidUtf8, Quotes, htmlspecialchars_with,
+    Doctype, InvalidUtf8, Quotes, htmlentities_once, htmlspecialchars_with,
 };
 use php2rs_compatibility_tools::value::json::{self, EncodeFailure, JsonError};
 use php2rs_compatibility_tools::value::numeric::{self, RoundingMode};
@@ -529,6 +529,75 @@ pub fn call_user_func(arguments: &[&Value]) -> Outcome {
         }
         callable => callable.run(rest),
     }
+}
+
+/// `htmlentities($text)`.
+pub fn htmlentities(arguments: &[&Value]) -> Outcome {
+    let escaped = bytes(arguments, 0)?
+        .as_bytes()
+        .iter()
+        .flat_map(|byte| match byte {
+            b'&' => b"&amp;",
+            byte => std::slice::from_ref(byte),
+        })
+        .copied()
+        .collect::<Vec<_>>();
+    Ok(text(htmlentities_once(&escaped, Quotes::Both)))
+}
+
+/// `strrpos($text, $needle)`.
+pub fn strrpos(arguments: &[&Value]) -> Outcome {
+    let (subject, needle) = (bytes(arguments, 0)?, bytes(arguments, 1)?);
+    let (subject, needle) = (subject.as_bytes(), needle.as_bytes());
+    let position = (0..=subject.len()).rfind(|&at| subject[at..].starts_with(needle));
+    Ok(position.map_or_else(|| false.into(), length))
+}
+
+/// `substr_count($text, $needle)`.
+pub fn substr_count(arguments: &[&Value]) -> Outcome {
+    let (subject, needle) = (bytes(arguments, 0)?, bytes(arguments, 1)?);
+    let (mut rest, needle) = (subject.as_bytes(), needle.as_bytes());
+    let mut count = 0;
+    while !needle.is_empty() && rest.len() >= needle.len() {
+        if rest.starts_with(needle) {
+            count += 1;
+            rest = &rest[needle.len()..];
+        } else {
+            rest = &rest[1..];
+        }
+    }
+    Ok(length(count))
+}
+
+/// `str_repeat()`.
+pub fn str_repeat(arguments: &[&Value]) -> Outcome {
+    let times = usize::try_from(ops::to_int(argument(arguments, 1))).map_err(|_| {
+        Thrown::new(
+            "ValueError",
+            "str_repeat(): Argument #2 ($times) must be greater than or equal to 0",
+            0,
+        )
+    })?;
+    Ok(text(bytes(arguments, 0)?.as_bytes().repeat(times)))
+}
+
+/// `substr_replace($text, $replace, $offset, $length)` of a text.
+pub fn substr_replace(arguments: &[&Value]) -> Outcome {
+    let (subject, replace) = (bytes(arguments, 0)?, bytes(arguments, 1)?);
+    let subject = subject.as_bytes();
+    let (start, end) = super::window(
+        subject.len(),
+        argument(arguments, 2),
+        argument(arguments, 3),
+    );
+    Ok(text(
+        [&subject[..start], replace.as_bytes(), &subject[end..]].concat(),
+    ))
+}
+
+/// `mb_strlen()`.
+pub fn mb_strlen(arguments: &[&Value]) -> Outcome {
+    Ok(length(argument(arguments, 0).text()?.chars().count()))
 }
 
 #[cfg(test)]

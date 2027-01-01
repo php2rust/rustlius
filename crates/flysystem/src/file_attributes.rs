@@ -84,22 +84,10 @@ fn from_array(_: &Value, args: &[Value]) -> Outcome {
         r"League\Flysystem\FileAttributes",
         &[
             &attributes.item(&Value::from("path"))?,
-            &match attributes.item(&Value::from("file_size"))? {
-                Value::Null => Value::Null,
-                value => value,
-            },
-            &match attributes.item(&Value::from("visibility"))? {
-                Value::Null => Value::Null,
-                value => value,
-            },
-            &match attributes.item(&Value::from("last_modified"))? {
-                Value::Null => Value::Null,
-                value => value,
-            },
-            &match attributes.item(&Value::from("mime_type"))? {
-                Value::Null => Value::Null,
-                value => value,
-            },
+            &attributes.item(&Value::from("file_size"))?,
+            &attributes.item(&Value::from("visibility"))?,
+            &attributes.item(&Value::from("last_modified"))?,
+            &attributes.item(&Value::from("mime_type"))?,
             &match attributes.item(&Value::from("extra_metadata"))? {
                 Value::Null => Value::from(PhpArray::new()),
                 value => value,

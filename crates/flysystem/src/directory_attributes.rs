@@ -75,14 +75,8 @@ fn from_array(_: &Value, args: &[Value]) -> Outcome {
         r"League\Flysystem\DirectoryAttributes",
         &[
             &attributes.item(&Value::from("path"))?,
-            &match attributes.item(&Value::from("visibility"))? {
-                Value::Null => Value::Null,
-                value => value,
-            },
-            &match attributes.item(&Value::from("last_modified"))? {
-                Value::Null => Value::Null,
-                value => value,
-            },
+            &attributes.item(&Value::from("visibility"))?,
+            &attributes.item(&Value::from("last_modified"))?,
             &match attributes.item(&Value::from("extra_metadata"))? {
                 Value::Null => Value::from(PhpArray::new()),
                 value => value,

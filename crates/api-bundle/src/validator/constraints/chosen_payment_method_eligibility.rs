@@ -77,34 +77,19 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
             },
         )?;
         if not_available.is_null() {
-            not_available = match options.item(&Value::from("notAvailable"))? {
-                Value::Null => Value::Null,
-                value => value,
-            };
+            not_available = options.item(&Value::from("notAvailable"))?;
         }
         if not_exist.is_null() {
-            not_exist = match options.item(&Value::from("notExist"))? {
-                Value::Null => Value::Null,
-                value => value,
-            };
+            not_exist = options.item(&Value::from("notExist"))?;
         }
         if payment_not_found.is_null() {
-            payment_not_found = match options.item(&Value::from("paymentNotFound"))? {
-                Value::Null => Value::Null,
-                value => value,
-            };
+            payment_not_found = options.item(&Value::from("paymentNotFound"))?;
         }
         if groups.is_null() {
-            groups = match options.item(&Value::from("groups"))? {
-                Value::Null => Value::Null,
-                value => value,
-            };
+            groups = options.item(&Value::from("groups"))?;
         }
         if payload.is_null() {
-            payload = match options.item(&Value::from("payload"))? {
-                Value::Null => Value::Null,
-                value => value,
-            };
+            payload = options.item(&Value::from("payload"))?;
         }
     }
     if !not_available.is_null() {

@@ -53,22 +53,13 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
         )?;
         if invalid_shipping_calculator.is_null() {
             invalid_shipping_calculator =
-                match options.item(&Value::from("invalidShippingCalculator"))? {
-                    Value::Null => Value::Null,
-                    value => value,
-                };
+                options.item(&Value::from("invalidShippingCalculator"))?;
         }
         if groups.is_null() {
-            groups = match options.item(&Value::from("groups"))? {
-                Value::Null => Value::Null,
-                value => value,
-            };
+            groups = options.item(&Value::from("groups"))?;
         }
         if payload.is_null() {
-            payload = match options.item(&Value::from("payload"))? {
-                Value::Null => Value::Null,
-                value => value,
-            };
+            payload = options.item(&Value::from("payload"))?;
         }
     }
     if !invalid_shipping_calculator.is_null() {

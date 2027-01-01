@@ -73,22 +73,13 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
         )?;
         if product_variant_not_sufficient.is_null() {
             product_variant_not_sufficient =
-                match options.item(&Value::from("productVariantNotSufficient"))? {
-                    Value::Null => Value::Null,
-                    value => value,
-                };
+                options.item(&Value::from("productVariantNotSufficient"))?;
         }
         if groups.is_null() {
-            groups = match options.item(&Value::from("groups"))? {
-                Value::Null => Value::Null,
-                value => value,
-            };
+            groups = options.item(&Value::from("groups"))?;
         }
         if payload.is_null() {
-            payload = match options.item(&Value::from("payload"))? {
-                Value::Null => Value::Null,
-                value => value,
-            };
+            payload = options.item(&Value::from("payload"))?;
         }
     }
     if !product_variant_not_sufficient.is_null() {

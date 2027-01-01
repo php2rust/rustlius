@@ -3,6 +3,7 @@
 //! Upstream: sylius/ui-bundle
 
 mod compiler;
+pub mod controller;
 pub mod twig;
 
 use include_dir::{Dir, include_dir};
@@ -29,6 +30,7 @@ impl Package for SyliusUiBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        controller::declare();
         twig::declare();
     }
 

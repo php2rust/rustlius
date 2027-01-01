@@ -23,33 +23,9 @@ pub fn declare() {
 fn create_from_array(_: &Value, args: &[Value]) -> Outcome {
     let data = &args[0];
     let author = construct(r"Sylius\Bundle\ThemeBundle\Model\ThemeAuthor", &[])?;
-    author.call(
-        "setName",
-        &[&match data.item(&Value::from("name"))? {
-            Value::Null => Value::Null,
-            value => value,
-        }],
-    )?;
-    author.call(
-        "setEmail",
-        &[&match data.item(&Value::from("email"))? {
-            Value::Null => Value::Null,
-            value => value,
-        }],
-    )?;
-    author.call(
-        "setHomepage",
-        &[&match data.item(&Value::from("homepage"))? {
-            Value::Null => Value::Null,
-            value => value,
-        }],
-    )?;
-    author.call(
-        "setRole",
-        &[&match data.item(&Value::from("role"))? {
-            Value::Null => Value::Null,
-            value => value,
-        }],
-    )?;
+    author.call("setName", &[&data.item(&Value::from("name"))?])?;
+    author.call("setEmail", &[&data.item(&Value::from("email"))?])?;
+    author.call("setHomepage", &[&data.item(&Value::from("homepage"))?])?;
+    author.call("setRole", &[&data.item(&Value::from("role"))?])?;
     Ok(author)
 }

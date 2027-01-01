@@ -7,6 +7,7 @@ mod configuration;
 pub mod controller;
 pub mod event_listener;
 pub mod locale;
+pub mod menu;
 pub mod modifier;
 pub mod router;
 pub mod section_resolver;
@@ -38,6 +39,8 @@ impl Package for SyliusShopBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        controller::declare();
+        menu::declare();
         twig::declare();
         theme::declare();
         section_resolver::declare();

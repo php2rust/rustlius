@@ -3,7 +3,13 @@
 //!
 //! Upstream: symfony/webpack-encore-bundle
 
+pub mod asset;
+pub mod cache_warmer;
 mod configuration;
+pub mod event;
+pub mod event_listener;
+pub mod exception;
+pub mod twig;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::registry::reference;
@@ -33,6 +39,15 @@ impl Package for WebpackEncoreBundle {
         "Symfony\\WebpackEncoreBundle\\DependencyInjection\\WebpackEncoreExtension";
     const PATH: &'static str = "symfony/webpack-encore-bundle/src";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        twig::declare();
+        exception::declare();
+        event_listener::declare();
+        event::declare();
+        cache_warmer::declare();
+        asset::declare();
+    }
 
     fn configuration() -> std::result::Result<TreeBuilder, symfony_config::Error> {
         configuration::tree()

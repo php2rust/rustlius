@@ -232,6 +232,56 @@ fn append(target: &mut PhpArray, value: Value) {
     let _ = target.push(value);
 }
 
+/// `array_replace()`.
+pub fn array_replace(arguments: &[&Value]) -> Outcome {
+    let mut result = array(arguments, 0);
+    for index in 1..arguments.len() {
+        for (key, value) in array(arguments, index).iter() {
+            result.insert(key.clone(), value.clone());
+        }
+    }
+    Ok(result.into())
+}
+
+/// The elements with new numbers; those with a name keep it.
+fn renumbered(pairs: impl Iterator<Item = (Key, Value)>) -> PhpArray {
+    let mut index = 0;
+    let keyed = pairs.map(|(key, value)| match key {
+        Key::Int(_) => {
+            index += 1;
+            (Key::Int(index - 1), value)
+        }
+        Key::Str(_) => (key, value),
+    });
+    keyed.collect()
+}
+
+/// `array_splice($array, $offset, $length, $replacement)`: the elements
+/// that it removed.
+pub fn array_splice(list: &mut Value, arguments: &[&Value]) -> Outcome {
+    let elements = array(&[list], 0);
+    let (start, end) = super::window(
+        elements.len(),
+        argument(arguments, 0),
+        argument(arguments, 1),
+    );
+    let added = match arguments.get(2) {
+        None => PhpArray::new(),
+        Some(Value::Array(values)) => values.clone(),
+        Some(value) => PhpArray::list([(*value).clone()]),
+    };
+    let pairs: Vec<_> = elements
+        .iter()
+        .map(|(key, value)| (key.clone(), value.clone()))
+        .collect();
+    let added = added.values().map(|value| (Key::Int(0), value.clone()));
+    let removed = renumbered(pairs[start..end].iter().cloned());
+    let before = pairs[..start].iter().cloned();
+    let after = pairs[end..].iter().cloned();
+    *list = renumbered(before.chain(added).chain(after)).into();
+    Ok(removed.into())
+}
+
 #[cfg(test)]
 mod tests {
     use php2rs_compatibility_tools::value::Value;

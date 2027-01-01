@@ -50,22 +50,13 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
             },
         )?;
         if invalid_type.is_null() {
-            invalid_type = match options.item(&Value::from("invalidType"))? {
-                Value::Null => Value::Null,
-                value => value,
-            };
+            invalid_type = options.item(&Value::from("invalidType"))?;
         }
         if groups.is_null() {
-            groups = match options.item(&Value::from("groups"))? {
-                Value::Null => Value::Null,
-                value => value,
-            };
+            groups = options.item(&Value::from("groups"))?;
         }
         if payload.is_null() {
-            payload = match options.item(&Value::from("payload"))? {
-                Value::Null => Value::Null,
-                value => value,
-            };
+            payload = options.item(&Value::from("payload"))?;
         }
     }
     if !invalid_type.is_null() {

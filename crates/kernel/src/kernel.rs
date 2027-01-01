@@ -4,8 +4,10 @@
 
 use std::sync::Arc;
 
+use package_bundle::pass::add_passes;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::kernel::{
     BundleClasses, BundleInterface, SERVICES_BUNDLE, ServicesBundle,
@@ -37,6 +39,25 @@ pub struct ShopKernel {
     bundles_file: PhpArray,
     classes: Arc<ClassRegistry>,
     decorator: Decorator,
+    has_api_listeners: bool,
+}
+
+/// Removes the listeners of the API, whose classes are not ported yet
+/// (phase 7 in PLAN.md).
+fn remove_api_listeners(container: &mut ContainerBuilder) -> Result<()> {
+    for tag in ["kernel.event_listener", "kernel.event_subscriber"] {
+        for id in container.find_tagged_service_ids(tag, false)?.keys() {
+            let definition = container.get_definition(id)?;
+            let is_api = definition.class().is_some_and(|class| {
+                class.starts_with("ApiPlatform\\")
+                    || class.starts_with("Sylius\\Bundle\\ApiBundle\\")
+            });
+            if is_api {
+                definition.clear_tag(tag);
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Registers the models, which the entity manager looks for by name.
@@ -69,7 +90,15 @@ impl ShopKernel {
             bundles_file: install.bundles_file(),
             classes,
             decorator,
+            has_api_listeners: true,
         }
+    }
+
+    /// The kernel without the listeners of the API.
+    #[must_use]
+    pub fn without_api_listeners(mut self) -> Self {
+        self.has_api_listeners = false;
+        self
     }
 
     /// The bundles of `config/bundles.php`: the other ones are those of
@@ -129,6 +158,17 @@ impl MicroKernelSubclass for ShopKernel {
 
     fn file_name(&self) -> Option<String> {
         Some(format!("{}/src/Kernel.php", self.root))
+    }
+
+    fn build(
+        &self,
+        _kernel: &MicroAppKernel<Self>,
+        container: &mut ContainerBuilder,
+    ) -> Result<()> {
+        if self.has_api_listeners {
+            return Ok(());
+        }
+        add_passes(container, &[("RemoveApiListeners", remove_api_listeners)])
     }
 
     fn platform(&self) -> Platform {

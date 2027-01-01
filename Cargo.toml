@@ -67,11 +67,13 @@ pagerfanta_bundle = { package = "php2rs-shop-pagerfanta-bundle", path = "crates/
 migrations_bundle = { package = "php2rs-shop-migrations-bundle", path = "crates/migrations-bundle" }
 menu_bundle = { package = "php2rs-shop-menu-bundle", path = "crates/menu-bundle" }
 twig_hooks_bundle = { package = "php2rs-shop-twig-hooks-bundle", path = "crates/twig-hooks-bundle" }
+ux_components = { package = "php2rs-shop-ux-components", path = "crates/ux-components" }
 flysystem_bundle = { package = "php2rs-shop-flysystem-bundle", path = "crates/flysystem-bundle" }
 grid_bundle = { package = "php2rs-shop-grid-bundle", path = "crates/grid-bundle" }
 theme_bundle = { package = "php2rs-shop-theme-bundle", path = "crates/theme-bundle" }
 encore_bundle = { package = "php2rs-shop-encore-bundle", path = "crates/encore-bundle" }
 jwt_bundle = { package = "php2rs-shop-jwt-bundle", path = "crates/jwt-bundle" }
+grid = { package = "php2rs-shop-grid", path = "crates/grid" }
 imagine_bundle = { package = "php2rs-shop-imagine-bundle", path = "crates/imagine-bundle" }
 payum_bundle = { package = "php2rs-shop-payum-bundle", path = "crates/payum-bundle" }
 api_platform_bundle = { package = "php2rs-shop-api-platform-bundle", path = "crates/api-platform-bundle" }
@@ -127,6 +129,7 @@ symfony-ux-autocomplete = { git = "https://github.com/php2rust/symfony--ux-rs", 
 symfony-ux-icons = { git = "https://github.com/php2rust/symfony--ux-rs", branch = "main" }
 symfony-ux-live-component = { git = "https://github.com/php2rust/symfony--ux-rs", branch = "main" }
 symfony-ux-twig-component = { git = "https://github.com/php2rust/symfony--ux-rs", branch = "main" }
+twig = { package = "php2rs-twigphp-twig", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main" }
 twig_extra_bundle = { package = "php2rs-twigphp-twig-extra-bundle", git = "https://github.com/php2rust/twigphp--Twig-rs", branch = "main", features = ["html", "intl", "string"] }
 
 [workspace.lints.rust]

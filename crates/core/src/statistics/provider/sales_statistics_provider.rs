@@ -289,10 +289,7 @@ fn generate_merged_by_period(this: &Value, args: &[Value]) -> Outcome {
             value => value,
         };
         let period = match item_from_first_array.item(&Value::from("period"))? {
-            Value::Null => match item_from_second_array.item(&Value::from("period"))? {
-                Value::Null => Value::Null,
-                value => value,
-            },
+            Value::Null => item_from_second_array.item(&Value::from("period"))?,
             value => value,
         };
         assert::is_instance_of(&[&period, &Value::from("DateTimeInterface")])?;

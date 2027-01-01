@@ -1,0 +1,17 @@
+[package]
+name = "php2rs-shop-grid"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+# Not published before the owner's decision.
+publish = false
+description = "The grids of the shop"
+
+[lib]
+name = "grid"
+
+[lints]
+workspace = true
+
+[dependencies]
+php_class.workspace = true

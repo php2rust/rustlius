@@ -9,6 +9,7 @@
 //! Upstream: none
 
 pub mod assert;
+pub mod attributes;
 mod class;
 pub mod collection;
 mod event;

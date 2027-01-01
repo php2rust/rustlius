@@ -3,7 +3,14 @@
 //! Upstream: knplabs/knp-menu-bundle
 
 mod compiler;
+pub mod factory;
+pub mod integration;
+pub mod loader;
+pub mod matcher;
+pub mod provider;
+pub mod renderer;
 pub mod twig;
+pub mod util;
 
 use std::sync::Arc;
 
@@ -37,6 +44,13 @@ impl Package for KnpMenuBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        util::declare();
+        renderer::declare();
+        provider::declare();
+        matcher::declare();
+        loader::declare();
+        integration::declare();
+        factory::declare();
         twig::declare();
     }
     const OTHER_FILES: &'static [(&'static str, &'static Dir<'static>)] = &[(VIEWS, &VIEW_FILES)];

@@ -21,7 +21,8 @@ pub fn construct(class: &str, arguments: &[&Value]) -> Option<Value> {
             let array = array.cloned().unwrap_or_default();
             Value::new_object(ArrayIterator::with_flags(array, flags))
         }
-        PriorityQueue::CLASS => Value::new_object(PriorityQueue::default()),
+        PriorityQueue::CLASS => Value::new_object(PriorityQueue::new(PriorityQueue::CLASS)),
+        PriorityQueue::SPL_CLASS => Value::new_object(PriorityQueue::new(PriorityQueue::SPL_CLASS)),
         SplObjectStorage::CLASS => Value::new_object(SplObjectStorage::new()),
         OptionsResolver::CLASS => resolver_value(&OptionsResolver::new()),
         _ => return None,
@@ -67,16 +68,25 @@ fn create_from_immutable(arguments: &[&Value]) -> Outcome {
     }
 }
 
-/// `Laminas\Stdlib\PriorityQueue`: the elements with the highest priority
+/// `Laminas\Stdlib\PriorityQueue` and `SplPriorityQueue`: the elements with the highest priority
 /// are first, and those of one priority keep their order.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 struct PriorityQueue {
+    class: &'static str,
     /// The elements in the order of the iteration.
     elements: Mutex<Vec<(i64, Value)>>,
 }
 
 impl PriorityQueue {
     const CLASS: &'static str = "Laminas\\Stdlib\\PriorityQueue";
+    const SPL_CLASS: &'static str = "Laminas\\Stdlib\\SplPriorityQueue";
+
+    const fn new(class: &'static str) -> Self {
+        Self {
+            class,
+            elements: Mutex::new(Vec::new()),
+        }
+    }
 
     fn elements(&self) -> MutexGuard<'_, Vec<(i64, Value)>> {
         self.elements.lock().unwrap_or_else(PoisonError::into_inner)
@@ -95,7 +105,7 @@ impl PriorityQueue {
 
 impl PhpObject for PriorityQueue {
     fn class(&self) -> &str {
-        Self::CLASS
+        self.class
     }
 
     fn properties(&self) -> PhpArray {

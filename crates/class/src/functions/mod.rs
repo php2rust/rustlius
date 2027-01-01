@@ -18,6 +18,7 @@ use std::sync::{PoisonError, RwLock};
 pub use arrays::*;
 pub use callables::*;
 pub use files::*;
+use php2rs_compatibility_tools::hash::{Output, hash};
 use php2rs_compatibility_tools::value::constants::Registry;
 use php2rs_compatibility_tools::value::filter::{self, FilterError};
 use php2rs_compatibility_tools::value::object::is_instance;
@@ -313,4 +314,40 @@ pub fn method_exists(arguments: &[&Value]) -> Outcome {
     };
     let method = argument(arguments, 1).text()?;
     Ok(class_table::method(&class, &method).is_some().into())
+}
+
+/// `md5()`.
+pub fn md5(arguments: &[&Value]) -> Outcome {
+    let text = ops::to_string(argument(arguments, 0))?;
+    hash(b"md5", text.as_bytes(), Output::Hex).map(Value::String)
+}
+
+/// The start and the end of `$offset` and `$length` in `size` elements. A
+/// number below 0 counts from the end, and null is the rest.
+fn window(size: usize, offset: &Value, count: &Value) -> (usize, usize) {
+    let size = i64::try_from(size).unwrap_or(i64::MAX);
+    let offset = ops::to_int(offset);
+    let start = if offset < 0 { size + offset } else { offset }.clamp(0, size);
+    let end = match count {
+        Value::Null => size,
+        count => match ops::to_int(count) {
+            count if count < 0 => size + count,
+            count => start.saturating_add(count),
+        },
+    };
+    let position = |at: i64| usize::try_from(at).unwrap_or_default();
+    (position(start), position(end.clamp(start, size)))
+}
+
+/// `assert()`, which does nothing in production.
+pub const fn assert(_arguments: &[&Value]) -> Outcome {
+    Ok(Value::Bool(true))
+}
+
+/// `ini_get()` of the settings that the code reads, with PHP's defaults.
+pub fn ini_get(arguments: &[&Value]) -> Outcome {
+    Ok(match argument(arguments, 0).text()?.as_str() {
+        "max_input_vars" => "1000".into(),
+        _ => false.into(),
+    })
 }

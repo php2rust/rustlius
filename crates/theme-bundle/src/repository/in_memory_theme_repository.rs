@@ -45,10 +45,7 @@ fn find_all(this: &Value, _: &[Value]) -> Outcome {
 fn find_one_by_name(this: &Value, args: &[Value]) -> Outcome {
     let name = &args[0];
     this.call("loadThemesIfNeeded", &[])?;
-    Ok(match this.get("themes")?.item(name)? {
-        Value::Null => Value::Null,
-        value => value,
-    })
+    this.get("themes")?.item(name)
 }
 
 /// `findOneByTitle()`.

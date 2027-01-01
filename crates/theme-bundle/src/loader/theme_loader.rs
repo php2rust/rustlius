@@ -103,19 +103,10 @@ fn hydrate_themes(this: &Value, args: &[Value]) -> Outcome {
     }
     for (_, configuration) in configurations.pairs()? {
         let theme = themes.item(&configuration.item(&Value::from("name"))?)?;
-        theme.call(
-            "setTitle",
-            &[&match configuration.item(&Value::from("title"))? {
-                Value::Null => Value::Null,
-                value => value,
-            }],
-        )?;
+        theme.call("setTitle", &[&configuration.item(&Value::from("title"))?])?;
         theme.call(
             "setDescription",
-            &[&match configuration.item(&Value::from("description"))? {
-                Value::Null => Value::Null,
-                value => value,
-            }],
+            &[&configuration.item(&Value::from("description"))?],
         )?;
         let parent_themes = this.call(
             "convertParentsNamesToParentsObjects",

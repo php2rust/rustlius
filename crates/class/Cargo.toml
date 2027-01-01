@@ -26,6 +26,7 @@ symfony-doctrine-bridge.workspace = true
 symfony-form.workspace = true
 symfony-intl.workspace = true
 symfony-options-resolver.workspace = true
+symfony-property-access = { workspace = true, features = ["dependency-injection"] }
 symfony-type-info.workspace = true
 symfony-validator.workspace = true
 
