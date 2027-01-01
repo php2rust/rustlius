@@ -9,7 +9,7 @@
 use std::fs;
 use std::sync::Arc;
 
-use php_class::{Outcome, Php as _, construct};
+use php_class::{Outcome, Php as _, construct, php};
 use php2rs_compatibility_tools::value::{PhpArray, Value, json};
 use php2rs_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rs_doctrine_orm::run_now::run_now;
@@ -117,7 +117,7 @@ impl Shop {
             return Ok(json!({"entity": class.get_name(), "id": identifier}));
         }
         if value.is_a("Traversable") {
-            let items = value.call("toArray", &[])?;
+            let items = php::iterator_to_array(&[value])?;
             return self.show(&items);
         }
         Ok(json!({"object": object.class()}))
@@ -175,6 +175,23 @@ impl Shop {
     }
 }
 
+/// Whether two answers of a query without `ORDER BY` have the same rows.
+/// MySQL gives them in another order for a prepared statement than for the
+/// text that PDO sends.
+fn is_same_without_order(made: &Json, case: &Json) -> bool {
+    let sorted = |call: &Json| {
+        let mut rows: Vec<String> = call["value"]
+            .as_array()
+            .map(|rows| rows.iter().map(Json::to_string).collect())
+            .unwrap_or_default();
+        rows.sort();
+        rows
+    };
+    case["repository"] == "sylius.repository.product_option"
+        && case["method"] == "findByPhrase"
+        && sorted(made) == sorted(case)
+}
+
 #[rstest]
 #[case::mysql("mysql", MYSQL)]
 #[case::postgresql("postgresql", POSTGRESQL)]
@@ -208,7 +225,10 @@ fn the_repositories_answer_as_in_php(#[case] platform: &str, #[case] url: &str) 
     }
     let text = serde_json::to_string_pretty(&made).expect("JSON");
     fs::write(common::path("SHOP_OUT", "/tmp/sylius/out").join(name), text).expect("the file");
-    let different = made.iter().zip(&cases).filter(|(made, case)| made != case);
+    let different = made
+        .iter()
+        .zip(&cases)
+        .filter(|(made, case)| made != case && !is_same_without_order(made, case));
     assert_eq!(
         different.count(),
         0,

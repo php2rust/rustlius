@@ -19,7 +19,7 @@ pub fn declare() {
             r"Pagerfanta\Adapter\CountableAdapterInterface",
             r"Pagerfanta\Adapter\OffsetAdapterInterface",
         ])
-        .property("private readonly $paginator")
+        .property("private readonly object $paginator")
         .method(
             "__construct($query, bool $fetchJoinCollection = true, ?bool $useOutputWalkers = null)",
             constructor,
