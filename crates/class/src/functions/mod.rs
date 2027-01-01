@@ -64,6 +64,13 @@ pub fn get_class(arguments: &[&Value]) -> Outcome {
         .map_or(Value::Null, |object| object.class().into()))
 }
 
+/// `get_debug_type()`.
+pub fn get_debug_type(arguments: &[&Value]) -> Outcome {
+    Ok(Value::from(
+        argument(arguments, 0).debug_type().to_string().as_str(),
+    ))
+}
+
 /// `is_a($object, $class, $allow_string)`.
 pub fn is_a(arguments: &[&Value]) -> Outcome {
     let class = argument(arguments, 1).text()?;

@@ -2,6 +2,7 @@
 //!
 //! Upstream: sylius/sylius src/Sylius/Bundle/ProductBundle/Doctrine/ORM
 
+mod jsonb_array_elements_text;
 pub mod product_association_repository;
 pub mod product_association_type_repository;
 pub mod product_association_type_translation_repository;
@@ -19,6 +20,7 @@ pub mod product_variant_translation_repository;
 
 /// Registers the classes, each after its parent.
 pub(crate) fn declare() {
+    jsonb_array_elements_text::declare();
     product_association_repository::declare();
     product_association_type_repository::declare();
     product_association_type_translation_repository::declare();

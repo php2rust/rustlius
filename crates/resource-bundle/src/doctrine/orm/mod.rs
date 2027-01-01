@@ -4,9 +4,11 @@
 
 pub mod create_paginator;
 pub mod entity_repository;
+pub mod resource_log_entry_repository;
 pub mod resource_repository;
 
 /// Registers the classes, each after its parent.
 pub(crate) fn declare() {
     entity_repository::declare();
+    resource_log_entry_repository::declare();
 }

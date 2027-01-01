@@ -2,9 +2,11 @@
 //!
 //! Upstream: sylius/sylius src/Sylius/Bundle/CoreBundle/Doctrine
 
+mod dql;
 pub mod orm;
 
 /// Registers the classes, each after its parent.
 pub(crate) fn declare() {
+    dql::declare();
     orm::declare();
 }

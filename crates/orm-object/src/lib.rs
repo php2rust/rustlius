@@ -14,6 +14,7 @@ mod connection;
 mod expr;
 pub mod manager;
 pub mod metadata;
+pub mod paginator;
 mod query;
 pub mod query_builder;
 mod repository;

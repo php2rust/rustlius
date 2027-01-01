@@ -244,7 +244,8 @@ impl Class {
         for property in &self.properties {
             let mut member = match &property.kind {
                 Some(kind) => {
-                    let allows_null = kind.starts_with('?') || kind.contains("null");
+                    let allows_null =
+                        kind.starts_with('?') || kind.contains("null") || kind == "mixed";
                     PropertyInfo::typed(&property.name, kind.trim_start_matches('?'), allows_null)
                 }
                 None => PropertyInfo::new(&property.name),

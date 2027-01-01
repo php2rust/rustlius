@@ -47,7 +47,10 @@ fn apply(_: &Value, args: &[Value]) -> Outcome {
     }
     data_source.call(
         "restrict",
-        &[&expression_builder.call("orX", &php::values(&expressions)?.iter().collect::<Vec<_>>())?],
+        &[&expression_builder.call(
+            "orX",
+            &php::values(&expressions)?.iter().collect::<Vec<_>>(),
+        )?],
     )?;
     Ok(Value::Null)
 }

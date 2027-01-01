@@ -124,6 +124,17 @@ impl Php for Value {
     }
 
     fn run(&self, arguments: &[&Value]) -> Outcome {
+        // `[$object, 'method']` and `['Class', 'method']`.
+        if let Self::Array(callable) = self {
+            let mut parts = callable.values();
+            if let (Some(target), Some(method)) = (parts.next(), parts.next()) {
+                let method = method.text()?;
+                return match target {
+                    Self::Object(_) => target.call(&method, arguments),
+                    class => crate::call_static(&class.text()?, &method, arguments),
+                };
+            }
+        }
         self.call("__invoke", arguments)
     }
 

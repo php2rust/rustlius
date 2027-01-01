@@ -66,6 +66,10 @@ impl Package for BabDevPagerfantaBundle {
     const OTHER_FILES: &'static [(&'static str, &'static Dir<'static>)] = &[(VIEWS, &VIEW_FILES)];
     const ALIAS: Option<&'static str> = Some("babdev_pagerfanta");
 
+    fn declare() {
+        pagerfanta::declare();
+    }
+
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         add_passes(container, &compiler::PASSES)
     }

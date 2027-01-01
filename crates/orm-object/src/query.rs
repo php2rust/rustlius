@@ -3,7 +3,7 @@
 //! Upstream: doctrine/orm src/Query.php
 //! Upstream: doctrine/orm src/AbstractQuery.php
 
-use php_class::{Outcome, Php as _, php};
+use php_class::{Outcome, Php as _, collection, php};
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use php2rs_doctrine_orm::query::context::Hint;
 use php2rs_doctrine_orm::query::{Parameter, ParameterName, Query};
@@ -33,12 +33,46 @@ pub(crate) fn parameter_name(value: &Value) -> Outcome<ParameterName> {
     })
 }
 
-/// The parameters as `name => value`, as `new Parameter()` objects are not
-/// used in the code of the shop.
+/// `Doctrine\ORM\\Query\\Parameter`.
+#[derive(Debug)]
+struct ParameterObject(Parameter);
+
+impl PhpObject for ParameterObject {
+    fn class(&self) -> &str {
+        "Doctrine\\ORM\\Query\\Parameter"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn call_method(&self, name: &str, _: &[Value]) -> Option<Outcome> {
+        Some(Ok(match name.to_ascii_lowercase().as_str() {
+            "getname" => self.0.get_name().into(),
+            "getvalue" => self.0.get_value().clone(),
+            _ => return None,
+        }))
+    }
+}
+
+/// The collection of the parameters.
+pub(crate) fn parameter_objects(parameters: &[Parameter]) -> Value {
+    let objects = parameters
+        .iter()
+        .map(|parameter| Value::new_object(ParameterObject(parameter.clone())));
+    collection::of(PhpArray::list(objects))
+}
+
+/// The parameters as `name => value` or as the objects of a collection.
 pub(crate) fn parameters_of(values: &PhpArray) -> Outcome<Vec<Parameter>> {
     values
         .iter()
         .map(|(key, value)| {
+            let object = value.as_object();
+            if let Some(object) = object.and_then(|object| object.downcast_ref::<ParameterObject>())
+            {
+                return Ok(object.0.clone());
+            }
             let name = parameter_name(&key.to_value())?;
             Ok(Parameter::new(name, value.clone(), None))
         })
@@ -101,6 +135,7 @@ impl QueryObject {
                 .get_dql()
                 .map_or(Value::Null, |dql| dql.as_str().into()),
             "getfirstresult" => query.get_first_result().into(),
+            "getparameters" => parameter_objects(&query.get_parameters()),
             "getmaxresults" => query.get_max_results().map_or(Value::Null, Value::from),
             _ => return Ok(None),
         }))

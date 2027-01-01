@@ -58,6 +58,7 @@ migrations_extra_bundle = { package = "php2rs-shop-migrations-extra-bundle", pat
 shop_twig_extra_bundle = { package = "php2rs-shop-shop-twig-extra-bundle", path = "crates/shop-twig-extra-bundle" }
 doctrine_extensions_bundle = { package = "php2rs-shop-doctrine-extensions-bundle", path = "crates/doctrine-extensions-bundle" }
 fixtures_bundle = { package = "php2rs-shop-fixtures-bundle", path = "crates/fixtures-bundle" }
+pagerfanta = { package = "php2rs-shop-pagerfanta", path = "crates/pagerfanta" }
 pagerfanta_bundle = { package = "php2rs-shop-pagerfanta-bundle", path = "crates/pagerfanta-bundle" }
 migrations_bundle = { package = "php2rs-shop-migrations-bundle", path = "crates/migrations-bundle" }
 menu_bundle = { package = "php2rs-shop-menu-bundle", path = "crates/menu-bundle" }

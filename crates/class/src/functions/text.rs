@@ -6,6 +6,10 @@ use std::cmp::Ordering;
 
 use php2rs_compatibility_tools::hash::{self, Output};
 use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::html::{
+    Doctype, InvalidUtf8, Quotes, htmlspecialchars_with,
+};
+use php2rs_compatibility_tools::value::json::{self, EncodeFailure, JsonError};
 use php2rs_compatibility_tools::value::{
     PhpArray, PhpString, Thrown, Value, base64, error_handler, functions, ops, random, url,
 };
@@ -159,9 +163,76 @@ pub fn preg_split(arguments: &[&Value]) -> Outcome {
     Ok(PhpArray::list(parts).into())
 }
 
-/// `json_encode()` without flags.
+/// `json_encode($value, $flags)`.
 pub fn json_encode(arguments: &[&Value]) -> Outcome {
-    Ok(config::json_encode(argument(arguments, 0)).map_or_else(|| false.into(), text))
+    let flags = arguments.get(1).map_or(0, |flags| ops::to_int(flags));
+    let encoded =
+        json::encode(argument(arguments, 0), flags, 512).map_err(|failure| match failure {
+            EncodeFailure::Thrown(thrown) => thrown,
+            EncodeFailure::Json { error, .. } => json_exception(error),
+        })?;
+    Ok(encoded.json.map_or_else(|| false.into(), Value::from))
+}
+
+fn json_exception(error: JsonError) -> Thrown {
+    Thrown::new("JsonException", error.message(), error.code())
+}
+
+/// `json_decode($json, true, $depth, \JSON_THROW_ON_ERROR)`.
+pub fn json_decode(arguments: &[&Value]) -> Outcome {
+    let depth = arguments.get(2).map_or(512, |depth| ops::to_int(depth));
+    json::decode_assoc(
+        bytes(arguments, 0)?.as_bytes(),
+        usize::try_from(depth).unwrap_or(512),
+        false,
+    )
+    .map_err(json_exception)
+}
+
+/// `htmlspecialchars($text, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8')`.
+pub fn htmlspecialchars(arguments: &[&Value]) -> Outcome {
+    let html = htmlspecialchars_with(
+        bytes(arguments, 0)?.as_bytes(),
+        Quotes::Both,
+        InvalidUtf8::Substitute,
+        Doctype::Html401,
+    );
+    Ok(text(html))
+}
+
+/// `strtr($text, $from, $to)` of single bytes.
+pub fn strtr(arguments: &[&Value]) -> Outcome {
+    let (from, to) = (bytes(arguments, 1)?, bytes(arguments, 2)?);
+    let mut result = bytes(arguments, 0)?.as_bytes().to_vec();
+    for byte in &mut result {
+        let pairs = from.as_bytes().iter().zip(to.as_bytes());
+        // The last pair of a byte wins, as in PHP.
+        if let Some((_, other)) = pairs.rev().find(|(known, _)| *known == byte) {
+            *byte = *other;
+        }
+    }
+    Ok(text(result))
+}
+
+/// `base64_decode($text, $strict)`.
+pub fn base64_decode(arguments: &[&Value]) -> Outcome {
+    let encoded = bytes(arguments, 0)?;
+    if !arguments.get(1).is_some_and(|strict| strict.is_truthy()) {
+        return Ok(text(base64::decode(encoded.as_bytes())));
+    }
+    Ok(base64::decode_strict(encoded.as_bytes()).map_or_else(|| false.into(), text))
+}
+
+/// `array_slice($array, $offset, $length, $preserve_keys)`.
+pub fn array_slice(arguments: &[&Value]) -> Outcome {
+    let length = arguments.get(2).filter(|length| !length.is_null());
+    functions::array_slice(
+        argument(arguments, 0),
+        ops::to_int(argument(arguments, 1)),
+        length.map(|length| ops::to_int(length)),
+        arguments.get(3).is_some_and(|keys| keys.is_truthy()),
+    )
+    .map(Value::from)
 }
 
 /// `var_export($value, true)` of a scalar.

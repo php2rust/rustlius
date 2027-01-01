@@ -18,7 +18,7 @@ use php2rs_doctrine_orm::query_builder::{QueryBuilder, Sort};
 
 use crate::arguments::{array, optional_int, optional_text, parameter_type, text, value};
 use crate::connection::texts;
-use crate::query::{object_of as query_object, parameter_name, parameters_of};
+use crate::query::{object_of as query_object, parameter_name, parameter_objects, parameters_of};
 use crate::{add_methods, expr, manager, query};
 
 const CLASS: &str = "Doctrine\\ORM\\QueryBuilder";
@@ -93,6 +93,7 @@ impl BuilderObject {
                     .get_parameter(parameter_name(&value(arguments, 0))?)
                     .map_or(Value::Null, |parameter| parameter.get_value().clone())
             }
+            "getparameters" => parameter_objects(self.make()?.get_parameters()),
             _ => return Ok(None),
         }))
     }
