@@ -1,0 +1,6 @@
+# Upstream: config/services/hookable_merger.php
+
+services:
+    sylius_twig_hooks.merger.hookable:
+        class: Sylius\TwigHooks\Hookable\Merger\HookableMerger
+    Sylius\TwigHooks\Hookable\Merger\HookableMergerInterface: '@sylius_twig_hooks.merger.hookable'

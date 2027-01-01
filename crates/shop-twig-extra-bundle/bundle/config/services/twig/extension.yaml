@@ -1,0 +1,31 @@
+# Upstream: config/services/twig/extension.php
+
+services:
+    sylius_twig_extra.twig.extension.merge_recursive:
+        class: Sylius\TwigExtra\Twig\Extension\MergeRecursiveExtension
+        tags:
+            - twig.extension
+    sylius_twig_extra.twig.extension.sort_by:
+        class: Sylius\TwigExtra\Twig\Extension\SortByExtension
+        tags:
+            - twig.extension
+    sylius_twig_extra.twig.extension.test_form_attribute:
+        class: Sylius\TwigExtra\Twig\Extension\TestFormAttributeExtension
+        arguments:
+            - '%kernel.environment%'
+            - '%kernel.debug%'
+        tags:
+            - twig.extension
+    sylius_twig_extra.twig.extension.test_html_attribute:
+        class: Sylius\TwigExtra\Twig\Extension\TestHtmlAttributeExtension
+        arguments:
+            - '%kernel.environment%'
+            - '%kernel.debug%'
+        tags:
+            - twig.extension
+    sylius_twig_extra.twig.extension.route_exists:
+        class: Sylius\TwigExtra\Twig\Extension\RouteExistsExtension
+        arguments:
+            - '@router'
+        tags:
+            - twig.extension

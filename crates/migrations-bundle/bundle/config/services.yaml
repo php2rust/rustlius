@@ -1,0 +1,153 @@
+# Upstream: config/services.php
+
+services:
+    doctrine.migrations.dependency_factory:
+        class: Doctrine\Migrations\DependencyFactory
+        arguments:
+            - '@doctrine.migrations.configuration_loader'
+            - !abstract 'loader service'
+            - '@?logger'
+    doctrine.migrations.configuration_loader:
+        class: Doctrine\Migrations\Configuration\Migration\ExistingConfiguration
+        arguments:
+            - '@doctrine.migrations.configuration'
+    doctrine.migrations.connection_loader:
+        class: Doctrine\Migrations\Configuration\Connection\ExistingConnection
+    doctrine.migrations.em_loader:
+        class: Doctrine\Migrations\Configuration\EntityManager\ExistingEntityManager
+    doctrine.migrations.entity_manager_registry_loader:
+        class: Doctrine\Migrations\Configuration\EntityManager\ManagerRegistryEntityManager
+        factory:
+            - Doctrine\Migrations\Configuration\EntityManager\ManagerRegistryEntityManager
+            - withSimpleDefault
+        arguments:
+            - '@doctrine'
+    doctrine.migrations.connection_registry_loader:
+        class: Doctrine\Migrations\Configuration\Connection\ConnectionRegistryConnection
+        factory:
+            - Doctrine\Migrations\Configuration\Connection\ConnectionRegistryConnection
+            - withSimpleDefault
+        arguments:
+            - '@doctrine'
+    doctrine.migrations.configuration:
+        class: Doctrine\Migrations\Configuration\Configuration
+    doctrine.migrations.migrations_factory:
+        class: Doctrine\Migrations\Version\MigrationFactory
+        factory:
+            - '@doctrine.migrations.dependency_factory'
+            - getMigrationFactory
+    doctrine.migrations.container_aware_migrations_factory:
+        class: Doctrine\Bundle\MigrationsBundle\MigrationsFactory\ContainerAwareMigrationFactory
+        decorates: doctrine.migrations.migrations_factory
+        arguments:
+            - '@doctrine.migrations.container_aware_migrations_factory.inner'
+            - '@service_container'
+    doctrine.migrations.service_migrations_repository:
+        class: Doctrine\Bundle\MigrationsBundle\MigrationsRepository\ServiceMigrationsRepository
+        arguments:
+            - !abstract 'migrations locator'
+    doctrine.migrations.connection:
+        class: Doctrine\DBAL\Connection
+        factory:
+            - '@doctrine.migrations.dependency_factory'
+            - getConnection
+    doctrine.migrations.logger:
+        class: Psr\Log\LoggerInterface
+        factory:
+            - '@doctrine.migrations.dependency_factory'
+            - getLogger
+    doctrine_migrations.diff_command:
+        class: Doctrine\Migrations\Tools\Console\Command\DiffCommand
+        arguments:
+            - '@doctrine.migrations.dependency_factory'
+            - 'doctrine:migrations:diff'
+        tags:
+            - { name: console.command, command: 'doctrine:migrations:diff' }
+    doctrine_migrations.sync_metadata_command:
+        class: Doctrine\Migrations\Tools\Console\Command\SyncMetadataCommand
+        arguments:
+            - '@doctrine.migrations.dependency_factory'
+            - 'doctrine:migrations:sync-metadata-storage'
+        tags:
+            - { name: console.command, command: 'doctrine:migrations:sync-metadata-storage' }
+    doctrine_migrations.versions_command:
+        class: Doctrine\Migrations\Tools\Console\Command\ListCommand
+        arguments:
+            - '@doctrine.migrations.dependency_factory'
+            - 'doctrine:migrations:versions'
+        tags:
+            - { name: console.command, command: 'doctrine:migrations:list' }
+    doctrine_migrations.current_command:
+        class: Doctrine\Migrations\Tools\Console\Command\CurrentCommand
+        arguments:
+            - '@doctrine.migrations.dependency_factory'
+            - 'doctrine:migrations:current'
+        tags:
+            - { name: console.command, command: 'doctrine:migrations:current' }
+    doctrine_migrations.dump_schema_command:
+        class: Doctrine\Migrations\Tools\Console\Command\DumpSchemaCommand
+        arguments:
+            - '@doctrine.migrations.dependency_factory'
+            - 'doctrine:migrations:dump-schema'
+        tags:
+            - { name: console.command, command: 'doctrine:migrations:dump-schema' }
+    doctrine_migrations.execute_command:
+        class: Doctrine\Migrations\Tools\Console\Command\ExecuteCommand
+        arguments:
+            - '@doctrine.migrations.dependency_factory'
+            - 'doctrine:migrations:execute'
+        tags:
+            - { name: console.command, command: 'doctrine:migrations:execute' }
+    doctrine_migrations.generate_command:
+        class: Doctrine\Migrations\Tools\Console\Command\GenerateCommand
+        arguments:
+            - '@doctrine.migrations.dependency_factory'
+            - 'doctrine:migrations:generate'
+        tags:
+            - { name: console.command, command: 'doctrine:migrations:generate' }
+    doctrine_migrations.latest_command:
+        class: Doctrine\Migrations\Tools\Console\Command\LatestCommand
+        arguments:
+            - '@doctrine.migrations.dependency_factory'
+            - 'doctrine:migrations:latest'
+        tags:
+            - { name: console.command, command: 'doctrine:migrations:latest' }
+    doctrine_migrations.migrate_command:
+        class: Doctrine\Migrations\Tools\Console\Command\MigrateCommand
+        arguments:
+            - '@doctrine.migrations.dependency_factory'
+            - 'doctrine:migrations:migrate'
+        tags:
+            - { name: console.command, command: 'doctrine:migrations:migrate' }
+    doctrine_migrations.rollup_command:
+        class: Doctrine\Migrations\Tools\Console\Command\RollupCommand
+        arguments:
+            - '@doctrine.migrations.dependency_factory'
+            - 'doctrine:migrations:rollup'
+        tags:
+            - { name: console.command, command: 'doctrine:migrations:rollup' }
+    doctrine_migrations.status_command:
+        class: Doctrine\Migrations\Tools\Console\Command\StatusCommand
+        arguments:
+            - '@doctrine.migrations.dependency_factory'
+            - 'doctrine:migrations:status'
+        tags:
+            - { name: console.command, command: 'doctrine:migrations:status' }
+    doctrine_migrations.up_to_date_command:
+        class: Doctrine\Migrations\Tools\Console\Command\UpToDateCommand
+        arguments:
+            - '@doctrine.migrations.dependency_factory'
+            - 'doctrine:migrations:up-to-date'
+        tags:
+            - { name: console.command, command: 'doctrine:migrations:up-to-date' }
+    doctrine_migrations.version_command:
+        class: Doctrine\Migrations\Tools\Console\Command\VersionCommand
+        arguments:
+            - '@doctrine.migrations.dependency_factory'
+            - 'doctrine:migrations:version'
+        tags:
+            - { name: console.command, command: 'doctrine:migrations:version' }
+    doctrine_migrations.schema_filter_listener:
+        class: Doctrine\Bundle\MigrationsBundle\EventListener\SchemaFilterListener
+        tags:
+            - { name: kernel.event_listener, event: console.command, method: onConsoleCommand }

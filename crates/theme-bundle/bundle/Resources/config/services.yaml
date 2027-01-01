@@ -1,0 +1,35 @@
+# Upstream: src/Resources/config/services.php
+
+imports:
+    - { resource: 'services/*.yaml' }
+
+services:
+    Sylius\Bundle\ThemeBundle\Context\ThemeContextInterface:
+        class: Sylius\Bundle\ThemeBundle\Context\EmptyThemeContext
+    Sylius\Bundle\ThemeBundle\Context\SettableThemeContext:
+        arguments:
+            - '@sylius.theme.hierarchy_provider'
+    Sylius\Bundle\ThemeBundle\Repository\ThemeRepositoryInterface:
+        class: Sylius\Bundle\ThemeBundle\Repository\InMemoryThemeRepository
+        arguments:
+            - '@sylius.theme.loader'
+    Sylius\Bundle\ThemeBundle\HierarchyProvider\ThemeHierarchyProviderInterface:
+        class: Sylius\Bundle\ThemeBundle\HierarchyProvider\ThemeHierarchyProvider
+    sylius.theme.context.settable:
+        alias: Sylius\Bundle\ThemeBundle\Context\SettableThemeContext
+        deprecated:
+            package: sylius/theme-bundle
+            version: '2.0'
+            message: '"%alias_id%" service is deprecated since Sylius/ThemeBundle 2.0 and will be removed in 3.0.'
+    sylius.repository.theme:
+        alias: Sylius\Bundle\ThemeBundle\Repository\ThemeRepositoryInterface
+        deprecated:
+            package: sylius/theme-bundle
+            version: '2.0'
+            message: '"%alias_id%" service is deprecated since Sylius/ThemeBundle 2.0 and will be removed in 3.0.'
+    sylius.theme.hierarchy_provider:
+        alias: Sylius\Bundle\ThemeBundle\HierarchyProvider\ThemeHierarchyProviderInterface
+        deprecated:
+            package: sylius/theme-bundle
+            version: '2.0'
+            message: '"%alias_id%" service is deprecated since Sylius/ThemeBundle 2.0 and will be removed in 3.0.'

@@ -1,0 +1,26 @@
+# Upstream: config/twig.php
+
+parameters:
+    knp_menu.renderer.twig.options: {}
+services:
+    knp_menu.twig.extension:
+        class: Knp\Menu\Twig\MenuExtension
+        tags:
+            - twig.extension
+    knp_menu.twig.runtime:
+        class: Knp\Menu\Twig\MenuRuntimeExtension
+        arguments:
+            - '@knp_menu.helper'
+            - '@knp_menu.matcher'
+            - '@knp_menu.manipulator'
+        tags:
+            - twig.runtime
+    knp_menu.renderer.twig:
+        class: Knp\Menu\Renderer\TwigRenderer
+        arguments:
+            - '@twig'
+            - '%knp_menu.renderer.twig.template%'
+            - '@knp_menu.matcher'
+            - '%knp_menu.renderer.twig.options%'
+        tags:
+            - { name: knp_menu.renderer, alias: twig }

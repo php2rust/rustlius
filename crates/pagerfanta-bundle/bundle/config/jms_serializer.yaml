@@ -1,0 +1,13 @@
+# Upstream: config/jms_serializer.php
+
+services:
+    pagerfanta.serializer.handler:
+        class: BabDev\PagerfantaBundle\Serializer\Handler\PagerfantaHandler
+        tags:
+            - jms_serializer.subscribing_handler
+    pagerfanta.serializer.cursor_handler:
+        class: BabDev\PagerfantaBundle\Serializer\Handler\CursorPagerHandler
+        arguments:
+            - '@pagerfanta.cursor_encoder'
+        tags:
+            - jms_serializer.subscribing_handler

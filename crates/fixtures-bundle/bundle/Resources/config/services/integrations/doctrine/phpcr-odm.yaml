@@ -1,0 +1,9 @@
+# Upstream: src/Resources/config/services/integrations/doctrine/phpcr-odm.php
+
+services:
+    sylius_fixtures.listener.phpcr_purger:
+        class: Sylius\Bundle\FixturesBundle\Listener\PHPCRPurgerListener
+        arguments:
+            - '@doctrine_phpcr'
+        tags:
+            - sylius_fixtures.listener

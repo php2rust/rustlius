@@ -1,0 +1,73 @@
+# Upstream: config/menu.php
+
+parameters:
+    knp_menu.renderer.list.options: {}
+services:
+    knp_menu.factory:
+        class: Knp\Menu\MenuFactory
+        public: true
+    knp_menu.factory_extension.routing:
+        class: Knp\Menu\Integration\Symfony\RoutingExtension
+        arguments:
+            - '@router'
+        tags:
+            - knp_menu.factory_extension
+    knp_menu.helper:
+        class: Knp\Menu\Twig\Helper
+        arguments:
+            - '@knp_menu.renderer_provider'
+            - '@knp_menu.menu_provider'
+            - '@knp_menu.manipulator'
+            - '@knp_menu.matcher'
+    knp_menu.matcher:
+        class: Knp\Menu\Matcher\Matcher
+        public: true
+        arguments:
+            - !tagged_iterator knp_menu.voter
+        tags:
+            - { name: kernel.reset, method: clear }
+    knp_menu.menu_provider.chain:
+        class: Knp\Menu\Provider\ChainProvider
+        arguments:
+            - !tagged_iterator knp_menu.provider
+    knp_menu.menu_provider.lazy:
+        class: Knp\Menu\Provider\LazyProvider
+        arguments:
+            - {}
+        tags:
+            - knp_menu.provider
+    knp_menu.menu_provider.builder_alias:
+        class: Knp\Bundle\MenuBundle\Provider\BuilderAliasProvider
+        arguments:
+            - '@kernel'
+            - '@service_container'
+            - '@knp_menu.factory'
+    knp_menu.renderer_provider:
+        class: Knp\Menu\Renderer\PsrProvider
+        arguments:
+            - !tagged_locator { tag: knp_menu.renderer, index_by: alias, default_index_method: getDefaultAliasName, default_priority_method: getDefaultAliasPriority }
+            - '%knp_menu.default_renderer%'
+    knp_menu.renderer.list:
+        class: Knp\Menu\Renderer\ListRenderer
+        arguments:
+            - '@knp_menu.matcher'
+            - '%knp_menu.renderer.list.options%'
+            - '%kernel.charset%'
+        tags:
+            - { name: knp_menu.renderer, alias: list }
+    knp_menu.voter.callback:
+        class: Knp\Menu\Matcher\Voter\CallbackVoter
+        tags:
+            - knp_menu.voter
+    knp_menu.voter.router:
+        class: Knp\Menu\Matcher\Voter\RouteVoter
+        arguments:
+            - '@request_stack'
+        tags:
+            - knp_menu.voter
+    knp_menu.manipulator:
+        class: Knp\Menu\Util\MenuManipulator
+    Knp\Menu\Provider\MenuProviderInterface: '@knp_menu.menu_provider'
+    Knp\Menu\FactoryInterface: '@knp_menu.factory'
+    Knp\Menu\Matcher\MatcherInterface: '@knp_menu.matcher'
+    Knp\Menu\Util\MenuManipulator: '@knp_menu.manipulator'

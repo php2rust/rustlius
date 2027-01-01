@@ -1,0 +1,11 @@
+# Upstream: src/Resources/config/timestampable.php
+
+parameters:
+    stof_doctrine_extensions.listener.timestampable.class: Gedmo\Timestampable\TimestampableListener
+services:
+    stof_doctrine_extensions.listener.timestampable:
+        class: '%stof_doctrine_extensions.listener.timestampable.class%'
+        calls:
+            - { setCacheItemPool: ['@stof_doctrine_extensions.metadata_cache'] }
+            - { setClock: ['@?clock'] }
+            - { setAnnotationReader: ['@?.stof_doctrine_extensions.reader'] }

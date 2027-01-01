@@ -1,0 +1,8 @@
+# Upstream: src/Resources/config/services/integrations/legacy_translations.php
+
+services:
+    Sylius\Bundle\ThemeBundle\Translation\Finder\LegacyTranslationFilesFinder:
+        decorates: Sylius\Bundle\ThemeBundle\Translation\Finder\TranslationFilesFinderInterface
+        decoration_priority: 128
+        arguments:
+            - '@Sylius\Bundle\ThemeBundle\Factory\FinderFactoryInterface'

@@ -1,0 +1,38 @@
+# Upstream: config/services/debug/twig_events.php
+
+services:
+    sylius_twig_hooks.renderer.hook.debug_comment:
+        class: Sylius\TwigHooks\Hook\Renderer\Debug\HookDebugCommentRenderer
+        decorates: sylius_twig_hooks.renderer.hook
+        decoration_priority: 256
+        arguments:
+            - '@.inner'
+    sylius_twig_hooks.renderer.hook.profiler:
+        class: Sylius\TwigHooks\Hook\Renderer\Debug\HookProfilerRenderer
+        decorates: sylius_twig_hooks.renderer.hook
+        decoration_priority: 512
+        arguments:
+            - '@.inner'
+            - '@?sylius_twig_hooks.profiler.profile'
+            - '@?debug.stopwatch'
+    sylius_twig_hooks.renderer.hookable.debug_comment:
+        class: Sylius\TwigHooks\Hookable\Renderer\Debug\HookableDebugCommentRenderer
+        decorates: sylius_twig_hooks.renderer.hookable
+        decoration_priority: 256
+        arguments:
+            - '@.inner'
+    sylius_twig_hooks.renderer.hookable.profiler:
+        class: Sylius\TwigHooks\Hookable\Renderer\Debug\HookableProfilerRenderer
+        decorates: sylius_twig_hooks.renderer.hookable
+        decoration_priority: 512
+        arguments:
+            - '@.inner'
+            - '@?sylius_twig_hooks.profiler.profile'
+            - '@?debug.stopwatch'
+    sylius_twig_hooks.profiler.profile:
+        class: Sylius\TwigHooks\Profiler\Profile
+    Sylius\TwigHooks\Profiler\HooksDataCollector:
+        arguments:
+            - '@sylius_twig_hooks.profiler.profile'
+        tags:
+            - { name: data_collector, template: '@SyliusTwigHooks/data_collector/hooks.html.twig', id: sylius_twig_hooks }

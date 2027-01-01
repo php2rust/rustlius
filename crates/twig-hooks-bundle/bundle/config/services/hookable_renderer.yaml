@@ -1,0 +1,23 @@
+# Upstream: config/services/hookable_renderer.php
+
+services:
+    sylius_twig_hooks.renderer.hookable:
+        class: Sylius\TwigHooks\Hookable\Renderer\CompositeHookableRenderer
+        arguments:
+            - !tagged_iterator sylius_twig_hooks.hookable_renderer
+    sylius_twig_hooks.renderer.hookable.component:
+        class: Sylius\TwigHooks\Hookable\Renderer\HookableComponentRenderer
+        arguments:
+            - '@sylius_twig_hooks.provider.component_props'
+            - '@ux.twig_component.component_renderer'
+        tags:
+            - sylius_twig_hooks.hookable_renderer
+    sylius_twig_hooks.renderer.hookable.template:
+        class: Sylius\TwigHooks\Hookable\Renderer\HookableTemplateRenderer
+        arguments:
+            - '@twig'
+            - '@sylius_twig_hooks.provider.template_configuration'
+        tags:
+            - sylius_twig_hooks.hookable_renderer
+    Sylius\TwigHooks\Hookable\Renderer\HookableRendererInterface: '@sylius_twig_hooks.renderer.hookable'
+    'Sylius\TwigHooks\Hookable\Renderer\HookableRendererInterface $compositeHookableRenderer': '@sylius_twig_hooks.renderer.hookable'

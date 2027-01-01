@@ -1,0 +1,25 @@
+# Upstream: src/Resources/config/services/logger.php
+
+services:
+    sylius_fixtures.logger:
+        class: Monolog\Logger
+        public: true
+        arguments:
+            - sylius_fixtures
+            - ['@sylius_fixtures.logger.handler.console']
+    sylius_fixtures.logger.handler.console:
+        class: Symfony\Bridge\Monolog\Handler\ConsoleHandler
+        public: true
+        arguments:
+            - ~
+            - true
+            - { 32: 250, 64: 200 }
+        calls:
+            - { setFormatter: ['@sylius_fixtures.logger.formatter.console'] }
+        tags:
+            - kernel.event_subscriber
+    sylius_fixtures.logger.formatter.console:
+        class: Symfony\Bridge\Monolog\Formatter\ConsoleFormatter
+        public: true
+        arguments:
+            - { format: "%%message%% %%context%% %%extra%%\n" }

@@ -1,0 +1,9 @@
+# Upstream: src/Resources/config/services/integrations/doctrine/mongodb-odm.php
+
+services:
+    sylius_fixtures.listener.mongodb_purger:
+        class: Sylius\Bundle\FixturesBundle\Listener\MongoDBPurgerListener
+        arguments:
+            - '@doctrine_mongodb'
+        tags:
+            - sylius_fixtures.listener

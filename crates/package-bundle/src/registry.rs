@@ -133,3 +133,20 @@ impl ResolverRegistry {
         container.set_parameter(self.parameter, labels)
     }
 }
+
+/// What the static method `$class::$method()` returns, when `class` is an
+/// `interface`.
+pub fn static_value(
+    container: &ContainerBuilder,
+    class: &str,
+    interface: &str,
+    method: &str,
+) -> Option<Value> {
+    let classes = container.class_registry();
+    if !classes.is_a(class, interface) {
+        return None;
+    }
+    let class = classes.class(class)?;
+    let (_, method) = classes.find_method(&class, method)?;
+    method.returns.filter(|value| !value.is_null())
+}

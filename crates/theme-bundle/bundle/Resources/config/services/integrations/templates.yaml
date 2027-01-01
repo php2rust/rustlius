@@ -1,0 +1,29 @@
+# Upstream: src/Resources/config/services/integrations/templates.php
+
+services:
+    Sylius\Bundle\ThemeBundle\Twig\Locator\ApplicationTemplateLocator:
+        arguments:
+            - '@filesystem'
+        tags:
+            - sylius_theme.twig.template_locator
+    Sylius\Bundle\ThemeBundle\Twig\Locator\NamespacedTemplateLocator:
+        arguments:
+            - '@filesystem'
+        tags:
+            - sylius_theme.twig.template_locator
+    Sylius\Bundle\ThemeBundle\Twig\Locator\TemplateLocatorInterface:
+        class: Sylius\Bundle\ThemeBundle\Twig\Locator\CompositeTemplateLocator
+        arguments:
+            - !tagged_iterator sylius_theme.twig.template_locator
+    Sylius\Bundle\ThemeBundle\Twig\Locator\HierarchicalTemplateLocator:
+        decorates: Sylius\Bundle\ThemeBundle\Twig\Locator\TemplateLocatorInterface
+        arguments:
+            - '@.inner'
+            - '@Sylius\Bundle\ThemeBundle\HierarchyProvider\ThemeHierarchyProviderInterface'
+    Sylius\Bundle\ThemeBundle\Twig\Loader\ThemedTemplateLoader:
+        decorates: twig.loader
+        decoration_priority: 256
+        arguments:
+            - '@.inner'
+            - '@Sylius\Bundle\ThemeBundle\Twig\Locator\TemplateLocatorInterface'
+            - '@Sylius\Bundle\ThemeBundle\Context\ThemeContextInterface'

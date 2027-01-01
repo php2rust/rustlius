@@ -66,3 +66,18 @@ pub fn tag_attribute(
         ),
     );
 }
+
+/// The name of the class that has the attribute.
+pub fn class_name(reflector: &Reflector) -> Option<&str> {
+    match reflector {
+        Reflector::Class(class) => Some(&class.name),
+        _ => None,
+    }
+}
+
+/// The argument `name` of the attribute, `null` when it is not given.
+pub fn given(attribute: &AttributeMetadata, position: i64, name: &str) -> Value {
+    attribute_argument(&attribute.arguments, position, name)
+        .cloned()
+        .unwrap_or(Value::Null)
+}

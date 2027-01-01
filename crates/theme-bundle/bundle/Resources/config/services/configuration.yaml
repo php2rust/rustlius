@@ -1,0 +1,31 @@
+# Upstream: src/Resources/config/services/configuration.php
+
+services:
+    Sylius\Bundle\ThemeBundle\Configuration\ThemeConfiguration: ~
+    Sylius\Bundle\ThemeBundle\Configuration\ConfigurationProcessorInterface:
+        class: Sylius\Bundle\ThemeBundle\Configuration\SymfonyConfigurationProcessor
+        arguments:
+            - '@sylius.theme.configuration'
+            - !service { class: Symfony\Component\Config\Definition\Processor }
+    Sylius\Bundle\ThemeBundle\Configuration\ConfigurationProviderInterface:
+        class: Sylius\Bundle\ThemeBundle\Configuration\CompositeConfigurationProvider
+        arguments:
+            - {}
+    sylius.theme.configuration:
+        alias: Sylius\Bundle\ThemeBundle\Configuration\ThemeConfiguration
+        deprecated:
+            package: sylius/theme-bundle
+            version: '2.0'
+            message: '"%alias_id%" service is deprecated since Sylius/ThemeBundle 2.0 and will be removed in 3.0.'
+    sylius.theme.configuration.processor:
+        alias: Sylius\Bundle\ThemeBundle\Configuration\ConfigurationProcessorInterface
+        deprecated:
+            package: sylius/theme-bundle
+            version: '2.0'
+            message: '"%alias_id%" service is deprecated since Sylius/ThemeBundle 2.0 and will be removed in 3.0.'
+    sylius.theme.configuration.provider:
+        alias: Sylius\Bundle\ThemeBundle\Configuration\ConfigurationProviderInterface
+        deprecated:
+            package: sylius/theme-bundle
+            version: '2.0'
+            message: '"%alias_id%" service is deprecated since Sylius/ThemeBundle 2.0 and will be removed in 3.0.'

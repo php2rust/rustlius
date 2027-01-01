@@ -1,0 +1,10 @@
+# Upstream: src/Resources/config/sortable.php
+
+parameters:
+    stof_doctrine_extensions.listener.sortable.class: Gedmo\Sortable\SortableListener
+services:
+    stof_doctrine_extensions.listener.sortable:
+        class: '%stof_doctrine_extensions.listener.sortable.class%'
+        calls:
+            - { setCacheItemPool: ['@stof_doctrine_extensions.metadata_cache'] }
+            - { setAnnotationReader: ['@?.stof_doctrine_extensions.reader'] }

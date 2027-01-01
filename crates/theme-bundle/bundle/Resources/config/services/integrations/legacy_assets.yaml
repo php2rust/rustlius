@@ -1,0 +1,9 @@
+# Upstream: src/Resources/config/services/integrations/legacy_assets.php
+
+services:
+    Sylius\Bundle\ThemeBundle\Asset\Installer\LegacyAssetsProvider:
+        decorates: Sylius\Bundle\ThemeBundle\Asset\Installer\AssetsProviderInterface
+        arguments:
+            - '@.inner'
+            - '@kernel'
+            - '@Sylius\Bundle\ThemeBundle\HierarchyProvider\ThemeHierarchyProviderInterface'

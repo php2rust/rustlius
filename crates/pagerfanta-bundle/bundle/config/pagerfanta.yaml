@@ -1,0 +1,126 @@
+# Upstream: config/pagerfanta.php
+
+services:
+    pagerfanta.cursor_encoder.base64_json:
+        class: Pagerfanta\Cursor\Base64JsonCursorEncoder
+    pagerfanta.cursor_encoder.signed:
+        class: BabDev\PagerfantaBundle\Cursor\SignedCursorEncoder
+        arguments:
+            - '@pagerfanta.cursor_encoder.base64_json'
+            - '%kernel.secret%'
+    pagerfanta.position_resolver:
+        class: BabDev\PagerfantaBundle\Position\PositionResolver
+        arguments:
+            - '@property_accessor'
+            - '@pagerfanta.cursor_encoder'
+    pagerfanta.route_generator_factory:
+        class: BabDev\PagerfantaBundle\RouteGenerator\RequestAwareRouteGeneratorFactory
+        deprecated:
+            package: babdev/pagerfanta-bundle
+            version: '4.7'
+            message: 'The "%service_id%" service is deprecated, use the "pagerfanta.position_route_generator_factory" service instead.'
+        arguments:
+            - '@router'
+            - '@request_stack'
+            - '@property_accessor'
+            - '@pagerfanta.cursor_encoder'
+    pagerfanta.position_route_generator_factory:
+        class: BabDev\PagerfantaBundle\RouteGenerator\RequestAwarePositionRouteGeneratorFactory
+        arguments:
+            - '@router'
+            - '@request_stack'
+            - '@property_accessor'
+            - '@pagerfanta.cursor_encoder'
+    pagerfanta.view.default:
+        class: Pagerfanta\View\DefaultView
+        tags:
+            - { name: pagerfanta.view, alias: default }
+    pagerfanta.view.foundation6:
+        class: Pagerfanta\View\Foundation6View
+        tags:
+            - { name: pagerfanta.view, alias: foundation6 }
+    pagerfanta.view.semantic_ui:
+        class: Pagerfanta\View\SemanticUiView
+        tags:
+            - { name: pagerfanta.view, alias: semantic_ui }
+    pagerfanta.view.twitter_bootstrap:
+        class: Pagerfanta\View\TwitterBootstrapView
+        tags:
+            - { name: pagerfanta.view, alias: twitter_bootstrap }
+    pagerfanta.view.twitter_bootstrap3:
+        class: Pagerfanta\View\TwitterBootstrap3View
+        tags:
+            - { name: pagerfanta.view, alias: twitter_bootstrap3 }
+    pagerfanta.view.twitter_bootstrap4:
+        class: Pagerfanta\View\TwitterBootstrap4View
+        tags:
+            - { name: pagerfanta.view, alias: twitter_bootstrap4 }
+    pagerfanta.view.twitter_bootstrap5:
+        class: Pagerfanta\View\TwitterBootstrap5View
+        tags:
+            - { name: pagerfanta.view, alias: twitter_bootstrap5 }
+    pagerfanta.view.default_sequential:
+        class: Pagerfanta\View\SequentialView
+        arguments:
+            - !service { class: Pagerfanta\View\Template\DefaultTemplate }
+            - default_sequential
+        tags:
+            - { name: pagerfanta.view, alias: default_sequential }
+    pagerfanta.view.foundation6_sequential:
+        class: Pagerfanta\View\SequentialView
+        arguments:
+            - !service { class: Pagerfanta\View\Template\Foundation6Template }
+            - foundation6_sequential
+        tags:
+            - { name: pagerfanta.view, alias: foundation6_sequential }
+    pagerfanta.view.semantic_ui_sequential:
+        class: Pagerfanta\View\SequentialView
+        arguments:
+            - !service { class: Pagerfanta\View\Template\SemanticUiTemplate }
+            - semantic_ui_sequential
+        tags:
+            - { name: pagerfanta.view, alias: semantic_ui_sequential }
+    pagerfanta.view.twitter_bootstrap_sequential:
+        class: Pagerfanta\View\SequentialView
+        arguments:
+            - !service { class: Pagerfanta\View\Template\TwitterBootstrapTemplate }
+            - twitter_bootstrap_sequential
+        tags:
+            - { name: pagerfanta.view, alias: twitter_bootstrap_sequential }
+    pagerfanta.view.twitter_bootstrap3_sequential:
+        class: Pagerfanta\View\SequentialView
+        arguments:
+            - !service { class: Pagerfanta\View\Template\TwitterBootstrap3Template }
+            - twitter_bootstrap3_sequential
+        tags:
+            - { name: pagerfanta.view, alias: twitter_bootstrap3_sequential }
+    pagerfanta.view.twitter_bootstrap4_sequential:
+        class: Pagerfanta\View\SequentialView
+        arguments:
+            - !service { class: Pagerfanta\View\Template\TwitterBootstrap4Template }
+            - twitter_bootstrap4_sequential
+        tags:
+            - { name: pagerfanta.view, alias: twitter_bootstrap4_sequential }
+    pagerfanta.view.twitter_bootstrap5_sequential:
+        class: Pagerfanta\View\SequentialView
+        arguments:
+            - !service { class: Pagerfanta\View\Template\TwitterBootstrap5Template }
+            - twitter_bootstrap5_sequential
+        tags:
+            - { name: pagerfanta.view, alias: twitter_bootstrap5_sequential }
+    pagerfanta.view_factory:
+        class: BabDev\PagerfantaBundle\View\ContainerBackedImmutableViewFactory
+        arguments:
+            - !abstract 'service locator'
+            - !abstract 'service map'
+    pagerfanta.cursor_encoder: '@pagerfanta.cursor_encoder.signed'
+    Pagerfanta\Cursor\CursorEncoderInterface: '@pagerfanta.cursor_encoder'
+    BabDev\PagerfantaBundle\Position\PositionResolver: '@pagerfanta.position_resolver'
+    Pagerfanta\RouteGenerator\RouteGeneratorFactoryInterface:
+        alias: pagerfanta.route_generator_factory
+        deprecated:
+            package: babdev/pagerfanta-bundle
+            version: '4.7'
+            message: 'The "%alias_id%" alias is deprecated, use the "Pagerfanta\RouteGenerator\PositionRouteGeneratorFactoryInterface" alias instead.'
+    Pagerfanta\RouteGenerator\PositionRouteGeneratorFactoryInterface: '@pagerfanta.position_route_generator_factory'
+    Pagerfanta\View\ViewFactoryInterface: '@pagerfanta.view_factory'

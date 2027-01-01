@@ -1,0 +1,49 @@
+# Upstream: src/Resources/config/services/loader.php
+
+services:
+    Sylius\Bundle\ThemeBundle\Factory\ThemeFactoryInterface:
+        class: Sylius\Bundle\ThemeBundle\Factory\ThemeFactory
+    Sylius\Bundle\ThemeBundle\Factory\ThemeAuthorFactoryInterface:
+        class: Sylius\Bundle\ThemeBundle\Factory\ThemeAuthorFactory
+    Sylius\Bundle\ThemeBundle\Factory\ThemeScreenshotFactoryInterface:
+        class: Sylius\Bundle\ThemeBundle\Factory\ThemeScreenshotFactory
+    Sylius\Bundle\ThemeBundle\Loader\CircularDependencyCheckerInterface:
+        class: Sylius\Bundle\ThemeBundle\Loader\CircularDependencyChecker
+    Sylius\Bundle\ThemeBundle\Loader\ThemeLoaderInterface:
+        class: Sylius\Bundle\ThemeBundle\Loader\ThemeLoader
+        arguments:
+            - '@Sylius\Bundle\ThemeBundle\Configuration\ConfigurationProviderInterface'
+            - '@Sylius\Bundle\ThemeBundle\Factory\ThemeFactoryInterface'
+            - '@Sylius\Bundle\ThemeBundle\Factory\ThemeAuthorFactoryInterface'
+            - '@Sylius\Bundle\ThemeBundle\Factory\ThemeScreenshotFactoryInterface'
+            - '@Sylius\Bundle\ThemeBundle\Loader\CircularDependencyCheckerInterface'
+    sylius.factory.theme:
+        alias: Sylius\Bundle\ThemeBundle\Factory\ThemeFactoryInterface
+        deprecated:
+            package: sylius/theme-bundle
+            version: '2.0'
+            message: '"%alias_id%" service is deprecated since Sylius/ThemeBundle 2.0 and will be removed in 3.0.'
+    sylius.factory.theme_author:
+        alias: Sylius\Bundle\ThemeBundle\Factory\ThemeAuthorFactoryInterface
+        deprecated:
+            package: sylius/theme-bundle
+            version: '2.0'
+            message: '"%alias_id%" service is deprecated since Sylius/ThemeBundle 2.0 and will be removed in 3.0.'
+    sylius.factory.theme_screenshot:
+        alias: Sylius\Bundle\ThemeBundle\Factory\ThemeScreenshotFactoryInterface
+        deprecated:
+            package: sylius/theme-bundle
+            version: '2.0'
+            message: '"%alias_id%" service is deprecated since Sylius/ThemeBundle 2.0 and will be removed in 3.0.'
+    sylius.theme.circular_dependency_checker:
+        alias: Sylius\Bundle\ThemeBundle\Loader\CircularDependencyCheckerInterface
+        deprecated:
+            package: sylius/theme-bundle
+            version: '2.0'
+            message: '"%alias_id%" service is deprecated since Sylius/ThemeBundle 2.0 and will be removed in 3.0.'
+    sylius.theme.loader:
+        alias: Sylius\Bundle\ThemeBundle\Loader\ThemeLoaderInterface
+        deprecated:
+            package: sylius/theme-bundle
+            version: '2.0'
+            message: '"%alias_id%" service is deprecated since Sylius/ThemeBundle 2.0 and will be removed in 3.0.'

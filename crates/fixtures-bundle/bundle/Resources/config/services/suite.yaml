@@ -1,0 +1,20 @@
+# Upstream: src/Resources/config/services/suite.php
+
+services:
+    sylius_fixtures.suite_factory:
+        class: Sylius\Bundle\FixturesBundle\Suite\SuiteFactory
+        arguments:
+            - '@sylius_fixtures.fixture_registry'
+            - '@sylius_fixtures.listener_registry'
+            - !service { class: Symfony\Component\Config\Definition\Processor }
+    sylius_fixtures.suite_registry:
+        class: Sylius\Bundle\FixturesBundle\Suite\LazySuiteRegistry
+        public: true
+        arguments:
+            - '@sylius_fixtures.suite_factory'
+    Sylius\Bundle\FixturesBundle\Suite\SuiteFactoryInterface:
+        alias: sylius_fixtures.suite_factory
+        public: true
+    Sylius\Bundle\FixturesBundle\Suite\SuiteRegistryInterface:
+        alias: sylius_fixtures.suite_registry
+        public: true

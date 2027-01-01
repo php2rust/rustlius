@@ -1,0 +1,30 @@
+# Upstream: src/Resources/config/translatable.php
+
+parameters:
+    stof_doctrine_extensions.listener.translatable.class: Gedmo\Translatable\TranslatableListener
+    stof_doctrine_extensions.event_listener.locale.class: Stof\DoctrineExtensionsBundle\EventListener\LocaleListener
+services:
+    stof_doctrine_extensions.listener.translatable:
+        class: '%stof_doctrine_extensions.listener.translatable.class%'
+        calls:
+            - { setCacheItemPool: ['@stof_doctrine_extensions.metadata_cache'] }
+            - { setAnnotationReader: ['@?.stof_doctrine_extensions.reader'] }
+            - { setDefaultLocale: ['%stof_doctrine_extensions.default_locale%'] }
+            - { setTranslatableLocale: ['%stof_doctrine_extensions.default_locale%'] }
+            - { setTranslationFallback: ['%stof_doctrine_extensions.translation_fallback%'] }
+            - { setPersistDefaultLocaleTranslation: ['%stof_doctrine_extensions.persist_default_translation%'] }
+            - { setSkipOnLoad: ['%stof_doctrine_extensions.skip_translation_on_load%'] }
+    stof_doctrine_extensions.tool.locale_synchronizer:
+        class: Stof\DoctrineExtensionsBundle\Tool\LocaleSynchronizer
+        arguments:
+            - '@stof_doctrine_extensions.listener.translatable'
+        tags:
+            - kernel.locale_aware
+    stof_doctrine_extensions.event_listener.locale:
+        class: '%stof_doctrine_extensions.event_listener.locale.class%'
+        deprecated:
+            package: stof/doctrine-extensions-bundle
+            version: '1.14'
+            message: 'The "%service_id%" service is deprecated and will be removed in 2.0. The "stof_doctrine_extensions.tool.locale_synchronizer" service should be used to provide the locale instead.'
+        arguments:
+            - '@stof_doctrine_extensions.listener.translatable'

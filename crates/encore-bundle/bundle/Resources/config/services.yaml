@@ -1,0 +1,63 @@
+# Upstream: services.php
+
+services:
+    webpack_encore.entrypoint_lookup_collection:
+        class: Symfony\WebpackEncoreBundle\Asset\EntrypointLookupCollection
+        arguments:
+            - !abstract 'build list of entrypoints locator'
+    webpack_encore.tag_renderer:
+        class: Symfony\WebpackEncoreBundle\Asset\TagRenderer
+        arguments:
+            - '@webpack_encore.entrypoint_lookup_collection'
+            - '@assets.packages'
+            - {}
+            - {}
+            - {}
+            - '@event_dispatcher'
+        tags:
+            - { name: kernel.reset, method: reset }
+    webpack_encore.twig_entry_files_extension:
+        class: Symfony\WebpackEncoreBundle\Twig\EntryFilesTwigExtension
+        arguments:
+            - !service { class: Symfony\Component\DependencyInjection\ServiceLocator, arguments: [{ webpack_encore.entrypoint_lookup_collection: '@webpack_encore.entrypoint_lookup_collection', webpack_encore.tag_renderer: '@webpack_encore.tag_renderer' }], tags: [container.service_locator] }
+        tags:
+            - twig.extension
+    webpack_encore.entrypoint_lookup.cache_warmer:
+        class: Symfony\WebpackEncoreBundle\CacheWarmer\EntrypointCacheWarmer
+        arguments:
+            - !abstract 'build list of entrypoint paths'
+            - '@?http_client'
+            - '%kernel.build_dir%/webpack_encore.cache.php'
+        tags:
+            - kernel.cache_warmer
+    webpack_encore.cache:
+        class: Symfony\Component\Cache\Adapter\PhpArrayAdapter
+        factory:
+            - Symfony\Component\Cache\Adapter\PhpArrayAdapter
+            - create
+        arguments:
+            - '%kernel.build_dir%/webpack_encore.cache.php'
+            - '@cache.webpack_encore'
+    cache.webpack_encore:
+        parent: cache.system
+        tags:
+            - cache.pool
+    webpack_encore.exception_listener:
+        class: Symfony\WebpackEncoreBundle\EventListener\ExceptionListener
+        arguments:
+            - '@webpack_encore.entrypoint_lookup_collection'
+            - !abstract 'build list of build names'
+        tags:
+            - { name: kernel.event_listener, event: kernel.exception }
+    webpack_encore.preload_assets_event_listener:
+        class: Symfony\WebpackEncoreBundle\EventListener\PreLoadAssetsEventListener
+        arguments:
+            - '@webpack_encore.tag_renderer'
+        tags:
+            - kernel.event_subscriber
+    Symfony\WebpackEncoreBundle\EventListener\ResetAssetsEventListener:
+        arguments:
+            - '@webpack_encore.entrypoint_lookup_collection'
+        tags:
+            - kernel.event_subscriber
+    Symfony\WebpackEncoreBundle\Asset\EntrypointLookupCollectionInterface: '@webpack_encore.entrypoint_lookup_collection'

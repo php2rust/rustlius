@@ -1,0 +1,22 @@
+# Upstream: src/Resources/config/loggable.php
+
+parameters:
+    stof_doctrine_extensions.listener.loggable.class: Gedmo\Loggable\LoggableListener
+    stof_doctrine_extensions.event_listener.logger.class: Stof\DoctrineExtensionsBundle\EventListener\LoggerListener
+services:
+    stof_doctrine_extensions.listener.loggable:
+        class: '%stof_doctrine_extensions.listener.loggable.class%'
+        calls:
+            - { setCacheItemPool: ['@stof_doctrine_extensions.metadata_cache'] }
+            - { setAnnotationReader: ['@?.stof_doctrine_extensions.reader'] }
+            - { setActorProvider: ['@stof_doctrine_extensions.tool.actor_provider'] }
+    stof_doctrine_extensions.event_listener.logger:
+        class: '%stof_doctrine_extensions.event_listener.logger.class%'
+        deprecated:
+            package: stof/doctrine-extensions-bundle
+            version: '1.14'
+            message: 'The "%service_id%" service is deprecated and will be removed in 2.0. The "stof_doctrine_extensions.tool.actor_provider" service should be used to provide the user instead.'
+        arguments:
+            - '@stof_doctrine_extensions.listener.loggable'
+            - '@?security.token_storage'
+            - '@?security.authorization_checker'

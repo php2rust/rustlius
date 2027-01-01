@@ -32,6 +32,18 @@ shop_payum_bundle = { package = "php2rs-shop-shop-payum-bundle", path = "crates/
 admin_bundle = { package = "php2rs-shop-admin-bundle", path = "crates/admin-bundle" }
 shop_bundle = { package = "php2rs-shop-shop-bundle", path = "crates/shop-bundle" }
 api_bundle = { package = "php2rs-shop-api-bundle", path = "crates/api-bundle" }
+migrations_extra_bundle = { package = "php2rs-shop-migrations-extra-bundle", path = "crates/migrations-extra-bundle" }
+shop_twig_extra_bundle = { package = "php2rs-shop-shop-twig-extra-bundle", path = "crates/shop-twig-extra-bundle" }
+doctrine_extensions_bundle = { package = "php2rs-shop-doctrine-extensions-bundle", path = "crates/doctrine-extensions-bundle" }
+fixtures_bundle = { package = "php2rs-shop-fixtures-bundle", path = "crates/fixtures-bundle" }
+pagerfanta_bundle = { package = "php2rs-shop-pagerfanta-bundle", path = "crates/pagerfanta-bundle" }
+migrations_bundle = { package = "php2rs-shop-migrations-bundle", path = "crates/migrations-bundle" }
+menu_bundle = { package = "php2rs-shop-menu-bundle", path = "crates/menu-bundle" }
+twig_hooks_bundle = { package = "php2rs-shop-twig-hooks-bundle", path = "crates/twig-hooks-bundle" }
+flysystem_bundle = { package = "php2rs-shop-flysystem-bundle", path = "crates/flysystem-bundle" }
+grid_bundle = { package = "php2rs-shop-grid-bundle", path = "crates/grid-bundle" }
+theme_bundle = { package = "php2rs-shop-theme-bundle", path = "crates/theme-bundle" }
+encore_bundle = { package = "php2rs-shop-encore-bundle", path = "crates/encore-bundle" }
 resource_bundle = { package = "php2rs-shop-resource-bundle", path = "crates/resource-bundle" }
 rstest = { version = "0.29.1", default-features = false }
 serde_json = { version = "1.0.154", features = ["unbounded_depth"] }
@@ -40,6 +52,7 @@ symfony-console-dependency-injection = { package = "php2rs-rustfony-console-depe
 symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main", features = ["vectors"] }
 symfony-deprecation-contracts = { package = "php2rs-rustfony-deprecation-contracts", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-dotenv = { package = "php2rs-rustfony-dotenv", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-expression-language = { package = "php2rs-rustfony-expression-language", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-finder = { package = "php2rs-rustfony-finder", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-framework-bundle = { package = "php2rs-rustfony-framework-bundle", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }

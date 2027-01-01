@@ -1,0 +1,10 @@
+# Upstream: src/Resources/config/reference_integrity.php
+
+parameters:
+    stof_doctrine_extensions.listener.reference_integrity.class: Gedmo\ReferenceIntegrity\ReferenceIntegrityListener
+services:
+    stof_doctrine_extensions.listener.reference_integrity:
+        class: '%stof_doctrine_extensions.listener.reference_integrity.class%'
+        calls:
+            - { setCacheItemPool: ['@stof_doctrine_extensions.metadata_cache'] }
+            - { setAnnotationReader: ['@?.stof_doctrine_extensions.reader'] }

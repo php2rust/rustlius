@@ -1,0 +1,23 @@
+# Upstream: src/Bundle/Resources/config/services/integrations/doctrine/orm.php
+
+services:
+    sylius.grid_driver.doctrine.orm:
+        class: Sylius\Bundle\GridBundle\Doctrine\ORM\Driver
+        public: true
+        arguments:
+            - '@doctrine'
+        tags:
+            - { name: sylius.grid_driver, alias: doctrine/orm }
+    sylius.grid_driver.doctrine.dbal:
+        class: Sylius\Bundle\GridBundle\Doctrine\DBAL\Driver
+        public: true
+        arguments:
+            - '@doctrine.dbal.default_connection'
+        tags:
+            - { name: sylius.grid_driver, alias: doctrine/dbal }
+    Sylius\Bundle\GridBundle\Doctrine\ORM\Driver:
+        alias: sylius.grid_driver.doctrine.orm
+        public: true
+    Sylius\Bundle\GridBundle\Doctrine\DBAL\Driver:
+        alias: sylius.grid_driver.doctrine.dbal
+        public: true

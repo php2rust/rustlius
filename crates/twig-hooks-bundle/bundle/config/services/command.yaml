@@ -1,0 +1,9 @@
+# Upstream: config/services/command.php
+
+services:
+    sylius_twig_hooks.command.debug:
+        class: Sylius\TwigHooks\Console\Command\DebugTwigHooksCommand
+        arguments:
+            - '@sylius_twig_hooks.registry.hookables'
+        tags:
+            - console.command

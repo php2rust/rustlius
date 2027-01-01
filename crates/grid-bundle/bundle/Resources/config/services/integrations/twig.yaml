@@ -1,0 +1,55 @@
+# Upstream: src/Bundle/Resources/config/services/integrations/twig.php
+
+imports:
+    - { resource: 'twig/**' }
+
+services:
+    sylius.grid.renderer.twig:
+        class: Sylius\Bundle\GridBundle\Renderer\TwigGridRenderer
+        public: true
+        arguments:
+            - '@twig'
+            - '@sylius.registry.grid_field'
+            - '@form.factory'
+            - '@sylius.form_registry.grid_filter'
+            - '@@SyliusGrid/_grid.html.twig'
+            - '%sylius.grid.templates.action%'
+            - '%sylius.grid.templates.filter%'
+            - '@sylius.grid.options_parser'
+    sylius.grid.bulk_action_renderer.twig:
+        class: Sylius\Bundle\GridBundle\Renderer\TwigBulkActionGridRenderer
+        public: true
+        arguments:
+            - '@twig'
+            - '%sylius.grid.templates.bulk_action%'
+    sylius.twig.extension.grid:
+        class: Sylius\Bundle\GridBundle\Twig\GridExtension
+        arguments:
+            - '@sylius.templating.helper.grid'
+        tags:
+            - twig.extension
+    sylius.twig.extension.bulk_action_grid:
+        class: Sylius\Bundle\GridBundle\Twig\BulkActionGridExtension
+        arguments:
+            - '@sylius.templating.helper.bulk_action_grid'
+        tags:
+            - twig.extension
+    sylius.grid_field.twig:
+        class: Sylius\Bundle\GridBundle\FieldTypes\TwigFieldType
+        public: true
+        arguments:
+            - '@sylius.grid.data_extractor'
+            - '@twig'
+        tags:
+            - { name: sylius.grid_field, type: twig }
+    Sylius\Bundle\GridBundle\Renderer\TwigGridRenderer:
+        alias: sylius.grid.renderer.twig
+        public: true
+    Sylius\Bundle\GridBundle\Renderer\TwigBulkActionGridRenderer:
+        alias: sylius.grid.bulk_action_renderer.twig
+        public: true
+    Sylius\Bundle\GridBundle\Twig\GridExtension: '@sylius.twig.extension.grid'
+    Sylius\Bundle\GridBundle\Twig\BulkActionGridExtension: '@sylius.twig.extension.bulk_action_grid'
+    Sylius\Bundle\GridBundle\FieldTypes\TwigFieldType:
+        alias: sylius.grid_field.twig
+        public: true

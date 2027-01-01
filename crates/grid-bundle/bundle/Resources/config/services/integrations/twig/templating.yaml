@@ -1,0 +1,21 @@
+# Upstream: src/Bundle/Resources/config/services/integrations/twig/templating.php
+
+services:
+    sylius.templating.helper.grid:
+        class: Sylius\Bundle\GridBundle\Templating\Helper\GridHelper
+        public: true
+        lazy: true
+        arguments:
+            - '@sylius.grid.renderer'
+    sylius.templating.helper.bulk_action_grid:
+        class: Sylius\Bundle\GridBundle\Templating\Helper\BulkActionGridHelper
+        public: true
+        lazy: true
+        arguments:
+            - '@sylius.grid.bulk_action_renderer'
+    Sylius\Bundle\GridBundle\Templating\Helper\GridHelper:
+        alias: sylius.templating.helper.grid
+        public: true
+    Sylius\Bundle\GridBundle\Templating\Helper\BulkActionGridHelper:
+        alias: sylius.templating.helper.bulk_action_grid
+        public: true

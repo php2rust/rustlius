@@ -1,0 +1,13 @@
+# Upstream: config/serializer.php
+
+services:
+    pagerfanta.serializer.normalizer:
+        class: BabDev\PagerfantaBundle\Serializer\Normalizer\PagerfantaNormalizer
+        tags:
+            - serializer.normalizer
+    pagerfanta.serializer.cursor_normalizer:
+        class: BabDev\PagerfantaBundle\Serializer\Normalizer\CursorPagerNormalizer
+        arguments:
+            - '@pagerfanta.cursor_encoder'
+        tags:
+            - serializer.normalizer

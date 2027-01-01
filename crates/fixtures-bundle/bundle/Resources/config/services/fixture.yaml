@@ -1,0 +1,9 @@
+# Upstream: src/Resources/config/services/fixture.php
+
+services:
+    sylius_fixtures.fixture_registry:
+        class: Sylius\Bundle\FixturesBundle\Fixture\FixtureRegistry
+        public: true
+    Sylius\Bundle\FixturesBundle\Fixture\FixtureRegistryInterface:
+        alias: sylius_fixtures.fixture_registry
+        public: true

@@ -37,10 +37,16 @@ pub trait Package: Send + Sync + 'static {
     const EXTENSION: &'static str;
     /// The directory of the bundle (`getPath()`) below `vendor/`.
     const PATH: &'static str;
-    /// Where the service files are, below [`Self::PATH`].
+    /// Where the service files are, below [`Self::ROOT`].
     const CONFIG: &'static str = "Resources/config";
-    /// The files of the package, below [`Self::PATH`].
+    /// The files of the package, below [`Self::ROOT`].
     const FILES: &'static Dir<'static>;
+    /// The directory of [`Self::FILES`] and of [`Self::CONFIG`], when the
+    /// class of the bundle is deeper in the package.
+    const ROOT: &'static str = Self::PATH;
+    /// Files of other packages that the bundle gives: a directory below
+    /// `vendor/` and its files.
+    const OTHER_FILES: &'static [(&'static str, &'static Dir<'static>)] = &[];
 
     /// The alias of the extension, when it is not the one of its class.
     const ALIAS: Option<&'static str> = None;
@@ -75,7 +81,10 @@ pub struct PackageBundle<P>(PhantomData<fn() -> P>);
 impl<P: Package> PackageBundle<P> {
     /// The bundle; its files are embedded in the program now.
     pub fn new() -> Bundle<Self> {
-        files::embed(P::PATH, P::FILES);
+        files::embed(P::ROOT, P::FILES);
+        for (path, files) in P::OTHER_FILES {
+            files::embed(path, files);
+        }
         Bundle::new(P::CLASS, Self(PhantomData)).with_path(files::url(P::PATH))
     }
 }
@@ -88,6 +97,18 @@ impl<P: Package> BundleSubclass for PackageBundle<P> {
 
     fn build(_bundle: &Bundle<Self>, container: &mut ContainerBuilder) -> Result<()> {
         P::build(container)
+    }
+
+    /// An extension with its own alias is not checked against the name of
+    /// the bundle, as in a bundle that overrides this method.
+    fn get_container_extension(
+        bundle: &Bundle<Self>,
+    ) -> Result<Option<Arc<dyn ExtensionInterface>>> {
+        if P::ALIAS.is_some() {
+            Self::create_container_extension(bundle)
+        } else {
+            bundle.parent_get_container_extension()
+        }
     }
 
     fn create_container_extension(

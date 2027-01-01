@@ -1,0 +1,43 @@
+# Upstream: src/Resources/config/services/integrations/translations.php
+
+services:
+    Sylius\Bundle\ThemeBundle\Translation\Translator:
+        decorates: translator.default
+        decoration_priority: 256
+        arguments:
+            - '@Sylius\Bundle\ThemeBundle\Translation\Provider\Loader\TranslatorLoaderProviderInterface'
+            - '@Sylius\Bundle\ThemeBundle\Translation\Provider\Resource\TranslatorResourceProviderInterface'
+            - '@translator.formatter'
+            - '%kernel.default_locale%'
+            - { cache_dir: '%kernel.cache_dir%/translations', debug: '%kernel.debug%' }
+    Sylius\Bundle\ThemeBundle\Translation\ThemeAwareTranslator:
+        decorates: Sylius\Bundle\ThemeBundle\Translation\Translator
+        decoration_priority: 256
+        arguments:
+            - '@.inner'
+            - '@Sylius\Bundle\ThemeBundle\Context\ThemeContextInterface'
+    Sylius\Bundle\ThemeBundle\Translation\Provider\Loader\TranslatorLoaderProviderInterface:
+        class: Sylius\Bundle\ThemeBundle\Translation\Provider\Loader\TranslatorLoaderProvider
+        arguments:
+            - {}
+    Sylius\Bundle\ThemeBundle\Translation\Provider\Resource\SymfonyTranslatorResourceProvider:
+        arguments:
+            - {}
+    Sylius\Bundle\ThemeBundle\Translation\Provider\Resource\ThemeTranslatorResourceProvider:
+        arguments:
+            - '@Sylius\Bundle\ThemeBundle\Translation\Finder\TranslationFilesFinderInterface'
+            - '@Sylius\Bundle\ThemeBundle\Repository\ThemeRepositoryInterface'
+            - '@Sylius\Bundle\ThemeBundle\HierarchyProvider\ThemeHierarchyProviderInterface'
+    Sylius\Bundle\ThemeBundle\Translation\Provider\Resource\TranslatorResourceProviderInterface:
+        class: Sylius\Bundle\ThemeBundle\Translation\Provider\Resource\CompositeTranslatorResourceProvider
+        arguments:
+            - ['@Sylius\Bundle\ThemeBundle\Translation\Provider\Resource\SymfonyTranslatorResourceProvider', '@Sylius\Bundle\ThemeBundle\Translation\Provider\Resource\ThemeTranslatorResourceProvider']
+    Sylius\Bundle\ThemeBundle\Translation\Finder\TranslationFilesFinderInterface:
+        class: Sylius\Bundle\ThemeBundle\Translation\Finder\TranslationFilesFinder
+        arguments:
+            - '@Sylius\Bundle\ThemeBundle\Factory\FinderFactoryInterface'
+    Sylius\Bundle\ThemeBundle\Translation\Finder\OrderingTranslationFilesFinder:
+        decorates: Sylius\Bundle\ThemeBundle\Translation\Finder\TranslationFilesFinderInterface
+        decoration_priority: -128
+        arguments:
+            - '@.inner'

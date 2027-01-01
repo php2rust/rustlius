@@ -1,0 +1,9 @@
+# Upstream: src/Resources/config/services/integrations/doctrine/orm.php
+
+services:
+    sylius_fixtures.listener.orm_purger:
+        class: Sylius\Bundle\FixturesBundle\Listener\ORMPurgerListener
+        arguments:
+            - '@doctrine'
+        tags:
+            - sylius_fixtures.listener

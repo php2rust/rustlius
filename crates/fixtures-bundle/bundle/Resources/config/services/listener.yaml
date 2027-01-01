@@ -1,0 +1,22 @@
+# Upstream: src/Resources/config/services/listener.php
+
+services:
+    sylius_fixtures.listener_registry:
+        class: Sylius\Bundle\FixturesBundle\Listener\ListenerRegistry
+    sylius_fixtures.listener.suite_loader_listener:
+        class: Sylius\Bundle\FixturesBundle\Listener\SuiteLoaderListener
+        public: true
+        arguments:
+            - '@sylius_fixtures.suite_registry'
+            - '@sylius_fixtures.suite_loader'
+        tags:
+            - sylius_fixtures.listener
+    sylius_fixtures.listener.logger:
+        class: Sylius\Bundle\FixturesBundle\Listener\LoggerListener
+        arguments:
+            - '@sylius_fixtures.logger'
+        tags:
+            - sylius_fixtures.listener
+    Sylius\Bundle\FixturesBundle\Listener\ListenerRegistryInterface:
+        alias: sylius_fixtures.listener_registry
+        public: true

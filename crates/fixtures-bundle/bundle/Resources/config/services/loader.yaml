@@ -1,0 +1,19 @@
+# Upstream: src/Resources/config/services/loader.php
+
+services:
+    sylius_fixtures.fixture_loader:
+        class: Sylius\Bundle\FixturesBundle\Loader\HookableFixtureLoader
+        public: true
+        arguments:
+            - !service { class: Sylius\Bundle\FixturesBundle\Loader\FixtureLoader }
+    sylius_fixtures.suite_loader:
+        class: Sylius\Bundle\FixturesBundle\Loader\HookableSuiteLoader
+        public: true
+        arguments:
+            - !service { class: Sylius\Bundle\FixturesBundle\Loader\SuiteLoader, arguments: ['@sylius_fixtures.fixture_loader'] }
+    Sylius\Bundle\FixturesBundle\Loader\FixtureLoaderInterface:
+        alias: sylius_fixtures.fixture_loader
+        public: true
+    Sylius\Bundle\FixturesBundle\Loader\SuiteLoaderInterface:
+        alias: sylius_fixtures.suite_loader
+        public: true

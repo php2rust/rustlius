@@ -1,0 +1,41 @@
+# Upstream: src/Resources/config/services/integrations/assets.php
+
+services:
+    Sylius\Bundle\ThemeBundle\Command\AssetsInstallCommand:
+        arguments:
+            - '@Sylius\Bundle\ThemeBundle\Asset\Installer\AssetsInstallerInterface'
+            - '%kernel.project_dir%'
+        tags:
+            - console.command
+    Sylius\Bundle\ThemeBundle\Asset\Installer\AssetsInstallerInterface:
+        class: Sylius\Bundle\ThemeBundle\Asset\Installer\AssetsInstaller
+        arguments:
+            - '@filesystem'
+            - '@kernel'
+            - '@Sylius\Bundle\ThemeBundle\Repository\ThemeRepositoryInterface'
+            - '@Sylius\Bundle\ThemeBundle\Asset\PathResolverInterface'
+            - '@Sylius\Bundle\ThemeBundle\Asset\Installer\AssetsProviderInterface'
+    Sylius\Bundle\ThemeBundle\Asset\Installer\OutputAwareAssetsInstaller:
+        decorates: Sylius\Bundle\ThemeBundle\Asset\Installer\AssetsInstallerInterface
+        decoration_priority: 256
+        arguments:
+            - '@.inner'
+    Sylius\Bundle\ThemeBundle\Asset\PathResolverInterface:
+        class: Sylius\Bundle\ThemeBundle\Asset\PathResolver
+        arguments:
+            - '@Sylius\Bundle\ThemeBundle\Asset\Installer\AssetsProviderInterface'
+            - '@Sylius\Bundle\ThemeBundle\Filesystem\FilesystemInterface'
+    Sylius\Bundle\ThemeBundle\Asset\Installer\AssetsProviderInterface:
+        class: Sylius\Bundle\ThemeBundle\Asset\Installer\AssetsProvider
+        arguments:
+            - '@kernel'
+            - '@Sylius\Bundle\ThemeBundle\HierarchyProvider\ThemeHierarchyProviderInterface'
+    assets.path_package:
+        class: Sylius\Bundle\ThemeBundle\Asset\Package\PathPackage
+        abstract: true
+        arguments:
+            - !abstract 'base path'
+            - !abstract 'version strategy'
+            - '@Sylius\Bundle\ThemeBundle\Context\ThemeContextInterface'
+            - '@Sylius\Bundle\ThemeBundle\Asset\PathResolverInterface'
+            - '@assets.context'

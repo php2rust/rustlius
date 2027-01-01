@@ -1,0 +1,5 @@
+# Upstream: config/services.php
+
+imports:
+    - { resource: './services/**/**.yaml' }
+

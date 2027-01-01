@@ -1,0 +1,13 @@
+# Upstream: config/services/hook_renderer.php
+
+services:
+    sylius_twig_hooks.renderer.hook:
+        class: Sylius\TwigHooks\Hook\Renderer\HookRenderer
+        arguments:
+            - '@sylius_twig_hooks.registry.hookables'
+            - '@sylius_twig_hooks.renderer.hookable'
+            - '@sylius_twig_hooks.provider.default_context'
+            - '@sylius_twig_hooks.provider.default_configuration'
+            - '@sylius_twig_hooks.factory.hookable_metadata'
+            - '@sylius_twig_hooks.checker.hookable_condition'
+    Sylius\TwigHooks\Hook\Renderer\HookRendererInterface: '@sylius_twig_hooks.renderer.hook'

@@ -1,0 +1,46 @@
+# Upstream: src/Bundle/Resources/config/services/field_types.php
+
+services:
+    sylius.grid_field.callable:
+        class: Sylius\Component\Grid\FieldTypes\CallableFieldType
+        public: true
+        arguments:
+            - '@sylius.grid.data_extractor'
+            - !tagged_locator { tag: sylius.grid_field_callable_service, index_by: grid_field_callable_service, default_index_method: getDefaultGridFieldCallableServiceName, default_priority_method: getDefaultGridFieldCallableServicePriority }
+        tags:
+            - { name: sylius.grid_field, type: callable }
+    sylius.grid_field.datetime:
+        class: Sylius\Component\Grid\FieldTypes\DatetimeFieldType
+        public: true
+        arguments:
+            - '@sylius.grid.data_extractor'
+            - '%sylius_grid.timezone%'
+        tags:
+            - { name: sylius.grid_field, type: datetime }
+    sylius.grid_field.string:
+        class: Sylius\Component\Grid\FieldTypes\StringFieldType
+        public: true
+        arguments:
+            - '@sylius.grid.data_extractor'
+        tags:
+            - { name: sylius.grid_field, type: string }
+    sylius.grid_field.enum:
+        class: Sylius\Component\Grid\FieldTypes\EnumFieldType
+        public: true
+        arguments:
+            - '@sylius.grid.data_extractor'
+            - '@?translator'
+        tags:
+            - { name: sylius.grid_field, type: enum }
+    Sylius\Component\Grid\FieldTypes\CallableFieldType:
+        alias: sylius.grid_field.callable
+        public: true
+    Sylius\Component\Grid\FieldTypes\DatetimeFieldType:
+        alias: sylius.grid_field.datetime
+        public: true
+    Sylius\Component\Grid\FieldTypes\StringFieldType:
+        alias: sylius.grid_field.string
+        public: true
+    Sylius\Component\Grid\FieldTypes\EnumFieldType:
+        alias: sylius.grid_field.enum
+        public: true

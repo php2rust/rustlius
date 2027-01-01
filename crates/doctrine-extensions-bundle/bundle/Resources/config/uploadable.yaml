@@ -1,0 +1,31 @@
+# Upstream: src/Resources/config/uploadable.php
+
+parameters:
+    stof_doctrine_extensions.listener.uploadable.class: Gedmo\Uploadable\UploadableListener
+    stof_doctrine_extensions.uploadable.manager.class: Stof\DoctrineExtensionsBundle\Uploadable\UploadableManager
+    stof_doctrine_extensions.uploadable.mime_type_guesser.class: Stof\DoctrineExtensionsBundle\Uploadable\MimeTypeGuesserAdapter
+    stof_doctrine_extensions.uploadable.default_file_info.class: Stof\DoctrineExtensionsBundle\Uploadable\UploadedFileInfo
+services:
+    stof_doctrine_extensions.listener.uploadable:
+        class: '%stof_doctrine_extensions.listener.uploadable.class%'
+        configurator:
+            - '@stof_doctrine_extensions.uploadable.configurator'
+            - configure
+        arguments:
+            - '@stof_doctrine_extensions.uploadable.mime_type_guesser'
+        calls:
+            - { setCacheItemPool: ['@stof_doctrine_extensions.metadata_cache'] }
+            - { setAnnotationReader: ['@?.stof_doctrine_extensions.reader'] }
+            - { setDefaultFileInfoClass: ['%stof_doctrine_extensions.uploadable.default_file_info.class%'] }
+    stof_doctrine_extensions.uploadable.mime_type_guesser:
+        class: '%stof_doctrine_extensions.uploadable.mime_type_guesser.class%'
+    stof_doctrine_extensions.uploadable.manager:
+        class: '%stof_doctrine_extensions.uploadable.manager.class%'
+        arguments:
+            - '@stof_doctrine_extensions.listener.uploadable'
+            - '%stof_doctrine_extensions.uploadable.default_file_info.class%'
+    stof_doctrine_extensions.uploadable.configurator:
+        class: Stof\DoctrineExtensionsBundle\Uploadable\ValidatorConfigurator
+        arguments:
+            - '%stof_doctrine_extensions.uploadable.validate_writable_directory%'
+    Stof\DoctrineExtensionsBundle\Uploadable\UploadableManager: '@stof_doctrine_extensions.uploadable.manager'

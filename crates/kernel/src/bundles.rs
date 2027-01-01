@@ -14,12 +14,21 @@ use core_bundle::SyliusCoreBundle;
 use currency_bundle::SyliusCurrencyBundle;
 use customer_bundle::SyliusCustomerBundle;
 use doctrine_bundle::DoctrineBundle;
+use doctrine_extensions_bundle::StofDoctrineExtensionsBundle;
+use encore_bundle::WebpackEncoreBundle;
+use fixtures_bundle::SyliusFixturesBundle;
+use flysystem_bundle::FlysystemBundle;
+use grid_bundle::SyliusGridBundle;
 use inventory_bundle::SyliusInventoryBundle;
 use locale_bundle::SyliusLocaleBundle;
 use mailer_bundle::SyliusMailerBundle;
+use menu_bundle::KnpMenuBundle;
+use migrations_bundle::DoctrineMigrationsBundle;
+use migrations_extra_bundle::SyliusLabsDoctrineMigrationsExtraBundle;
 use money_bundle::SyliusMoneyBundle;
 use order_bundle::SyliusOrderBundle;
 use package_bundle::{Package, PackageBundle};
+use pagerfanta_bundle::BabDevPagerfantaBundle;
 use payment_bundle::SyliusPaymentBundle;
 use php2rs_compatibility_tools::value::Value;
 use product_bundle::SyliusProductBundle;
@@ -29,6 +38,7 @@ use review_bundle::SyliusReviewBundle;
 use shipping_bundle::SyliusShippingBundle;
 use shop_bundle::SyliusShopBundle;
 use shop_payum_bundle::SyliusPayumBundle;
+use shop_twig_extra_bundle::SyliusTwigExtraBundle;
 use state_machine_bundle::SyliusStateMachineAbstractionBundle;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::container_interface::ContainerInterface;
@@ -47,7 +57,9 @@ use symfony_ux_live_component::live_component_bundle::LiveComponentBundle;
 use symfony_ux_twig_component::twig_component_bundle::TwigComponentBundle;
 use taxation_bundle::SyliusTaxationBundle;
 use taxonomy_bundle::SyliusTaxonomyBundle;
+use theme_bundle::SyliusThemeBundle;
 use twig_extra_bundle::TwigExtraBundle;
+use twig_hooks_bundle::SyliusTwigHooksBundle;
 use ui_bundle::SyliusUiBundle;
 use user_bundle::SyliusUserBundle;
 
@@ -97,6 +109,24 @@ pub fn ported(class: &str, platform: &Platform) -> Option<Arc<dyn BundleInterfac
         SyliusAdminBundle::CLASS => Arc::new(PackageBundle::<SyliusAdminBundle>::new()),
         SyliusShopBundle::CLASS => Arc::new(PackageBundle::<SyliusShopBundle>::new()),
         SyliusApiBundle::CLASS => Arc::new(PackageBundle::<SyliusApiBundle>::new()),
+        SyliusLabsDoctrineMigrationsExtraBundle::CLASS => {
+            Arc::new(PackageBundle::<SyliusLabsDoctrineMigrationsExtraBundle>::new())
+        }
+        SyliusTwigExtraBundle::CLASS => Arc::new(PackageBundle::<SyliusTwigExtraBundle>::new()),
+        StofDoctrineExtensionsBundle::CLASS => {
+            Arc::new(PackageBundle::<StofDoctrineExtensionsBundle>::new())
+        }
+        SyliusFixturesBundle::CLASS => Arc::new(PackageBundle::<SyliusFixturesBundle>::new()),
+        BabDevPagerfantaBundle::CLASS => Arc::new(PackageBundle::<BabDevPagerfantaBundle>::new()),
+        DoctrineMigrationsBundle::CLASS => {
+            Arc::new(PackageBundle::<DoctrineMigrationsBundle>::new())
+        }
+        KnpMenuBundle::CLASS => Arc::new(PackageBundle::<KnpMenuBundle>::new()),
+        SyliusTwigHooksBundle::CLASS => Arc::new(PackageBundle::<SyliusTwigHooksBundle>::new()),
+        FlysystemBundle::CLASS => Arc::new(PackageBundle::<FlysystemBundle>::new()),
+        SyliusGridBundle::CLASS => Arc::new(PackageBundle::<SyliusGridBundle>::new()),
+        SyliusThemeBundle::CLASS => Arc::new(PackageBundle::<SyliusThemeBundle>::new()),
+        WebpackEncoreBundle::CLASS => Arc::new(PackageBundle::<WebpackEncoreBundle>::new()),
         _ => return None,
     })
 }

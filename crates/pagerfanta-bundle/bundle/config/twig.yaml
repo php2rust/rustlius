@@ -1,0 +1,26 @@
+# Upstream: config/twig.php
+
+services:
+    pagerfanta.twig_extension:
+        class: Pagerfanta\Twig\Extension\PagerfantaExtension
+        tags:
+            - twig.extension
+    pagerfanta.twig_runtime:
+        class: Pagerfanta\Twig\Extension\PagerfantaRuntime
+        arguments:
+            - !abstract 'default view'
+            - '@pagerfanta.view_factory'
+            - '@Pagerfanta\RouteGenerator\PositionRouteGeneratorFactoryInterface'
+            - !abstract 'default sequential view'
+            - '@pagerfanta.cursor_encoder'
+        tags:
+            - twig.runtime
+    pagerfanta.undefined_callable_handler:
+        class: BabDev\PagerfantaBundle\Twig\UndefinedCallableHandler
+    pagerfanta.view.twig:
+        class: Pagerfanta\Twig\View\TwigView
+        arguments:
+            - '@twig'
+            - !abstract 'default Twig template'
+        tags:
+            - { name: pagerfanta.view, alias: twig }

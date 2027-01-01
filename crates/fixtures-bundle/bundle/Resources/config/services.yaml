@@ -1,0 +1,23 @@
+# Upstream: src/Resources/config/services.php
+
+imports:
+    - { resource: services/fixture.yaml }
+    - { resource: services/listener.yaml }
+    - { resource: services/loader.yaml }
+    - { resource: services/logger.yaml }
+    - { resource: services/suite.yaml }
+
+services:
+    Sylius\Bundle\FixturesBundle\Command\FixturesListCommand:
+        arguments:
+            - '@sylius_fixtures.suite_registry'
+            - '@sylius_fixtures.fixture_registry'
+        tags:
+            - console.command
+    Sylius\Bundle\FixturesBundle\Command\FixturesLoadCommand:
+        arguments:
+            - '@sylius_fixtures.suite_registry'
+            - '@sylius_fixtures.suite_loader'
+            - '%kernel.environment%'
+        tags:
+            - console.command

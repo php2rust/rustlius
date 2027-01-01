@@ -1,0 +1,12 @@
+# Upstream: src/Resources/config/tool.php
+
+services:
+    stof_doctrine_extensions.tool.actor_provider:
+        class: Stof\DoctrineExtensionsBundle\Tool\TokenStorageActorProvider
+        arguments:
+            - '@?security.token_storage'
+            - '@?security.authorization_checker'
+    stof_doctrine_extensions.tool.ip_address_provider:
+        class: Stof\DoctrineExtensionsBundle\Tool\RequestStackIpAddressProvider
+        arguments:
+            - '@?request_stack'

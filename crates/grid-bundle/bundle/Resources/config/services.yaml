@@ -1,0 +1,206 @@
+# Upstream: src/Bundle/Resources/config/services.php
+
+imports:
+    - { resource: services/field_types.yaml }
+    - { resource: services/filters.yaml }
+
+services:
+    sylius.grid.data_extractor.property_access:
+        class: Sylius\Component\Grid\DataExtractor\PropertyAccessDataExtractor
+        public: true
+        arguments:
+            - '@property_accessor'
+    sylius.grid.array_to_definition_converter:
+        class: Sylius\Component\Grid\Definition\ArrayToDefinitionConverter
+        public: true
+        arguments:
+            - '@event_dispatcher'
+    sylius.grid.grid_registry:
+        class: Sylius\Bundle\GridBundle\Registry\GridRegistry
+        public: true
+        arguments:
+            - !tagged_locator { tag: sylius.grid, index_by: name, default_index_method: getName, default_priority_method: getDefaultNamePriority }
+    sylius.grid.configuration_extender:
+        class: Sylius\Component\Grid\Configuration\GridConfigurationExtender
+        public: true
+    sylius.grid.configuration_removals_handler:
+        class: Sylius\Component\Grid\Configuration\GridConfigurationRemovalsHandler
+        public: true
+    sylius.grid.configuration_sorting_handler:
+        class: Sylius\Component\Grid\Configuration\GridConfigurationSortingHandler
+        public: true
+    sylius.grid.array_grid_provider:
+        class: Sylius\Component\Grid\Provider\ArrayGridProvider
+        public: true
+        arguments:
+            - '@sylius.grid.array_to_definition_converter'
+            - '%sylius.grids_definitions%'
+            - '@sylius.grid.configuration_extender'
+            - '@sylius.grid.configuration_removals_handler'
+            - '@sylius.grid.configuration_sorting_handler'
+            - '@sylius.grid.mutator_collection'
+        tags:
+            - { name: sylius.grid_provider, key: array, priority: -200 }
+    sylius.grid.service_grid_provider:
+        class: Sylius\Bundle\GridBundle\Provider\ServiceGridProvider
+        public: true
+        arguments:
+            - '@sylius.grid.array_to_definition_converter'
+            - '@sylius.grid.grid_registry'
+            - '@sylius.grid.configuration_extender'
+            - '@sylius.grid.configuration_removals_handler'
+            - '@sylius.grid.configuration_sorting_handler'
+            - '@sylius.grid.mutator_collection'
+        tags:
+            - { name: sylius.grid_provider, key: service, priority: -100 }
+    sylius.grid.chain_provider:
+        class: Sylius\Component\Grid\Provider\ChainProvider
+        public: true
+        arguments:
+            - !tagged_iterator sylius.grid_provider
+    sylius.grid.view_factory:
+        class: Sylius\Component\Grid\View\GridViewFactory
+        public: true
+        arguments:
+            - '@sylius.grid.data_provider'
+    sylius.grid.data_provider:
+        class: Sylius\Component\Grid\Data\DataProvider
+        public: true
+        arguments:
+            - '@sylius.grid.data_source_provider'
+            - '@sylius.grid.filters_applicator'
+            - '@sylius.grid.sorter'
+    Sylius\Component\Grid\Data\Provider:
+        public: true
+        decorates: sylius.grid.data_provider
+        arguments:
+            - !tagged_locator { tag: sylius.grid_data_provider, index_by: grid_data_provider, default_index_method: getDefaultGridDataProviderName, default_priority_method: getDefaultGridDataProviderPriority }
+            - '@.inner'
+    sylius.grid.filters_criteria_resolver:
+        class: Sylius\Component\Grid\Filtering\FiltersCriteriaResolver
+        public: true
+    sylius.grid.filters_applicator:
+        class: Sylius\Component\Grid\Filtering\FiltersApplicator
+        public: true
+        arguments:
+            - '@sylius.registry.grid_filter'
+            - '@sylius.grid.filters_criteria_resolver'
+    sylius.grid.sorter.validator:
+        class: Sylius\Component\Grid\Validation\SortingParametersValidator
+        public: true
+    sylius.grid.field.validator:
+        class: Sylius\Component\Grid\Validation\FieldValidator
+        public: true
+    sylius.grid.sorter:
+        class: Sylius\Component\Grid\Sorting\Sorter
+        public: true
+        arguments:
+            - '@sylius.grid.sorter.validator'
+            - '@sylius.grid.field.validator'
+    Sylius\Component\Grid\Data\DataSourceProviderInterface:
+        class: Sylius\Component\Grid\Data\DataSourceProvider
+        public: true
+        arguments:
+            - '@sylius.registry.grid_driver'
+    sylius.registry.grid_driver:
+        class: Sylius\Component\Registry\ServiceRegistry
+        public: true
+        arguments:
+            - Sylius\Component\Grid\Data\DriverInterface
+            - 'grid driver'
+    sylius.registry.grid_filter:
+        class: Sylius\Component\Registry\ServiceRegistry
+        public: true
+        arguments:
+            - Sylius\Component\Grid\Filtering\FilterInterface
+            - 'grid filter'
+    sylius.registry.grid_field:
+        class: Sylius\Component\Registry\ServiceRegistry
+        public: true
+        arguments:
+            - Sylius\Component\Grid\FieldTypes\FieldTypeInterface
+            - 'grid field'
+    sylius.grid.maker:
+        class: Sylius\Bundle\GridBundle\Maker\MakeGrid
+        public: true
+        arguments:
+            - '@?doctrine'
+        tags:
+            - maker.command
+    sylius.grid.console.command.grid_debug:
+        class: Sylius\Bundle\GridBundle\Command\DebugGridCommand
+        public: true
+        arguments:
+            - '@sylius.grid.provider'
+            - !tagged_locator { tag: sylius.grid, index_by: grid, default_index_method: getDefaultGridName, default_priority_method: getDefaultGridPriority }
+            - '%sylius.grids_definitions%'
+        tags:
+            - console.command
+    sylius.grid.options_parser:
+        class: Sylius\Bundle\GridBundle\Parser\OptionsParser
+    sylius.grid.mutator_collection:
+        class: Sylius\Component\Grid\Mutator\GridMutatorCollection
+    Sylius\Component\Grid\DataExtractor\PropertyAccessDataExtractor:
+        alias: sylius.grid.data_extractor.property_access
+        public: true
+    Sylius\Component\Grid\DataExtractor\DataExtractorInterface:
+        alias: sylius.grid.data_extractor.property_access
+        public: true
+    Sylius\Component\Grid\Definition\ArrayToDefinitionConverterInterface:
+        alias: sylius.grid.array_to_definition_converter
+        public: true
+    Sylius\Bundle\GridBundle\Registry\GridRegistryInterface:
+        alias: sylius.grid.grid_registry
+        public: true
+    Sylius\Component\Grid\Configuration\GridConfigurationExtenderInterface:
+        alias: sylius.grid.configuration_extender
+        public: true
+    Sylius\Component\Grid\Configuration\GridConfigurationRemovalsHandlerInterface:
+        alias: sylius.grid.configuration_removals_handler
+        public: true
+    Sylius\Component\Grid\Configuration\GridConfigurationSortingHandlerInterface:
+        alias: sylius.grid.configuration_sorting_handler
+        public: true
+    sylius.grid.provider:
+        alias: sylius.grid.chain_provider
+        public: true
+    Sylius\Component\Grid\Provider\GridProviderInterface:
+        alias: sylius.grid.provider
+        public: true
+    Sylius\Component\Grid\Provider\ArrayGridProvider:
+        alias: sylius.grid.array_grid_provider
+        public: true
+    Sylius\Bundle\GridBundle\Provider\ServiceGridProvider:
+        alias: sylius.grid.service_grid_provider
+        public: true
+    Sylius\Component\Grid\Provider\ChainProvider:
+        alias: sylius.grid.chain_provider
+        public: true
+    Sylius\Component\Grid\View\GridViewFactoryInterface:
+        alias: sylius.grid.view_factory
+        public: true
+    Sylius\Component\Grid\Data\DataProviderInterface:
+        alias: sylius.grid.data_provider
+        public: true
+    Sylius\Component\Grid\Filtering\FiltersCriteriaResolverInterface:
+        alias: sylius.grid.filters_criteria_resolver
+        public: true
+    Sylius\Component\Grid\Filtering\FiltersApplicatorInterface:
+        alias: sylius.grid.filters_applicator
+        public: true
+    Sylius\Component\Grid\Validation\SortingParametersValidatorInterface:
+        alias: sylius.grid.sorter.validator
+        public: true
+    Sylius\Component\Grid\Validation\FieldValidatorInterface:
+        alias: sylius.grid.field.validator
+        public: true
+    Sylius\Component\Grid\Sorting\SorterInterface:
+        alias: sylius.grid.sorter
+        public: true
+    sylius.grid.data_source_provider:
+        alias: Sylius\Component\Grid\Data\DataSourceProviderInterface
+        public: true
+    Sylius\Bundle\GridBundle\Maker\MakeGrid:
+        alias: sylius.grid.maker
+        public: true
+    Sylius\Bundle\GridBundle\Parser\OptionsParserInterface: '@sylius.grid.options_parser'

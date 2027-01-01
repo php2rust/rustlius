@@ -1,0 +1,7 @@
+# Upstream: src/Resources/config/services/utilities.php
+
+services:
+    Sylius\Bundle\ThemeBundle\Filesystem\FilesystemInterface:
+        class: Sylius\Bundle\ThemeBundle\Filesystem\Filesystem
+    Sylius\Bundle\ThemeBundle\Factory\FinderFactoryInterface:
+        class: Sylius\Bundle\ThemeBundle\Factory\FinderFactory

@@ -1,0 +1,10 @@
+# Upstream: src/Resources/config/services.php
+
+services:
+    SyliusLabs\DoctrineMigrationsExtraBundle\Factory\ContainerAwareVersionFactory:
+        arguments:
+            - !service { class: Doctrine\Migrations\Version\DbalMigrationFactory, arguments: [!service { class: Doctrine\DBAL\Connection, factory: ['@doctrine.orm.entity_manager', getConnection] }, '@logger'] }
+            - '@service_container'
+    SyliusLabs\DoctrineMigrationsExtraBundle\Comparator\TopologicalVersionComparator:
+        arguments:
+            - {}

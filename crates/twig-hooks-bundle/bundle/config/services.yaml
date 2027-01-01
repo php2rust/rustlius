@@ -1,0 +1,70 @@
+# Upstream: config/services.php
+
+imports:
+    - { resource: '/tmp/sylius/core/vendor/sylius/twig-hooks/config/services/*.yaml' }
+
+services:
+    sylius_twig_hooks.provider.default_context:
+        class: Sylius\TwigHooks\Provider\DefaultContextProvider
+    sylius_twig_hooks.provider.component_props:
+        class: Sylius\TwigHooks\Provider\ComponentPropsProvider
+        arguments:
+            - !service { class: Symfony\Component\ExpressionLanguage\ExpressionLanguage }
+    sylius_twig_hooks.provider.default_configuration:
+        class: Sylius\TwigHooks\Provider\DefaultConfigurationProvider
+    sylius_twig_hooks.provider.template_configuration:
+        class: Sylius\TwigHooks\Provider\TemplateConfigurationProvider
+        arguments:
+            - !service { class: Symfony\Component\ExpressionLanguage\ExpressionLanguage }
+    sylius_twig_hooks.checker.hookable_condition:
+        class: Sylius\TwigHooks\Hookable\Checker\HookableConditionChecker
+        arguments:
+            - !service { class: Symfony\Component\ExpressionLanguage\ExpressionLanguage }
+            - '@?security.authorization_checker'
+            - '@?security.token_storage'
+    sylius_twig_hooks.registry.hookables:
+        class: Sylius\TwigHooks\Registry\HookablesRegistry
+        arguments:
+            - !tagged_iterator sylius_twig_hooks.hookable
+            - '@sylius_twig_hooks.merger.hookable'
+    sylius_twig_hooks.hook.normalizer.name.composite:
+        class: Sylius\TwigHooks\Hook\Normalizer\Name\CompositeNameNormalizer
+        arguments:
+            - !tagged_iterator sylius_twig_hooks.hook.name_normalizer
+    sylius_twig_hooks.hook.normalizer.prefix.composite:
+        class: Sylius\TwigHooks\Hook\Normalizer\Prefix\CompositePrefixNormalizer
+        arguments:
+            - !tagged_iterator sylius_twig_hooks.hook.prefix_normalizer
+    sylius_twig_hooks.hook.normalizer.prefix.remove_section_part:
+        class: Sylius\TwigHooks\Hook\Normalizer\Prefix\RemoveSectionPartNormalizer
+        arguments:
+            - '%sylius_twig_hooks.hook_name_section_separator%'
+        tags:
+            - sylius_twig_hooks.hook.prefix_normalizer
+    sylius_twig_hooks.factory.hookable_metadata:
+        class: Sylius\TwigHooks\Hookable\Metadata\HookableMetadataFactory
+        arguments:
+            - '@sylius_twig_hooks.hook.normalizer.prefix.composite'
+    Sylius\TwigHooks\Twig\HooksExtension:
+        arguments:
+            - '@sylius_twig_hooks.renderer.hook'
+            - '@sylius_twig_hooks.registry.hookables'
+            - '@sylius_twig_hooks.renderer.hookable'
+            - '@?sylius_twig_hooks.profiler.profile'
+            - '@?debug.stopwatch'
+        tags:
+            - twig.extension
+    Sylius\TwigHooks\Twig\Runtime\HooksRuntime:
+        arguments:
+            - '@sylius_twig_hooks.renderer.hook'
+            - '@sylius_twig_hooks.hook.normalizer.name.composite'
+            - '@sylius_twig_hooks.hook.normalizer.prefix.composite'
+            - '%sylius_twig_hooks.enable_autoprefixing%'
+        tags:
+            - twig.runtime
+    Sylius\TwigHooks\Provider\PropsProviderInterface: '@sylius_twig_hooks.provider.component_props'
+    Sylius\TwigHooks\Provider\TemplateConfigurationProviderInterface: '@sylius_twig_hooks.provider.template_configuration'
+    Sylius\TwigHooks\Hookable\Checker\HookableConditionCheckerInterface: '@sylius_twig_hooks.checker.hookable_condition'
+    Sylius\TwigHooks\Hook\Normalizer\Name\NameNormalizerInterface: '@sylius_twig_hooks.hook.normalizer.name.composite'
+    Sylius\TwigHooks\Hook\Normalizer\Prefix\PrefixNormalizerInterface: '@sylius_twig_hooks.hook.normalizer.prefix.composite'
+    'Sylius\TwigHooks\Hook\Normalizer\Prefix\PrefixNormalizerInterface $removeSectionPartNormalizer': '@sylius_twig_hooks.hook.normalizer.prefix.remove_section_part'

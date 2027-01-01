@@ -96,7 +96,7 @@ function declared_classes(callable $root): array
             $returns = null;
             if ($method->isStatic() && $method->isPublic() && !$method->isAbstract()
                 && 0 === $method->getNumberOfRequiredParameters()
-                && (in_array($method->name, ['getProvidedTypes', 'getSubscribedServices', 'getSubscribedEvents', 'getTemplate', 'getFormats', 'getExtendedTypes', 'getPriority'], true)
+                && (in_array($method->name, ['getProvidedTypes', 'getSubscribedServices', 'getSubscribedEvents', 'getTemplate', 'getFormats', 'getExtendedTypes', 'getPriority', 'getType', 'getFormType'], true)
                     || str_starts_with($method->name, 'getDefault'))) {
                 try {
                     $value = $method->invoke(null);

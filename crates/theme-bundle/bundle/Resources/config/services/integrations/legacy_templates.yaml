@@ -1,0 +1,13 @@
+# Upstream: src/Resources/config/services/integrations/legacy_templates.php
+
+services:
+    Sylius\Bundle\ThemeBundle\Twig\Locator\LegacyApplicationTemplateLocator:
+        arguments:
+            - '@filesystem'
+        tags:
+            - { name: sylius_theme.twig.template_locator, priority: -64 }
+    Sylius\Bundle\ThemeBundle\Twig\Locator\LegacyNamespacedTemplateLocator:
+        arguments:
+            - '@filesystem'
+        tags:
+            - { name: sylius_theme.twig.template_locator, priority: -64 }

@@ -1,0 +1,13 @@
+# Upstream: src/Resources/config/services/form.php
+
+services:
+    Sylius\Bundle\ThemeBundle\Form\Type\ThemeChoiceType:
+        arguments:
+            - '@sylius.repository.theme'
+        tags:
+            - form.type
+    Sylius\Bundle\ThemeBundle\Form\Type\ThemeNameChoiceType:
+        arguments:
+            - '@sylius.repository.theme'
+        tags:
+            - form.type

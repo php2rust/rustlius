@@ -62,7 +62,7 @@ impl<P: Package> PackageExtension<P> {
 
 /// The service files of the package `P` for `container`.
 fn services<P: Package>(container: &mut ContainerBuilder) -> Services<'_> {
-    Services::new(container, format!("{}/{}", files::url(P::PATH), P::CONFIG))
+    Services::new(container, format!("{}/{}", files::url(P::ROOT), P::CONFIG))
 }
 
 impl<P: Package> ExtensionInterface for PackageExtension<P> {

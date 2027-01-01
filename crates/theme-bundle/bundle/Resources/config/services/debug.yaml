@@ -1,0 +1,15 @@
+# Upstream: src/Resources/config/services/debug.php
+
+services:
+    Sylius\Bundle\ThemeBundle\Command\ListCommand:
+        arguments:
+            - '@sylius.repository.theme'
+        tags:
+            - console.command
+    Sylius\Bundle\ThemeBundle\Collector\ThemeCollector:
+        arguments:
+            - '@sylius.repository.theme'
+            - '@sylius.context.theme'
+            - '@sylius.theme.hierarchy_provider'
+        tags:
+            - { name: data_collector, template: '@SyliusTheme/Collector/theme', id: sylius_theme }

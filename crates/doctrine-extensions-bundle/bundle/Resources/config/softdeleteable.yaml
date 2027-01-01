@@ -1,0 +1,13 @@
+# Upstream: src/Resources/config/softdeleteable.php
+
+parameters:
+    stof_doctrine_extensions.listener.softdeleteable.class: Gedmo\SoftDeleteable\SoftDeleteableListener
+services:
+    stof_doctrine_extensions.listener.softdeleteable:
+        class: '%stof_doctrine_extensions.listener.softdeleteable.class%'
+        arguments:
+            - !abstract 'Set in the extension'
+        calls:
+            - { setCacheItemPool: ['@stof_doctrine_extensions.metadata_cache'] }
+            - { setClock: ['@?clock'] }
+            - { setAnnotationReader: ['@?.stof_doctrine_extensions.reader'] }
