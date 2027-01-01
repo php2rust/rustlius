@@ -6,6 +6,7 @@ pub mod doctrine;
 pub mod provider;
 pub mod repository;
 mod resources;
+pub mod validator;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::{Package, Services};
@@ -36,6 +37,7 @@ impl Package for SyliusTaxonomyBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        validator::declare();
         repository::declare();
         provider::declare();
         doctrine::declare();

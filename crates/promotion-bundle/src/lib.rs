@@ -7,6 +7,7 @@ pub mod criteria;
 pub mod doctrine;
 pub mod provider;
 mod resources;
+pub mod validator;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::autoconfiguration::{TagValue, tag_attribute};
@@ -37,6 +38,7 @@ impl Package for SyliusPromotionBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        validator::declare();
         provider::declare();
         criteria::declare();
         doctrine::declare();

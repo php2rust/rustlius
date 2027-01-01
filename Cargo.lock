@@ -4228,9 +4228,11 @@ dependencies = [
  "php2rs-rustfony-lock",
  "php2rs-rustfony-property-info",
  "php2rs-rustfony-rate-limiter",
+ "php2rs-rustfony-routing",
  "php2rs-rustfony-serializer",
  "php2rs-rustfony-stopwatch",
  "php2rs-rustfony-type-info",
+ "php2rs-rustfony-validator",
  "php2rs-rustfony-var-dumper",
  "sha1 0.11.0",
  "sha2 0.11.3",
@@ -4955,6 +4957,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-rustfony-validator",
  "php2rs-shop-class",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource",
@@ -4971,6 +4974,7 @@ dependencies = [
  "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-finder",
  "php2rs-rustfony-serializer",
+ "php2rs-rustfony-validator",
  "php2rs-shop-package-bundle",
 ]
 
@@ -5000,6 +5004,7 @@ dependencies = [
  "php2rs-rustfony-dependency-injection",
  "php2rs-shop-class",
  "php2rs-shop-package-bundle",
+ "php2rs-shop-resource",
  "php2rs-shop-resource-bundle",
 ]
 
@@ -5040,7 +5045,9 @@ dependencies = [
  "php2rs-rustfony-intl",
  "php2rs-rustfony-options-resolver",
  "php2rs-rustfony-type-info",
+ "php2rs-rustfony-validator",
  "rstest",
+ "serde_json",
 ]
 
 [[package]]
@@ -5082,6 +5089,7 @@ dependencies = [
  "php2rs-doctrine-orm",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-rustfony-validator",
  "php2rs-shop-association-hydrator",
  "php2rs-shop-class",
  "php2rs-shop-orm-listener",
@@ -5242,6 +5250,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
 ]
@@ -5731,6 +5740,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-finder",
  "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-validator",
  "php2rs-shop-class",
  "serde_json",
 ]

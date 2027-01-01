@@ -22,3 +22,4 @@ symfony-dependency-injection.workspace = true
 symfony-deprecation-contracts.workspace = true
 symfony-finder.workspace = true
 symfony-serializer.workspace = true
+symfony-validator.workspace = true

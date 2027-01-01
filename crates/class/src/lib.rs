@@ -21,6 +21,7 @@ pub mod prelude;
 mod property_types;
 pub mod service;
 mod signature;
+mod validation;
 mod value;
 
 pub use class::{Body, Class, body};

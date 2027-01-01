@@ -5,9 +5,9 @@
     reason = "a test without the kernel of the shop must stop"
 )]
 
-use std::env;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
+use std::{env, fs, process};
 
 use php2rs_compatibility_tools::value::Value;
 use php2rs_doctrine_orm::entity_manager_interface::EntityManagerInterface;
@@ -60,6 +60,15 @@ pub fn kernel_with(mut globals: Globals) -> Arc<MicroAppKernel<ShopKernel>> {
     let root = root();
     let install = Install::read(&record().join("classes.json"), &root).expect("the recording");
     install.declare_packages();
+    // Not that of the shop: PHP keeps its own cache there, with PHP code.
+    let cache = env::temp_dir().join(format!("shop-cache/{}", process::id()));
+    // With the file of a container, a start does not warm the cache: some
+    // warmers need the HTTP API.
+    let container = cache.join("prod/App_KernelProdContainer.php");
+    fs::create_dir_all(cache.join("prod")).expect("the cache directory");
+    fs::write(container, "").expect("the file of the container");
+    let cache = cache.display().to_string();
+    globals.server.insert("APP_CACHE_DIR", cache.into());
     Dotenv::new()
         .boot_env(
             &mut globals,

@@ -5,6 +5,7 @@
 pub mod assigner;
 pub mod doctrine;
 mod resources;
+pub mod validator;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::autoconfiguration::{TagValue, tag_attribute};
@@ -38,6 +39,7 @@ impl Package for SyliusShippingBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        validator::declare();
         assigner::declare();
         doctrine::declare();
     }

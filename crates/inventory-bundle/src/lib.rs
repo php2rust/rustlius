@@ -3,6 +3,7 @@
 //! Upstream: sylius/inventory-bundle
 
 mod resources;
+pub mod validator;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::{Package, Services};
@@ -31,6 +32,10 @@ impl Package for SyliusInventoryBundle {
         "Sylius\\Bundle\\InventoryBundle\\DependencyInjection\\SyliusInventoryExtension";
     const PATH: &'static str = "sylius/sylius/src/Sylius/Bundle/InventoryBundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        validator::declare();
+    }
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         add_mapping_pass::<Self>(container, ALIAS, "Sylius\\Component\\Inventory\\Model")?;

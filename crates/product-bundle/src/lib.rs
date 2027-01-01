@@ -5,6 +5,7 @@
 pub mod doctrine;
 pub mod event_listener;
 mod resources;
+pub mod validator;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::autoconfiguration::{TagValue, tag_attribute};
@@ -36,6 +37,7 @@ impl Package for SyliusProductBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        validator::declare();
         event_listener::declare();
         doctrine::declare();
     }

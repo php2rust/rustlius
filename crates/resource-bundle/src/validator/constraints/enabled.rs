@@ -1,0 +1,76 @@
+//! `Enabled`.
+//!
+//! Upstream: sylius/resource-bundle/src/Bundle/Validator/Constraints/Enabled.php
+
+use php_class::prelude::*;
+
+/// The name of the class.
+pub const CLASS: &str = r"Sylius\Bundle\ResourceBundle\Validator\Constraints\Enabled";
+
+/// Registers the class.
+pub fn declare() {
+    Class::new(CLASS)
+        .extends(r"Symfony\Component\Validator\Constraint")
+        .property("string $message = 'sylius.resource.not_enabled'")
+        .method(
+            "__construct(\
+                 ?array $options = null, string $message = 'sylius.resource.not_enabled', \
+                 ?array $groups = null, mixed $payload = null)",
+            constructor,
+        )
+        .method("getTargets(): array", get_targets)
+        .method("validatedBy(): string", validated_by)
+        .register();
+}
+
+/// `__construct()`.
+fn constructor(this: &Value, args: &[Value]) -> Outcome {
+    let options = &args[0];
+    let mut message = args[1].clone();
+    let mut groups = args[2].clone();
+    let mut payload = args[3].clone();
+    if php::is_array(&[options])?.is_truthy() {
+        php::trigger_deprecation(&[
+            &Value::from("sylius/resource-bundle"),
+            &Value::from("1.14"),
+            &Value::from(
+                "Passing an array of options to configure the \"%s\" constraint is deprecated \
+                 and will be removed in 2.0, use named arguments instead.",
+            ),
+            &php::class_of(this),
+        ])?;
+        message = match options.item(&Value::from("message"))? {
+            Value::Null => message.clone(),
+            value => value,
+        };
+        if groups.is_null() {
+            groups = match options.item(&Value::from("groups"))? {
+                Value::Null => Value::Null,
+                value => value,
+            };
+        }
+        if payload.is_null() {
+            payload = match options.item(&Value::from("payload"))? {
+                Value::Null => Value::Null,
+                value => value,
+            };
+        }
+    }
+    this.call_of(
+        r"Symfony\Component\Validator\Constraint",
+        "__construct",
+        &[&Value::Null, &groups, &payload],
+    )?;
+    this.set("message", message.clone())?;
+    Ok(Value::Null)
+}
+
+/// `getTargets()`.
+fn get_targets(_: &Value, _: &[Value]) -> Outcome {
+    Ok(Value::from(php_array!["property", "class"]))
+}
+
+/// `validatedBy()`.
+fn validated_by(_: &Value, _: &[Value]) -> Outcome {
+    Ok(r"Sylius\Bundle\ResourceBundle\Validator\EnabledValidator".into())
+}

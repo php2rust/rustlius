@@ -1,0 +1,65 @@
+//! `is_callable()`.
+
+use std::collections::HashSet;
+use std::sync::LazyLock;
+
+use php2rs_compatibility_tools::value::{Key, Value};
+use symfony_type_info::class_table;
+
+use super::argument;
+use crate::{Outcome, Php};
+
+/// The functions of PHP and of the libraries, recorded by
+/// `oracle/record_functions.php`.
+static FUNCTIONS: LazyLock<HashSet<String>> = LazyLock::new(|| {
+    let recorded = include_str!("../../data/functions.json");
+    serde_json::from_str(recorded).unwrap_or_default()
+});
+
+/// Whether `$class::$method()` can be called without an object.
+fn is_static_method(class: &str, method: &str) -> bool {
+    class_table::get(class.trim_start_matches('\\')).is_some_and(|class| {
+        let mut methods = class.info.methods.iter();
+        methods.any(|one| one.is_static() && one.name.eq_ignore_ascii_case(method))
+    })
+}
+
+/// `is_callable($value)`: the name of a function or of a static method, an
+/// object with `__invoke()`, or a class or an object with a method.
+pub fn is_callable(arguments: &[&Value]) -> Outcome {
+    let has_method = |object: &Value, method: &str| {
+        let methods = object.as_object().map(|object| object.methods());
+        let mut methods = methods.into_iter().flatten();
+        methods.any(|one| one.eq_ignore_ascii_case(method))
+    };
+    let value = argument(arguments, 0);
+    let is_callable = match value {
+        Value::String(_) => {
+            let text = value.text()?;
+            match text.split_once("::") {
+                Some((class, method)) => is_static_method(class, method),
+                None => FUNCTIONS.contains(&text.trim_start_matches('\\').to_ascii_lowercase()),
+            }
+        }
+        Value::Array(pair) if pair.len() == 2 => {
+            match (pair.get(&Key::Int(0)), pair.get(&Key::Int(1))) {
+                (Some(class @ Value::String(_)), Some(method @ Value::String(_))) => {
+                    is_static_method(&class.text()?, &method.text()?)
+                }
+                (Some(object), Some(method @ Value::String(_))) => {
+                    has_method(object, &method.text()?)
+                }
+                _ => false,
+            }
+        }
+        Value::Object(object) => object.class() == "Closure" || has_method(value, "__invoke"),
+        _ => false,
+    };
+    Ok(is_callable.into())
+}
+
+/// `is_countable($value)`.
+pub fn is_countable(arguments: &[&Value]) -> Outcome {
+    let value = argument(arguments, 0);
+    Ok((matches!(value, Value::Array(_)) || value.is_a("Countable")).into())
+}

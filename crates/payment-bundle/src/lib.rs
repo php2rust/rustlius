@@ -19,6 +19,7 @@ pub mod object_type;
 pub mod processor;
 pub mod provider;
 mod resources;
+pub mod validator;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::autoconfiguration::{TagValue, tag_attribute};
@@ -56,6 +57,7 @@ impl Package for SyliusPaymentBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        validator::declare();
         generator::declare();
         provider::declare();
         processor::declare();

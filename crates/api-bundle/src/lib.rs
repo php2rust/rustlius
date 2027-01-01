@@ -24,6 +24,7 @@ pub mod query_handler;
 pub mod resolver;
 pub mod section_resolver;
 pub mod security;
+pub mod validator;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::autoconfiguration::{TagValue, tag_attribute};
@@ -48,6 +49,7 @@ impl Package for SyliusApiBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        validator::declare();
         security::declare();
         section_resolver::declare();
         resolver::declare();

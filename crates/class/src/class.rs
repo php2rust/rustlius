@@ -14,7 +14,7 @@ use symfony_type_info::class_table;
 
 use crate::signature::{Names, Property, Signature};
 use crate::value::{Php, construct_object};
-use crate::{Outcome, collection, event, exception, property_types, service};
+use crate::{Outcome, collection, event, exception, property_types, service, validation};
 
 /// The body of a method. It gets `$this`, and a value for each parameter.
 pub type Body = Arc<dyn Fn(&Value, &[Value]) -> Outcome + Send + Sync>;
@@ -218,6 +218,9 @@ impl Class {
             signatures.filter(|signature| signature.0.is_static()),
         );
         class_table::declare_class(self.class_info());
+        if self.parent.as_deref() == Some(symfony_validator::constraint::CLASS) {
+            validation::register(&self.name, constructor.map(|(signature, _)| signature));
+        }
         // The forms clone and make objects with the ORM.
         entity_classes::declare(&self.name);
         let name = self.name.clone();

@@ -57,6 +57,40 @@ pub fn is_instance_of(arguments: &[&Value]) -> Outcome<()> {
     ))
 }
 
+/// `isInstanceOfAny($value, $classes, $message)`.
+pub fn is_instance_of_any(arguments: &[&Value]) -> Outcome<()> {
+    let mut classes = Vec::new();
+    for (_, class) in arguments[1].pairs()? {
+        classes.push(class.text()?);
+    }
+    if classes.iter().any(|class| arguments[0].is_a(class)) {
+        return Ok(());
+    }
+    Err(report(
+        arguments.get(2).copied(),
+        "Expected an instance of any of %2$s. Got: %s",
+        type_of(arguments[0]),
+        classes
+            .iter()
+            .map(|class| format!("\"{class}\""))
+            .collect::<Vec<_>>()
+            .join(", "),
+    ))
+}
+
+/// `object($value, $message)`.
+pub fn object(arguments: &[&Value]) -> Outcome<()> {
+    if arguments[0].as_object().is_some() {
+        return Ok(());
+    }
+    Err(report(
+        arguments.get(1).copied(),
+        "Expected an object. Got: %s",
+        type_of(arguments[0]),
+        String::new(),
+    ))
+}
+
 /// `nullOrIsInstanceOf($value, $class, $message)`.
 pub fn null_or_is_instance_of(arguments: &[&Value]) -> Outcome<()> {
     if arguments[0].is_null() {

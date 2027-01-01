@@ -8,6 +8,7 @@
 )]
 
 mod arrays;
+mod callables;
 mod files;
 mod text;
 
@@ -15,6 +16,7 @@ use std::collections::BTreeMap;
 use std::sync::{PoisonError, RwLock};
 
 pub use arrays::*;
+pub use callables::*;
 pub use files::*;
 use php2rs_compatibility_tools::value::constants::Registry;
 use php2rs_compatibility_tools::value::filter::{self, FilterError};

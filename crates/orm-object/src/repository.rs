@@ -60,7 +60,12 @@ fn manager(
     let manager = this.get("em")?;
     match manager.as_object() {
         Some(manager) => manager_of(manager),
-        None => Err(Thrown::new("Error", "The repository has no manager", 0)),
+        None => {
+            let class = this.as_object().map(|object| object.class().to_owned());
+            let class = class.unwrap_or_default();
+            let message = format!("The repository \"{class}\" has no manager");
+            Err(Thrown::new("Error", message, 0))
+        }
     }
 }
 

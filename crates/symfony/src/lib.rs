@@ -6,6 +6,7 @@
 mod event;
 mod exceptions;
 mod generic_event;
+mod validator;
 
 use std::sync::Once;
 
@@ -24,6 +25,7 @@ pub fn declare() {
         event::declare();
         generic_event::declare();
         exceptions::declare();
+        validator::declare();
         register_constructor(
             r"Symfony\Component\HttpFoundation\ParameterBag",
             parameter_bag,

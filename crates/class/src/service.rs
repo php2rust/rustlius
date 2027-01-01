@@ -9,10 +9,10 @@ use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry,
 use symfony_dependency_injection::exception::{Error, to_thrown};
 
 use crate::signature::Signature;
-use crate::{Outcome, call_static};
+use crate::{Outcome, call_static, validation};
 
 /// A parameter of a constructor: its name and its default value.
-type Parameter = (String, Value);
+pub(crate) type Parameter = (String, Value);
 
 /// A class that a container can use.
 struct Known {
@@ -53,6 +53,9 @@ pub fn register_constructor(class: &'static str, constructor: fn() -> Value) {
 /// `new $class(...$arguments)` of a class of a port, or of one that only
 /// the container knows.
 pub(crate) fn construct(class: &str, arguments: &[Value]) -> Option<Outcome> {
+    if let Some(made) = validation::construct(class, arguments) {
+        return Some(made);
+    }
     let constructor = CONSTRUCTORS
         .read()
         .unwrap_or_else(PoisonError::into_inner)

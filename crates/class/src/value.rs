@@ -6,6 +6,8 @@ use php2rs_compatibility_tools::value::object::is_instance;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, ops};
 use php2rs_doctrine_orm::object::{Call, EntityObject, find_method, invoke};
 use php2rs_doctrine_persistence::php_reflection;
+use symfony_dependency_injection::exception::to_thrown;
+use symfony_dependency_injection::service_object::{initialize_lazy_object, is_lazy_object};
 
 use crate::{Outcome, native, property_types};
 
@@ -56,8 +58,20 @@ pub trait Php {
     fn int(&self) -> i64;
 }
 
+/// The object behind a lazy service, which is made now; `None` for each
+/// other value.
+fn behind_lazy(value: &Value) -> Outcome<Option<Value>> {
+    if !is_lazy_object(value) {
+        return Ok(None);
+    }
+    initialize_lazy_object(value).map(Some).map_err(to_thrown)
+}
+
 impl Php for Value {
     fn get(&self, name: &str) -> Outcome {
+        if let Some(instance) = behind_lazy(self)? {
+            return instance.get(name);
+        }
         let Some(object) = self.as_object() else {
             return Ok(Self::Null);
         };
@@ -73,6 +87,9 @@ impl Php for Value {
     }
 
     fn set(&self, name: &str, value: impl Into<Self>) -> Outcome<()> {
+        if let Some(instance) = behind_lazy(self)? {
+            return instance.set(name, value);
+        }
         let object = self
             .as_object()
             .ok_or_else(|| error(format!("Attempt to assign property \"{name}\" on null")))?;
@@ -105,6 +122,9 @@ impl Php for Value {
     }
 
     fn call(&self, method: &str, arguments: &[&Self]) -> Outcome {
+        if let Some(instance) = behind_lazy(self)? {
+            return instance.call(method, arguments);
+        }
         let object = self.as_object().ok_or_else(|| {
             error(format!(
                 "Call to a member function {method}() on {}",

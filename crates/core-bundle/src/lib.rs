@@ -36,6 +36,7 @@ pub mod security;
 pub mod shipping_method;
 pub mod storage;
 pub mod taxation;
+pub mod validator;
 
 use std::env;
 
@@ -62,6 +63,7 @@ pub const VERSION: &str = "2.3.6";
 /// Gives the classes of the services their constructors.
 pub fn register_classes(classes: &mut ClassRegistry) {
     schema_listeners::register_classes(classes);
+    validator::constraints::cart_item_quantity_range_validator::register_class(classes);
 }
 
 /// The bundle of sylius/core-bundle.
@@ -78,6 +80,7 @@ impl Package for SyliusCoreBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        validator::declare();
         resource::declare();
         remover::declare();
         order_pay::declare();

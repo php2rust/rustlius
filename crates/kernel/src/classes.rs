@@ -121,6 +121,7 @@ impl Install {
         symfony_ux_twig_component::register_classes(&mut registry);
         symfony_ux_live_component::register_classes(&mut registry);
         resource_bundle::register_classes(&mut registry);
+        api_platform_bundle::register_classes(&mut registry);
         core_bundle::register_classes(&mut registry);
         payment_bundle::register_classes(&mut registry);
         migrations_bundle::register_classes(&mut registry);

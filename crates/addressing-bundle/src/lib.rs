@@ -6,6 +6,7 @@ pub mod doctrine;
 pub mod event_listener;
 pub mod repository;
 mod resources;
+pub mod validator;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::{Package, Services};
@@ -36,6 +37,7 @@ impl Package for SyliusAddressingBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        validator::declare();
         event_listener::declare();
         repository::declare();
         doctrine::declare();

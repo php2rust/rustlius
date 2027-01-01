@@ -19,3 +19,4 @@ php_class.workspace = true
 serde_json.workspace = true
 symfony-finder.workspace = true
 symfony-http-foundation.workspace = true
+symfony-validator.workspace = true
