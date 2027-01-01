@@ -123,6 +123,9 @@ final class Scenario
 
 function recent(mixed $value): mixed
 {
+    if (is_string($value)) {
+        $value = preg_replace_callback('/[\w-]+=*#ENCRYPTED/', static fn (array $found) => strlen($found[0]) . ' encrypted characters', $value) ?? $value;
+    }
     if (is_string($value) && preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/', $value)
         && abs(time() - strtotime($value)) < 86400) {
         return 'now';
@@ -132,6 +135,12 @@ function recent(mixed $value): mixed
     }
     if (is_string($value) && preg_match('/^[\w~-]{64}$/', $value)) {
         return '64 random characters';
+    }
+    if (is_string($value) && preg_match('/^PRE-([\dA-Fa-f]*)-END$/', $value, $matches)) {
+        return 'PRE-' . str_repeat('*', strlen($matches[1])) . '-END';
+    }
+    if (is_string($value) && (preg_match('/^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/', $value) || 16 === strlen($value) && !mb_check_encoding($value, 'UTF-8'))) {
+        return 'UUID';
     }
     if (is_resource($value)) {
         return bin2hex(stream_get_contents($value));
@@ -152,6 +161,11 @@ foreach (glob("$scenarios/*.json") as $file) {
     $name = basename($file, '.json');
     if (isset($argv[5]) && !fnmatch($argv[5], $name)) {
         continue;
+    }
+    // A message runs at once, and not in a worker.
+    foreach (['SYLIUS_MESSENGER_TRANSPORT_MAIN_DSN', 'SYLIUS_MESSENGER_TRANSPORT_CATALOG_PROMOTION_REMOVAL_DSN'] as $variable) {
+        $dsn[$variable] ??= $_ENV[$variable];
+        $_ENV[$variable] = $_SERVER[$variable] = str_starts_with($name, 'sync_') ? 'sync://' : $dsn[$variable];
     }
     $kernel = new App\Kernel('prod', false);
     $kernel->boot();
@@ -180,7 +194,7 @@ foreach (glob("$scenarios/*.json") as $file) {
             $scenario->run($step);
         }
     } catch (Throwable $thrown) {
-        $error = [$thrown::class, $thrown->getMessage()];
+        $error = [$thrown::class, str_replace("`scen_php`.", "", $thrown->getMessage())];
     }
     $connection->executeQuery("SELECT 'end $name'");
     $rows = [];

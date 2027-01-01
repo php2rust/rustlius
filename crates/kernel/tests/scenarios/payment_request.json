@@ -1,0 +1,8 @@
+[
+  ["include", "order_payment.json"],
+  ["new", "$c27", "Sylius\\Bundle\\ApiBundle\\Command\\Payment\\AddPaymentRequest", "cart1", "@$pid", "bank", "capture", {"target_path": "https://example.com/"}],
+  ["call", "$bus", "dispatch", "@$c27"],
+  ["find", "request", "Sylius\\Component\\Payment\\Model\\PaymentRequest", {"action": "capture"}],
+  ["show", "request", "getPayload"],
+  ["show", "request", "getState"]
+]

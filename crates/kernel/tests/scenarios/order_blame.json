@@ -1,0 +1,13 @@
+[
+  ["include", "account_register.json"],
+  ["keep", "user", "customer", "getUser"],
+  ["keep", "$uid", "user", "getId"],
+  ["new", "$c19", "Sylius\\Bundle\\ApiBundle\\Command\\Cart\\PickupCart", "WEB", "en_US", null, "cart1"],
+  ["call", "$bus", "dispatch", "@$c19"],
+  ["new", "$c20", "Sylius\\Bundle\\ApiBundle\\Command\\Cart\\AddItemToCart", "cart1", "mug", 1],
+  ["call", "$bus", "dispatch", "@$c20"],
+  ["new", "$c21", "Sylius\\Bundle\\ApiBundle\\Command\\Cart\\BlameCart", "ann@example.com", "cart1"],
+  ["call", "$bus", "dispatch", "@$c21"],
+  ["clear"],
+  ["find", "order", "Sylius\\Component\\Core\\Model\\Order", {"tokenValue": "cart1"}]
+]

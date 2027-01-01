@@ -7,7 +7,7 @@
 )]
 
 use std::collections::BTreeMap;
-use std::fmt::Debug;
+use std::fmt::{Debug, Write as _};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Once};
@@ -236,11 +236,49 @@ fn recent(text: &str) -> Option<Json> {
     ((seconds("now")? - seconds(text)?).abs() < 86400).then(|| json!("now"))
 }
 
+/// The length of each encrypted value in the place of the value.
+fn without_secrets(text: &str) -> String {
+    const SUFFIX: &str = "#ENCRYPTED";
+    let is_base64 =
+        |character: char| character.is_ascii_alphanumeric() || "-_=".contains(character);
+    let mut parts = text.split(SUFFIX).peekable();
+    let mut shown = String::new();
+    while let Some(part) = parts.next() {
+        if parts.peek().is_none() {
+            shown.push_str(part);
+            break;
+        }
+        let start = part.trim_end_matches(is_base64);
+        let length = part.len() - start.len() + SUFFIX.len();
+        let _ = write!(shown, "{start}{length} encrypted characters");
+    }
+    shown
+}
+
+/// The code of a coupon without its random part: `PRE-******-END`.
+fn without_coupon(text: &str) -> Option<Json> {
+    let code = text.strip_prefix("PRE-")?.strip_suffix("-END")?;
+    let is_code = code.bytes().all(|byte| byte.is_ascii_hexdigit());
+    is_code.then(|| json!(format!("PRE-{}-END", "*".repeat(code.len()))))
+}
+
+/// Whether `text` is a UUID.
+fn is_uuid(text: &str) -> bool {
+    let lengths = text.split('-').map(str::len);
+    lengths.eq([8, 4, 4, 4, 12])
+        && text
+            .bytes()
+            .all(|byte| byte == b'-' || byte.is_ascii_hexdigit())
+}
+
 /// The part of a text that is not random.
 fn without_random(text: &str) -> Option<Json> {
     let is_random = |byte: u8| byte.is_ascii_alphanumeric() || b"_~-".contains(&byte);
     if text.len() == 64 && text.bytes().all(is_random) {
         return Some(json!("64 random characters"));
+    }
+    if is_uuid(text) {
+        return Some(json!("UUID"));
     }
     // `$argon2i$v=19$m=65536,t=4,p=1$` and the salt.
     let mut ends = text.match_indices('$').skip(3);
@@ -254,12 +292,17 @@ fn scalar(value: &Value) -> Json {
     if let Value::String(text) = value {
         return std::str::from_utf8(text.as_bytes()).map_or_else(
             |_| {
+                if text.as_bytes().len() == 16 {
+                    return json!("UUID");
+                }
                 let hex = text.as_bytes().iter().map(|byte| format!("{byte:02x}"));
                 json!(hex.collect::<String>())
             },
             |text| {
+                let text = &without_secrets(text);
                 recent(text)
                     .or_else(|| without_random(text))
+                    .or_else(|| without_coupon(text))
                     .unwrap_or_else(|| json!(text))
             },
         );
@@ -342,7 +385,11 @@ fn run((kernel, manager, mails): &Started, platform: &str, file: &Path) -> Json 
         log: Vec::new(),
     };
     let error = steps.iter().try_for_each(|step| scenario.run(step)).err();
-    let error = error.map(|error| json!([error.class, error.message.to_string_lossy()]));
+    let error = error.map(|error| {
+        // The name of the database is not part of the result.
+        let message = error.message.to_string_lossy().replace("`scen_rust`.", "");
+        json!([error.class, message])
+    });
     json!({
         "error": error,
         "log": scenario.log,
@@ -385,12 +432,24 @@ fn declare_mail_recorder() {
         .register();
 }
 
-/// A new kernel with its entity manager.
-fn start(url: &str) -> Started {
+/// The transports of the messages.
+const SYNC: [&str; 2] = [
+    "SYLIUS_MESSENGER_TRANSPORT_MAIN_DSN",
+    "SYLIUS_MESSENGER_TRANSPORT_CATALOG_PROMOTION_REMOVAL_DSN",
+];
+
+/// A new kernel with its entity manager. With `is_sync`, a message runs at once, and not in a worker.
+fn start(url: &str, is_sync: bool) -> Started {
     static DECLARED: Once = Once::new();
     let mut globals = Globals::new();
     globals.env.insert("DATABASE_URL", url.into());
     globals.server.insert("DATABASE_URL", url.into());
+    if is_sync {
+        for name in SYNC {
+            globals.env.insert(name, "sync://".into());
+            globals.server.insert(name, "sync://".into());
+        }
+    }
     let kernel = common::kernel_with(globals);
     DECLARED.call_once(declare_mail_recorder);
     let mails = construct(MAIL_RECORDER, &[]).expect("the recorder");
@@ -398,6 +457,19 @@ fn start(url: &str) -> Started {
     container
         .set("sylius.email_renderer.adapter.twig", Some(mails.clone()))
         .expect("the renderer");
+    let manager = common::entity_manager(&kernel);
+    (kernel, manager, mails)
+}
+
+/// The kernel for the next scenario, as a worker resets it between two
+/// messages.
+fn next((kernel, manager, mails): Started) -> Started {
+    drop(manager);
+    // The container resets only the services that it made, and the registry
+    // resets the entity manager.
+    common::service(&kernel, "doctrine").expect("the registry");
+    let resetter = common::service(&kernel, "services_resetter").expect("the resetter");
+    resetter.call("reset", &[]).expect("a reset");
     let manager = common::entity_manager(&kernel);
     (kernel, manager, mails)
 }
@@ -437,9 +509,12 @@ fn the_database_is_that_of_php(#[case] platform: &str, #[case] url: &str) {
         "SHOP_SCENARIOS",
         &scenarios.display().to_string(),
     )) {
-        // An error closes the entity manager.
-        let shop = started.take().unwrap_or_else(|| start(url));
         let name = file.file_stem().expect("a name").display().to_string();
+        let is_sync = name.starts_with("sync_");
+        let shop = started
+            .take()
+            .filter(|(_, was_sync)| *was_sync == is_sync)
+            .map_or_else(|| start(url, is_sync), |(shop, _)| shop);
         let name = format!("{name}_{platform}.json");
         let made = sorted(run(&shop, platform, &file));
         let text = serde_json::to_string_pretty(&made).expect("JSON");
@@ -450,10 +525,7 @@ fn the_database_is_that_of_php(#[case] platform: &str, #[case] url: &str) {
         if made != recorded {
             different.push(name);
         }
-        if shop.1.is_open() {
-            shop.1.clear().expect("no entities");
-            started = Some(shop);
-        }
+        started = Some((next(shop), is_sync));
     }
     assert!(different.is_empty(), "not as in PHP: {different:?}");
 }

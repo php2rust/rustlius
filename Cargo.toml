@@ -14,6 +14,7 @@ shop_core = { package = "php2rs-shop-core", path = "crates/core" }
 currency = { package = "php2rs-shop-currency", path = "crates/currency" }
 customer = { package = "php2rs-shop-customer", path = "crates/customer" }
 doctrine_extensions = { package = "php2rs-shop-doctrine-extensions", path = "crates/doctrine-extensions" }
+halite = { package = "php2rs-shop-halite", path = "crates/halite" }
 inventory = { package = "php2rs-shop-inventory", path = "crates/inventory" }
 locale = { package = "php2rs-shop-locale", path = "crates/locale" }
 order = { package = "php2rs-shop-order", path = "crates/order" }

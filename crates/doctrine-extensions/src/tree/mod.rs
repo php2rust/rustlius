@@ -8,6 +8,7 @@
 
 mod mapping;
 mod nested;
+pub(crate) mod repository;
 
 use php_class::Outcome;
 use php2rs_doctrine_orm::event::{

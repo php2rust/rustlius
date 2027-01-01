@@ -8,3 +8,6 @@ services:
         calls:
             - { setCacheItemPool: ['@stof_doctrine_extensions.metadata_cache'] }
             - { setAnnotationReader: ['@?.stof_doctrine_extensions.reader'] }
+        # Not in PHP: a process of the port serves many requests.
+        tags:
+            - { name: kernel.reset, method: reset }

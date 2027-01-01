@@ -15,3 +15,40 @@ What the port does not do in the same way, on purpose.
   the option `--namespace` with a namespace that has a folder.
 - `doctrine:migrations:status` does not show the driver class, and the output
   with `-vv` does not show the memory of PHP.
+
+## Encryption of payment settings
+
+- `crates/halite` reads and writes the messages and key files of Halite 5.
+  Messages of Halite 4 and earlier get the error `Invalid version tag`. Sylius
+  2 always uses Halite 5.
+
+## Doctrine extensions
+
+- The extensions read their settings from the XML mapping only, not from PHP
+  attributes.
+- The tree with a closure table and the tree with a materialized path are not
+  ported. Sylius uses the nested set.
+- `NestedTreeRepository` has the functions that read a tree. Those that change
+  or repair it (`moveUp()`, `removeFromTree()`, `reorder()`, `verify()`,
+  `recover()`) are not ported. Sylius does not use them.
+- `getPrevSiblings()` of a top entity stops with an error in PHP (`Method name
+  must be a string`). The port gives no entities, as `getNextSiblings()` does.
+- `StringInflector::nameToSlug()`, which the example data uses, is not ready:
+  the library of PHP (`behat/transliterator`) has the Artistic licence 1.0 and
+  is not ported.
+- `SortableListener` forgets its data when the services are reset
+  (`kernel.reset`). In PHP a worker that handles many messages keeps the last
+  position of a list, which can be wrong for the next message.
+
+## Queries
+
+- A wrong call of the query builder gives its error when the query is made, and
+  not at the call.
+- Pagination with a cursor is not ported.
+- A query without `ORDER BY` has the order that the database gives. MySQL can
+  give another order after its statistics change.
+
+## Files
+
+- Streams, the file system of several file systems (`MountManager`) and
+  addresses of files of Flysystem are not ported.

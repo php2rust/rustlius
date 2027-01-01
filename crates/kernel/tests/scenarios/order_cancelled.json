@@ -1,0 +1,11 @@
+[
+  ["include", "order_complete.json"],
+  ["service", "$sm", "sylius_abstraction.state_machine"],
+  ["call", "$sm", "apply", "@order", "sylius_order", "cancel"],
+  ["flush"],
+  ["clear"],
+  ["find", "order", "Sylius\\Component\\Core\\Model\\Order", {"tokenValue": "cart1"}],
+  ["show", "order", "getState"],
+  ["show", "order", "getPaymentState"],
+  ["show", "order", "getShippingState"]
+]

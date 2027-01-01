@@ -1,0 +1,14 @@
+[
+  ["include", "order_complete.json"],
+  ["service", "$sm", "sylius_abstraction.state_machine"],
+  ["keep", "shipment", "order", "getShipments"],
+  ["keep", "shipment", "shipment", "first"],
+  ["keep", "$sid", "shipment", "getId"],
+  ["new", "$c2", "Sylius\\Bundle\\ApiBundle\\Command\\Checkout\\ShipShipment", "@$sid"],
+  ["call", "$bus", "dispatch", "@$c2"],
+  ["clear"],
+  ["find", "order", "Sylius\\Component\\Core\\Model\\Order", {"tokenValue": "cart1"}],
+  ["show", "order", "getState"],
+  ["show", "order", "getPaymentState"],
+  ["show", "order", "getShippingState"]
+]

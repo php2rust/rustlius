@@ -20,5 +20,6 @@ pub fn declare() {
     static DECLARED: Once = Once::new();
     DECLARED.call_once(|| {
         loggable::declare();
+        tree::repository::declare();
     });
 }

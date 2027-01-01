@@ -1,0 +1,7 @@
+[
+  ["include", "account_register.json"],
+  ["keep", "user", "customer", "getUser"],
+  ["keep", "$uid", "user", "getId"],
+  ["new", "$c8", "Sylius\\Bundle\\ApiBundle\\Command\\Account\\ResetPassword", "nothing", "other-secret", "other-secret"],
+  ["call", "$bus", "dispatch", "@$c8"]
+]

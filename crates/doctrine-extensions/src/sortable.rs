@@ -163,6 +163,13 @@ impl SortableListener {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
+    /// Forgets what a flush that failed, or an entity that no flush stored,
+    /// left. PHP has no such method: there, a request starts with a new
+    /// listener.
+    pub fn reset(&self) {
+        *self.state() = State::default();
+    }
+
     /// `loadClassMetadata()`.
     ///
     /// # Errors

@@ -1,0 +1,15 @@
+[
+  ["include", "account_register.json"],
+  ["keep", "user", "customer", "getUser"],
+  ["keep", "$uid", "user", "getId"],
+  ["new", "$c14", "Sylius\\Bundle\\ApiBundle\\Command\\Catalog\\AddProductReview", "Good mug", 4, "I like it", "mug", "ann@example.com"],
+  ["call", "$bus", "dispatch", "@$c14"],
+  ["find", "review", "Sylius\\Component\\Core\\Model\\ProductReview", {"title": "Good mug"}],
+  ["show", "review", "getStatus"],
+  ["service", "$sm", "sylius_abstraction.state_machine"],
+  ["call", "$sm", "apply", "@review", "sylius_product_review", "reject"],
+  ["flush"],
+  ["clear"],
+  ["find", "mug", "Sylius\\Component\\Core\\Model\\Product", {"code": "mug"}],
+  ["show", "mug", "getAverageRating"]
+]

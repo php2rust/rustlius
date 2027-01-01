@@ -1,0 +1,17 @@
+[
+  ["include", "account_register.json"],
+  ["keep", "user", "customer", "getUser"],
+  ["keep", "$uid", "user", "getId"],
+  ["new", "$c4", "Sylius\\Bundle\\ApiBundle\\Command\\Account\\RequestShopUserVerification", "@$uid", "WEB", "en_US"],
+  ["call", "$bus", "dispatch", "@$c4"],
+  ["clear"],
+  ["find", "customer", "Sylius\\Component\\Core\\Model\\Customer", {"email": "ann@example.com"}],
+  ["keep", "user", "customer", "getUser"],
+  ["keep", "$token", "user", "getEmailVerificationToken"],
+  ["new", "$c5", "Sylius\\Bundle\\ApiBundle\\Command\\Account\\VerifyShopUser", "WEB", "en_US", "@$token"],
+  ["call", "$bus", "dispatch", "@$c5"],
+  ["clear"],
+  ["find", "customer", "Sylius\\Component\\Core\\Model\\Customer", {"email": "ann@example.com"}],
+  ["keep", "user", "customer", "getUser"],
+  ["show", "user", "isEnabled"]
+]
