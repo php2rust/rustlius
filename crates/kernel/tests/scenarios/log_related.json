@@ -1,0 +1,18 @@
+[
+  ["new", "a", "Sylius\\Component\\Core\\Model\\Address"],
+  ["call", "a", "setFirstName", "Ann"],
+  ["call", "a", "setLastName", "Lee"],
+  ["call", "a", "setStreet", "1 Main"],
+  ["call", "a", "setCity", "Kyoto"],
+  ["call", "a", "setPostcode", "600"],
+  ["call", "a", "setCountryCode", "JP"],
+  ["new", "cu", "Sylius\\Component\\Core\\Model\\Customer"],
+  ["call", "cu", "setEmail", "ann@example.com"],
+  ["call", "cu", "setEmailCanonical", "ann@example.com"],
+  ["call", "cu", "addAddress", "@a"],
+  ["call", "cu", "setDefaultAddress", "@a"],
+  ["persist", "cu"],
+  ["flush"],
+  ["call", "a", "setStreet", "2 Main"],
+  ["flush"]
+]

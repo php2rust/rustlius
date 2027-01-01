@@ -3,9 +3,12 @@
 //! Upstream: sylius/sylius src/Sylius/Component/Core
 
 pub mod checker;
+pub mod filesystem;
+pub mod generator;
 pub mod model;
 pub mod provider;
 pub mod translation;
+pub mod uploader;
 
 use std::sync::Once;
 
@@ -30,5 +33,8 @@ pub fn declare() {
         checker::declare();
         provider::declare();
         translation::declare();
+        filesystem::declare();
+        generator::declare();
+        uploader::declare();
     });
 }

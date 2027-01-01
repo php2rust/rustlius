@@ -1,54 +1,109 @@
 //! Gives the classes of the shop to a service container.
 
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock};
 
 use php2rs_compatibility_tools::value::reflection::ParameterKind;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
-use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
-use symfony_dependency_injection::exception::from_thrown;
+use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry, MethodMetadata};
+use symfony_dependency_injection::exception::{Error, to_thrown};
 
-use crate::construct;
 use crate::signature::Signature;
+use crate::{Outcome, call_static};
 
 /// A parameter of a constructor: its name and its default value.
 type Parameter = (String, Value);
 
-/// The classes that are registered, with the parameters of the constructor.
-static CLASSES: Mutex<Vec<(String, Vec<Parameter>)>> = Mutex::new(Vec::new());
+/// A class that a container can use.
+struct Known {
+    name: String,
+    /// The parameters of the constructor.
+    constructor: Vec<Parameter>,
+    /// The static methods, which can make a service.
+    factories: Vec<(String, Vec<Parameter>)>,
+}
 
-fn classes() -> MutexGuard<'static, Vec<(String, Vec<Parameter>)>> {
+static CLASSES: Mutex<Vec<Known>> = Mutex::new(Vec::new());
+
+fn classes() -> MutexGuard<'static, Vec<Known>> {
     CLASSES.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Keeps the class `name`, whose constructor has `signature`.
-pub(crate) fn add(name: &str, signature: Option<&Signature>) {
-    let parameters = signature.map_or_else(Vec::new, |signature| {
-        signature
-            .0
-            .parameters
-            .iter()
-            .filter(|parameter| parameter.kind != ParameterKind::Variadic)
-            .map(|parameter| {
-                let default = parameter.default.clone().unwrap_or(Value::Null);
-                (parameter.name.clone(), default)
-            })
-            .collect()
+/// The classes of the container, for `new` of a class of a library.
+static CONTAINER_CLASSES: RwLock<Option<Arc<ClassRegistry>>> = RwLock::new(None);
+
+/// Tells which classes of libraries the code of the shop can make.
+pub fn use_container_classes(classes: Arc<ClassRegistry>) {
+    *CONTAINER_CLASSES
+        .write()
+        .unwrap_or_else(PoisonError::into_inner) = Some(classes);
+}
+
+/// `new $class(...$arguments)` of a class that only the container knows.
+pub(crate) fn construct(class: &str, arguments: &[Value]) -> Option<Outcome> {
+    let classes = CONTAINER_CLASSES
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone()?;
+    let metadata = classes.class(class)?;
+    let arguments = PhpArray::list(arguments.iter().cloned());
+    let made = metadata.constructor.as_ref()?.call(&arguments);
+    Some(made.map_err(to_thrown))
+}
+
+/// Keeps the class `name` with its constructor and its static methods.
+pub(crate) fn add<'a>(
+    name: &str,
+    constructor: Option<&Signature>,
+    factories: impl Iterator<Item = &'a Signature>,
+) {
+    classes().push(Known {
+        name: name.to_owned(),
+        constructor: constructor.map_or_else(Vec::new, parameters),
+        factories: factories
+            .map(|signature| (signature.0.name.clone(), parameters(signature)))
+            .collect(),
     });
-    classes().push((name.to_owned(), parameters));
+}
+
+fn parameters(signature: &Signature) -> Vec<Parameter> {
+    signature
+        .0
+        .parameters
+        .iter()
+        .filter(|parameter| parameter.kind != ParameterKind::Variadic)
+        .map(|parameter| {
+            let default = parameter.default.clone().unwrap_or(Value::Null);
+            (parameter.name.clone(), default)
+        })
+        .collect()
 }
 
 /// Gives the classes of `registry` that are registered here their
-/// constructors.
+/// constructors and static methods.
 pub fn register_classes(registry: &mut ClassRegistry) {
     let mut made = ClassRegistry::new();
-    for (name, parameters) in classes().iter() {
-        let class = name.clone();
-        let parameters = parameters.clone();
-        made.add_class(ClassMetadata::class(name).with_constructor(move |given| {
+    for known in classes().iter() {
+        let class = known.name.clone();
+        let parameters = known.constructor.clone();
+        let mut metadata = ClassMetadata::class(&known.name).with_constructor(move |given| {
             let arguments = arguments(&parameters, given);
-            construct(&class, &arguments.iter().collect::<Vec<_>>())
-                .map_err(|thrown| from_thrown(&thrown.class, &thrown.message.to_string_lossy()))
-        }));
+            crate::construct(&class, &arguments.iter().collect::<Vec<_>>())
+                .map_err(|thrown| Error::from_thrown(&thrown))
+        });
+        for (name, parameters) in &known.factories {
+            let (class, method) = (known.name.clone(), name.clone());
+            let parameters = parameters.clone();
+            metadata = metadata.with_method(
+                MethodMetadata::public(name)
+                    .with_static(true)
+                    .with_implementation(move |given| {
+                        let arguments = arguments(&parameters, given);
+                        call_static(&class, &method, &arguments.iter().collect::<Vec<_>>())
+                            .map_err(|thrown| Error::from_thrown(&thrown))
+                    }),
+            );
+        }
+        made.add_class(metadata);
     }
     registry.adopt_implementations(&made);
 }

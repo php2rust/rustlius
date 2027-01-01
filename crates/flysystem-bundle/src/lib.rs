@@ -37,6 +37,10 @@ impl Package for FlysystemBundle {
     const PATH: &'static str = "league/flysystem-bundle/src";
     const FILES: &'static Dir<'static> = &FILES;
 
+    fn declare() {
+        flysystem::declare();
+    }
+
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         add_passes(
             container,

@@ -1,0 +1,6 @@
+[
+  ["new", "c", "Sylius\\Component\\Currency\\Model\\Currency"],
+  ["call", "c", "setCode", "EUR"],
+  ["persist", "c"],
+  ["flush"]
+]

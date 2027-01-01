@@ -1,0 +1,357 @@
+//! Functions of PHP for texts, numbers and lists.
+//!
+//! Upstream: none
+
+use std::cmp::Ordering;
+
+use php2rs_compatibility_tools::hash::{self, Output};
+use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::{
+    PhpArray, PhpString, Thrown, Value, base64, error_handler, functions, ops, random, url,
+};
+use symfony_config::php as config;
+use symfony_form::php as form;
+
+use super::{argument, array, length};
+use crate::{Outcome, Php, php};
+
+fn bytes(arguments: &[&Value], index: usize) -> Outcome<PhpString> {
+    ops::to_string(argument(arguments, index))
+}
+
+fn text(bytes: impl Into<Vec<u8>>) -> Value {
+    PhpString::from(bytes.into()).into()
+}
+
+/// `ltrim()`.
+pub fn ltrim(arguments: &[&Value]) -> Outcome {
+    functions::ltrim(argument(arguments, 0), arguments.get(1).copied()).map(Value::from)
+}
+
+/// `rtrim()`.
+pub fn rtrim(arguments: &[&Value]) -> Outcome {
+    functions::rtrim(argument(arguments, 0), arguments.get(1).copied()).map(Value::from)
+}
+
+/// `strtolower()`.
+pub fn strtolower(arguments: &[&Value]) -> Outcome {
+    functions::strtolower(argument(arguments, 0)).map(Value::from)
+}
+
+/// `mb_strtoupper()`.
+pub fn mb_strtoupper(arguments: &[&Value]) -> Outcome {
+    Ok(argument(arguments, 0).text()?.to_uppercase().into())
+}
+
+/// `mb_strtolower()`.
+pub fn mb_strtolower(arguments: &[&Value]) -> Outcome {
+    Ok(argument(arguments, 0).text()?.to_lowercase().into())
+}
+
+/// `mb_strpos()` from the start.
+pub fn mb_strpos(arguments: &[&Value]) -> Outcome {
+    let subject = argument(arguments, 0).text()?;
+    let position = subject.find(&argument(arguments, 1).text()?);
+    Ok(position.map_or_else(
+        || false.into(),
+        |position| length(subject[..position].chars().count()),
+    ))
+}
+
+/// `mb_substr()`.
+pub fn mb_substr(arguments: &[&Value]) -> Outcome {
+    let subject = argument(arguments, 0).text()?;
+    let count = i64::try_from(subject.chars().count()).unwrap_or(i64::MAX);
+    let position = |at: i64| {
+        if at < 0 {
+            (count + at).max(0)
+        } else {
+            at.min(count)
+        }
+    };
+    let start = position(ops::to_int(argument(arguments, 1)));
+    let end = match argument(arguments, 2) {
+        Value::Null => count,
+        size => match ops::to_int(size) {
+            size if size < 0 => (count + size).max(start),
+            size => start.saturating_add(size).min(count),
+        },
+    };
+    let index = |at: i64| usize::try_from(at).unwrap_or(0);
+    let part: String = subject
+        .chars()
+        .skip(index(start))
+        .take(index(end - start))
+        .collect();
+    Ok(part.into())
+}
+
+/// `explode()`.
+pub fn explode(arguments: &[&Value]) -> Outcome {
+    let separator = bytes(arguments, 0)?;
+    if separator.is_empty() {
+        let message = "explode(): Argument #1 ($separator) must not be empty";
+        return Err(Thrown::new("ValueError", message, 0));
+    }
+    let subject = bytes(arguments, 1)?;
+    let limit = match argument(arguments, 2) {
+        Value::Null => i64::MAX,
+        limit => ops::to_int(limit),
+    };
+    let most = usize::try_from(limit.max(1)).unwrap_or(usize::MAX);
+    let mut parts: Vec<Value> = Vec::new();
+    let mut rest = subject.as_bytes();
+    while limit < 0 || parts.len() + 1 < most {
+        let separator = separator.as_bytes();
+        let found = rest
+            .windows(separator.len())
+            .position(|window| window == separator);
+        let Some(at) = found else { break };
+        parts.push(text(&rest[..at]));
+        rest = &rest[at + separator.len()..];
+    }
+    parts.push(text(rest));
+    if limit < 0 {
+        let left_out = usize::try_from(limit.unsigned_abs()).unwrap_or(usize::MAX);
+        parts.truncate(parts.len().saturating_sub(left_out));
+    }
+    Ok(PhpArray::list(parts).into())
+}
+
+fn pattern(arguments: &[&Value]) -> Outcome<Pcre> {
+    let pattern = bytes(arguments, 0)?;
+    Pcre::new(pattern.as_bytes())
+        .map_err(|error| Thrown::new("LogicException", error.to_string(), 0))
+}
+
+/// `preg_match()` without the groups: 1, 0 or `false`.
+pub fn preg_match(arguments: &[&Value]) -> Outcome {
+    let found = pattern(arguments)?.is_match(bytes(arguments, 1)?.as_bytes());
+    Ok(found.map_or_else(|_| false.into(), |found| i64::from(found).into()))
+}
+
+/// `preg_replace()` of one pattern in one text.
+pub fn preg_replace(arguments: &[&Value]) -> Outcome {
+    let replacement = bytes(arguments, 1)?;
+    let subject = bytes(arguments, 2)?;
+    let result = pattern(arguments)?.replace(subject.as_bytes(), replacement.as_bytes());
+    Ok(result.map_or(Value::Null, text))
+}
+
+/// `preg_split()` without a limit and flags.
+pub fn preg_split(arguments: &[&Value]) -> Outcome {
+    let subject = bytes(arguments, 1)?;
+    let subject = subject.as_bytes();
+    let Ok(found) = pattern(arguments)?.captures_all(subject) else {
+        return Ok(false.into());
+    };
+    let mut start = 0;
+    let mut parts: Vec<Value> = Vec::new();
+    for (from, to) in found.iter().filter_map(|groups| *groups.first()?) {
+        // An empty match does not make an empty part.
+        if from == to && (from == start || from == subject.len()) {
+            continue;
+        }
+        parts.push(text(&subject[start..from]));
+        start = to;
+    }
+    parts.push(text(&subject[start..]));
+    Ok(PhpArray::list(parts).into())
+}
+
+/// `json_encode()` without flags.
+pub fn json_encode(arguments: &[&Value]) -> Outcome {
+    Ok(config::json_encode(argument(arguments, 0)).map_or_else(|| false.into(), text))
+}
+
+/// `var_export($value, true)` of a scalar.
+pub fn var_export(arguments: &[&Value]) -> Outcome {
+    Ok(match argument(arguments, 0) {
+        Value::Null => "NULL".into(),
+        Value::Bool(value) => value.to_string().into(),
+        Value::Float(value) => config::var_export_float(*value).into(),
+        Value::String(value) => {
+            let value = value.to_string_lossy();
+            format!("'{}'", value.replace('\\', r"\\").replace('\'', r"\'")).into()
+        }
+        value => value.text()?.into(),
+    })
+}
+
+/// `is_scalar()`.
+pub fn is_scalar(arguments: &[&Value]) -> Outcome {
+    let value = argument(arguments, 0);
+    let scalar = matches!(
+        value,
+        Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_)
+    );
+    Ok(scalar.into())
+}
+
+/// `gettype()`.
+pub fn gettype(arguments: &[&Value]) -> Outcome {
+    Ok(argument(arguments, 0).gettype().into())
+}
+
+/// `hash_hmac()`.
+pub fn hash_hmac(arguments: &[&Value]) -> Outcome {
+    let output = if argument(arguments, 3).is_truthy() {
+        Output::Binary
+    } else {
+        Output::Hex
+    };
+    hash::hash_hmac(
+        bytes(arguments, 0)?.as_bytes(),
+        bytes(arguments, 1)?.as_bytes(),
+        bytes(arguments, 2)?.as_bytes(),
+        output,
+    )
+    .map(Value::from)
+}
+
+/// `hash_equals()`.
+pub fn hash_equals(arguments: &[&Value]) -> Outcome {
+    let [known, user] = [bytes(arguments, 0)?, bytes(arguments, 1)?];
+    Ok(hash::hash_equals(known.as_bytes(), user.as_bytes()).into())
+}
+
+/// `base64_encode()`.
+pub fn base64_encode(arguments: &[&Value]) -> Outcome {
+    Ok(base64::encode(bytes(arguments, 0)?.as_bytes()).into())
+}
+
+/// `bin2hex()`.
+pub fn bin2hex(arguments: &[&Value]) -> Outcome {
+    Ok(text(url::bin2hex(bytes(arguments, 0)?.as_bytes())))
+}
+
+/// `random_bytes()`.
+pub fn random_bytes(arguments: &[&Value]) -> Outcome {
+    random::random_bytes(ops::to_int(argument(arguments, 0))).map(text)
+}
+
+/// `rawurldecode()`.
+pub fn rawurldecode(arguments: &[&Value]) -> Outcome {
+    Ok(text(url::rawurldecode(bytes(arguments, 0)?.as_bytes())))
+}
+
+/// `floor()`.
+pub fn floor(arguments: &[&Value]) -> Outcome {
+    Ok(ops::to_float(argument(arguments, 0)).floor().into())
+}
+
+/// `ceil()`.
+pub fn ceil(arguments: &[&Value]) -> Outcome {
+    Ok(ops::to_float(argument(arguments, 0)).ceil().into())
+}
+
+/// `round()`.
+pub fn round(arguments: &[&Value]) -> Outcome {
+    let precision = ops::to_int(argument(arguments, 1));
+    functions::round(argument(arguments, 0), precision).map(Value::from)
+}
+
+/// The values that `min()` and `max()` compare.
+fn compared(arguments: &[&Value]) -> Vec<Value> {
+    match arguments {
+        [Value::Array(list)] => list.values().cloned().collect(),
+        values => values.iter().map(|&value| value.clone()).collect(),
+    }
+}
+
+fn extreme(arguments: &[&Value], wanted: Ordering) -> Outcome {
+    compared(arguments)
+        .into_iter()
+        .reduce(|best, value| {
+            let better = match wanted {
+                Ordering::Less => ops::less(&value, &best),
+                _ => ops::less(&best, &value),
+            };
+            if better { value } else { best }
+        })
+        .ok_or_else(|| {
+            let message = "Argument #1 ($value) must contain at least one element";
+            Thrown::new("ValueError", message, 0)
+        })
+}
+
+/// `min()`.
+pub fn min(arguments: &[&Value]) -> Outcome {
+    extreme(arguments, Ordering::Less)
+}
+
+/// `max()`.
+pub fn max(arguments: &[&Value]) -> Outcome {
+    extreme(arguments, Ordering::Greater)
+}
+
+/// `range()` of whole numbers in steps of one.
+pub fn range(arguments: &[&Value]) -> Outcome {
+    let [from, to] = [0, 1].map(|index| ops::to_int(argument(arguments, index)));
+    let numbers: Vec<i64> = if from <= to {
+        (from..=to).collect()
+    } else {
+        (to..=from).rev().collect()
+    };
+    Ok(PhpArray::list(numbers.into_iter().map(Value::from)).into())
+}
+
+/// `array_flip()`.
+pub fn array_flip(arguments: &[&Value]) -> Outcome {
+    let mut flipped = PhpArray::new();
+    for (key, value) in array(arguments, 0).iter() {
+        flipped.insert(php::key(value)?, key.to_value());
+    }
+    Ok(flipped.into())
+}
+
+/// `array_pop()`.
+pub fn array_pop(list: &mut Value, _: &[&Value]) -> Outcome {
+    functions::array_pop(list)
+}
+
+/// `usort()`: equal elements keep their order.
+pub fn usort(list: &mut Value, arguments: &[&Value]) -> Outcome {
+    let mut failure = None;
+    let mut values: Vec<Value> = array(&[&*list], 0).values().cloned().collect();
+    values.sort_by(|a, b| match argument(arguments, 0).run(&[a, b]) {
+        Ok(order) => ops::to_int(&order).cmp(&0),
+        Err(thrown) => {
+            failure.get_or_insert(thrown);
+            Ordering::Equal
+        }
+    });
+    if let Some(thrown) = failure {
+        return Err(thrown);
+    }
+    *list = PhpArray::list(values).into();
+    Ok(true.into())
+}
+
+/// `array_replace_recursive()` of two arrays.
+pub fn array_replace_recursive(arguments: &[&Value]) -> Outcome {
+    let [first, second] = [0, 1].map(|index| array(arguments, index));
+    Ok(form::array_replace_recursive(&first, &second).into())
+}
+
+/// `trigger_error()`: a deprecation (16384) or a warning.
+pub fn trigger_error(arguments: &[&Value]) -> Outcome {
+    let message = argument(arguments, 0).text()?;
+    match ops::to_int(argument(arguments, 1)) {
+        16384 => symfony_deprecation_contracts::trigger_deprecation(b"", b"", message.as_bytes()),
+        _ => error_handler::warning(message)?,
+    }
+    Ok(true.into())
+}
+
+/// `call_user_func()`.
+pub fn call_user_func(arguments: &[&Value]) -> Outcome {
+    let rest = arguments.get(1..).unwrap_or_default();
+    match argument(arguments, 0) {
+        Value::Array(pair) => {
+            let parts: Vec<&Value> = pair.values().collect();
+            argument(&parts, 0).call(&argument(&parts, 1).text()?, rest)
+        }
+        callable => callable.run(rest),
+    }
+}

@@ -1,0 +1,17 @@
+[
+  ["new", "a", "Sylius\\Component\\Core\\Model\\Address"],
+  ["call", "a", "setFirstName", "Ann"],
+  ["call", "a", "setLastName", "Lee"],
+  ["call", "a", "setStreet", "1 Main"],
+  ["call", "a", "setCity", "Kyoto"],
+  ["call", "a", "setPostcode", "600"],
+  ["call", "a", "setCountryCode", "JP"],
+  ["persist", "a"],
+  ["flush"],
+  ["call", "a", "setCity", "Osaka"],
+  ["call", "a", "setCompany", "ACME"],
+  ["flush"],
+  ["flush"],
+  ["remove", "a"],
+  ["flush"]
+]

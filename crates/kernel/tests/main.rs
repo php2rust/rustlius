@@ -3,4 +3,6 @@
 mod common;
 mod container;
 mod metadata;
+mod scenarios;
 mod schema;
+mod services;

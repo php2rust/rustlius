@@ -2,6 +2,7 @@
 //!
 //! Upstream: sylius/order-bundle
 
+pub mod doctrine;
 mod resources;
 
 use include_dir::{Dir, include_dir};
@@ -34,6 +35,10 @@ impl Package for SyliusOrderBundle {
         "Sylius\\Bundle\\OrderBundle\\DependencyInjection\\SyliusOrderExtension";
     const PATH: &'static str = "sylius/sylius/src/Sylius/Bundle/OrderBundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        doctrine::declare();
+    }
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         add_mapping_pass::<Self>(container, ALIAS, "Sylius\\Component\\Order\\Model")?;

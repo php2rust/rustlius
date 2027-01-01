@@ -1,0 +1,112 @@
+//! Functions of PHP for files. A failure gives `false` without the warning
+//! of PHP.
+//!
+//! Upstream: none
+
+use std::path::PathBuf;
+use std::{env, fs, process};
+
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, path, random};
+
+use super::argument;
+use crate::{Outcome, Php};
+
+fn file(arguments: &[&Value], index: usize) -> Outcome<PathBuf> {
+    argument(arguments, index).text().map(PathBuf::from)
+}
+
+/// `file_exists()`.
+pub fn file_exists(arguments: &[&Value]) -> Outcome {
+    Ok(file(arguments, 0)?.exists().into())
+}
+
+/// `is_file()`.
+pub fn is_file(arguments: &[&Value]) -> Outcome {
+    Ok(file(arguments, 0)?.is_file().into())
+}
+
+/// `is_dir()`.
+pub fn is_dir(arguments: &[&Value]) -> Outcome {
+    Ok(file(arguments, 0)?.is_dir().into())
+}
+
+/// `file_get_contents()` of a file.
+pub fn file_get_contents(arguments: &[&Value]) -> Outcome {
+    Ok(fs::read(file(arguments, 0)?)
+        .map_or_else(|_| false.into(), |bytes| PhpString::from(bytes).into()))
+}
+
+/// `file_put_contents()` of a text.
+pub fn file_put_contents(arguments: &[&Value]) -> Outcome {
+    let bytes = super::ops::to_string(argument(arguments, 1))?;
+    Ok(match fs::write(file(arguments, 0)?, bytes.as_bytes()) {
+        Ok(()) => super::length(bytes.len()),
+        Err(_) => false.into(),
+    })
+}
+
+/// `unlink()`.
+pub fn unlink(arguments: &[&Value]) -> Outcome {
+    Ok(fs::remove_file(file(arguments, 0)?).is_ok().into())
+}
+
+/// `sys_get_temp_dir()`.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "each function of this module has the same form"
+)]
+pub fn sys_get_temp_dir(_: &[&Value]) -> Outcome {
+    Ok(env::temp_dir().to_string_lossy().into_owned().into())
+}
+
+/// `tempnam()`: a new empty file that only this user can read.
+pub fn tempnam(arguments: &[&Value]) -> Outcome {
+    let directory = file(arguments, 0)?;
+    let prefix = argument(arguments, 1).text()?;
+    for _ in 0..100 {
+        let number = random::random_int(0, i64::MAX)?;
+        let name = directory.join(format!("{prefix}{}{number:x}", process::id()));
+        let mut options = fs::OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+        if options.open(&name).is_ok() {
+            return Ok(name.to_string_lossy().into_owned().into());
+        }
+    }
+    Ok(false.into())
+}
+
+/// `dirname()` of one level.
+pub fn dirname(arguments: &[&Value]) -> Outcome {
+    Ok(path::dirname_str(&argument(arguments, 0).text()?).into())
+}
+
+/// `pathinfo()`: all parts, or the one of the flag.
+pub fn pathinfo(arguments: &[&Value]) -> Outcome {
+    let text = argument(arguments, 0).text()?;
+    let base = path::basename_str(&text).to_owned();
+    let extension = base.rsplit_once('.').map(|(_, end)| end.to_owned());
+    let name = base.rsplit_once('.').map_or(&*base, |(name, _)| name);
+    let directory = path::dirname_str(&text);
+    Ok(match argument(arguments, 1) {
+        Value::Null => {
+            let mut parts = PhpArray::new();
+            if !directory.is_empty() {
+                parts.insert("dirname", directory.into());
+            }
+            parts.insert("basename", base.as_str().into());
+            if let Some(extension) = extension {
+                parts.insert("extension", extension.into());
+            }
+            parts.insert("filename", name.into());
+            parts.into()
+        }
+        flag => match super::ops::to_int(flag) {
+            1 => directory.into(),
+            2 => base.into(),
+            4 => extension.unwrap_or_default().into(),
+            _ => name.into(),
+        },
+    })
+}

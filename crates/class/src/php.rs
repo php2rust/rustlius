@@ -2,6 +2,7 @@
 //! function gets its arguments as one list, as the methods do.
 
 use std::collections::BTreeSet;
+use std::sync::{PoisonError, RwLock};
 
 use php2rs_compatibility_tools::value::date_interval::DateInterval;
 use php2rs_compatibility_tools::value::datetime::{DateTime, date_default_timezone_get};
@@ -12,6 +13,7 @@ use php2rs_compatibility_tools::value::{
 use php2rs_doctrine_orm::object;
 use symfony_deprecation_contracts as deprecation;
 
+pub use crate::functions::*;
 use crate::value::same;
 use crate::{Outcome, Php, construct, exception, loose};
 
@@ -148,8 +150,33 @@ pub(crate) fn date(class: &str, arguments: &[&Value]) -> Option<Outcome> {
     })
 }
 
+/// Gives the clone of an object that is not declared with [`crate::Class`].
+type Cloner = fn(&Value) -> Option<Value>;
+
+static CLONERS: RwLock<Vec<(&str, Cloner)>> = RwLock::new(Vec::new());
+
+/// Tells how `clone` makes an object of `class`.
+pub fn register_cloner(class: &'static str, cloner: Cloner) {
+    let mut cloners = CLONERS.write().unwrap_or_else(PoisonError::into_inner);
+    if !cloners.iter().any(|(known, _)| *known == class) {
+        cloners.push((class, cloner));
+    }
+}
+
+/// The clone of an object of a registered class.
+fn registered_clone(value: &Value) -> Option<Value> {
+    let class = value.as_object()?.class();
+    let cloners = CLONERS.read().unwrap_or_else(PoisonError::into_inner);
+    let cloner = cloners.iter().find(|(known, _)| *known == class)?.1;
+    drop(cloners);
+    cloner(value)
+}
+
 /// `clone $value`.
 pub fn clone(value: &Value) -> Outcome {
+    if let Some(clone) = registered_clone(value) {
+        return Ok(clone);
+    }
     if let Some(date) = value
         .as_object()
         .and_then(|object| object.downcast_ref::<DateTime>())

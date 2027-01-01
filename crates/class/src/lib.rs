@@ -11,7 +11,9 @@
 pub mod assert;
 mod class;
 pub mod collection;
+mod event;
 mod exception;
+mod functions;
 pub mod intl;
 mod native;
 pub mod php;

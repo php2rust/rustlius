@@ -1,0 +1,16 @@
+//! `ProvinceRepository`.
+//!
+//! Upstream: sylius/sylius src/Sylius/Bundle/AddressingBundle/Doctrine/ORM/ProvinceRepository.php
+
+use php_class::prelude::*;
+
+/// The name of the class.
+pub const CLASS: &str = r"Sylius\Bundle\AddressingBundle\Doctrine\ORM\ProvinceRepository";
+
+/// Registers the class.
+pub fn declare() {
+    Class::new(CLASS)
+        .extends(r"Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository")
+        .implements(&[r"Sylius\Component\Addressing\Repository\ProvinceRepositoryInterface"])
+        .register();
+}

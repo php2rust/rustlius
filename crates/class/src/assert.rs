@@ -121,3 +121,89 @@ pub fn one_of(arguments: &[&Value]) -> Outcome<()> {
         expected.join(", "),
     ))
 }
+
+/// Each element of the first argument, with the other arguments.
+fn all(arguments: &[&Value], check: fn(&[&Value]) -> Outcome<()>) -> Outcome<()> {
+    for (_, value) in arguments[0].pairs()? {
+        let mut arguments = arguments.to_vec();
+        arguments[0] = &value;
+        check(&arguments)?;
+    }
+    Ok(())
+}
+
+/// `positiveInteger($value, $message)`.
+pub fn positive_integer(arguments: &[&Value]) -> Outcome<()> {
+    let Value::Int(number) = arguments[0] else {
+        return Err(report(
+            arguments.get(1).copied(),
+            "Expected an integer. Got: %s",
+            type_of(arguments[0]),
+            String::new(),
+        ));
+    };
+    if *number > 0 {
+        return Ok(());
+    }
+    Err(report(
+        arguments.get(1).copied(),
+        "Expected a positive integer. Got: %s",
+        number.to_string(),
+        String::new(),
+    ))
+}
+
+/// `stringNotEmpty($value, $message)`.
+fn string_not_empty(arguments: &[&Value]) -> Outcome<()> {
+    string(arguments)?;
+    if !arguments[0].text()?.is_empty() {
+        return Ok(());
+    }
+    Err(report(
+        arguments.get(1).copied(),
+        "Expected a different value than %2$s.",
+        text_of(arguments[0])?,
+        "\"\"".to_owned(),
+    ))
+}
+
+/// `allStringNotEmpty($values, $message)`.
+pub fn all_string_not_empty(arguments: &[&Value]) -> Outcome<()> {
+    all(arguments, string_not_empty)
+}
+
+/// `classExists($value, $message)`.
+fn class_exists(arguments: &[&Value]) -> Outcome<()> {
+    if php::class_exists(&[arguments[0]])?.is_truthy() {
+        return Ok(());
+    }
+    Err(report(
+        arguments.get(1).copied(),
+        "Expected an existing class name. Got: %s",
+        text_of(arguments[0])?,
+        String::new(),
+    ))
+}
+
+/// `allClassExists($values, $message)`.
+pub fn all_class_exists(arguments: &[&Value]) -> Outcome<()> {
+    all(arguments, class_exists)
+}
+
+/// `implementsInterface($value, $interface, $message)`.
+fn implements_interface(arguments: &[&Value]) -> Outcome<()> {
+    if php::is_a(&[arguments[0], arguments[1], &true.into()])?.is_truthy() {
+        return Ok(());
+    }
+    Err(report(
+        arguments.get(2).copied(),
+        "Expected an implementation of %2$s. Got: %s",
+        text_of(arguments[0])?,
+        text_of(arguments[1])?,
+    ))
+}
+
+/// `allImplementsInterface($values, $interface, $message)`.
+pub fn all_implements_interface(arguments: &[&Value]) -> Outcome<()> {
+    all(arguments, implements_interface)
+}

@@ -2,6 +2,7 @@
 //!
 //! Upstream: sylius/shipping-bundle
 
+pub mod doctrine;
 mod resources;
 
 use include_dir::{Dir, include_dir};
@@ -34,6 +35,10 @@ impl Package for SyliusShippingBundle {
         "Sylius\\Bundle\\ShippingBundle\\DependencyInjection\\SyliusShippingExtension";
     const PATH: &'static str = "sylius/sylius/src/Sylius/Bundle/ShippingBundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        doctrine::declare();
+    }
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         add_mapping_pass::<Self>(container, ALIAS, "Sylius\\Component\\Shipping\\Model")?;

@@ -2,7 +2,12 @@
 //!
 //! Upstream: sylius/payment-bundle
 
+pub mod canceller;
+pub mod checker;
 mod configuration;
+pub mod doctrine;
+pub mod event_listener;
+pub mod listener;
 pub mod object_type;
 mod resources;
 
@@ -40,6 +45,14 @@ impl Package for SyliusPaymentBundle {
         "Sylius\\Bundle\\PaymentBundle\\DependencyInjection\\SyliusPaymentExtension";
     const PATH: &'static str = "sylius/sylius/src/Sylius/Bundle/PaymentBundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        listener::declare();
+        event_listener::declare();
+        doctrine::declare();
+        checker::declare();
+        canceller::declare();
+    }
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         add_mapping_pass::<Self>(container, ALIAS, "Sylius\\Component\\Payment\\Model")?;

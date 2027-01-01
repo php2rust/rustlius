@@ -5,8 +5,14 @@
 //!
 //! Upstream: liip/imagine-bundle
 
+pub mod binary;
 mod configuration;
+pub mod events;
+pub mod exception;
 mod factory;
+mod gd;
+pub mod imagine;
+pub mod model;
 mod names;
 mod pass;
 
@@ -38,6 +44,15 @@ impl Package for ImagineBundle {
         "Liip\\ImagineBundle\\DependencyInjection\\LiipImagineExtension";
     const PATH: &'static str = "liip/imagine-bundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        model::declare();
+        gd::declare();
+        imagine::declare();
+        exception::declare();
+        events::declare();
+        binary::declare();
+    }
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         add_pass(

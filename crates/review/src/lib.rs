@@ -2,6 +2,7 @@
 //!
 //! Upstream: sylius/sylius src/Sylius/Component/Review
 
+pub mod calculator;
 pub mod model;
 
 use std::sync::Once;
@@ -12,5 +13,6 @@ pub fn declare() {
     DECLARED.call_once(|| {
         resource::declare();
         model::declare();
+        calculator::declare();
     });
 }

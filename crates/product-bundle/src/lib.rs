@@ -2,6 +2,8 @@
 //!
 //! Upstream: sylius/product-bundle
 
+pub mod doctrine;
+pub mod event_listener;
 mod resources;
 
 use include_dir::{Dir, include_dir};
@@ -32,6 +34,11 @@ impl Package for SyliusProductBundle {
         "Sylius\\Bundle\\ProductBundle\\DependencyInjection\\SyliusProductExtension";
     const PATH: &'static str = "sylius/sylius/src/Sylius/Bundle/ProductBundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        event_listener::declare();
+        doctrine::declare();
+    }
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         add_mapping_pass::<Self>(container, ALIAS, "Sylius\\Component\\Product\\Model")?;

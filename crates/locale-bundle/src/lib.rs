@@ -3,6 +3,7 @@
 //! Upstream: sylius/locale-bundle
 
 pub mod context;
+pub mod doctrine;
 mod resources;
 
 use include_dir::{Dir, include_dir};
@@ -37,6 +38,7 @@ impl Package for SyliusLocaleBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        doctrine::declare();
         context::declare();
     }
 

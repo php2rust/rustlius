@@ -8,7 +8,10 @@
 mod attributes;
 mod compiler;
 mod configuration;
+pub mod doctrine;
+pub mod event_listener;
 mod prepend;
+pub mod price_history;
 mod resources;
 mod schema_listeners;
 
@@ -51,6 +54,12 @@ impl Package for SyliusCoreBundle {
         "Sylius\\Bundle\\CoreBundle\\DependencyInjection\\SyliusCoreExtension";
     const PATH: &'static str = "sylius/sylius/src/Sylius/Bundle/CoreBundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        price_history::declare();
+        event_listener::declare();
+        doctrine::declare();
+    }
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         add_mapping_pass::<Self>(container, ALIAS, "Sylius\\Component\\Core\\Model")?;

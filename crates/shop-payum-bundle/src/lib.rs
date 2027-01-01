@@ -2,6 +2,7 @@
 //!
 //! Upstream: sylius/payum-bundle
 
+pub mod checker;
 mod compiler;
 pub mod model;
 mod resources;
@@ -28,6 +29,7 @@ pub fn declare() {
     DECLARED.call_once(|| {
         payment::declare();
         model::declare();
+        checker::declare();
     });
 }
 

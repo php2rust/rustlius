@@ -7,14 +7,14 @@ use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, MethodInfo, ParameterKind, PropertyInfo, PropertyKind, Visibility,
 };
 use php2rs_compatibility_tools::value::{Thrown, Value};
-use php2rs_doctrine_orm::object::{method, register_method};
+use php2rs_doctrine_orm::object::{method, register_listener_method, register_method};
 use php2rs_doctrine_persistence::php_reflection;
 use symfony_doctrine_bridge::entity_classes;
 use symfony_type_info::class_table;
 
 use crate::signature::{Names, Property, Signature};
 use crate::value::{Php, construct_object};
-use crate::{Outcome, collection, exception, property_types, service};
+use crate::{Outcome, collection, event, exception, property_types, service};
 
 /// The body of a method. It gets `$this`, and a value for each parameter.
 pub type Body = Arc<dyn Fn(&Value, &[Value]) -> Outcome + Send + Sync>;
@@ -185,17 +185,38 @@ impl Class {
         self.register_reflection();
         for (signature, body) in &self.methods {
             let body = checked(&self.name, signature.0.clone(), Arc::clone(body));
+            let of_listener = Arc::clone(&body);
             register_method(
                 &self.name,
                 &signature.0.name,
-                method(move |this, call| body(&Value::Object(Arc::clone(this)), call.arguments)),
+                method(move |this, call| {
+                    let this = Value::Object(Arc::clone(this));
+                    match call.event {
+                        Some(event) => body(&this, &[event::value_of(event)]),
+                        None => body(&this, call.arguments),
+                    }
+                }),
+            );
+            register_listener_method(
+                &self.name,
+                &signature.0.name,
+                Arc::new(move |this, entity, event| {
+                    let entity = Value::Object(Arc::clone(entity));
+                    let arguments = [entity, event::value_of(event)];
+                    of_listener(&Value::Object(Arc::clone(this)), &arguments).map(drop)
+                }),
             );
         }
         let constructor = self
             .methods
             .iter()
             .find(|(signature, _)| signature.0.name == "__construct");
-        service::add(&self.name, constructor.map(|(signature, _)| signature));
+        let signatures = self.methods.iter().map(|(signature, _)| signature);
+        service::add(
+            &self.name,
+            constructor.map(|(signature, _)| signature),
+            signatures.filter(|signature| signature.0.is_static()),
+        );
         class_table::declare_class(self.class_info());
         // The forms clone and make objects with the ORM.
         entity_classes::declare(&self.name);

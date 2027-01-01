@@ -16,6 +16,7 @@
 
 pub mod compiler;
 mod configuration;
+pub mod doctrine;
 pub mod driver;
 pub mod extension;
 mod listeners;
@@ -59,6 +60,10 @@ impl Package for SyliusResourceBundle {
         "Sylius\\Bundle\\ResourceBundle\\DependencyInjection\\SyliusResourceExtension";
     const PATH: &'static str = "sylius/resource-bundle/src/Bundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        doctrine::declare();
+    }
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         add_passes(container, &compiler::PASSES)?;

@@ -2,6 +2,7 @@
 //!
 //! Upstream: sylius/customer-bundle
 
+pub mod doctrine;
 mod resources;
 
 use include_dir::{Dir, include_dir};
@@ -31,6 +32,10 @@ impl Package for SyliusCustomerBundle {
         "Sylius\\Bundle\\CustomerBundle\\DependencyInjection\\SyliusCustomerExtension";
     const PATH: &'static str = "sylius/sylius/src/Sylius/Bundle/CustomerBundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        doctrine::declare();
+    }
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         add_mapping_pass::<Self>(container, ALIAS, "Sylius\\Component\\Customer\\Model")?;

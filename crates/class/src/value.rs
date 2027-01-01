@@ -5,6 +5,7 @@ use php2rs_compatibility_tools::value::iteration::{Foreach, Keys, foreach};
 use php2rs_compatibility_tools::value::object::is_instance;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, ops};
 use php2rs_doctrine_orm::object::{Call, EntityObject, find_method, invoke};
+use php2rs_doctrine_persistence::php_reflection;
 
 use crate::{Outcome, native, property_types};
 
@@ -193,8 +194,20 @@ pub fn construct(class: &str, arguments: &[&Value]) -> Outcome {
     if let Some(object) = native::construct(class) {
         return Ok(object);
     }
-    crate::php::date(class, arguments)
-        .unwrap_or_else(|| construct_object(class, &owned(arguments)).map(Value::Object))
+    if let Some(date) = crate::php::date(class, arguments) {
+        return date;
+    }
+    if !is_declared(class)
+        && let Some(made) = crate::service::construct(class, &owned(arguments))
+    {
+        return made;
+    }
+    construct_object(class, &owned(arguments)).map(Value::Object)
+}
+
+/// Whether the class is one of this crate or an entity.
+fn is_declared(class: &str) -> bool {
+    php_reflection::class_info(class).is_some()
 }
 
 pub(crate) fn construct_object(class: &str, arguments: &[Value]) -> Outcome<Object> {

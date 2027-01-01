@@ -2,6 +2,7 @@
 //!
 //! Upstream: sylius/addressing-bundle
 
+pub mod doctrine;
 mod resources;
 
 use include_dir::{Dir, include_dir};
@@ -31,6 +32,10 @@ impl Package for SyliusAddressingBundle {
         "Sylius\\Bundle\\AddressingBundle\\DependencyInjection\\SyliusAddressingExtension";
     const PATH: &'static str = "sylius/sylius/src/Sylius/Bundle/AddressingBundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        doctrine::declare();
+    }
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         add_mapping_pass::<Self>(container, ALIAS, "Sylius\\Component\\Addressing\\Model")?;

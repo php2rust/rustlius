@@ -3,6 +3,8 @@
 //! Upstream: sylius/user-bundle
 
 mod configuration;
+pub mod doctrine;
+pub mod event_listener;
 mod users;
 
 use include_dir::{Dir, include_dir};
@@ -29,6 +31,11 @@ impl Package for SyliusUserBundle {
         "Sylius\\Bundle\\UserBundle\\DependencyInjection\\SyliusUserExtension";
     const PATH: &'static str = "sylius/sylius/src/Sylius/Bundle/UserBundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        event_listener::declare();
+        doctrine::declare();
+    }
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         add_mapping_pass::<Self>(container, ALIAS, "Sylius\\Component\\User\\Model")?;

@@ -2,7 +2,9 @@
 //!
 //! Upstream: sylius/sylius src/Sylius/Component/User
 
+pub mod canonicalizer;
 pub mod model;
+pub mod security;
 
 use std::sync::Once;
 
@@ -12,5 +14,7 @@ pub fn declare() {
     DECLARED.call_once(|| {
         resource::declare();
         model::declare();
+        canonicalizer::declare();
+        security::declare();
     });
 }

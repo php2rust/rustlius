@@ -4903,6 +4903,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
 ]
@@ -4960,6 +4961,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
 ]
@@ -4980,6 +4982,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
 ]
@@ -4989,6 +4992,7 @@ name = "php2rs-shop-class"
 version = "0.1.0"
 dependencies = [
  "php2rs-compatibility-tools",
+ "php2rs-doctrine-event-manager",
  "php2rs-doctrine-orm",
  "php2rs-doctrine-persistence",
  "php2rs-rustfony-config",
@@ -5039,6 +5043,7 @@ dependencies = [
  "php2rs-doctrine-orm",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-orm-listener",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
@@ -5060,6 +5065,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
 ]
@@ -5080,6 +5086,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
 ]
@@ -5088,6 +5095,11 @@ dependencies = [
 name = "php2rs-shop-doctrine-extensions"
 version = "0.1.0"
 dependencies = [
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-doctrinebundle",
+ "php2rs-doctrine-event-manager",
+ "php2rs-doctrine-orm",
+ "php2rs-doctrine-persistence",
  "php2rs-shop-class",
 ]
 
@@ -5097,11 +5109,12 @@ version = "0.1.0"
 dependencies = [
  "include_dir",
  "php2rs-compatibility-tools",
- "php2rs-doctrine-orm",
+ "php2rs-doctrine-event-manager",
+ "php2rs-doctrine-persistence",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
  "php2rs-shop-class",
- "php2rs-shop-orm-listener",
+ "php2rs-shop-doctrine-extensions",
  "php2rs-shop-package-bundle",
 ]
 
@@ -5128,6 +5141,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-shop-flysystem"
+version = "0.1.0"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "php2rs-shop-class",
+]
+
+[[package]]
 name = "php2rs-shop-flysystem-bundle"
 version = "0.1.0"
 dependencies = [
@@ -5136,6 +5157,7 @@ dependencies = [
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
  "php2rs-rustfony-deprecation-contracts",
+ "php2rs-shop-flysystem",
  "php2rs-shop-package-bundle",
 ]
 
@@ -5159,6 +5181,7 @@ dependencies = [
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
  "php2rs-rustfony-deprecation-contracts",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
 ]
 
@@ -5243,6 +5266,7 @@ dependencies = [
  "php2rs-shop-migrations-extra-bundle",
  "php2rs-shop-money-bundle",
  "php2rs-shop-order-bundle",
+ "php2rs-shop-orm-object",
  "php2rs-shop-package-bundle",
  "php2rs-shop-pagerfanta-bundle",
  "php2rs-shop-payment-bundle",
@@ -5375,6 +5399,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
 ]
@@ -5386,6 +5411,17 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-doctrine-event-manager",
  "php2rs-doctrine-persistence",
+]
+
+[[package]]
+name = "php2rs-shop-orm-object"
+version = "0.1.0"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-dbal",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-doctrine-bridge",
+ "php2rs-shop-class",
 ]
 
 [[package]]
@@ -5429,6 +5465,7 @@ dependencies = [
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
  "php2rs-rustfony-deprecation-contracts",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
 ]
@@ -5469,6 +5506,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
 ]
@@ -5489,6 +5527,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
 ]
@@ -5534,6 +5573,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
 ]
@@ -5554,6 +5594,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
 ]
@@ -5603,6 +5644,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
 ]
 
@@ -5622,6 +5664,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
 ]
@@ -5642,6 +5685,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
 ]
@@ -5696,6 +5740,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
  "php2rs-shop-resource-bundle",
 ]

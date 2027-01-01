@@ -4,6 +4,8 @@
 //!
 //! Upstream: sylius/state-machine-abstraction
 
+pub mod exception;
+
 use include_dir::{Dir, include_dir};
 use package_bundle::{Package, Services};
 use php2rs_compatibility_tools::value::PhpArray;
@@ -24,6 +26,10 @@ impl Package for SyliusStateMachineAbstractionBundle {
     const PATH: &'static str = "sylius/sylius/src/Sylius/Abstraction/StateMachine";
     const CONFIG: &'static str = "config";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        exception::declare();
+    }
 
     fn configuration() -> std::result::Result<TreeBuilder, symfony_config::Error> {
         let tree = TreeBuilder::new("sylius_state_machine_abstraction")?;

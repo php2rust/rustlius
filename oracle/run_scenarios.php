@@ -1,0 +1,164 @@
+<?php
+declare(strict_types=1);
+
+// Runs each scenario of a folder with the entity manager of the shop, and
+// writes what the database and the entities have at the end.
+// run_scenarios.php CORE SCENARIOS OUT mysql|postgresql [NAME]
+
+[, $core, $scenarios, $out, $platform] = $argv;
+require "$core/vendor/autoload.php";
+error_reporting(E_ALL & ~E_USER_DEPRECATED & ~E_DEPRECATED);
+(new Symfony\Component\Dotenv\Dotenv())->bootEnv("$core/.env", 'prod');
+
+final class Scenario
+{
+    /** @var array<string, object> */
+    public array $objects = [];
+    /** @var list<mixed> */
+    public array $log = [];
+
+    public function __construct(private Doctrine\ORM\EntityManagerInterface $manager)
+    {
+    }
+
+    public function value(mixed $value): mixed
+    {
+        if (is_array($value)) {
+            return array_map($this->value(...), $value);
+        }
+        if (is_string($value) && str_starts_with($value, '@')) {
+            return $this->objects[substr($value, 1)];
+        }
+        if (is_string($value) && str_starts_with($value, 'date:')) {
+            return new DateTime(substr($value, 5));
+        }
+
+        return $value;
+    }
+
+    public function show(mixed $value): mixed
+    {
+        if ($value instanceof DateTimeInterface) {
+            return 'now' === recent($value->format('Y-m-d H:i:s')) ? 'now' : $value->format('c');
+        }
+        if ($value instanceof Doctrine\ORM\PersistentCollection && !$value->isInitialized()) {
+            return 'not loaded';
+        }
+        if ($value instanceof Traversable) {
+            $value = iterator_to_array($value);
+        }
+        if (is_array($value)) {
+            return array_map($this->show(...), $value);
+        }
+        if (is_object($value)) {
+            $name = array_search($value, $this->objects, true);
+
+            return false === $name ? $value::class : "@$name";
+        }
+
+        return $value;
+    }
+
+    public function run(array $step): void
+    {
+        [$what, $name] = $step + [1 => null];
+        $rest = array_map($this->value(...), array_slice($step, 2));
+        match ($what) {
+            'new' => $this->objects[$name] = new $rest[0](...array_slice($rest, 1)),
+            'call' => $this->objects[$name]->{$rest[0]}(...array_slice($rest, 1)),
+            'set' => $this->manager->getClassMetadata($this->objects[$name]::class)
+                ->setFieldValue($this->objects[$name], $rest[0], $rest[1]),
+            'show' => $this->log[] = [$name, $rest[0], $this->show($this->objects[$name]->{$rest[0]}(...array_slice($rest, 1)))],
+            'persist' => $this->manager->persist($this->objects[$name]),
+            'remove' => $this->manager->remove($this->objects[$name]),
+            'refresh' => $this->manager->refresh($this->objects[$name]),
+            'find' => $this->objects[$name] = $this->manager->getRepository($rest[0])->findOneBy($rest[1]),
+            'flush' => $this->manager->flush(),
+            'clear' => $this->manager->clear(),
+        };
+    }
+
+    /** The values of all entities that have a name. */
+    public function entities(): array
+    {
+        $entities = [];
+        foreach ($this->objects as $name => $object) {
+            $class = $this->manager->getClassMetadata($object::class);
+            $entities[$name] = [];
+            foreach ([...$class->getFieldNames(), ...$class->getAssociationNames()] as $field) {
+                $entities[$name][$field] = $this->show($class->getFieldValue($object, $field));
+            }
+            ksort($entities[$name]);
+        }
+
+        return $entities;
+    }
+}
+
+function recent(mixed $value): mixed
+{
+    if (is_string($value) && preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/', $value)
+        && abs(time() - strtotime($value)) < 86400) {
+        return 'now';
+    }
+    if (is_resource($value)) {
+        return bin2hex(stream_get_contents($value));
+    }
+
+    return is_string($value) && !mb_check_encoding($value, 'UTF-8') ? bin2hex($value) : $value;
+}
+
+function tables(Doctrine\DBAL\Connection $connection): array
+{
+    $tables = $connection->createSchemaManager()->listTableNames();
+    sort($tables);
+
+    return array_diff($tables, ['sylius_migrations']);
+}
+
+foreach (glob("$scenarios/*.json") as $file) {
+    $name = basename($file, '.json');
+    if (isset($argv[5]) && $argv[5] !== $name) {
+        continue;
+    }
+    $kernel = new App\Kernel('prod', false);
+    $kernel->boot();
+    $manager = $kernel->getContainer()->get('doctrine.orm.entity_manager');
+    $connection = $manager->getConnection();
+    $tables = tables($connection);
+    if ('mysql' === $platform) {
+        $connection->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
+        foreach ($tables as $table) {
+            $connection->executeStatement("TRUNCATE TABLE $table");
+        }
+        $connection->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
+    } else {
+        $connection->executeStatement('TRUNCATE TABLE ' . implode(', ', $tables) . ' RESTART IDENTITY CASCADE');
+        foreach ($connection->fetchFirstColumn("SELECT sequencename FROM pg_sequences WHERE schemaname = 'public'") as $sequence) {
+            $connection->executeStatement("ALTER SEQUENCE $sequence RESTART");
+        }
+    }
+    $connection->executeQuery("SELECT 'begin $name'");
+    $scenario = new Scenario($manager);
+    $error = null;
+    try {
+        foreach (json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR) as $step) {
+            $scenario->run($step);
+        }
+    } catch (Throwable $thrown) {
+        $error = [$thrown::class, $thrown->getMessage()];
+    }
+    $connection->executeQuery("SELECT 'end $name'");
+    $rows = [];
+    foreach ($tables as $table) {
+        $found = $connection->fetchAllAssociative("SELECT * FROM $table");
+        $found = array_map(static fn (array $row) => array_map(recent(...), $row), $found);
+        usort($found, static fn (array $a, array $b) => strcmp(json_encode($a), json_encode($b)));
+        if ([] !== $found) {
+            $rows[$table] = $found;
+        }
+    }
+    $result = ['error' => $error, 'log' => $scenario->log, 'entities' => $scenario->entities(), 'rows' => $rows];
+    file_put_contents("$out/{$name}_$platform.json", json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION) . "\n");
+    echo $name, $error ? " stops: $error[0]: $error[1]" : ' runs', "\n";
+}

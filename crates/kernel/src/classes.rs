@@ -111,6 +111,13 @@ impl Install {
         registry.adopt_implementations(&doctrine_bundle::services::run_time_classes());
         symfony_monolog_bundle::register_classes(&mut registry);
         symfony_twig_bundle::register_classes(&mut registry);
+        symfony_stimulus_bundle::dependency_injection::service_objects::register_classes(
+            &mut registry,
+        );
+        symfony_ux_autocomplete::dependency_injection::service_objects::register_classes(
+            &mut registry,
+        );
+        symfony_ux_icons::dependency_injection::register_classes(&mut registry);
         symfony_ux_twig_component::register_classes(&mut registry);
         symfony_ux_live_component::register_classes(&mut registry);
         resource_bundle::register_classes(&mut registry);

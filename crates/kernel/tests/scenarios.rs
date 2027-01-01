@@ -1,0 +1,374 @@
+//! Runs the scenarios with the entity manager of the shop and compares the
+//! database and the entities with PHP (`oracle/run_scenarios.php`).
+
+#![expect(
+    clippy::expect_used,
+    reason = "a scenario that cannot be read must stop the test"
+)]
+
+use std::collections::BTreeMap;
+use std::fmt::Debug;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use php_class::{Outcome, Php as _, construct, same};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Value, date_create, json};
+use php2rs_doctrine_dbal::{Connection, ParameterTypes};
+use php2rs_doctrine_orm::entity_manager_interface::EntityManagerInterface;
+use php2rs_doctrine_orm::persistent_collection::PersistentCollection;
+use php2rs_doctrine_orm::run_now::run_now;
+use rstest::rstest;
+use serde_json::{Map, Value as Json, json};
+use shop_kernel::kernel::ShopKernel;
+use symfony_dotenv::Globals;
+use symfony_framework_bundle::kernel::MicroAppKernel;
+
+use crate::common;
+
+const MYSQL: &str = "mysql://root@127.0.0.1:3390/scen_rust?serverVersion=8.4&charset=utf8mb4";
+const POSTGRESQL: &str =
+    "postgresql://shop:shop@127.0.0.1:3391/scen_rust?serverVersion=16&charset=utf8";
+
+type Started = (
+    Arc<MicroAppKernel<ShopKernel>>,
+    Arc<dyn EntityManagerInterface>,
+);
+
+/// The entities of one scenario by their names.
+struct Scenario<'a> {
+    manager: &'a Arc<dyn EntityManagerInterface>,
+    objects: Vec<(String, Value)>,
+    log: Vec<Json>,
+}
+
+impl Scenario<'_> {
+    fn value(&self, json: &Json) -> Outcome {
+        Ok(match json {
+            Json::Null => Value::Null,
+            Json::Bool(value) => (*value).into(),
+            Json::Number(value) => match value.as_i64() {
+                Some(value) => value.into(),
+                None => value.as_f64().expect("a number").into(),
+            },
+            Json::String(text) => match (text.strip_prefix('@'), text.strip_prefix("date:")) {
+                (Some(name), _) => self.named(name),
+                (_, Some(date)) => construct("DateTime", &[&date.into()])?,
+                _ => text.as_str().into(),
+            },
+            Json::Array(list) => {
+                let mut array = PhpArray::new();
+                for value in list {
+                    array.push(self.value(value)?).ok();
+                }
+                array.into()
+            }
+            Json::Object(pairs) => {
+                let mut array = PhpArray::new();
+                for (key, value) in pairs {
+                    array.insert(key.as_str(), self.value(value)?);
+                }
+                array.into()
+            }
+        })
+    }
+
+    fn named(&self, name: &str) -> Value {
+        let found = self.objects.iter().find(|(known, _)| known == name);
+        found.expect("a known name").1.clone()
+    }
+
+    fn object(&self, name: &str) -> Object {
+        Arc::clone(self.named(name).as_object().expect("an object"))
+    }
+
+    fn keep(&mut self, name: &str, value: Value) {
+        match self.objects.iter_mut().find(|(known, _)| known == name) {
+            Some(known) => known.1 = value,
+            None => self.objects.push((name.to_owned(), value)),
+        }
+    }
+
+    fn show(&self, value: &Value) -> Outcome<Json> {
+        Ok(match value {
+            Value::Array(array) => show_array(array, |value| self.show(value))?,
+            Value::Object(object) if value.is_a("DateTimeInterface") => {
+                let text = value.call("format", &[&"Y-m-d H:i:s".into()])?.text()?;
+                match recent(&text) {
+                    Some(now) => now,
+                    None => {
+                        debug_assert!(object.class().starts_with("DateTime"), "a date");
+                        json!(value.call("format", &[&"c".into()])?.text()?)
+                    }
+                }
+            }
+            Value::Object(object) => {
+                let collection = object.downcast_ref::<PersistentCollection>();
+                if collection.is_some_and(|collection| !collection.is_initialized()) {
+                    return Ok(json!("not loaded"));
+                }
+                if value.is_a(r"Doctrine\Common\Collections\Collection") {
+                    return self.show(&value.call("toArray", &[])?);
+                }
+                let known = self.objects.iter().find(|(_, known)| same(known, value));
+                json!(
+                    known.map_or_else(|| object.class().to_owned(), |(name, _)| format!("@{name}"))
+                )
+            }
+            value => scalar(value),
+        })
+    }
+
+    fn run(&mut self, step: &Json) -> Outcome<()> {
+        let step = step.as_array().expect("a step");
+        let what = step[0].as_str().expect("the kind of the step");
+        let name = step.get(1).and_then(Json::as_str).unwrap_or_default();
+        let rest = step.iter().skip(2).map(|value| self.value(value));
+        let rest = rest.collect::<Outcome<Vec<_>>>()?;
+        let arguments: Vec<&Value> = rest.iter().skip(1).collect();
+        let first = || rest[0].text();
+        match what {
+            "new" => self.keep(name, construct(&first()?, &arguments)?),
+            "call" => {
+                self.named(name).call(&first()?, &arguments)?;
+            }
+            "set" => {
+                let object = self.object(name);
+                let class = self.manager.get_class_metadata(object.class())?;
+                let class = class.read();
+                class.set_field_value(&object, &first()?, rest[1].clone())?;
+            }
+            "show" => {
+                let method = first()?;
+                let value = self.named(name).call(&method, &arguments)?;
+                self.log.push(json!([name, method, self.show(&value)?]));
+            }
+            "persist" => self.manager.persist(&self.object(name))?,
+            "remove" => run_now(self.manager.remove(&self.object(name)))?,
+            "refresh" => run_now(self.manager.refresh(&self.object(name)))?,
+            "find" => {
+                let Value::Array(criteria) = &rest[1] else {
+                    panic!("criteria")
+                };
+                let repository = self.manager.get_repository(&first()?)?;
+                let found = run_now(repository.find_one_by(criteria, None))?;
+                self.keep(name, found.map_or(Value::Null, Value::Object));
+            }
+            "flush" => run_now(self.manager.flush())?,
+            "clear" => self.manager.clear()?,
+            _ => panic!("no step {what}"),
+        }
+        Ok(())
+    }
+
+    fn entities(&self) -> Outcome<Json> {
+        let mut entities = Map::new();
+        for (name, value) in &self.objects {
+            let object = value.as_object().expect("an object");
+            let class = self.manager.get_class_metadata(object.class())?;
+            let class = class.read();
+            let mut fields = Map::new();
+            for field in class
+                .get_field_names()
+                .into_iter()
+                .chain(class.get_association_names())
+            {
+                let value = class.get_field_value(object, &field)?;
+                fields.insert(field.to_string(), self.show(&value)?);
+            }
+            entities.insert(name.clone(), fields.into());
+        }
+        Ok(entities.into())
+    }
+}
+
+/// A list or an object, as `json_encode()` chooses.
+fn show_array(array: &PhpArray, show: impl Fn(&Value) -> Outcome<Json>) -> Outcome<Json> {
+    if array.is_list() {
+        return Ok(Json::Array(
+            array.values().map(show).collect::<Outcome<_>>()?,
+        ));
+    }
+    let pairs = array.iter().map(|(key, value)| {
+        Ok((
+            String::from_utf8_lossy(&key.bytes()).into_owned(),
+            show(value)?,
+        ))
+    });
+    Ok(Json::Object(pairs.collect::<Outcome<_>>()?))
+}
+
+/// "now" for a date and time of the last day.
+fn recent(text: &str) -> Option<Json> {
+    if text.len() != 19 || text.as_bytes()[10] != b' ' || text.as_bytes()[13] != b':' {
+        return None;
+    }
+    let seconds = |text: &str| -> Option<i64> {
+        let date = date_create::date_create(text.as_bytes(), None).ok()?.ok()?;
+        date.format("U").parse().ok()
+    };
+    ((seconds("now")? - seconds(text)?).abs() < 86400).then(|| json!("now"))
+}
+
+fn scalar(value: &Value) -> Json {
+    if let Value::String(text) = value {
+        return std::str::from_utf8(text.as_bytes()).map_or_else(
+            |_| {
+                let hex = text.as_bytes().iter().map(|byte| format!("{byte:02x}"));
+                json!(hex.collect::<String>())
+            },
+            |text| recent(text).unwrap_or_else(|| json!(text)),
+        );
+    }
+    let text = json::encode(value, json::JSON_PRESERVE_ZERO_FRACTION, 512).expect("JSON");
+    serde_json::from_slice(text.json.expect("JSON").as_bytes()).expect("JSON")
+}
+
+/// The answer of the database, which must not refuse the query.
+fn answer<T, E: Debug>(query: impl Future<Output = Result<T, E>>) -> T {
+    run_now(async { Ok(query.await.expect("the query")) }).expect("the answer")
+}
+
+fn execute(connection: &Connection, sql: &str) {
+    answer(connection.execute_statement(sql, &PhpArray::new(), &ParameterTypes::new()));
+}
+
+/// The names of the tables, with a statement that makes them empty.
+fn empty_tables(connection: &Connection, platform: &str) -> Vec<String> {
+    let none = (PhpArray::new(), ParameterTypes::new());
+    let schema = "SELECT table_name FROM information_schema.tables WHERE table_schema = ";
+    let schema = if platform == "mysql" {
+        format!("{schema}DATABASE()")
+    } else {
+        format!("{schema}'public'")
+    };
+    let tables = answer(connection.fetch_first_column(&schema, &none.0, &none.1))
+        .iter()
+        .map(|table| table.text().expect("a name"))
+        .collect::<Vec<_>>();
+    if platform == "mysql" {
+        execute(connection, "SET FOREIGN_KEY_CHECKS = 0");
+        for table in &tables {
+            execute(connection, &format!("TRUNCATE TABLE {table}"));
+        }
+        execute(connection, "SET FOREIGN_KEY_CHECKS = 1");
+    } else {
+        let all = tables.join(", ");
+        execute(
+            connection,
+            &format!("TRUNCATE TABLE {all} RESTART IDENTITY CASCADE"),
+        );
+    }
+    tables
+}
+
+/// All rows of the tables that are not empty.
+fn rows(connection: &Connection, tables: &[String]) -> Json {
+    let none = (PhpArray::new(), ParameterTypes::new());
+    let mut all = Map::new();
+    for table in tables {
+        let query = format!("SELECT * FROM {table}");
+        let found = answer(connection.fetch_all_associative(&query, &none.0, &none.1));
+        let found = found
+            .iter()
+            .map(|row| show_array(row, |value| Ok(scalar(value))).expect("a row"))
+            .collect::<Vec<_>>();
+        if !found.is_empty() {
+            all.insert(table.clone(), found.into());
+        }
+    }
+    all.into()
+}
+
+fn run(manager: &Arc<dyn EntityManagerInterface>, platform: &str, file: &Path) -> Json {
+    let steps: Vec<Json> =
+        serde_json::from_slice(&fs::read(file).expect("the scenario")).expect("the steps");
+    let connection = manager.get_connection();
+    let tables = empty_tables(connection, platform);
+    let mut scenario = Scenario {
+        manager,
+        objects: Vec::new(),
+        log: Vec::new(),
+    };
+    let error = steps.iter().try_for_each(|step| scenario.run(step)).err();
+    let error = error.map(|error| json!([error.class, error.message.to_string_lossy()]));
+    json!({
+        "error": error,
+        "log": scenario.log,
+        "entities": scenario.entities().expect("the entities"),
+        "rows": rows(connection, &tables),
+    })
+}
+
+/// The rows of each table in one order, because a database gives them in any.
+fn sorted(mut result: Json) -> Json {
+    if let Some(tables) = result["rows"].as_object_mut() {
+        for rows in tables.values_mut() {
+            let rows = rows.as_array_mut().expect("the rows");
+            rows.sort_by_cached_key(|row| {
+                let row: BTreeMap<&String, &Json> =
+                    row.as_object().expect("a row").iter().collect();
+                serde_json::to_string(&row).expect("JSON")
+            });
+        }
+    }
+    result
+}
+
+/// A new kernel with its entity manager.
+fn start(url: &str) -> Started {
+    let mut globals = Globals::new();
+    globals.env.insert("DATABASE_URL", url.into());
+    globals.server.insert("DATABASE_URL", url.into());
+    let kernel = common::kernel_with(globals);
+    let manager = common::entity_manager(&kernel);
+    (kernel, manager)
+}
+
+fn files(directory: &Path) -> Vec<PathBuf> {
+    let only = std::env::var("SHOP_SCENARIO").ok();
+    let mut files: Vec<PathBuf> = fs::read_dir(directory)
+        .expect("the scenarios")
+        .map(|entry| entry.expect("a file").path())
+        .filter(|file| {
+            only.as_ref()
+                .is_none_or(|only| file.file_stem().is_some_and(|stem| stem == only.as_str()))
+        })
+        .collect();
+    files.sort();
+    files
+}
+
+#[rstest]
+#[case::mysql("mysql", MYSQL)]
+#[case::postgresql("postgresql", POSTGRESQL)]
+fn the_database_is_that_of_php(#[case] platform: &str, #[case] url: &str) {
+    let out = common::path("SHOP_OUT", "/tmp/sylius/out").join("scenarios");
+    fs::create_dir_all(&out).expect("the directory");
+    let scenarios = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/scenarios");
+    let mut different = Vec::new();
+    let mut started = None;
+    for file in files(&common::path(
+        "SHOP_SCENARIOS",
+        &scenarios.display().to_string(),
+    )) {
+        // An error closes the entity manager.
+        let (kernel, manager) = started.take().unwrap_or_else(|| start(url));
+        let name = file.file_stem().expect("a name").display().to_string();
+        let name = format!("{name}_{platform}.json");
+        let made = sorted(run(&manager, platform, &file));
+        let text = serde_json::to_string_pretty(&made).expect("JSON");
+        fs::write(out.join(&name), text).expect("the file");
+        let recorded = common::record().join("scenarios").join(&name);
+        let recorded = fs::read(recorded).expect("the recording");
+        let recorded = sorted(serde_json::from_slice(&recorded).expect("JSON"));
+        if made != recorded {
+            different.push(name);
+        }
+        if manager.is_open() {
+            manager.clear().expect("no entities");
+            started = Some((kernel, manager));
+        }
+    }
+    assert!(different.is_empty(), "not as in PHP: {different:?}");
+}

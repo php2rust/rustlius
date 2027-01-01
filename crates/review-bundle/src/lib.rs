@@ -3,7 +3,9 @@
 //! Upstream: sylius/review-bundle
 
 mod configuration;
+pub mod event_listener;
 mod resources;
+pub mod updater;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::pass::add_passes;
@@ -32,6 +34,11 @@ impl Package for SyliusReviewBundle {
         "Sylius\\Bundle\\ReviewBundle\\DependencyInjection\\SyliusReviewExtension";
     const PATH: &'static str = "sylius/sylius/src/Sylius/Bundle/ReviewBundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        updater::declare();
+        event_listener::declare();
+    }
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         add_mapping_pass::<Self>(container, ALIAS, "Sylius\\Component\\Review\\Model")?;

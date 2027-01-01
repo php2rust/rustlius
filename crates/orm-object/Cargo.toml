@@ -1,0 +1,21 @@
+[package]
+name = "php2rs-shop-orm-object"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+# Not published before the owner's decision.
+publish = false
+description = "The objects of the Doctrine ORM with the methods that PHP code calls"
+
+[lib]
+name = "orm_object"
+
+[lints]
+workspace = true
+
+[dependencies]
+php2rs-compatibility-tools.workspace = true
+php2rs-doctrine-dbal.workspace = true
+php2rs-doctrine-orm.workspace = true
+php_class.workspace = true
+symfony-doctrine-bridge.workspace = true

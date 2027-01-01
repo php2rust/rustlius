@@ -41,6 +41,7 @@ pub struct ShopKernel {
 
 /// Registers the models, which the entity manager looks for by name.
 fn declare_models() {
+    orm_object::declare();
     shop_core::declare();
     currency::declare();
     inventory::declare();
@@ -58,12 +59,14 @@ impl ShopKernel {
         for bundle in &bundles {
             drop(ported(&bundle.class, &install.platform()));
         }
+        let classes = Arc::new(install.classes());
+        php_class::service::use_container_classes(Arc::clone(&classes));
         Self {
             root: root.to_owned(),
             platform: install.platform(),
             bundles,
             bundles_file: install.bundles_file(),
-            classes: Arc::new(install.classes()),
+            classes,
             decorator,
         }
     }

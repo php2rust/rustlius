@@ -23,6 +23,7 @@ symfony-console.workspace = true
 tokio = { workspace = true, features = ["macros"] }
 php_class.workspace = true
 shop_core.workspace = true
+orm_object.workspace = true
 currency.workspace = true
 inventory.workspace = true
 locale.workspace = true

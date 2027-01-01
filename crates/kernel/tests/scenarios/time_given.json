@@ -1,0 +1,13 @@
+[
+  ["new", "c", "Sylius\\Component\\Currency\\Model\\Currency"],
+  ["call", "c", "setCode", "EUR"],
+  ["call", "c", "setCreatedAt", "date:2020-02-03 04:05:06"],
+  ["call", "c", "setUpdatedAt", "date:2021-02-03 04:05:06"],
+  ["persist", "c"],
+  ["flush"],
+  ["call", "c", "setCode", "USD"],
+  ["flush"],
+  ["call", "c", "setUpdatedAt", "date:2022-02-03 04:05:06"],
+  ["call", "c", "setCode", "JPY"],
+  ["flush"]
+]
