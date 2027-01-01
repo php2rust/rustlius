@@ -9,7 +9,7 @@ use php2rs_doctrine_persistence::php_reflection;
 use symfony_dependency_injection::exception::to_thrown;
 use symfony_dependency_injection::service_object::{initialize_lazy_object, is_lazy_object};
 
-use crate::{Outcome, native, property_types};
+use crate::{Outcome, exception, native, property_types};
 
 fn error(message: String) -> Thrown {
     Thrown::new("Error", message, 0)
@@ -245,6 +245,9 @@ pub fn construct(class: &str, arguments: &[&Value]) -> Outcome {
     }
     if let Some(date) = crate::php::date(class, arguments) {
         return date;
+    }
+    if exception::is_native(class) {
+        return exception::plain(class, arguments).map(exception::caught);
     }
     if !is_declared(class)
         && let Some(made) = crate::service::construct(class, &owned(arguments))

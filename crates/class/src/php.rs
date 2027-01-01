@@ -118,7 +118,7 @@ pub fn to_thrown(exception: &Value) -> Thrown {
 
 /// `throw new $class(...$arguments)`.
 pub fn exception(class: &str, arguments: &[&Value]) -> Outcome<Thrown> {
-    if object::find_method(class, "__construct").is_some() {
+    if !exception::is_native(class) && object::find_method(class, "__construct").is_some() {
         return construct(class, arguments).map(|exception| to_thrown(&exception));
     }
     exception::plain(class, arguments)

@@ -63,7 +63,10 @@ fn declare() {
         });
     }
     for (getter, property) in PROPERTIES {
-        let body = method(move |this, _| Value::Object(Arc::clone(this)).get(property));
+        let body = method(move |this, _| match this.downcast_ref::<Caught>() {
+            Some(caught) => caught.call_method(getter, &[]).unwrap_or(Ok(Value::Null)),
+            None => Value::Object(Arc::clone(this)).get(property),
+        });
         register_method("Exception", getter, body);
     }
     let constructor = method(|this, call| {
@@ -178,4 +181,28 @@ pub fn plain(class: &str, arguments: &[&Value]) -> Result<Thrown, Thrown> {
         .filter(|previous| !previous.is_null())
         .map(|previous| Box::new(thrown(previous)));
     Ok(made)
+}
+
+#[cfg(test)]
+mod tests {
+    use rstest::rstest;
+
+    use super::*;
+    use crate::{construct, php};
+
+    /// A class of PHP keeps what it gets, also after a class of the shop
+    /// that extends it is known.
+    #[rstest]
+    #[case::message("getMessage", Value::from("the text"))]
+    #[case::code("getCode", Value::Int(7))]
+    fn keeps_its_arguments(#[case] getter: &str, #[case] expected: Value) {
+        Class::new("Test\\OwnException")
+            .extends("RuntimeException")
+            .register();
+        let arguments = [&Value::from("the text"), &Value::Int(7)];
+        let thrown = php::exception("RuntimeException", &arguments).unwrap();
+        let made = construct("RuntimeException", &arguments).unwrap();
+        let given = [caught(thrown), made].map(|object| object.call(getter, &[]).unwrap());
+        assert_eq!(given, [expected.clone(), expected]);
+    }
 }
