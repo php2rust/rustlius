@@ -1,0 +1,164 @@
+This project is a port of sylius/sylius 2.3.6 (https://github.com/Sylius/Sylius)
+from PHP to Rust. The name Sylius is a trademark of its owner. This project is not
+affiliated with, or endorsed by, the makers of Sylius.
+
+  Copyright (c) 2011-present Sylius Sp. z o.o. MIT licence: LICENSE.
+
+It also has ports of parts of these packages:
+
+  api-platform/metadata 5.1.1 (https://github.com/api-platform/metadata),
+  in crates/api-platform-bundle
+    Copyright (c) 2015-present Kévin Dunglas.
+    MIT licence: licenses/api-platform-metadata.txt.
+  api-platform/symfony 5.1.1 (https://github.com/api-platform/symfony),
+  in crates/api-platform-bundle
+    Copyright (c) 2015-present Kévin Dunglas.
+    MIT licence: licenses/api-platform-symfony.txt.
+  babdev/pagerfanta-bundle 4.8.0 (https://github.com/BabDev/PagerfantaBundle),
+  in crates/pagerfanta-bundle
+    Copyright (c) 2019 Michael Babker.
+    MIT licence: licenses/babdev-pagerfanta-bundle.txt.
+  doctrine/dbal 4.6.0 (https://github.com/doctrine/dbal),
+  in crates/orm-object
+    Copyright (c) 2006-2018 Doctrine Project.
+    MIT licence: licenses/doctrine-dbal.txt.
+  doctrine/doctrine-migrations-bundle 3.7.0 (https://github.com/doctrine/DoctrineMigrationsBundle),
+  in crates/migrations-bundle
+    Copyright (c) 2006-2013 Doctrine Project.
+    MIT licence: licenses/doctrine-doctrine-migrations-bundle.txt.
+  doctrine/migrations 3.10.0 (https://github.com/doctrine/migrations),
+  in crates/doctrine-migrations, crates/migrations-bundle
+    Copyright (c) 2006-2018 Doctrine Project.
+    MIT licence: licenses/doctrine-migrations.txt.
+  doctrine/orm 3.6.9 (https://github.com/doctrine/orm),
+  in crates/class, crates/orm-object
+    Copyright (c) Doctrine Project.
+    MIT licence: licenses/doctrine-orm.txt.
+  doctrine/persistence 4.2.1 (https://github.com/doctrine/persistence),
+  in crates/class
+    Copyright (c) 2006-2015 Doctrine Project.
+    MIT licence: licenses/doctrine-persistence.txt.
+  egulias/email-validator 4.0.7 (https://github.com/egulias/EmailValidator),
+  in crates/symfony
+    Copyright (c) 2013-2023 Eduardo Gulias Davis.
+    MIT licence: licenses/egulias-email-validator.txt.
+  gedmo/doctrine-extensions 3.22.2 (https://github.com/doctrine-extensions/DoctrineExtensions),
+  in crates/doctrine-extensions
+    Copyright (c) 2011-2015 Gediminas Morkevičius.
+    MIT licence: licenses/gedmo-doctrine-extensions.txt.
+  imagine/imagine 1.6.2 (https://github.com/php-imagine/Imagine),
+  in crates/imagine-bundle
+    Copyright (c) 2004-2012 Bulat Shakirzyanov.
+    MIT licence: licenses/imagine-imagine.txt.
+  knplabs/knp-menu 3.8.0 (https://github.com/KnpLabs/KnpMenu),
+  in crates/menu-bundle
+    Copyright (c) 2011-present KnpLabs - https://knplabs.com.
+    MIT licence: licenses/knplabs-knp-menu.txt.
+  knplabs/knp-menu-bundle 3.8.0 (https://github.com/KnpLabs/KnpMenuBundle),
+  in crates/menu-bundle
+    Copyright (c) 2011 KnpLabs - http://www.knplabs.com.
+    MIT licence: licenses/knplabs-knp-menu-bundle.txt.
+  league/flysystem 3.36.0 (https://github.com/thephpleague/flysystem),
+  in crates/flysystem
+    Copyright (c) 2013-2026 Frank de Jonge.
+    MIT licence: licenses/league-flysystem.txt.
+  league/flysystem-bundle 3.7.1 (https://github.com/thephpleague/flysystem-bundle),
+  in crates/flysystem-bundle
+    Copyright (c) 2019 Titouan Galopin.
+    MIT licence: licenses/league-flysystem-bundle.txt.
+  league/flysystem-local 3.35.3 (https://github.com/thephpleague/flysystem-local),
+  in crates/flysystem
+    Copyright (c) 2013-2026 Frank de Jonge.
+    MIT licence: licenses/league-flysystem-local.txt.
+  lexik/jwt-authentication-bundle 3.2.0 (https://github.com/lexik/LexikJWTAuthenticationBundle),
+  in crates/jwt-bundle
+    Copyright (C) 2014-2020 Lexik <dev@lexik.fr>, Robin Chalas
+    <robin.chalas@gmail.com>.
+    MIT licence: licenses/lexik-jwt-authentication-bundle.txt.
+  liip/imagine-bundle 2.20.0 (https://github.com/liip/LiipImagineBundle),
+  in crates/imagine-bundle
+    Copyright © 2010-2016 Liip & Contributors
+    <https://github.com/liip/LiipImagineBundle/graphs/contributors>.
+    Copyright © 2004-2011 Bulat Shakirzyanov <https://github.com/avalanche
+    123/AvalancheImagineBundle/graphs/contributors>.
+    MIT licence: licenses/liip-imagine-bundle.txt.
+  pagerfanta/pagerfanta 4.12.0 (https://github.com/BabDev/Pagerfanta),
+  in crates/pagerfanta, crates/pagerfanta-bundle
+    Copyright (c) 2020 Michael Babker.
+    MIT licence: licenses/pagerfanta-pagerfanta.txt.
+  payum/core 1.7.7 (https://github.com/Payum/Core),
+  in crates/payum
+    Copyright (C) 2012-2015 Maksim Kotlyar.
+    MIT licence: licenses/payum-core.txt.
+  payum/payum-bundle 2.7.2 (https://github.com/Payum/PayumBundle),
+  in crates/payum-bundle
+    Copyright (C) 2012-2018 Maksim Kotlyar.
+    MIT licence: licenses/payum-payum-bundle.txt.
+  stof/doctrine-extensions-bundle 1.15.3 (https://github.com/stof/StofDoctrineExtensionsBundle),
+  in crates/doctrine-extensions-bundle
+    Copyright (c) 2010 Christophe Coevoet.
+    MIT licence: licenses/stof-doctrine-extensions-bundle.txt.
+  sylius-labs/association-hydrator 1.4.0 (https://github.com/SyliusLabs/AssociationHydrator),
+  in crates/association-hydrator
+    Author: Kamil Kokot. MIT licence, as its composer.json says; the
+    package has no licence file.
+  sylius-labs/doctrine-migrations-extra-bundle 0.3.0 (https://github.com/SyliusLabs/DoctrineMigrationsExtraBundle),
+  in crates/migrations-extra-bundle
+    Copyright (c) 2020 Kamil Kokot <kamil@kokot.me>.
+    MIT licence: licenses/sylius-labs-doctrine-migrations-extra-bundle.txt.
+  sylius/fixtures-bundle 1.10.1 (https://github.com/Sylius/SyliusFixturesBundle),
+  in crates/fixtures-bundle
+    Copyright (c) 2011-present Sylius Sp. z o.o.
+    MIT licence: licenses/sylius-fixtures-bundle.txt.
+  sylius/grid-bundle 1.16.3 (https://github.com/Sylius/SyliusGridBundle),
+  in crates/grid-bundle
+    Copyright (c) 2011-present Sylius Sp. z o.o.
+    MIT licence: licenses/sylius-grid-bundle.txt.
+  sylius/mailer-bundle 2.2.1 (https://github.com/Sylius/SyliusMailerBundle),
+  in crates/mailer, crates/mailer-bundle
+    Copyright (c) 2011-present Sylius Sp. z o.o.
+    MIT licence: licenses/sylius-mailer-bundle.txt.
+  sylius/registry 1.6.0 (https://github.com/Sylius/Registry),
+  in crates/registry
+    Copyright (c) 2011-2019 Paweł Jędrzejewski.
+    MIT licence: licenses/sylius-registry.txt.
+  sylius/resource-bundle 1.14.3 (https://github.com/Sylius/SyliusResourceBundle),
+  in crates/resource, crates/resource-bundle
+    Copyright (c) 2011-present Sylius Sp. z o.o.
+    MIT licence: licenses/sylius-resource-bundle.txt.
+  sylius/theme-bundle 2.5.1 (https://github.com/Sylius/SyliusThemeBundle),
+  in crates/theme-bundle
+    Copyright (c) 2011 Sylius Sp. z o.o.
+    MIT licence: licenses/sylius-theme-bundle.txt.
+  sylius/twig-extra 0.14.3 (https://github.com/Sylius/TwigExtra),
+  in crates/shop-twig-extra-bundle
+    Copyright (c) 2024-present Sylius Sp. z o.o.
+    MIT licence: licenses/sylius-twig-extra.txt.
+  sylius/twig-hooks 0.14.3 (https://github.com/Sylius/TwigHooks),
+  in crates/twig-hooks-bundle
+    Copyright (c) 2024-present Sylius Sp. z o.o.
+    MIT licence: licenses/sylius-twig-hooks.txt.
+  symfony/event-dispatcher 8.2.1 (https://github.com/symfony/event-dispatcher),
+  in crates/symfony
+    Copyright (c) 2004-present Fabien Potencier.
+    MIT licence: licenses/symfony-event-dispatcher.txt.
+  symfony/event-dispatcher-contracts 3.8.1 (https://github.com/symfony/event-dispatcher-contracts),
+  in crates/symfony
+    Copyright (c) 2018-present Fabien Potencier.
+    MIT licence: licenses/symfony-event-dispatcher-contracts.txt.
+  symfony/validator 8.2.2 (https://github.com/symfony/validator),
+  in crates/symfony
+    Copyright (c) 2004-present Fabien Potencier.
+    MIT licence: licenses/symfony-validator.txt.
+  symfony/webpack-encore-bundle 2.4.3 (https://github.com/symfony/webpack-encore-bundle),
+  in crates/encore-bundle
+    Copyright (c) 2004-2018 Fabien Potencier.
+    MIT licence: licenses/symfony-webpack-encore-bundle.txt.
+  twig/twig 3.32.1 (https://github.com/twigphp/Twig),
+  in crates/symfony
+    Copyright (c) 2009-present by the Twig Team.
+    BSD 3-Clause licence: licenses/twig-twig.txt.
+  webmozart/assert 1.12.1 (https://github.com/webmozarts/assert),
+  in crates/class
+    Copyright (c) 2014 Bernhard Schussek.
+    MIT licence: licenses/webmozart-assert.txt.

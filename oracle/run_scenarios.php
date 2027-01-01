@@ -10,6 +10,20 @@ require "$core/vendor/autoload.php";
 error_reporting(E_ALL & ~E_USER_DEPRECATED & ~E_DEPRECATED);
 (new Symfony\Component\Dotenv\Dotenv())->bootEnv("$core/.env", 'prod');
 
+/** Keeps the mails, which the templates of a later phase write. */
+final class MailRecorder extends Sylius\Component\Mailer\Renderer\Adapter\AbstractAdapter
+{
+    /** @var list<array{string, array}> */
+    public array $mails = [];
+
+    public function render(Sylius\Component\Mailer\Model\EmailInterface $email, array $data = []): Sylius\Component\Mailer\Renderer\RenderedEmail
+    {
+        $this->mails[] = [$email->getCode(), $data];
+
+        return new Sylius\Component\Mailer\Renderer\RenderedEmail('A subject', 'A body');
+    }
+}
+
 final class Scenario
 {
     /** @var array<string, object> */
@@ -49,6 +63,9 @@ final class Scenario
         }
         if (is_array($value)) {
             return array_map($this->show(...), $value);
+        }
+        if (is_string($value)) {
+            return recent($value);
         }
         if (is_object($value)) {
             $name = array_search($value, $this->objects, true);
@@ -110,6 +127,12 @@ function recent(mixed $value): mixed
         && abs(time() - strtotime($value)) < 86400) {
         return 'now';
     }
+    if (is_string($value) && preg_match('/^(\$argon2id?\$[^$]+\$)/', $value, $matches)) {
+        return $matches[1];
+    }
+    if (is_string($value) && preg_match('/^[\w~-]{64}$/', $value)) {
+        return '64 random characters';
+    }
     if (is_resource($value)) {
         return bin2hex(stream_get_contents($value));
     }
@@ -148,6 +171,8 @@ foreach (glob("$scenarios/*.json") as $file) {
         }
     }
     $connection->executeQuery("SELECT 'begin $name'");
+    $mails = new MailRecorder();
+    $kernel->getContainer()->set('sylius.email_renderer.adapter.twig', $mails);
     $scenario = new Scenario($manager, $kernel->getContainer(), $scenarios);
     $error = null;
     try {
@@ -167,7 +192,7 @@ foreach (glob("$scenarios/*.json") as $file) {
             $rows[$table] = $found;
         }
     }
-    $result = ['error' => $error, 'log' => $scenario->log, 'entities' => $scenario->entities(), 'rows' => $rows];
+    $result = ['error' => $error, 'log' => $scenario->log, 'mails' => $scenario->show($mails->mails), 'entities' => $scenario->entities(), 'rows' => $rows];
     file_put_contents("$out/{$name}_$platform.json", json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION) . "\n");
     echo $name, $error ? " stops: $error[0]: $error[1]" : ' runs', "\n";
 }

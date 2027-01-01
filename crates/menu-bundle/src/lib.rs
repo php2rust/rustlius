@@ -3,6 +3,7 @@
 //! Upstream: knplabs/knp-menu-bundle
 
 mod compiler;
+pub mod twig;
 
 use std::sync::Arc;
 
@@ -34,6 +35,10 @@ impl Package for KnpMenuBundle {
     const PATH: &'static str = "knplabs/knp-menu-bundle";
     const CONFIG: &'static str = "config";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        twig::declare();
+    }
     const OTHER_FILES: &'static [(&'static str, &'static Dir<'static>)] = &[(VIEWS, &VIEW_FILES)];
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {

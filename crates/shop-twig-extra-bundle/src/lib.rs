@@ -3,6 +3,8 @@
 //!
 //! Upstream: sylius/twig-extra
 
+pub mod twig;
+
 use include_dir::{Dir, include_dir};
 use package_bundle::validation::is_no_string;
 use package_bundle::{Package, Services};
@@ -28,6 +30,10 @@ impl Package for SyliusTwigExtraBundle {
     const ROOT: &'static str = "sylius/twig-extra";
     const CONFIG: &'static str = "config";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        twig::declare();
+    }
 
     fn configuration() -> std::result::Result<TreeBuilder, Error> {
         let tree = TreeBuilder::new("sylius_twig_extra")?;

@@ -36,6 +36,7 @@ pub mod security;
 pub mod shipping_method;
 pub mod storage;
 pub mod taxation;
+pub mod twig;
 pub mod validator;
 
 use std::env;
@@ -80,6 +81,7 @@ impl Package for SyliusCoreBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        twig::declare();
         validator::declare();
         resource::declare();
         remover::declare();

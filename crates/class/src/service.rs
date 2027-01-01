@@ -39,11 +39,14 @@ pub fn use_container_classes(classes: Arc<ClassRegistry>) {
         .unwrap_or_else(PoisonError::into_inner) = Some(classes);
 }
 
-/// The constructors without arguments of the classes of ports.
-static CONSTRUCTORS: RwLock<BTreeMap<&str, fn() -> Value>> = RwLock::new(BTreeMap::new());
+/// Makes an object from the arguments of `new`.
+pub type Constructor = fn(&[Value]) -> Outcome;
 
-/// Gives `new $class()` of a class that a port has only as a Rust type.
-pub fn register_constructor(class: &'static str, constructor: fn() -> Value) {
+/// The constructors of the classes of ports.
+static CONSTRUCTORS: RwLock<BTreeMap<&str, Constructor>> = RwLock::new(BTreeMap::new());
+
+/// Gives `new $class(...)` of a class that a port has only as a Rust type.
+pub fn register_constructor(class: &'static str, constructor: Constructor) {
     CONSTRUCTORS
         .write()
         .unwrap_or_else(PoisonError::into_inner)
@@ -62,7 +65,7 @@ pub(crate) fn construct(class: &str, arguments: &[Value]) -> Option<Outcome> {
         .get(class)
         .copied();
     if let Some(constructor) = constructor {
-        return Some(Ok(constructor()));
+        return Some(constructor(arguments));
     }
     let classes = CONTAINER_CLASSES
         .read()

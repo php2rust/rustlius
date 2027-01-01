@@ -3,6 +3,7 @@
 //! Upstream: sylius/money-bundle
 
 pub mod formatter;
+pub mod twig;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::{Package, Services};
@@ -25,6 +26,7 @@ impl Package for SyliusMoneyBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        twig::declare();
         formatter::declare();
     }
 

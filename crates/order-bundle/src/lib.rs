@@ -11,6 +11,7 @@ pub mod number_generator;
 pub mod remover;
 pub mod resetter;
 mod resources;
+pub mod twig;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::autoconfiguration::{TagValue, tag_attribute};
@@ -44,6 +45,7 @@ impl Package for SyliusOrderBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        twig::declare();
         number_generator::declare();
         context::declare();
         resetter::declare();

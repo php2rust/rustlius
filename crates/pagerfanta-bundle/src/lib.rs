@@ -3,6 +3,7 @@
 //! Upstream: babdev/pagerfanta-bundle
 
 mod compiler;
+pub mod extension;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::pass::add_passes;
@@ -67,6 +68,7 @@ impl Package for BabDevPagerfantaBundle {
     const ALIAS: Option<&'static str> = Some("babdev_pagerfanta");
 
     fn declare() {
+        extension::declare();
         pagerfanta::declare();
     }
 

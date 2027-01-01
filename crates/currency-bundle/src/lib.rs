@@ -4,6 +4,7 @@
 
 pub mod doctrine;
 mod resources;
+pub mod twig;
 pub mod validator;
 
 use include_dir::{Dir, include_dir};
@@ -39,6 +40,7 @@ impl Package for SyliusCurrencyBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        twig::declare();
         validator::declare();
         doctrine::declare();
     }

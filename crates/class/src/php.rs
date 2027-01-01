@@ -41,6 +41,12 @@ pub fn closure(body: impl Fn(&[Value]) -> Outcome + Send + Sync + 'static) -> Va
     Closure::throwing_object(body)
 }
 
+/// `$object->$method(...)`.
+pub fn bound(object: &Value, method: &'static str) -> Value {
+    let object = object.clone();
+    closure(move |arguments| object.call(method, &arguments.iter().collect::<Vec<_>>()))
+}
+
 /// The arguments of a variadic parameter.
 pub fn rest(arguments: &[Value], from: usize) -> Value {
     PhpArray::list(arguments.iter().skip(from).cloned()).into()

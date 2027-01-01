@@ -15,6 +15,7 @@ pub mod imagine;
 pub mod model;
 mod names;
 mod pass;
+pub mod templating;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::pass::{add_pass, add_passes};
@@ -46,6 +47,7 @@ impl Package for ImagineBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        templating::declare();
         model::declare();
         gd::declare();
         imagine::declare();

@@ -5219,6 +5219,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
 ]
 
@@ -5399,6 +5400,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
 ]
 
@@ -5481,6 +5483,7 @@ version = "0.1.0"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-doctrine-dbal",
+ "php2rs-doctrine-doctrinebundle",
  "php2rs-doctrine-orm",
  "php2rs-rustfony-doctrine-bridge",
  "php2rs-shop-class",
@@ -5516,6 +5519,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
  "php2rs-shop-pagerfanta",
 ]
@@ -5718,6 +5722,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
 ]
 
@@ -5738,8 +5743,12 @@ name = "php2rs-shop-symfony"
 version = "0.1.0"
 dependencies = [
  "php2rs-compatibility-tools",
+ "php2rs-egulias-email-validator",
  "php2rs-rustfony-finder",
  "php2rs-rustfony-http-foundation",
+ "php2rs-rustfony-messenger",
+ "php2rs-rustfony-mime",
+ "php2rs-rustfony-twig-bridge",
  "php2rs-rustfony-validator",
  "php2rs-shop-class",
  "serde_json",
@@ -5822,6 +5831,7 @@ dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-class",
  "php2rs-shop-package-bundle",
 ]
 
@@ -5866,6 +5876,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-twigphp-intl-extra"
+version = "0.1.0+3.32.0"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "php2rs-ext-intl",
+ "php2rs-twigphp-twig",
+ "serde_json",
+ "symfony-intl",
+]
+
+[[package]]
 name = "php2rs-twigphp-markdown-extra"
 version = "0.1.0+3.31.1"
 dependencies = [
@@ -5873,6 +5894,16 @@ dependencies = [
  "php2rs-league-commonmark",
  "php2rs-rustfony-deprecation-contracts",
  "php2rs-thephpleague-html-to-markdown",
+ "php2rs-twigphp-twig",
+ "serde_json",
+]
+
+[[package]]
+name = "php2rs-twigphp-string-extra"
+version = "0.1.0+3.32.1"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "php2rs-rustfony-string",
  "php2rs-twigphp-twig",
  "serde_json",
 ]
@@ -5895,11 +5926,15 @@ name = "php2rs-twigphp-twig-extra-bundle"
 version = "0.1.0+3.32.0"
 dependencies = [
  "php2rs-compatibility-tools",
+ "php2rs-twigphp-html-extra",
+ "php2rs-twigphp-intl-extra",
  "php2rs-twigphp-markdown-extra",
+ "php2rs-twigphp-string-extra",
  "php2rs-twigphp-twig",
  "symfony-config",
  "symfony-dependency-injection",
  "symfony-http-kernel",
+ "symfony-twig-bridge",
 ]
 
 [[package]]
@@ -7198,6 +7233,14 @@ version = "0.1.0"
 source = "git+https://github.com/php2rust/symfony--symfony-rs?branch=main#45206c26bf113a3e5c53ac783802a14e6f473eec"
 dependencies = [
  "php2rs-rustfony-http-kernel",
+]
+
+[[package]]
+name = "symfony-intl"
+version = "0.1.0"
+source = "git+https://github.com/php2rust/symfony--symfony-rs?branch=main#209dc62b25b3bffbe7a8d21bdae48f68fda7f6d9"
+dependencies = [
+ "php2rs-rustfony-intl",
 ]
 
 [[package]]
@@ -8546,14 +8589,6 @@ version = "0.1.0+3.32.1"
 
 [[patch.unused]]
 name = "php2rs-twigphp-inky-extra"
-version = "0.1.0+3.32.1"
-
-[[patch.unused]]
-name = "php2rs-twigphp-intl-extra"
-version = "0.1.0+3.32.0"
-
-[[patch.unused]]
-name = "php2rs-twigphp-string-extra"
 version = "0.1.0+3.32.1"
 
 [[patch.unused]]

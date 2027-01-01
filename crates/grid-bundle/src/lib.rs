@@ -5,6 +5,7 @@
 mod attributes;
 mod compiler;
 mod configuration;
+pub mod twig;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::pass::add_passes;
@@ -40,6 +41,10 @@ impl Package for SyliusGridBundle {
         "Sylius\\Bundle\\GridBundle\\DependencyInjection\\SyliusGridExtension";
     const PATH: &'static str = "sylius/grid-bundle/src/Bundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        twig::declare();
+    }
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         add_passes(container, &compiler::PASSES)

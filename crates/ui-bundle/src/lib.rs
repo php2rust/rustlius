@@ -3,6 +3,7 @@
 //! Upstream: sylius/ui-bundle
 
 mod compiler;
+pub mod twig;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::pass::add_pass;
@@ -26,6 +27,10 @@ impl Package for SyliusUiBundle {
         "Sylius\\Bundle\\UiBundle\\DependencyInjection\\SyliusUiExtension";
     const PATH: &'static str = "sylius/sylius/src/Sylius/Bundle/UiBundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        twig::declare();
+    }
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         let before = PassType::BeforeOptimization;

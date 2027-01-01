@@ -10,9 +10,9 @@ use std::collections::BTreeMap;
 use std::fmt::Debug;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Once};
 
-use php_class::{Outcome, Php as _, construct, same};
+use php_class::{Class, Outcome, Php as _, construct, same};
 use php2rs_compatibility_tools::value::{Object, PhpArray, Value, date_create, json};
 use php2rs_doctrine_dbal::{Connection, ParameterTypes};
 use php2rs_doctrine_orm::entity_manager_interface::EntityManagerInterface;
@@ -22,6 +22,7 @@ use rstest::rstest;
 use serde_json::{Map, Value as Json, json};
 use shop_kernel::kernel::ShopKernel;
 use symfony_dependency_injection::exception::to_thrown;
+use symfony_dependency_injection::kernel::KernelInterface as _;
 use symfony_dotenv::Globals;
 use symfony_framework_bundle::kernel::MicroAppKernel;
 
@@ -31,9 +32,11 @@ const MYSQL: &str = "mysql://root@127.0.0.1:3390/scen_rust?serverVersion=8.4&cha
 const POSTGRESQL: &str =
     "postgresql://shop:shop@127.0.0.1:3391/scen_rust?serverVersion=16&charset=utf8";
 
+/// The kernel, its entity manager and its mail recorder.
 type Started = (
     Arc<MicroAppKernel<ShopKernel>>,
     Arc<dyn EntityManagerInterface>,
+    Value,
 );
 
 /// The entities of one scenario by their names.
@@ -234,6 +237,20 @@ fn recent(text: &str) -> Option<Json> {
     ((seconds("now")? - seconds(text)?).abs() < 86400).then(|| json!("now"))
 }
 
+/// The part of a text that is not random.
+fn without_random(text: &str) -> Option<Json> {
+    let is_random = |byte: u8| byte.is_ascii_alphanumeric() || b"_~-".contains(&byte);
+    if text.len() == 64 && text.bytes().all(is_random) {
+        return Some(json!("64 random characters"));
+    }
+    // `$argon2i$v=19$m=65536,t=4,p=1$` and the salt.
+    let mut ends = text.match_indices('$').skip(3);
+    let (end, _) = ends.next()?;
+    let parameters = text[..end].rfind('$')?;
+    text.starts_with("$argon2")
+        .then(|| json!(text[..=parameters]))
+}
+
 fn scalar(value: &Value) -> Json {
     if let Value::String(text) = value {
         return std::str::from_utf8(text.as_bytes()).map_or_else(
@@ -241,7 +258,11 @@ fn scalar(value: &Value) -> Json {
                 let hex = text.as_bytes().iter().map(|byte| format!("{byte:02x}"));
                 json!(hex.collect::<String>())
             },
-            |text| recent(text).unwrap_or_else(|| json!(text)),
+            |text| {
+                recent(text)
+                    .or_else(|| without_random(text))
+                    .unwrap_or_else(|| json!(text))
+            },
         );
     }
     let text = json::encode(value, json::JSON_PRESERVE_ZERO_FRACTION, 512).expect("JSON");
@@ -308,10 +329,12 @@ fn steps_of(file: &Path) -> Vec<Json> {
     serde_json::from_slice(&fs::read(file).expect("the scenario")).expect("the steps")
 }
 
-fn run((kernel, manager): &Started, platform: &str, file: &Path) -> Json {
+fn run((kernel, manager, mails): &Started, platform: &str, file: &Path) -> Json {
     let steps = steps_of(file);
     let connection = manager.get_connection();
     let tables = empty_tables(connection, platform);
+    let set = mails.set("mails", Value::Array(PhpArray::new()));
+    set.expect("the property");
     let mut scenario = Scenario {
         kernel,
         manager,
@@ -324,6 +347,7 @@ fn run((kernel, manager): &Started, platform: &str, file: &Path) -> Json {
     json!({
         "error": error,
         "log": scenario.log,
+        "mails": scenario.show(&mails.get("mails").expect("the mails")).expect("the mails"),
         "entities": scenario.entities().expect("the entities"),
         "rows": rows(connection, &tables),
     })
@@ -344,14 +368,39 @@ fn sorted(mut result: Json) -> Json {
     result
 }
 
+const MAIL_RECORDER: &str = "MailRecorder";
+
+/// Keeps the mails, which the templates of a later phase write.
+fn declare_mail_recorder() {
+    Class::new(MAIL_RECORDER)
+        .extends(r"Sylius\Component\Mailer\Renderer\Adapter\AbstractAdapter")
+        .property("array $mails = []")
+        .method("render($email, array $data = [])", |this, arguments| {
+            let mail = [arguments[0].call("getCode", &[])?, arguments[1].clone()];
+            this.assign_item("mails", &[None], PhpArray::list(mail).into())?;
+            construct(
+                r"Sylius\Component\Mailer\Renderer\RenderedEmail",
+                &[&"A subject".into(), &"A body".into()],
+            )
+        })
+        .register();
+}
+
 /// A new kernel with its entity manager.
 fn start(url: &str) -> Started {
     let mut globals = Globals::new();
     globals.env.insert("DATABASE_URL", url.into());
     globals.server.insert("DATABASE_URL", url.into());
     let kernel = common::kernel_with(globals);
+    static DECLARED: Once = Once::new();
+    DECLARED.call_once(declare_mail_recorder);
+    let mails = construct(MAIL_RECORDER, &[]).expect("the recorder");
+    let container = kernel.get_container().expect("the container");
+    container
+        .set("sylius.email_renderer.adapter.twig", Some(mails.clone()))
+        .expect("the renderer");
     let manager = common::entity_manager(&kernel);
-    (kernel, manager)
+    (kernel, manager, mails)
 }
 
 fn files(directory: &Path) -> Vec<PathBuf> {

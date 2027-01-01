@@ -3,34 +3,53 @@
 //!
 //! Upstream: none
 
+mod email_validator;
 mod event;
 mod exceptions;
 mod generic_event;
+mod twig;
 mod validator;
 
 use std::sync::Once;
 
 use php_class::register_static_method;
 use php_class::service::register_constructor;
-use php2rs_compatibility_tools::value::{Handle, Value};
+use php2rs_compatibility_tools::value::{Handle, Value, ops};
 use symfony_finder::Finder;
 use symfony_finder::object::FinderObject;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_object::RequestObject;
+use symfony_messenger::stamp::{DelayStamp, DispatchAfterCurrentBusStamp};
+use symfony_mime::address;
+use symfony_mime::objects::{AddressObject, EMAIL, EmailObject};
 
 /// Registers the classes.
 pub fn declare() {
     static DECLARED: Once = Once::new();
     DECLARED.call_once(|| {
+        email_validator::declare();
         event::declare();
         generic_event::declare();
         exceptions::declare();
+        twig::declare();
         validator::declare();
-        register_constructor(
-            r"Symfony\Component\HttpFoundation\ParameterBag",
-            parameter_bag,
-        );
-        register_constructor(FinderObject::CLASS, finder);
+        register_constructor(r"Symfony\Component\HttpFoundation\ParameterBag", |_| {
+            Ok(parameter_bag())
+        });
+        register_constructor(FinderObject::CLASS, |_| Ok(finder()));
+        register_constructor(DispatchAfterCurrentBusStamp::CLASS, |_| {
+            Ok(Value::new_object(DispatchAfterCurrentBusStamp::default()))
+        });
+        register_constructor(DelayStamp::CLASS, |arguments| {
+            let delay = arguments.first().map_or(0, ops::to_int);
+            Ok(Value::new_object(DelayStamp::new(delay)))
+        });
+        register_constructor(EMAIL, |_| Ok(EmailObject::construct()));
+        register_constructor(address::CLASS, AddressObject::construct);
+        register_static_method(address::CLASS, "create", |arguments| {
+            let arguments: Vec<Value> = arguments.iter().copied().cloned().collect();
+            AddressObject::create(&arguments)
+        });
         register_static_method(FinderObject::CLASS, "create", |_| Ok(finder()));
     });
 }

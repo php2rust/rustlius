@@ -189,3 +189,66 @@ pub fn array_column(arguments: &[&Value]) -> Outcome {
     }
     Ok(PhpArray::list(values).into())
 }
+
+/// `array_merge_recursive()` of two arrays.
+pub fn array_merge_recursive(arguments: &[&Value]) -> Outcome {
+    let [first, second] = [0, 1].map(|index| array(arguments, index));
+    let mut merged = PhpArray::new();
+    merge(&mut merged, &first);
+    merge(&mut merged, &second);
+    Ok(merged.into())
+}
+
+/// Adds the elements of `source`: those with the same name in one array.
+fn merge(target: &mut PhpArray, source: &PhpArray) {
+    for (key, value) in source.iter() {
+        let (key, value) = (key.clone(), value.clone());
+        let place = match &key {
+            Key::Int(_) => None,
+            Key::Str(_) => target.get_mut(&key),
+        };
+        match (key, place) {
+            (Key::Int(_), _) => append(target, value),
+            (key, None) => {
+                target.insert(key, value);
+            }
+            (_, Some(place)) => {
+                let mut values = match std::mem::take(place) {
+                    Value::Array(values) => values,
+                    value => PhpArray::list([value]),
+                };
+                match value {
+                    Value::Array(more) => merge(&mut values, &more),
+                    value => append(&mut values, value),
+                }
+                *place = values.into();
+            }
+        }
+    }
+}
+
+/// `$array[] = $value`. PHP stops when the last number is taken.
+fn append(target: &mut PhpArray, value: Value) {
+    let _ = target.push(value);
+}
+
+#[cfg(test)]
+mod tests {
+    use php2rs_compatibility_tools::value::Value;
+    use rstest::rstest;
+
+    use super::array_merge_recursive;
+    use crate::{Php, php};
+
+    #[rstest]
+    fn arrays_are_merged_as_in_php(#[values(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)] case: i64) {
+        let recorded: Value = include_str!("../../tests/data/array_merge.json").into();
+        let recorded = php::json_decode(&[&recorded, &true.into()]).unwrap();
+        let case = recorded.item(&case.into()).unwrap();
+        let part = |index: i64| case.item(&index.into()).unwrap();
+
+        let merged = array_merge_recursive(&[&part(0), &part(1)]).unwrap();
+
+        assert_eq!(merged, part(2));
+    }
+}

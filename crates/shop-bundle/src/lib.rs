@@ -11,6 +11,7 @@ pub mod modifier;
 pub mod router;
 pub mod section_resolver;
 pub mod theme;
+pub mod twig;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::pass::add_passes;
@@ -37,6 +38,7 @@ impl Package for SyliusShopBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        twig::declare();
         theme::declare();
         section_resolver::declare();
         router::declare();

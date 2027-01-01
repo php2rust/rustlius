@@ -11,7 +11,8 @@ use php2rs_compatibility_tools::value::html::{
 };
 use php2rs_compatibility_tools::value::json::{self, EncodeFailure, JsonError};
 use php2rs_compatibility_tools::value::{
-    PhpArray, PhpString, Thrown, Value, base64, error_handler, functions, ops, random, url,
+    PhpArray, PhpString, Thrown, Value, base64, error_handler, functions, ops, random,
+    string as strings, url,
 };
 use symfony_config::php as config;
 use symfony_form::php as form;
@@ -25,6 +26,28 @@ fn bytes(arguments: &[&Value], index: usize) -> Outcome<PhpString> {
 
 fn text(bytes: impl Into<Vec<u8>>) -> Value {
     PhpString::from(bytes.into()).into()
+}
+
+/// `strnatcasecmp()`.
+pub fn strnatcasecmp(arguments: &[&Value]) -> Outcome {
+    let [first, second] = [bytes(arguments, 0)?, bytes(arguments, 1)?];
+    let order = strings::strnatcasecmp(first.as_bytes(), second.as_bytes());
+    Ok((order as i64).into())
+}
+
+/// `parse_url($url, \PHP_URL_PATH)`, the only component that the shop reads:
+/// the path, null when there is none, or false for a wrong address.
+pub fn parse_url(arguments: &[&Value]) -> Outcome {
+    /// `PHP_URL_PATH`.
+    const PATH: i64 = 5;
+    if ops::to_int(argument(arguments, 1)) != PATH {
+        let message = "parse_url() is only there for the path of an address.";
+        return Err(Thrown::new("LogicException", message, 0));
+    }
+    Ok(match url::parse_url(bytes(arguments, 0)?.as_bytes()) {
+        Some(url) => url.path.map_or(Value::Null, text),
+        None => false.into(),
+    })
 }
 
 /// `ltrim()`.

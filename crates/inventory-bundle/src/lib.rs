@@ -3,6 +3,7 @@
 //! Upstream: sylius/inventory-bundle
 
 mod resources;
+pub mod twig;
 pub mod validator;
 
 use include_dir::{Dir, include_dir};
@@ -34,6 +35,7 @@ impl Package for SyliusInventoryBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        twig::declare();
         validator::declare();
     }
 

@@ -111,6 +111,7 @@ impl Install {
         registry.adopt_implementations(&doctrine_bundle::services::run_time_classes());
         symfony_monolog_bundle::register_classes(&mut registry);
         symfony_twig_bundle::register_classes(&mut registry);
+        twig_extra_bundle::register_classes(&mut registry);
         symfony_stimulus_bundle::dependency_injection::service_objects::register_classes(
             &mut registry,
         );

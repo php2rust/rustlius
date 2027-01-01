@@ -14,6 +14,7 @@ pub mod notification;
 pub mod pending_action;
 pub mod provider;
 pub mod section_resolver;
+pub mod twig;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::{Package, Services};
@@ -36,6 +37,7 @@ impl Package for SyliusAdminBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        twig::declare();
         section_resolver::declare();
         provider::declare();
         pending_action::declare();

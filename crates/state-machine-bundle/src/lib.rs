@@ -8,6 +8,7 @@ pub mod composite_state_machine;
 pub mod exception;
 pub mod symfony_workflow_adapter;
 pub mod transition;
+pub mod twig;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::{Package, Services};
@@ -31,6 +32,7 @@ impl Package for SyliusStateMachineAbstractionBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        twig::declare();
         exception::declare();
         composite_state_machine::declare();
         symfony_workflow_adapter::declare();

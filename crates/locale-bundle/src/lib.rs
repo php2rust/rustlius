@@ -7,6 +7,7 @@ pub mod context;
 pub mod doctrine;
 pub mod listener;
 mod resources;
+pub mod twig;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::autoconfiguration::{TagValue, tag_attribute};
@@ -40,6 +41,7 @@ impl Package for SyliusLocaleBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        twig::declare();
         listener::declare();
         checker::declare();
         doctrine::declare();
