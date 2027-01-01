@@ -12,7 +12,7 @@ use php2rs_compatibility_tools::value::html::{
 use php2rs_compatibility_tools::value::json::{self, EncodeFailure, JsonError};
 use php2rs_compatibility_tools::value::numeric::{self, RoundingMode};
 use php2rs_compatibility_tools::value::{
-    PhpArray, PhpString, Thrown, Value, base64, error_handler, functions, ops, random,
+    Key, PhpArray, PhpString, Thrown, Value, base64, error_handler, functions, ops, random,
     string as strings, url,
 };
 use symfony_config::php as config;
@@ -178,6 +178,30 @@ fn pattern(arguments: &[&Value]) -> Outcome<Pcre> {
 pub fn preg_match(arguments: &[&Value]) -> Outcome {
     let found = pattern(arguments)?.is_match(bytes(arguments, 1)?.as_bytes());
     Ok(found.map_or_else(|_| false.into(), |found| i64::from(found).into()))
+}
+
+/// `preg_match($pattern, $subject, $matches)`: `$matches` when there is a
+/// match, and `null` when there is none.
+pub fn preg_groups(arguments: &[&Value]) -> Outcome {
+    let pattern = pattern(arguments)?;
+    let subject = bytes(arguments, 1)?;
+    let Ok(Some(found)) = pattern.captures_from(subject.as_bytes(), 0) else {
+        return Ok(Value::Null);
+    };
+    let names = pattern.group_names();
+    let last = found.iter().rposition(Option::is_some).unwrap_or_default();
+    let mut groups = PhpArray::new();
+    for (index, group) in found.iter().enumerate().take(last + 1) {
+        let group = group.map_or_else(
+            || text(""),
+            |(from, to)| text(&subject.as_bytes()[from..to]),
+        );
+        if let Some(name) = names.get(index).copied().flatten() {
+            groups.insert(Key::from(&*String::from_utf8_lossy(name)), group.clone());
+        }
+        groups.insert(Key::Int(i64::try_from(index).unwrap_or(i64::MAX)), group);
+    }
+    Ok(groups.into())
 }
 
 /// `preg_replace()` of one pattern in one text.
@@ -598,6 +622,60 @@ pub fn substr_replace(arguments: &[&Value]) -> Outcome {
 /// `mb_strlen()`.
 pub fn mb_strlen(arguments: &[&Value]) -> Outcome {
     Ok(length(argument(arguments, 0).text()?.chars().count()))
+}
+
+/// `addslashes()`.
+pub fn addslashes(arguments: &[&Value]) -> Outcome {
+    let mut escaped = Vec::new();
+    for byte in bytes(arguments, 0)?.as_bytes() {
+        match byte {
+            0 => escaped.extend(b"\\0"),
+            b'\'' | b'"' | b'\\' => escaped.extend([b'\\', *byte]),
+            byte => escaped.push(*byte),
+        }
+    }
+    Ok(text(escaped))
+}
+
+/// `stripos()`.
+pub fn stripos(arguments: &[&Value]) -> Outcome {
+    let lower = |index| {
+        bytes(arguments, index)
+            .map(|text| Value::from(PhpString::from(text.as_bytes().to_ascii_lowercase())))
+    };
+    strpos(&[&lower(0)?, &lower(1)?, argument(arguments, 2)])
+}
+
+/// `preg_replace_callback()` of one pattern in one text.
+pub fn preg_replace_callback(arguments: &[&Value]) -> Outcome {
+    let callback = argument(arguments, 1);
+    let subject = bytes(arguments, 2)?;
+    let mut thrown = None;
+    let result = pattern(arguments)?.replace_callback(subject.as_bytes(), |groups| {
+        if thrown.is_some() {
+            return Vec::new();
+        }
+        let last = groups
+            .iter()
+            .rposition(Option::is_some)
+            .map_or(0, |last| last + 1);
+        let groups = groups[..last]
+            .iter()
+            .map(|group| text(group.unwrap_or_default()));
+        let groups = Value::from(PhpArray::list(groups));
+        let replaced = call_user_func(&[callback, &groups]).and_then(|text| ops::to_string(&text));
+        match replaced {
+            Ok(text) => text.as_bytes().to_vec(),
+            Err(error) => {
+                thrown = Some(error);
+                Vec::new()
+            }
+        }
+    });
+    match thrown {
+        Some(thrown) => Err(thrown),
+        None => Ok(result.map_or(Value::Null, text)),
+    }
 }
 
 #[cfg(test)]

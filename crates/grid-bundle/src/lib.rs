@@ -3,8 +3,20 @@
 //! Upstream: sylius/grid-bundle
 
 mod attributes;
+pub mod builder;
 mod compiler;
+pub mod config;
 mod configuration;
+pub mod doctrine;
+pub mod field_types;
+pub mod form;
+pub mod grid;
+pub mod parser;
+pub mod provider;
+pub mod registry;
+pub mod renderer;
+pub mod storage;
+pub mod templating;
 pub mod twig;
 
 use include_dir::{Dir, include_dir};
@@ -12,7 +24,7 @@ use package_bundle::pass::add_passes;
 use package_bundle::{Package, Services};
 use php2rs_compatibility_tools::value::PhpArray;
 use symfony_config::definition::builder::TreeBuilder;
-use symfony_dependency_injection::bundle_support::config;
+use symfony_dependency_injection::bundle_support::config as settings;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::exception::Result;
 
@@ -43,6 +55,18 @@ impl Package for SyliusGridBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        templating::declare();
+        storage::declare();
+        renderer::declare();
+        registry::declare();
+        provider::declare();
+        parser::declare();
+        grid::declare();
+        form::declare();
+        field_types::declare();
+        doctrine::declare();
+        config::declare();
+        builder::declare();
         twig::declare();
     }
 
@@ -56,16 +80,16 @@ impl Package for SyliusGridBundle {
 
     fn load(config: &PhpArray, services: &Services<'_>) -> Result<()> {
         services.load("services")?;
-        let templates = config::array(config, "templates");
+        let templates = settings::array(config, "templates");
         for name in ["action", "bulk_action", "filter"] {
             services.container().set_parameter(
                 &format!("sylius.grid.templates.{name}"),
-                config::get(&templates, name).clone(),
+                settings::get(&templates, name).clone(),
             )?;
         }
         services.container().set_parameter(
             "sylius.grids_definitions",
-            config::get(config, "grids").clone(),
+            settings::get(config, "grids").clone(),
         )?;
         for (alias, id) in [
             ("renderer", "renderer.twig"),

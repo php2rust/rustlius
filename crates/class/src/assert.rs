@@ -317,6 +317,48 @@ fn check(
     ))
 }
 
+/// `isCallable($value, $message)`.
+pub fn is_callable(arguments: &[&Value]) -> Outcome<()> {
+    if php::is_callable(&arguments[..1])?.is_truthy() {
+        return Ok(());
+    }
+    Err(report(
+        arguments.get(1).copied(),
+        "Expected a callable. Got: %s",
+        type_of(arguments[0]),
+        String::new(),
+    ))
+}
+
+/// `isIterable($value, $message)`.
+pub fn is_iterable(arguments: &[&Value]) -> Outcome<()> {
+    if php::is_iterable(&arguments[..1])?.is_truthy() {
+        return Ok(());
+    }
+    Err(report(
+        arguments.get(1).copied(),
+        "Expected an iterable. Got: %s",
+        type_of(arguments[0]),
+        String::new(),
+    ))
+}
+
+/// `notFalse($value, $message)`.
+pub fn not_false(arguments: &[&Value]) -> Outcome<()> {
+    if !matches!(arguments[0], Value::Bool(false)) {
+        return Ok(());
+    }
+    let message = match arguments.get(1) {
+        Some(message) if message.is_truthy() => ops::to_string(message)?,
+        _ => "Expected a value other than false.".into(),
+    };
+    Err(Thrown::new(
+        r"Webmozart\Assert\InvalidArgumentException",
+        message,
+        0,
+    ))
+}
+
 /// `string($value, $message)`.
 pub fn string(arguments: &[&Value]) -> Outcome<()> {
     if matches!(arguments[0], Value::String(_)) {
@@ -399,7 +441,7 @@ pub fn positive_integer(arguments: &[&Value]) -> Outcome<()> {
 }
 
 /// `stringNotEmpty($value, $message)`.
-fn string_not_empty(arguments: &[&Value]) -> Outcome<()> {
+pub fn string_not_empty(arguments: &[&Value]) -> Outcome<()> {
     string(arguments)?;
     if !arguments[0].text()?.is_empty() {
         return Ok(());
@@ -418,7 +460,7 @@ pub fn all_string_not_empty(arguments: &[&Value]) -> Outcome<()> {
 }
 
 /// `classExists($value, $message)`.
-fn class_exists(arguments: &[&Value]) -> Outcome<()> {
+pub fn class_exists(arguments: &[&Value]) -> Outcome<()> {
     if php::class_exists(&[arguments[0]])?.is_truthy() {
         return Ok(());
     }

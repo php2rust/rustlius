@@ -4,7 +4,7 @@
 
 use std::cmp::Ordering;
 
-use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, ops, random};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, numeric, ops, random};
 
 use super::{argument, array};
 use crate::{Outcome, Php};
@@ -280,6 +280,27 @@ pub fn array_splice(list: &mut Value, arguments: &[&Value]) -> Outcome {
     let after = pairs[end..].iter().cloned();
     *list = renumbered(before.chain(added).chain(after)).into();
     Ok(removed.into())
+}
+
+/// `is_object()`.
+pub fn is_object(arguments: &[&Value]) -> Outcome {
+    Ok(argument(arguments, 0).as_object().is_some().into())
+}
+
+/// `is_iterable()`.
+pub fn is_iterable(arguments: &[&Value]) -> Outcome {
+    let value = argument(arguments, 0);
+    Ok((value.as_array().is_some() || value.is_a("Traversable")).into())
+}
+
+/// `is_numeric()`.
+pub fn is_numeric(arguments: &[&Value]) -> Outcome {
+    Ok(match argument(arguments, 0) {
+        Value::Int(_) | Value::Float(_) => true,
+        Value::String(text) => numeric::is_numeric(text.as_bytes()),
+        _ => false,
+    }
+    .into())
 }
 
 #[cfg(test)]

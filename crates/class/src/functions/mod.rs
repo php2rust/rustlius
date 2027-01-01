@@ -351,3 +351,14 @@ pub fn ini_get(arguments: &[&Value]) -> Outcome {
         _ => false.into(),
     })
 }
+
+/// `array_intersect_key()`.
+pub fn array_intersect_key(arguments: &[&Value]) -> Outcome {
+    let others: Vec<PhpArray> = (1..arguments.len())
+        .map(|index| array(arguments, index))
+        .collect();
+    let kept = filter(arguments, |key, _| {
+        Ok(others.iter().all(|other| other.contains_key(key)))
+    });
+    Ok(kept?.into())
+}

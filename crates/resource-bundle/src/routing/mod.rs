@@ -1,10 +1,16 @@
-//! The routes of the resources: a route file with the type
-//! `sylius.resource` names a resource, and the loader makes its pages.
+//! `sylius/resource-bundle src/Bundle/Routing`.
 //!
-//! Upstream: none
+//! Upstream: sylius/resource-bundle src/Bundle/Routing
 
-mod configuration;
-mod resource_loader;
+pub mod configuration;
+pub mod crud_routes_attributes_loader;
+pub mod resource_loader;
+pub mod route_attributes_factory;
+pub mod routes_attributes_loader;
 
-pub use resource_loader::ResourceLoader;
-pub(crate) use resource_loader::register_classes;
+/// Registers the classes, each after its parent.
+pub(crate) fn declare() {
+    crud_routes_attributes_loader::declare();
+    route_attributes_factory::declare();
+    routes_attributes_loader::declare();
+}

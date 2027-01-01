@@ -2,12 +2,21 @@
 //!
 //! Upstream: sylius/resource src/Component
 
+pub mod context;
+pub mod doctrine;
 pub mod exception;
 pub mod factory;
 pub mod generator;
+pub mod grid;
+pub mod humanizer;
+pub mod metadata;
 pub mod model;
+pub mod reflection;
+pub mod state;
+pub mod state_machine;
 pub mod symfony;
 pub mod translation;
+pub mod twig;
 
 use std::sync::Once;
 
@@ -21,5 +30,14 @@ pub fn declare() {
         generator::declare();
         translation::declare();
         symfony::declare();
+        context::declare();
+        doctrine::declare();
+        grid::declare();
+        humanizer::declare();
+        metadata::declare();
+        reflection::declare();
+        state::declare();
+        state_machine::declare();
+        twig::declare();
     });
 }

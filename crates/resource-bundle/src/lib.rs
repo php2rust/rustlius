@@ -16,20 +16,27 @@
 
 pub mod compiler;
 mod configuration;
+pub mod context;
+pub mod controller;
 pub mod doctrine;
 pub mod driver;
+pub mod expression_language;
 pub mod extension;
+pub mod form;
+pub mod grid;
 mod listeners;
 pub mod mapping;
 mod mapping_driver_chain;
 pub mod metadata;
 pub mod metadata_object;
 mod pagerfanta;
+pub mod provider;
 pub mod registry;
 mod repository_factory;
 pub mod resource_node;
 pub mod routing;
 pub mod storage;
+pub mod twig;
 pub mod validator;
 
 use std::sync::Arc;
@@ -50,7 +57,7 @@ pub fn register_classes(classes: &mut ClassRegistry) {
     listeners::register_classes(classes);
     mapping_driver_chain::register_classes(classes);
     repository_factory::register_classes(classes);
-    routing::register_classes(classes);
+    routing::resource_loader::register_classes(classes);
 }
 
 /// The bundle of sylius/resource-bundle.
@@ -67,6 +74,14 @@ impl Package for SyliusResourceBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        twig::declare();
+        provider::declare();
+        routing::declare();
+        grid::declare();
+        form::declare();
+        expression_language::declare();
+        controller::declare();
+        context::declare();
         validator::declare();
         ::registry::declare();
         storage::declare();
