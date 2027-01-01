@@ -1,0 +1,11 @@
+[
+  ["include", "tree_insert.json"],
+  ["service", "$em", "doctrine.orm.entity_manager"],
+  ["keep", "$taxons", "$em", "getClassMetadata", "Sylius\\Component\\Core\\Model\\Taxon"],
+  ["new", "$tree", "Gedmo\\Tree\\Entity\\Repository\\NestedTreeRepository", "@$em", "@$taxons"],
+  ["new", "$shop_tree", "Sylius\\Bundle\\TaxonomyBundle\\Repository\\TaxonTreeRepository", "@$tree"],
+  ["service", "$repository", "sylius.repository.taxon"],
+  ["new", "$provider", "Sylius\\Bundle\\TaxonomyBundle\\Provider\\TaxonTreeProvider", "@$repository", "@$tree"],
+  ["new", "usd", "Sylius\\Component\\Currency\\Model\\Currency"],
+  ["show", "$tree", "getPath", "@usd"]
+]

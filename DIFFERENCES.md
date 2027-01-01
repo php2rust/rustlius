@@ -21,8 +21,6 @@ What the port does not do in the same way, on purpose.
 - `crates/halite` reads and writes the messages and key files of Halite 5.
   Messages of Halite 4 and earlier get the error `Invalid version tag`. Sylius
   2 always uses Halite 5.
-- The key file with a wrong character stops the program with a
-  `RangeException`, as in PHP.
 
 ## Doctrine extensions
 
@@ -30,9 +28,14 @@ What the port does not do in the same way, on purpose.
   attributes.
 - The tree with a closure table and the tree with a materialized path are not
   ported. Sylius uses the nested set.
-- `StringInflector::nameToSlug()` and the sluggable extension do not change
-  letters of other alphabets to Latin letters: the library of PHP
-  (`behat/transliterator`) has the Artistic licence 1.0 and is not ported.
+- `NestedTreeRepository` has the functions that read a tree. Those that change
+  or repair it (`moveUp()`, `removeFromTree()`, `reorder()`, `verify()`,
+  `recover()`) are not ported. Sylius does not use them.
+- `getPrevSiblings()` of a top entity stops with an error in PHP (`Method name
+  must be a string`). The port gives no entities, as `getNextSiblings()` does.
+- `StringInflector::nameToSlug()`, which the example data uses, is not ready:
+  the library of PHP (`behat/transliterator`) has the Artistic licence 1.0 and
+  is not ported.
 
 ## Queries
 
