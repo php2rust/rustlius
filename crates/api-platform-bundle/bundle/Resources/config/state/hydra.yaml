@@ -1,0 +1,10 @@
+# Upstream: Bundle/Resources/config/state/hydra.php
+
+services:
+    api_platform.hydra.processor.link:
+        class: ApiPlatform\Hydra\State\HydraLinkProcessor
+        decorates: api_platform.state_processor.respond
+        decoration_priority: 410
+        arguments:
+            - '@api_platform.hydra.processor.link.inner'
+            - '@api_platform.router'

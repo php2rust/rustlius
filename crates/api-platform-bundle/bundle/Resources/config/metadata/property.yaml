@@ -1,0 +1,64 @@
+# Upstream: Bundle/Resources/config/metadata/property.php
+
+services:
+    api_platform.metadata.property.metadata_factory.property_info:
+        class: ApiPlatform\Metadata\Property\Factory\PropertyInfoPropertyMetadataFactory
+        decorates: api_platform.metadata.property.metadata_factory
+        decoration_priority: 40
+        arguments:
+            - '@api_platform.property_info'
+            - '@api_platform.metadata.property.metadata_factory.property_info.inner'
+    api_platform.metadata.property.metadata_factory.attribute:
+        class: ApiPlatform\Metadata\Property\Factory\AttributePropertyMetadataFactory
+        decorates: api_platform.metadata.property.metadata_factory
+        decoration_priority: 35
+        arguments:
+            - '@api_platform.metadata.property.metadata_factory.attribute.inner'
+    api_platform.metadata.property.metadata_factory.blank_node:
+        class: ApiPlatform\Metadata\Property\Factory\BlankNodePropertyMetadataFactory
+        decorates: api_platform.metadata.property.metadata_factory
+        decoration_priority: 32
+        arguments:
+            - '@api_platform.metadata.property.metadata_factory.blank_node.inner'
+            - '@api_platform.resource_class_resolver'
+            - !service_closure '@api_platform.metadata.resource.metadata_collection_factory'
+    api_platform.metadata.property.metadata_factory.serializer:
+        class: ApiPlatform\Metadata\Property\Factory\SerializerPropertyMetadataFactory
+        decorates: api_platform.metadata.property.metadata_factory
+        decoration_priority: 30
+        arguments:
+            - '@serializer.mapping.class_metadata_factory'
+            - '@api_platform.metadata.property.metadata_factory.serializer.inner'
+            - '@api_platform.resource_class_resolver'
+            - '@api_platform.metadata.resource.name_collection_factory'
+    api_platform.metadata.property.metadata_factory.cached:
+        class: ApiPlatform\Metadata\Property\Factory\CachedPropertyMetadataFactory
+        decorates: api_platform.metadata.property.metadata_factory
+        decoration_priority: -10
+        arguments:
+            - '@api_platform.cache.metadata.property'
+            - '@api_platform.metadata.property.metadata_factory.cached.inner'
+    api_platform.metadata.property.metadata_factory.default_property:
+        class: ApiPlatform\Metadata\Property\Factory\DefaultPropertyMetadataFactory
+        decorates: api_platform.metadata.property.metadata_factory
+        decoration_priority: 30
+        arguments:
+            - '@api_platform.metadata.property.metadata_factory.default_property.inner'
+    api_platform.metadata.property.metadata_factory.identifier:
+        class: ApiPlatform\Metadata\Property\Factory\IdentifierPropertyMetadataFactory
+        decorates: api_platform.metadata.property.metadata_factory
+        decoration_priority: 30
+        arguments:
+            - '@api_platform.resource_class_resolver'
+            - '@api_platform.metadata.property.metadata_factory.identifier.inner'
+            - '@api_platform.metadata.resource.name_collection_factory'
+    api_platform.metadata.property.metadata_factory.xml:
+        class: ApiPlatform\Metadata\Property\Factory\ExtractorPropertyMetadataFactory
+        arguments:
+            - '@api_platform.metadata.property_extractor.xml'
+    api_platform.cache.metadata.property:
+        parent: cache.system
+        tags:
+            - cache.pool
+    api_platform.metadata.property.metadata_factory: '@api_platform.metadata.property.metadata_factory.xml'
+    ApiPlatform\Metadata\Property\Factory\PropertyMetadataFactoryInterface: '@api_platform.metadata.property.metadata_factory'

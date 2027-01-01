@@ -1,0 +1,104 @@
+# Upstream: Bundle/Resources/config/openapi.php
+
+services:
+    api_platform.openapi.name_converter:
+        class: Symfony\Component\Serializer\NameConverter\MetadataAwareNameConverter
+        arguments:
+            - '@serializer.mapping.class_metadata_factory'
+    api_platform.openapi.normalizer:
+        class: ApiPlatform\OpenApi\Serializer\OpenApiNormalizer
+        arguments:
+            - !service { class: Symfony\Component\Serializer\Serializer, arguments: [[!service { class: Symfony\Component\Serializer\Normalizer\ObjectNormalizer, arguments: ['@serializer.mapping.class_metadata_factory', '@api_platform.openapi.name_converter', '@api_platform.property_accessor', '@api_platform.property_info'] }], ['@serializer.encoder.json']] }
+        tags:
+            - { name: serializer.normalizer, priority: -795 }
+    api_platform.openapi.provider:
+        class: ApiPlatform\OpenApi\State\OpenApiProvider
+        arguments:
+            - '@api_platform.openapi.factory'
+        tags:
+            - { name: api_platform.state_provider, priority: -100, key: ApiPlatform\OpenApi\State\OpenApiProvider }
+            - { name: api_platform.state_provider, priority: -100, key: api_platform.openapi.provider }
+    api_platform.openapi.serializer_context_builder:
+        class: ApiPlatform\OpenApi\Serializer\SerializerContextBuilder
+        decorates: api_platform.serializer.context_builder
+        arguments:
+            - '@api_platform.openapi.serializer_context_builder.inner'
+    api_platform.openapi.options:
+        class: ApiPlatform\OpenApi\Options
+        arguments:
+            - '%api_platform.title%'
+            - '%api_platform.description%'
+            - '%api_platform.version%'
+            - '%api_platform.oauth.enabled%'
+            - '%api_platform.oauth.type%'
+            - '%api_platform.oauth.flow%'
+            - '%api_platform.oauth.tokenUrl%'
+            - '%api_platform.oauth.authorizationUrl%'
+            - '%api_platform.oauth.refreshUrl%'
+            - '%api_platform.oauth.scopes%'
+            - '%api_platform.swagger.api_keys%'
+            - '%api_platform.openapi.contact.name%'
+            - '%api_platform.openapi.contact.url%'
+            - '%api_platform.openapi.contact.email%'
+            - '%api_platform.openapi.termsOfService%'
+            - '%api_platform.openapi.license.name%'
+            - '%api_platform.openapi.license.url%'
+            - '%api_platform.openapi.overrideResponses%'
+            - '%api_platform.swagger.persist_authorization%'
+            - '%api_platform.swagger.http_auth%'
+            - '%api_platform.openapi.tags%'
+            - '%api_platform.openapi.errorResourceClass%'
+            - '%api_platform.openapi.validationErrorResourceClass%'
+            - '%api_platform.openapi.license.identifier%'
+            - '%api_platform.swagger.with_credentials%'
+    api_platform.openapi.command:
+        class: ApiPlatform\OpenApi\Command\OpenApiCommand
+        arguments:
+            - '@api_platform.openapi.factory'
+            - '@api_platform.serializer'
+        tags:
+            - console.command
+    api_platform.openapi.normalizer.api_gateway:
+        class: ApiPlatform\OpenApi\Serializer\ApiGatewayNormalizer
+        decorates: api_platform.openapi.normalizer
+        decoration_priority: -1
+        arguments:
+            - '@api_platform.openapi.normalizer.api_gateway.inner'
+        tags:
+            - serializer.normalizer
+    api_platform.openapi.normalizer.legacy:
+        class: ApiPlatform\OpenApi\Serializer\LegacyOpenApiNormalizer
+        decorates: api_platform.openapi.normalizer.api_gateway
+        decoration_priority: -2
+        arguments:
+            - '@api_platform.openapi.normalizer.legacy.inner'
+        tags:
+            - serializer.normalizer
+    api_platform.openapi.factory:
+        class: ApiPlatform\OpenApi\Factory\OpenApiFactory
+        arguments:
+            - '@api_platform.metadata.resource.name_collection_factory'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+            - '@api_platform.metadata.property.name_collection_factory'
+            - '@api_platform.metadata.property.metadata_factory'
+            - '@api_platform.json_schema.schema_factory'
+            - '@api_platform.filter_locator'
+            - '%api_platform.formats%'
+            - '@api_platform.openapi.options'
+            - '@api_platform.pagination_options'
+            - '@api_platform.router'
+            - '%api_platform.error_formats%'
+    api_platform.cache.openapi:
+        parent: cache.system
+        tags:
+            - cache.pool
+    api_platform.jsonopenapi.encoder:
+        class: ApiPlatform\Serializer\JsonEncoder
+        arguments:
+            - jsonopenapi
+            - '@?serializer.json.encoder'
+        tags:
+            - serializer.encoder
+    ApiPlatform\OpenApi\Serializer\OpenApiNormalizer: '@api_platform.openapi.normalizer'
+    ApiPlatform\OpenApi\Options: '@api_platform.openapi.options'
+    ApiPlatform\OpenApi\Factory\OpenApiFactoryInterface: '@api_platform.openapi.factory'

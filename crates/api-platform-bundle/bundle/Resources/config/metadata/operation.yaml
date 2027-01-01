@@ -1,0 +1,20 @@
+# Upstream: Bundle/Resources/config/metadata/operation.php
+
+services:
+    api_platform.metadata.operation.metadata_factory:
+        class: ApiPlatform\Metadata\Operation\Factory\OperationMetadataFactory
+        arguments:
+            - '@api_platform.metadata.resource.name_collection_factory'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+    api_platform.metadata.operation.metadata_factory.cached:
+        class: ApiPlatform\Metadata\Operation\Factory\CacheOperationMetadataFactory
+        decorates: api_platform.metadata.operation.metadata_factory
+        decoration_priority: -10
+        arguments:
+            - '@api_platform.cache.metadata.operation'
+            - '@api_platform.metadata.operation.metadata_factory.cached.inner'
+    api_platform.cache.metadata.operation:
+        parent: cache.system
+        tags:
+            - cache.pool
+    ApiPlatform\Metadata\Operation\Factory\OperationMetadataFactoryInterface: '@api_platform.metadata.operation.metadata_factory'

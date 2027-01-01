@@ -1,0 +1,31 @@
+# Upstream: Bundle/Resources/config/validator/validator.php
+
+services:
+    api_platform.validator:
+        class: ApiPlatform\Symfony\Validator\Validator
+        arguments:
+            - '@validator'
+            - !tagged_locator { tag: api_platform.validation_groups_generator, index_by: validation_groups_generator, default_index_method: getDefaultValidationGroupsGeneratorName, default_priority_method: getDefaultValidationGroupsGeneratorPriority }
+    api_platform.validator.constraint_validator.resource:
+        class: ApiPlatform\Symfony\Validator\Constraints\ResourceConstraintValidator
+        arguments:
+            - '@api_platform.metadata.property.name_collection_factory'
+            - '@api_platform.metadata.property.metadata_factory'
+            - '@api_platform.property_accessor'
+        tags:
+            - validator.constraint_validator
+    api_platform.validator.mapping.loader.resource_aware:
+        class: ApiPlatform\Symfony\Validator\Mapping\Loader\ResourceAwareLoader
+    api_platform.validator.state.error_provider:
+        class: ApiPlatform\Symfony\Validator\State\ErrorProvider
+        tags:
+            - { name: api_platform.state_provider, key: api_platform.validator.state.error_provider }
+    api_platform.validator.metadata.resource.metadata_collection_factory.parameter:
+        class: ApiPlatform\Validator\Metadata\Resource\Factory\ParameterValidationResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 1000
+        arguments:
+            - '@api_platform.validator.metadata.resource.metadata_collection_factory.parameter.inner'
+            - '@api_platform.filter_locator'
+            - '%api_platform.defaults.parameters%'
+    ApiPlatform\Validator\ValidatorInterface: '@api_platform.validator'

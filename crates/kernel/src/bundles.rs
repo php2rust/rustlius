@@ -8,6 +8,7 @@ use std::sync::Arc;
 use addressing_bundle::SyliusAddressingBundle;
 use admin_bundle::SyliusAdminBundle;
 use api_bundle::SyliusApiBundle;
+use api_platform_bundle::ApiPlatformBundle;
 use attribute_bundle::SyliusAttributeBundle;
 use channel_bundle::SyliusChannelBundle;
 use core_bundle::SyliusCoreBundle;
@@ -133,6 +134,7 @@ pub fn ported(class: &str, platform: &Platform) -> Option<Arc<dyn BundleInterfac
         JwtAuthenticationBundle::CLASS => Arc::new(PackageBundle::<JwtAuthenticationBundle>::new()),
         ImagineBundle::CLASS => Arc::new(PackageBundle::<ImagineBundle>::new()),
         PayumBundle::CLASS => Arc::new(PackageBundle::<PayumBundle>::new()),
+        ApiPlatformBundle::CLASS => Arc::new(PackageBundle::<ApiPlatformBundle>::new()),
         _ => return None,
     })
 }

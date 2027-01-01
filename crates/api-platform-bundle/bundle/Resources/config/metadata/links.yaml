@@ -1,0 +1,9 @@
+# Upstream: Bundle/Resources/config/metadata/links.php
+
+services:
+    api_platform.metadata.resource.link_factory:
+        class: ApiPlatform\Metadata\Resource\Factory\LinkFactory
+        arguments:
+            - '@api_platform.metadata.property.name_collection_factory'
+            - '@api_platform.metadata.property.metadata_factory'
+            - '@api_platform.resource_class_resolver'

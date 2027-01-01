@@ -1,0 +1,13 @@
+# Upstream: Bundle/Resources/config/metadata/xml.php
+
+services:
+    api_platform.metadata.resource_extractor.xml:
+        class: ApiPlatform\Metadata\Extractor\XmlResourceExtractor
+        arguments:
+            - {}
+            - '@service_container'
+    api_platform.metadata.property_extractor.xml:
+        class: ApiPlatform\Metadata\Extractor\XmlPropertyExtractor
+        arguments:
+            - {}
+            - '@service_container'

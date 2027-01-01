@@ -1,0 +1,10 @@
+# Upstream: Bundle/Resources/config/data_collector.php
+
+services:
+    api_platform.data_collector.request:
+        class: ApiPlatform\Symfony\Bundle\DataCollector\RequestDataCollector
+        arguments:
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+            - '@api_platform.filter_locator'
+        tags:
+            - { name: data_collector, template: '@ApiPlatform/DataCollector/request.html.twig', id: api_platform.data_collector.request, priority: 334 }

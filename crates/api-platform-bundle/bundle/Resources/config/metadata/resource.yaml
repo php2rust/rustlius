@@ -1,0 +1,182 @@
+# Upstream: Bundle/Resources/config/metadata/resource.php
+
+services:
+    api_platform.metadata.resource.metadata_collection_factory.attributes:
+        class: ApiPlatform\Metadata\Resource\Factory\AttributesResourceMetadataCollectionFactory
+        arguments:
+            - ~
+            - '@?logger'
+            - '%api_platform.defaults%'
+            - '%api_platform.graphql.enabled%'
+            - '@serializer.mapping.class_discriminator_resolver'
+    api_platform.metadata.resource.metadata_collection_factory.xml:
+        class: ApiPlatform\Metadata\Resource\Factory\ExtractorResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 800
+        arguments:
+            - '@api_platform.metadata.resource_extractor.xml'
+            - '@api_platform.metadata.resource.metadata_collection_factory.xml.inner'
+            - '%api_platform.defaults%'
+            - '@?logger'
+            - '%api_platform.graphql.enabled%'
+            - '@serializer.mapping.class_discriminator_resolver'
+    api_platform.metadata.resource.metadata_collection_factory.php_file:
+        class: ApiPlatform\Metadata\Resource\Factory\PhpFileResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 800
+        arguments:
+            - '@api_platform.metadata.resource_extractor.php_file'
+            - '@api_platform.metadata.resource.metadata_collection_factory.php_file.inner'
+            - '@?logger'
+            - '%api_platform.defaults%'
+    api_platform.metadata.resource.metadata_collection_factory.concerns:
+        class: ApiPlatform\Metadata\Resource\Factory\ConcernsResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 800
+        arguments:
+            - '@api_platform.metadata.resource.metadata_collection_factory.concerns.inner'
+            - '@?logger'
+            - '%api_platform.defaults%'
+            - '%api_platform.graphql.enabled%'
+            - '@serializer.mapping.class_discriminator_resolver'
+    api_platform.metadata.resource.metadata_collection_factory.container_parameter:
+        class: ApiPlatform\Symfony\Metadata\Resource\Factory\ContainerParameterResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 900
+        arguments:
+            - '@service_container'
+            - '@api_platform.metadata.resource.metadata_collection_factory.container_parameter.inner'
+    api_platform.metadata.resource.metadata_collection_factory.collected:
+        class: ApiPlatform\Metadata\Resource\Factory\CollectedResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 750
+        arguments:
+            - '@api_platform.metadata.resource.name_collection_factory'
+            - '@api_platform.metadata.resource.metadata_collection_factory.collected.inner'
+            - '%api_platform.defaults%'
+            - '@?serializer.mapping.class_discriminator_resolver'
+    api_platform.metadata.resource.metadata_collection_factory.not_exposed_operation:
+        class: ApiPlatform\Metadata\Resource\Factory\NotExposedOperationResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 700
+        arguments:
+            - '@api_platform.metadata.resource.link_factory'
+            - '@api_platform.metadata.resource.metadata_collection_factory.not_exposed_operation.inner'
+    api_platform.metadata.resource.metadata_collection_factory.backed_enum:
+        class: ApiPlatform\Metadata\Resource\Factory\BackedEnumResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 500
+        arguments:
+            - '@api_platform.metadata.resource.metadata_collection_factory.backed_enum.inner'
+    api_platform.metadata.resource.metadata_collection_factory.uri_template:
+        class: ApiPlatform\Metadata\Resource\Factory\UriTemplateResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 500
+        arguments:
+            - '@api_platform.metadata.resource.link_factory'
+            - '@api_platform.path_segment_name_generator'
+            - '@api_platform.metadata.resource.metadata_collection_factory.uri_template.inner'
+    api_platform.metadata.resource.metadata_collection_factory.main_controller:
+        class: ApiPlatform\Metadata\Resource\Factory\MainControllerResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 500
+        arguments:
+            - '@api_platform.metadata.resource.metadata_collection_factory.main_controller.inner'
+            - '%api_platform.use_symfony_listeners%'
+    api_platform.metadata.resource.metadata_collection_factory.link:
+        class: ApiPlatform\Metadata\Resource\Factory\LinkResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 500
+        arguments:
+            - '@api_platform.metadata.resource.link_factory'
+            - '@api_platform.metadata.resource.metadata_collection_factory.link.inner'
+            - '%api_platform.graphql.enabled%'
+    api_platform.metadata.resource.metadata_collection_factory.mutator:
+        class: ApiPlatform\Metadata\Resource\Factory\MutatorResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 400
+        arguments:
+            - '@api_platform.metadata.mutator_collection.resource'
+            - '@api_platform.metadata.mutator_collection.operation'
+            - '@api_platform.metadata.resource.metadata_collection_factory.mutator.inner'
+    api_platform.metadata.resource.metadata_collection_factory.operation_name:
+        class: ApiPlatform\Metadata\Resource\Factory\OperationNameResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 200
+        arguments:
+            - '@api_platform.metadata.resource.metadata_collection_factory.operation_name.inner'
+    api_platform.metadata.resource.metadata_collection_factory.input_output:
+        class: ApiPlatform\Metadata\Resource\Factory\InputOutputResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 200
+        arguments:
+            - '@api_platform.metadata.resource.metadata_collection_factory.input_output.inner'
+    api_platform.metadata.resource.metadata_collection_factory.formats:
+        class: ApiPlatform\Metadata\Resource\Factory\FormatsResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 200
+        arguments:
+            - '@api_platform.metadata.resource.metadata_collection_factory.formats.inner'
+            - '%api_platform.formats%'
+            - '%api_platform.patch_formats%'
+            - '%api_platform.error_formats%'
+            - '%api_platform.mcp.format%'
+    api_platform.metadata.resource.metadata_collection_factory.filters:
+        class: ApiPlatform\Metadata\Resource\Factory\FiltersResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 200
+        arguments:
+            - '@api_platform.metadata.resource.metadata_collection_factory.filters.inner'
+    api_platform.metadata.resource.metadata_collection_factory.alternate_uri:
+        class: ApiPlatform\Metadata\Resource\Factory\AlternateUriResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 200
+        arguments:
+            - '@api_platform.metadata.resource.metadata_collection_factory.alternate_uri.inner'
+    api_platform.metadata.resource.metadata_collection_factory.controller_api_operation:
+        class: ApiPlatform\Symfony\Metadata\Resource\Factory\ControllerApiOperationResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 1100
+        arguments:
+            - '%api_platform.controller_operations%'
+            - '@api_platform.metadata.resource.metadata_collection_factory.controller_api_operation.inner'
+            - '@?logger'
+            - '%api_platform.defaults%'
+    api_platform.metadata.resource.metadata_collection_factory.parameter:
+        class: ApiPlatform\Metadata\Resource\Factory\ParameterResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 1000
+        arguments:
+            - '@api_platform.metadata.property.name_collection_factory'
+            - '@api_platform.metadata.property.metadata_factory'
+            - '@api_platform.metadata.resource.metadata_collection_factory.parameter.inner'
+            - '@?api_platform.filter_locator'
+            - '@?api_platform.name_converter'
+            - '@?logger'
+            - '@?api_platform.resource_class_resolver'
+    api_platform.metadata.resource.metadata_collection_factory.cached:
+        class: ApiPlatform\Metadata\Resource\Factory\CachedResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: -10
+        arguments:
+            - '@api_platform.cache.metadata.resource_collection'
+            - '@api_platform.metadata.resource.metadata_collection_factory.cached.inner'
+    api_platform.metadata.resource.view_resolver_factory:
+        class: ApiPlatform\Metadata\Resource\Factory\ViewResolverFactory
+        arguments:
+            - '@api_platform.metadata.resource.name_collection_factory'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+    api_platform.metadata.resource.view_resolver_factory.cached:
+        class: ApiPlatform\Metadata\Resource\Factory\CachedViewResolverFactory
+        decorates: api_platform.metadata.resource.view_resolver_factory
+        decoration_priority: -10
+        arguments:
+            - '@api_platform.cache.metadata.resource_collection'
+            - '@api_platform.metadata.resource.view_resolver_factory.cached.inner'
+    api_platform.cache.metadata.resource_collection:
+        parent: cache.system
+        tags:
+            - cache.pool
+    api_platform.metadata.resource.metadata_collection_factory: '@api_platform.metadata.resource.metadata_collection_factory.attributes'
+    ApiPlatform\Metadata\Resource\Factory\ResourceMetadataCollectionFactoryInterface: '@api_platform.metadata.resource.metadata_collection_factory'
+    ApiPlatform\Metadata\Resource\Factory\ViewResolverFactoryInterface: '@api_platform.metadata.resource.view_resolver_factory'

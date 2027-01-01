@@ -1,0 +1,7 @@
+# Upstream: Bundle/Resources/config/metadata/mutator.php
+
+services:
+    api_platform.metadata.mutator_collection.resource:
+        class: ApiPlatform\Metadata\Mutator\ResourceMutatorCollection
+    api_platform.metadata.mutator_collection.operation:
+        class: ApiPlatform\Metadata\Mutator\OperationMutatorCollection

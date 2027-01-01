@@ -1,0 +1,9 @@
+# Upstream: Bundle/Resources/config/metadata/php_doc.php
+
+services:
+    api_platform.metadata.resource.metadata_collection_factory.php_doc:
+        class: ApiPlatform\Metadata\Resource\Factory\PhpDocResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 200
+        arguments:
+            - '@api_platform.metadata.resource.metadata_collection_factory.php_doc.inner'

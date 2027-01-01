@@ -1,0 +1,15 @@
+# Upstream: Bundle/Resources/config/debug.php
+
+services:
+    debug.var_dumper.cloner:
+        class: Symfony\Component\VarDumper\Cloner\VarCloner
+    debug.var_dumper.cli_dumper:
+        class: Symfony\Component\VarDumper\Dumper\CliDumper
+    debug.api_platform.debug_resource.command:
+        class: ApiPlatform\Symfony\Bundle\Command\DebugResourceCommand
+        arguments:
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+            - '@debug.var_dumper.cloner'
+            - '@debug.var_dumper.cli_dumper'
+        tags:
+            - console.command

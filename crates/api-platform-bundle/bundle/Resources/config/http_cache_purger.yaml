@@ -1,0 +1,19 @@
+# Upstream: Bundle/Resources/config/http_cache_purger.php
+
+services:
+    api_platform.http_cache.purger.varnish.ban:
+        class: ApiPlatform\HttpCache\VarnishPurger
+        arguments:
+            - !tagged_iterator api_platform.http_cache.http_client
+    api_platform.http_cache.purger.varnish.xkey:
+        class: ApiPlatform\HttpCache\VarnishXKeyPurger
+        arguments:
+            - !tagged_iterator api_platform.http_cache.http_client
+            - '%api_platform.http_cache.invalidation.max_header_length%'
+            - '%api_platform.http_cache.invalidation.xkey.glue%'
+    api_platform.http_cache.purger.souin:
+        class: ApiPlatform\HttpCache\SouinPurger
+        arguments:
+            - !tagged_iterator api_platform.http_cache.http_client
+            - '%api_platform.http_cache.invalidation.max_header_length%'
+    api_platform.http_cache.purger.varnish: '@api_platform.http_cache.purger.varnish.ban'

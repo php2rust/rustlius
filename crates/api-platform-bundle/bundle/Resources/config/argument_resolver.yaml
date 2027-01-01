@@ -1,0 +1,10 @@
+# Upstream: Bundle/Resources/config/argument_resolver.php
+
+services:
+    api_platform.argument_resolver.payload:
+        class: ApiPlatform\Symfony\Bundle\ArgumentResolver\PayloadArgumentResolver
+        arguments:
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+            - '@api_platform.serializer.context_builder'
+        tags:
+            - controller.argument_value_resolver

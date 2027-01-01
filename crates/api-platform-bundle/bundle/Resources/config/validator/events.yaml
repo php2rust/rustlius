@@ -1,0 +1,23 @@
+# Upstream: Bundle/Resources/config/validator/events.php
+
+services:
+    api_platform.state_provider.validate:
+        class: ApiPlatform\Symfony\Validator\State\ValidateProvider
+        arguments:
+            - ~
+            - '@api_platform.validator'
+    api_platform.listener.view.validate:
+        class: ApiPlatform\Symfony\EventListener\ValidateListener
+        arguments:
+            - '@api_platform.state_provider.validate'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+        tags:
+            - { name: kernel.event_listener, event: kernel.view, method: onKernelView, priority: 64 }
+    api_platform.state_provider.parameter_validator:
+        class: ApiPlatform\Symfony\Validator\State\ParameterValidatorProvider
+        public: true
+        decorates: api_platform.state_provider.read
+        decoration_priority: 110
+        arguments:
+            - '@validator'
+            - '@api_platform.state_provider.parameter_validator.inner'

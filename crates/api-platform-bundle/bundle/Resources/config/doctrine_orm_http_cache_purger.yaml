@@ -1,0 +1,33 @@
+# Upstream: Bundle/Resources/config/doctrine_orm_http_cache_purger.php
+
+services:
+    api_platform.doctrine.listener.http_cache.purge:
+        class: ApiPlatform\Symfony\Doctrine\EventListener\PurgeHttpCacheListener
+        arguments:
+            - '@api_platform.http_cache.purger'
+            - '@api_platform.iri_converter'
+            - '@api_platform.resource_class_resolver'
+            - '@api_platform.property_accessor'
+            - '@?api_platform.object_mapper'
+            - '@?api_platform.object_mapper.metadata_factory'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+            - '@api_platform.state.resource_object_resolver'
+        tags:
+            - { name: doctrine.event_listener, event: preUpdate }
+            - { name: doctrine.event_listener, event: onFlush }
+            - { name: doctrine.event_listener, event: postFlush }
+            - { name: kernel.reset, method: reset, on_invalid: ignore }
+    api_platform.doctrine.orm.http_cache.purge_tags.persist_processor:
+        class: ApiPlatform\HttpCache\State\PurgeTagsProcessor
+        decorates: api_platform.doctrine.orm.state.persist_processor
+        arguments:
+            - '@api_platform.doctrine.orm.http_cache.purge_tags.persist_processor.inner'
+            - '@api_platform.http_cache.purger'
+            - !tagged_iterator api_platform.http_cache.purge_tag_provider
+    api_platform.doctrine.orm.http_cache.purge_tags.remove_processor:
+        class: ApiPlatform\HttpCache\State\PurgeTagsProcessor
+        decorates: api_platform.doctrine.orm.state.remove_processor
+        arguments:
+            - '@api_platform.doctrine.orm.http_cache.purge_tags.remove_processor.inner'
+            - '@api_platform.http_cache.purger'
+            - !tagged_iterator api_platform.http_cache.purge_tag_provider

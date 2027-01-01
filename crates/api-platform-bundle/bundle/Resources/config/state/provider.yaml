@@ -1,0 +1,57 @@
+# Upstream: Bundle/Resources/config/state/provider.php
+
+services:
+    api_platform.state_provider.content_negotiation:
+        class: ApiPlatform\State\Provider\ContentNegotiationProvider
+        decorates: api_platform.state_provider.main
+        decoration_priority: 100
+        arguments:
+            - '@api_platform.state_provider.content_negotiation.inner'
+            - '@api_platform.negotiator'
+            - '%api_platform.formats%'
+            - '%api_platform.error_formats%'
+    api_platform.state_provider.read:
+        class: ApiPlatform\State\Provider\ReadProvider
+        decorates: api_platform.state_provider.main
+        decoration_priority: 500
+        arguments:
+            - '@api_platform.state_provider.read.inner'
+            - '@api_platform.serializer.context_builder'
+    api_platform.state.denormalization_violation_factory:
+        class: ApiPlatform\Validator\DenormalizationViolationFactory
+        arguments:
+            - '@validator'
+            - '@?translator'
+            - !tagged_locator { tag: api_platform.validation_groups_generator, index_by: validation_groups_generator, default_index_method: getDefaultValidationGroupsGeneratorName, default_priority_method: getDefaultValidationGroupsGeneratorPriority }
+    api_platform.state_provider.deserialize:
+        class: ApiPlatform\State\Provider\DeserializeProvider
+        decorates: api_platform.state_provider.main
+        decoration_priority: 300
+        arguments:
+            - '@api_platform.state_provider.deserialize.inner'
+            - '@api_platform.serializer'
+            - '@api_platform.serializer.context_builder'
+            - '@?api_platform.state.denormalization_violation_factory'
+    api_platform.error_listener:
+        class: ApiPlatform\Symfony\EventListener\ErrorListener
+        arguments:
+            $controller: api_platform.symfony.main_controller
+            $logger: '@?logger'
+            $debug: '%kernel.debug%'
+            $exceptionsMapping: {}
+            $resourceMetadataCollectionFactory: '@api_platform.metadata.resource.metadata_collection_factory'
+            $errorFormats: '%api_platform.error_formats%'
+            $exceptionToStatus: '%api_platform.exception_to_status%'
+            $identifiersExtractor: ~
+            $resourceClassResolver: '@api_platform.resource_class_resolver'
+            $negotiator: '@api_platform.negotiator'
+    api_platform.state_provider.parameter:
+        class: ApiPlatform\State\Provider\ParameterProvider
+        decorates: api_platform.state_provider.main
+        decoration_priority: 180
+        arguments:
+            - '@api_platform.state_provider.parameter.inner'
+            - !tagged_locator { tag: api_platform.parameter_provider, index_by: key, default_index_method: getDefaultKeyName, default_priority_method: getDefaultKeyPriority }
+            - '@api_platform.pagination_options'
+    api_platform.state_provider.main: '@api_platform.state_provider.locator'
+    ApiPlatform\State\DenormalizationViolationFactoryInterface: '@api_platform.state.denormalization_violation_factory'

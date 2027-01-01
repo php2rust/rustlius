@@ -1,0 +1,10 @@
+# Upstream: Bundle/Resources/config/link_security.php
+
+services:
+    api_platform.state_provider.read_link:
+        class: ApiPlatform\State\ParameterProvider\ReadLinkParameterProvider
+        arguments:
+            - '@api_platform.state_provider.locator'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+        tags:
+            - { name: api_platform.parameter_provider, key: ApiPlatform\State\ParameterProvider\ReadLinkParameterProvider, priority: -890 }

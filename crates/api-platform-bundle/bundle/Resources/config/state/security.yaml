@@ -1,0 +1,30 @@
+# Upstream: Bundle/Resources/config/state/security.php
+
+services:
+    api_platform.state_provider.access_checker:
+        class: ApiPlatform\Symfony\Security\State\AccessCheckerProvider
+        decorates: api_platform.state_provider.read
+        arguments:
+            - '@api_platform.state_provider.access_checker.inner'
+            - '@api_platform.security.resource_access_checker'
+    api_platform.state_provider.access_checker.post_deserialize:
+        class: ApiPlatform\Symfony\Security\State\AccessCheckerProvider
+        decorates: api_platform.state_provider.deserialize
+        arguments:
+            - '@api_platform.state_provider.access_checker.post_deserialize.inner'
+            - '@api_platform.security.resource_access_checker'
+            - post_denormalize
+    api_platform.state_provider.security_parameter:
+        class: ApiPlatform\State\Provider\SecurityParameterProvider
+        decorates: api_platform.state_provider.access_checker
+        arguments:
+            - '@api_platform.state_provider.security_parameter.inner'
+            - '@api_platform.security.resource_access_checker'
+    api_platform.state_provider.access_checker.pre_read:
+        class: ApiPlatform\Symfony\Security\State\AccessCheckerProvider
+        decorates: api_platform.state_provider.read
+        decoration_priority: 10
+        arguments:
+            - '@api_platform.state_provider.access_checker.pre_read.inner'
+            - '@api_platform.security.resource_access_checker'
+            - pre_read

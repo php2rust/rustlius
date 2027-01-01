@@ -1,0 +1,47 @@
+# Upstream: Bundle/Resources/config/symfony/controller.php
+
+services:
+    api_platform.symfony.main_controller:
+        class: ApiPlatform\Symfony\Controller\MainController
+        public: true
+        arguments:
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+            - '@api_platform.state_provider.main'
+            - '@api_platform.state_processor.main'
+            - '@?api_platform.uri_variables.converter'
+            - '@?logger'
+    api_platform.listener.controller_api_operation.pipeline:
+        class: ApiPlatform\Symfony\EventListener\ControllerApiOperationPipelineListener
+        arguments:
+            - '@api_platform.state_provider.main'
+            - '@api_platform.state_processor.main'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+            - '@?api_platform.uri_variables.converter'
+        tags:
+            - { name: kernel.event_listener, event: kernel.controller, method: onKernelController }
+            - { name: kernel.event_listener, event: kernel.view, method: onKernelView }
+    api_platform.action.entrypoint:
+        class: ApiPlatform\Symfony\Action\EntrypointAction
+        public: true
+        arguments:
+            - '@api_platform.metadata.resource.name_collection_factory'
+            - '@api_platform.state_provider.main'
+            - '@api_platform.state_processor.main'
+            - '%api_platform.entrypoint_formats%'
+    api_platform.action.documentation:
+        class: ApiPlatform\Symfony\Action\DocumentationAction
+        public: true
+        arguments:
+            - '@api_platform.metadata.resource.name_collection_factory'
+            - '%api_platform.title%'
+            - '%api_platform.description%'
+            - '%api_platform.version%'
+            - '@?api_platform.openapi.factory'
+            - '@api_platform.state_provider.main'
+            - '@api_platform.state_processor.main'
+            - '@?api_platform.negotiator'
+            - '%api_platform.docs_formats%'
+            - '%api_platform.enable_swagger_ui%'
+            - '%api_platform.enable_docs%'
+            - '%api_platform.enable_re_doc%'
+            - '%api_platform.enable_scalar%'

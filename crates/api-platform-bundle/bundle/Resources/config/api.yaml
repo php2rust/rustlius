@@ -1,0 +1,274 @@
+# Upstream: Bundle/Resources/config/api.php
+
+services:
+    api_platform.action.not_found:
+        class: ApiPlatform\Symfony\Action\NotFoundAction
+        public: true
+    api_platform.action.not_exposed:
+        class: ApiPlatform\Symfony\Action\NotExposedAction
+        public: true
+    api_platform.property_info.reflection_extractor:
+        class: Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor
+        tags:
+            - { name: api_platform.property_info.list_extractor, priority: -1000 }
+            - { name: api_platform.property_info.type_extractor, priority: -1002 }
+            - { name: api_platform.property_info.access_extractor, priority: -1000 }
+            - { name: api_platform.property_info.initializable_extractor, priority: -1000 }
+    api_platform.property_info:
+        class: Symfony\Component\PropertyInfo\PropertyInfoExtractor
+        arguments:
+            - !tagged_iterator api_platform.property_info.list_extractor
+            - !tagged_iterator api_platform.property_info.type_extractor
+            - !tagged_iterator api_platform.property_info.description_extractor
+            - !tagged_iterator api_platform.property_info.access_extractor
+            - !tagged_iterator api_platform.property_info.initializable_extractor
+    api_platform.property_info.cache:
+        class: Symfony\Component\PropertyInfo\PropertyInfoCacheExtractor
+        decorates: api_platform.property_info
+        arguments:
+            - '@.inner'
+            - '@cache.property_info'
+    api_platform.negotiator:
+        class: Negotiation\Negotiator
+    api_platform.resource_class_resolver:
+        class: ApiPlatform\Metadata\ResourceClassResolver
+        arguments:
+            - '@api_platform.metadata.resource.name_collection_factory'
+    api_platform.router:
+        class: ApiPlatform\Symfony\Routing\Router
+        arguments:
+            - '@router'
+            - '%api_platform.url_generation_strategy%'
+    api_platform.serializer.context_builder:
+        class: ApiPlatform\Serializer\SerializerContextBuilder
+        arguments:
+            0: '@api_platform.metadata.resource.metadata_collection_factory'
+            $debug: '%kernel.debug%'
+            $viewResolverFactory: '@api_platform.metadata.resource.view_resolver_factory'
+    api_platform.serializer.filter_parameter_provider:
+        class: ApiPlatform\Serializer\Parameter\SerializerFilterParameterProvider
+        arguments:
+            - '@api_platform.filter_locator'
+        tags:
+            - { name: api_platform.parameter_provider, key: api_platform.serializer.filter_parameter_provider, priority: -895 }
+    api_platform.serializer.context_builder.filter:
+        class: ApiPlatform\Serializer\SerializerFilterContextBuilder
+        decorates: api_platform.serializer.context_builder
+        arguments:
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+            - '@api_platform.filter_locator'
+            - '@api_platform.serializer.context_builder.filter.inner'
+    api_platform.serializer.property_filter:
+        class: ApiPlatform\Serializer\Filter\PropertyFilter
+        abstract: true
+        arguments:
+            $parameterName: properties
+            $overrideDefaultProperties: false
+            $whitelist: ~
+            $nameConverter: '@?api_platform.name_converter'
+    api_platform.serializer.group_filter:
+        class: ApiPlatform\Serializer\Filter\GroupFilter
+        abstract: true
+    api_platform.serializer.operation_resource_resolver:
+        class: ApiPlatform\Serializer\OperationResourceClassResolver
+    api_platform.serializer.subtype_resolver:
+        class: ApiPlatform\Metadata\SubtypeResolver
+        arguments:
+            - '@serializer.mapping.class_discriminator_resolver'
+            - '@api_platform.metadata.resource.name_collection_factory'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+    api_platform.serializer.normalizer.item:
+        class: ApiPlatform\Serializer\ItemNormalizer
+        arguments:
+            0: '@api_platform.metadata.property.name_collection_factory'
+            1: '@api_platform.metadata.property.metadata_factory'
+            2: '@api_platform.iri_converter'
+            3: '@api_platform.resource_class_resolver'
+            4: '@api_platform.property_accessor'
+            5: '@?api_platform.name_converter'
+            6: '@?serializer.mapping.class_metadata_factory'
+            7: ~
+            8: '@?api_platform.metadata.resource.metadata_collection_factory'
+            9: '@?api_platform.security.resource_access_checker'
+            10: {}
+            11: '@?api_platform.http_cache.tag_collector'
+            12: '@api_platform.serializer.operation_resource_resolver'
+            $subtypeResolver: '@?api_platform.serializer.subtype_resolver'
+        tags:
+            - { name: serializer.normalizer, priority: -895 }
+            - { name: kernel.reset, method: '?reset' }
+    api_platform.serializer.denormalizer.item:
+        class: ApiPlatform\Serializer\ItemDenormalizer
+        arguments:
+            0: '@api_platform.metadata.property.name_collection_factory'
+            1: '@api_platform.metadata.property.metadata_factory'
+            2: '@api_platform.iri_converter'
+            3: '@api_platform.resource_class_resolver'
+            4: '@api_platform.property_accessor'
+            5: '@?api_platform.name_converter'
+            6: '@?serializer.mapping.class_metadata_factory'
+            7: ~
+            8: '@?api_platform.metadata.resource.metadata_collection_factory'
+            9: '@?api_platform.security.resource_access_checker'
+            10: {}
+            11: '@?api_platform.http_cache.tag_collector'
+            12: '@api_platform.serializer.operation_resource_resolver'
+            $subtypeResolver: '@?api_platform.serializer.subtype_resolver'
+        tags:
+            - { name: serializer.normalizer, priority: -894 }
+            - { name: kernel.reset, method: '?reset' }
+    api_platform.serializer.resource_instantiator:
+        class: ApiPlatform\Serializer\DynamicResourceInstantiator
+        arguments:
+            - '@api_platform.metadata.property.name_collection_factory'
+    api_platform.serializer.denormalizer.named_resource:
+        class: ApiPlatform\Serializer\NamedResourceDenormalizer
+        arguments:
+            - '@api_platform.resource_class_resolver'
+            - '@api_platform.serializer.resource_instantiator'
+        tags:
+            - { name: serializer.normalizer, priority: -895 }
+    api_platform.normalizer.object:
+        class: Symfony\Component\Serializer\Normalizer\ObjectNormalizer
+        arguments:
+            - '@serializer.mapping.class_metadata_factory'
+            - '@?api_platform.name_converter'
+            - '@serializer.property_accessor'
+            - '@?property_info'
+            - '@?serializer.mapping.class_discriminator_resolver'
+            - ~
+            - {}
+            - '@?property_info'
+        tags:
+            - { name: serializer.normalizer, built_in: true, priority: -1000 }
+    api_platform.serializer.mapping.class_metadata_factory:
+        class: ApiPlatform\Serializer\Mapping\Factory\ClassMetadataFactory
+        decorates: serializer.mapping.class_metadata_factory
+        decoration_priority: -1
+        arguments:
+            - '@api_platform.serializer.mapping.class_metadata_factory.inner'
+    api_platform.serializer.mapping.cache_class_metadata_factory:
+        class: Symfony\Component\Serializer\Mapping\Factory\CacheClassMetadataFactory
+        decorates: api_platform.serializer.mapping.class_metadata_factory
+        decoration_priority: -2
+        arguments:
+            - '@api_platform.serializer.mapping.cache_class_metadata_factory.inner'
+            - '@serializer.mapping.cache.symfony'
+    api_platform.path_segment_name_generator.underscore:
+        class: ApiPlatform\Metadata\Operation\UnderscorePathSegmentNameGenerator
+    api_platform.path_segment_name_generator.dash:
+        class: ApiPlatform\Metadata\Operation\DashPathSegmentNameGenerator
+    api_platform.metadata.path_segment_name_generator.underscore:
+        class: ApiPlatform\Metadata\Operation\UnderscorePathSegmentNameGenerator
+        arguments:
+            - '@?api_platform.inflector'
+    api_platform.metadata.path_segment_name_generator.dash:
+        class: ApiPlatform\Metadata\Operation\DashPathSegmentNameGenerator
+        arguments:
+            - '@?api_platform.inflector'
+    api_platform.metadata.inflector:
+        class: ApiPlatform\Metadata\Util\Inflector
+    api_platform.cache.route_name_resolver:
+        parent: cache.system
+        tags:
+            - cache.pool
+    api_platform.route_loader:
+        class: ApiPlatform\Symfony\Routing\ApiLoader
+        arguments:
+            - '@kernel'
+            - '@api_platform.metadata.resource.name_collection_factory'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+            - '@service_container'
+            - '%api_platform.formats%'
+            - '%api_platform.resource_class_directories%'
+            - '%api_platform.graphql.enabled%'
+            - '%api_platform.enable_entrypoint%'
+            - '%api_platform.enable_docs%'
+            - '%api_platform.graphql.graphiql.enabled%'
+        tags:
+            - routing.loader
+    api_platform.symfony.iri_converter.skolem:
+        class: ApiPlatform\Symfony\Routing\SkolemIriConverter
+        arguments:
+            - '@api_platform.router'
+        tags:
+            - { name: kernel.reset, method: '?reset' }
+    api_platform.api.identifiers_extractor:
+        class: ApiPlatform\Metadata\IdentifiersExtractor
+        arguments:
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+            - '@api_platform.resource_class_resolver'
+            - '@api_platform.metadata.property.name_collection_factory'
+            - '@api_platform.metadata.property.metadata_factory'
+            - '@api_platform.property_accessor'
+    api_platform.uri_variables.converter:
+        class: ApiPlatform\Metadata\UriVariablesConverter
+        arguments:
+            - '@api_platform.metadata.property.metadata_factory'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+            - !tagged_iterator api_platform.uri_variables.transformer
+    api_platform.uri_variables.transformer.integer:
+        class: ApiPlatform\Metadata\UriVariableTransformer\IntegerUriVariableTransformer
+        tags:
+            - { name: api_platform.uri_variables.transformer, priority: -100 }
+    api_platform.uri_variables.transformer.date_time:
+        class: ApiPlatform\Metadata\UriVariableTransformer\DateTimeUriVariableTransformer
+        tags:
+            - { name: api_platform.uri_variables.transformer, priority: -100 }
+    api_platform.uri_variables.transformer.api_resource:
+        class: ApiPlatform\Metadata\UriVariableTransformer\ApiResourceUriVariableTransformer
+        arguments:
+            - '@api_platform.api.identifiers_extractor'
+            - '@api_platform.resource_class_resolver'
+        tags:
+            - { name: api_platform.uri_variables.transformer, priority: -100 }
+    api_platform.symfony.iri_converter:
+        class: ApiPlatform\Symfony\Routing\IriConverter
+        arguments:
+            - '@api_platform.state_provider.locator'
+            - '@api_platform.router'
+            - '@api_platform.api.identifiers_extractor'
+            - '@api_platform.resource_class_resolver'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+            - '@api_platform.uri_variables.converter'
+            - '@api_platform.symfony.iri_converter.skolem'
+            - '@api_platform.metadata.operation.metadata_factory'
+    api_platform.state.error_provider:
+        class: ApiPlatform\State\ErrorProvider
+        arguments:
+            $debug: '%kernel.debug%'
+            $resourceClassResolver: '@api_platform.resource_class_resolver'
+            $resourceMetadataCollectionFactory: '@api_platform.metadata.resource.metadata_collection_factory'
+        tags:
+            - { name: api_platform.state_provider, key: api_platform.state.error_provider }
+    api_platform.normalizer.constraint_violation_list:
+        class: ApiPlatform\Serializer\ConstraintViolationListNormalizer
+        arguments:
+            - '%api_platform.validator.serialize_payload_fields%'
+            - '@?api_platform.name_converter'
+        tags:
+            - { name: serializer.normalizer, priority: -780 }
+    api_platform.serializer.property_metadata_loader:
+        class: ApiPlatform\Serializer\Mapping\Loader\PropertyMetadataLoader
+        arguments:
+            - '@api_platform.metadata.property.name_collection_factory'
+    ApiPlatform\Symfony\Action\NotFoundAction:
+        alias: api_platform.action.not_found
+        public: true
+    ApiPlatform\Symfony\Action\NotExposedAction:
+        alias: api_platform.action.not_exposed
+        public: true
+    api_platform.serializer: '@serializer'
+    api_platform.property_accessor: '@property_accessor'
+    ApiPlatform\Metadata\ResourceClassResolverInterface: '@api_platform.resource_class_resolver'
+    ApiPlatform\Metadata\UrlGeneratorInterface: '@api_platform.router'
+    ApiPlatform\State\SerializerContextBuilderInterface: '@api_platform.serializer.context_builder'
+    ApiPlatform\Serializer\Filter\PropertyFilter: '@api_platform.serializer.property_filter'
+    ApiPlatform\Serializer\Filter\GroupFilter: '@api_platform.serializer.group_filter'
+    ApiPlatform\Serializer\OperationResourceClassResolverInterface: '@api_platform.serializer.operation_resource_resolver'
+    ApiPlatform\Serializer\ResourceInstantiatorInterface: '@api_platform.serializer.resource_instantiator'
+    api_platform.identifiers_extractor: '@api_platform.api.identifiers_extractor'
+    ApiPlatform\Metadata\IdentifiersExtractorInterface: '@api_platform.api.identifiers_extractor'
+    api_platform.iri_converter: '@api_platform.symfony.iri_converter'
+    ApiPlatform\Metadata\IriConverterInterface: '@api_platform.symfony.iri_converter'
+    ApiPlatform\Metadata\UriVariablesFromIriInterface: '@api_platform.symfony.iri_converter'

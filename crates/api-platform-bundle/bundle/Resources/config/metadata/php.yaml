@@ -1,0 +1,8 @@
+# Upstream: Bundle/Resources/config/metadata/php.php
+
+services:
+    api_platform.metadata.resource_extractor.php_file:
+        class: ApiPlatform\Metadata\Extractor\PhpFileResourceExtractor
+        arguments:
+            - {}
+            - '@service_container'

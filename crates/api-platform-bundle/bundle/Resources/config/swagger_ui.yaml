@@ -1,0 +1,29 @@
+# Upstream: Bundle/Resources/config/swagger_ui.php
+
+services:
+    api_platform.swagger_ui.context:
+        class: ApiPlatform\Symfony\Bundle\SwaggerUi\SwaggerUiContext
+        arguments:
+            - '%api_platform.enable_swagger_ui%'
+            - '%api_platform.show_webby%'
+            - '%api_platform.enable_re_doc%'
+            - '%api_platform.graphql.enabled%'
+            - '%api_platform.graphql.graphiql.enabled%'
+            - '%api_platform.asset_package%'
+            - '%api_platform.swagger_ui.extra_configuration%'
+            - '%api_platform.enable_scalar%'
+            - '%api_platform.scalar.extra_configuration%'
+    api_platform.swagger_ui.processor:
+        class: ApiPlatform\Symfony\Bundle\SwaggerUi\SwaggerUiProcessor
+        arguments:
+            - '@?twig'
+            - '@router'
+            - '@api_platform.serializer'
+            - '@api_platform.openapi.options'
+            - '@api_platform.swagger_ui.context'
+            - '%api_platform.docs_formats%'
+            - '%api_platform.oauth.clientId%'
+            - '%api_platform.oauth.clientSecret%'
+            - '%api_platform.oauth.pkce%'
+        tags:
+            - { name: api_platform.state_processor, priority: -100, key: api_platform.swagger_ui.processor }

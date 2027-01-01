@@ -196,12 +196,6 @@ fn add_controller(container: &mut ContainerBuilder, controller: &PhpArray) -> Re
         .get_definition("liip_imagine.controller.config")?
         .replace_argument(0, config::get(controller, "redirect_response_code").clone())?
         .replace_argument(1, debug)?;
-    for name in ["filter_action", "filter_runtime_action"] {
-        container.set_parameter(
-            &format!("liip_imagine.controller.{name}"),
-            config::get(controller, name).clone(),
-        )?;
-    }
     Ok(())
 }
 
@@ -216,6 +210,8 @@ fn add_filter_sets(container: &mut ContainerBuilder, config: &PhpArray) -> Resul
             Value::Array(replace_recursive(&defaults, &set)),
         );
     }
+    let controller = config::array(config, "controller");
+    let action = |name| config::get(&controller, name).clone();
     let mut webp = config::array(config, "webp");
     let generate = config::get(&webp, "generate").clone();
     webp.remove(&"generate".into());
@@ -232,6 +228,11 @@ fn add_filter_sets(container: &mut ContainerBuilder, config: &PhpArray) -> Resul
         (
             "binary.loader.default",
             config::get(config, "data_loader").clone(),
+        ),
+        ("controller.filter_action", action("filter_action")),
+        (
+            "controller.filter_runtime_action",
+            action("filter_runtime_action"),
         ),
         ("webp.generate", generate),
         ("webp.options", Value::Array(webp)),

@@ -1,0 +1,13 @@
+# Upstream: Bundle/Resources/config/state/jsonld.php
+
+services:
+    api_platform.jsonld.action.context:
+        class: ApiPlatform\JsonLd\Action\ContextAction
+        public: true
+        arguments:
+            - '@api_platform.jsonld.context_builder'
+            - '@api_platform.metadata.resource.name_collection_factory'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+            - '@?api_platform.state_provider.main'
+            - '@?api_platform.state_processor.main'
+            - '@?api_platform.serializer'

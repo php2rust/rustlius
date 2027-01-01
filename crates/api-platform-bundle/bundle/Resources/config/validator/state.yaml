@@ -1,0 +1,25 @@
+# Upstream: Bundle/Resources/config/validator/state.php
+
+services:
+    api_platform.state_provider.validate:
+        class: ApiPlatform\Symfony\Validator\State\ValidateProvider
+        decorates: api_platform.state_provider.main
+        decoration_priority: 200
+        arguments:
+            - '@api_platform.state_provider.validate.inner'
+            - '@api_platform.validator'
+    api_platform.state_provider.parameter_validator:
+        class: ApiPlatform\Symfony\Validator\State\ParameterValidatorProvider
+        public: true
+        decorates: api_platform.state_provider.main
+        decoration_priority: 191
+        arguments:
+            - '@validator'
+            - '@api_platform.state_provider.parameter_validator.inner'
+    api_platform.state_processor.validate:
+        class: ApiPlatform\Symfony\Validator\State\ValidateProcessor
+        decorates: api_platform.state_processor.main
+        decoration_priority: 80
+        arguments:
+            - '@api_platform.state_processor.validate.inner'
+            - '@api_platform.validator'

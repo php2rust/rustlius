@@ -1,0 +1,10 @@
+# Upstream: Bundle/Resources/config/state/parameter_provider.php
+
+services:
+    api_platform.state_provider.parameter.iri_converter:
+        class: ApiPlatform\State\ParameterProvider\IriConverterParameterProvider
+        arguments:
+            - '@api_platform.iri_converter'
+            - '@?logger'
+        tags:
+            - { name: api_platform.parameter_provider, key: ApiPlatform\State\ParameterProvider\IriConverterParameterProvider, priority: -895 }

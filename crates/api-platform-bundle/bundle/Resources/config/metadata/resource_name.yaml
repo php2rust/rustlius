@@ -1,0 +1,61 @@
+# Upstream: Bundle/Resources/config/metadata/resource_name.php
+
+services:
+    api_platform.cache.metadata.resource:
+        parent: cache.system
+        tags:
+            - cache.pool
+    api_platform.metadata.resource.name_collection_factory.cached:
+        class: ApiPlatform\Metadata\Resource\Factory\CachedResourceNameCollectionFactory
+        decorates: api_platform.metadata.resource.name_collection_factory
+        decoration_priority: -10
+        arguments:
+            - '@api_platform.cache.metadata.resource'
+            - '@api_platform.metadata.resource.name_collection_factory.cached.inner'
+    api_platform.metadata.resource.name_collection_factory.input_output:
+        class: ApiPlatform\Metadata\Resource\Factory\InputOutputResourceNameCollectionFactory
+        decorates: api_platform.metadata.resource.name_collection_factory
+        decoration_priority: -5
+        arguments:
+            - '@api_platform.metadata.resource.name_collection_factory.input_output.inner'
+            - ['@api_platform.metadata.resource_extractor.xml', '@api_platform.metadata.resource_extractor.php_file', '@?api_platform.metadata.resource_extractor.yaml']
+            - '@?serializer.mapping.class_discriminator_resolver'
+            - '@?logger'
+    api_platform.metadata.resource.name_collection_factory.xml:
+        class: ApiPlatform\Metadata\Resource\Factory\ExtractorResourceNameCollectionFactory
+        arguments:
+            - '@api_platform.metadata.resource_extractor.xml'
+    api_platform.metadata.resource.name_collection_factory.php_file:
+        class: ApiPlatform\Metadata\Resource\Factory\PhpFileResourceNameCollectionFactory
+        decorates: api_platform.metadata.resource.name_collection_factory
+        decoration_priority: 900
+        arguments:
+            - '@api_platform.metadata.resource_extractor.php_file'
+            - '@api_platform.metadata.resource.name_collection_factory.php_file.inner'
+    api_platform.metadata.resource.name_collection_factory.concerns:
+        class: ApiPlatform\Metadata\Resource\Factory\ConcernsResourceNameCollectionFactory
+        decorates: api_platform.metadata.resource.name_collection_factory
+        decoration_priority: 800
+        arguments:
+            - '%api_platform.resource_class_directories%'
+            - '@api_platform.metadata.resource.name_collection_factory.concerns.inner'
+    api_platform.metadata.resource.name_collection_factory.attributes:
+        class: ApiPlatform\Metadata\Resource\Factory\AttributesResourceNameCollectionFactory
+        decorates: api_platform.metadata.resource.name_collection_factory
+        arguments:
+            - '%api_platform.resource_class_directories%'
+            - '@api_platform.metadata.resource.name_collection_factory.attributes.inner'
+    api_platform.metadata.resource.name_collection_factory.class_name:
+        class: ApiPlatform\Metadata\Resource\Factory\ClassNameResourceNameCollectionFactory
+        decorates: api_platform.metadata.resource.name_collection_factory
+        arguments:
+            - '%api_platform.class_name_resources%'
+            - '@api_platform.metadata.resource.name_collection_factory.class_name.inner'
+    api_platform.metadata.resource.name_collection_factory.controller_api_operation:
+        class: ApiPlatform\Symfony\Metadata\Resource\Factory\ControllerApiOperationResourceNameCollectionFactory
+        decorates: api_platform.metadata.resource.name_collection_factory
+        arguments:
+            - '@api_platform.metadata.resource.name_collection_factory.controller_api_operation.inner'
+            - '%api_platform.controller_operation_resources%'
+    api_platform.metadata.resource.name_collection_factory: '@api_platform.metadata.resource.name_collection_factory.xml'
+    ApiPlatform\Metadata\Resource\Factory\ResourceNameCollectionFactoryInterface: '@api_platform.metadata.resource.name_collection_factory'

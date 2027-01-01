@@ -1,0 +1,99 @@
+# Upstream: Bundle/Resources/config/jsonld.php
+
+services:
+    api_platform.jsonld.context_builder:
+        class: ApiPlatform\JsonLd\ContextBuilder
+        arguments:
+            - '@api_platform.metadata.resource.name_collection_factory'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+            - '@api_platform.metadata.property.name_collection_factory'
+            - '@api_platform.metadata.property.metadata_factory'
+            - '@api_platform.router'
+            - '@api_platform.symfony.iri_converter.skolem'
+            - '@api_platform.name_converter'
+            - '%api_platform.serializer.default_context%'
+            - '@?api_platform.serializer.subtype_resolver'
+            - '@api_platform.metadata.resource.view_resolver_factory'
+    api_platform.jsonld.normalizer.item:
+        class: ApiPlatform\JsonLd\Serializer\ItemNormalizer
+        arguments:
+            0: '@api_platform.metadata.resource.metadata_collection_factory'
+            1: '@api_platform.metadata.property.name_collection_factory'
+            2: '@api_platform.metadata.property.metadata_factory'
+            3: '@api_platform.iri_converter'
+            4: '@api_platform.resource_class_resolver'
+            5: '@api_platform.jsonld.context_builder'
+            6: '@api_platform.property_accessor'
+            7: '@?api_platform.name_converter'
+            8: '@?serializer.mapping.class_metadata_factory'
+            9: '%api_platform.serializer.default_context%'
+            10: '@?api_platform.security.resource_access_checker'
+            11: '@?api_platform.http_cache.tag_collector'
+            12: '@?api_platform.metadata.operation.metadata_factory'
+            13: '@api_platform.serializer.operation_resource_resolver'
+            $subtypeResolver: '@?api_platform.serializer.subtype_resolver'
+            $viewResolverFactory: '@api_platform.metadata.resource.view_resolver_factory'
+        tags:
+            - { name: serializer.normalizer, priority: -890 }
+            - { name: kernel.reset, method: '?reset' }
+    api_platform.jsonld.normalizer.item.potential_action:
+        class: ApiPlatform\JsonLd\Serializer\PotentialActionNormalizer
+        decorates: api_platform.jsonld.normalizer.item
+        arguments:
+            - '@api_platform.jsonld.normalizer.item.potential_action.inner'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+            - '@api_platform.metadata.property.name_collection_factory'
+            - '@api_platform.metadata.property.metadata_factory'
+            - '@api_platform.api.identifiers_extractor'
+            - '@api_platform.router'
+            - '@?serializer.mapping.class_discriminator_resolver'
+            - '@?api_platform.name_converter'
+            - '@?api_platform.security.resource_access_checker'
+    api_platform.jsonld.denormalizer.item:
+        class: ApiPlatform\JsonLd\Serializer\ItemDenormalizer
+        arguments:
+            0: '@api_platform.metadata.resource.metadata_collection_factory'
+            1: '@api_platform.metadata.property.name_collection_factory'
+            2: '@api_platform.metadata.property.metadata_factory'
+            3: '@api_platform.iri_converter'
+            4: '@api_platform.resource_class_resolver'
+            5: '@api_platform.property_accessor'
+            6: '@?api_platform.name_converter'
+            7: '@?serializer.mapping.class_metadata_factory'
+            8: '%api_platform.serializer.default_context%'
+            9: '@?api_platform.security.resource_access_checker'
+            10: '@?api_platform.http_cache.tag_collector'
+            11: '@api_platform.serializer.operation_resource_resolver'
+            $subtypeResolver: '@?api_platform.serializer.subtype_resolver'
+        tags:
+            - { name: serializer.normalizer, priority: -889 }
+            - { name: kernel.reset, method: '?reset' }
+    api_platform.jsonld.normalizer.error:
+        class: ApiPlatform\JsonLd\Serializer\ErrorNormalizer
+        arguments:
+            - '@api_platform.jsonld.normalizer.item'
+            - '%api_platform.serializer.default_context%'
+        tags:
+            - { name: serializer.normalizer, priority: -880 }
+    api_platform.jsonld.normalizer.object:
+        class: ApiPlatform\JsonLd\Serializer\ObjectNormalizer
+        arguments:
+            - '@api_platform.normalizer.object'
+            - '@api_platform.iri_converter'
+            - '@api_platform.jsonld.context_builder'
+        tags:
+            - { name: serializer.normalizer, priority: -995 }
+    api_platform.jsonld.normalizer.validation_exception:
+        class: ApiPlatform\Symfony\Validator\Serializer\ValidationExceptionNormalizer
+        arguments:
+            - '@api_platform.jsonld.normalizer.error'
+            - '@?api_platform.name_converter'
+        tags:
+            - { name: serializer.normalizer, priority: -800 }
+    api_platform.jsonld.encoder:
+        class: ApiPlatform\Serializer\JsonEncoder
+        arguments:
+            - jsonld
+            - '@?serializer.json.encoder'
+        tags:
+            - serializer.encoder

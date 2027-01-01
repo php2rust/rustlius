@@ -1,0 +1,10 @@
+# Upstream: Bundle/Resources/config/state/security_validator.php
+
+services:
+    api_platform.state_provider.access_checker.post_validate:
+        class: ApiPlatform\Symfony\Security\State\AccessCheckerProvider
+        decorates: api_platform.state_provider.validate
+        arguments:
+            - '@api_platform.state_provider.access_checker.post_validate.inner'
+            - '@api_platform.security.resource_access_checker'
+            - post_validate

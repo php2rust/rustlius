@@ -4,7 +4,7 @@
 
 use include_dir::{Dir, include_dir};
 use package_bundle::{Package, Services};
-use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_config::definition::builder::TreeBuilder;
 use symfony_dependency_injection::bundle_support::config;
 use symfony_dependency_injection::exception::Result;
@@ -51,35 +51,33 @@ impl Package for SyliusAdminBundle {
     fn load(config: &PhpArray, services: &Services<'_>) -> Result<()> {
         let notifications = config::array(config, "notifications");
         let payment_method = config::array(&config::array(config, "twig"), "payment_method");
+        let shop = services.has_bundle("SyliusShopBundle")?;
         for (name, value) in [
             (
                 "notification.enabled",
-                config::get(&notifications, "enabled"),
+                config::get(&notifications, "enabled").clone(),
             ),
             (
                 "notification.hub_enabled",
-                config::get(&notifications, "hub_enabled"),
+                config::get(&notifications, "hub_enabled").clone(),
             ),
             (
                 "notification.frequency",
-                config::get(&notifications, "frequency"),
+                config::get(&notifications, "frequency").clone(),
             ),
+            ("shop_enabled", Value::Bool(shop)),
             (
                 "twig.payment_method.excluded_gateways",
-                config::get(&payment_method, "excluded_gateways"),
+                config::get(&payment_method, "excluded_gateways").clone(),
             ),
         ] {
             services
                 .container()
-                .set_parameter(&format!("sylius.admin.{name}"), value.clone())?;
+                .set_parameter(&format!("sylius.admin.{name}"), value)?;
         }
-        let shop = services.has_bundle("SyliusShopBundle")?;
         if shop {
             services.load("services/integrations/shop")?;
         }
-        services
-            .container()
-            .set_parameter("sylius.admin.shop_enabled", shop)?;
         services.load("services")
     }
 }

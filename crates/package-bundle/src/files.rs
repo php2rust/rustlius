@@ -62,7 +62,7 @@ impl<'a> Services<'a> {
 
     /// The kernel has the bundle `name` (`kernel.bundles`).
     pub fn has_bundle(&self, name: &str) -> Result<bool> {
-        let mut container = self.container.borrow_mut();
+        let container = self.container.borrow_mut();
         if !container.has_parameter("kernel.bundles") {
             return Ok(false);
         }

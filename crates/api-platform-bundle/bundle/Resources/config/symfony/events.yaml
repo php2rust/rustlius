@@ -1,0 +1,203 @@
+# Upstream: Bundle/Resources/config/symfony/events.php
+
+services:
+    api_platform.state_provider.content_negotiation:
+        class: ApiPlatform\State\Provider\ContentNegotiationProvider
+        arguments:
+            - ~
+            - '@api_platform.negotiator'
+            - '%api_platform.formats%'
+            - '%api_platform.error_formats%'
+    api_platform.listener.request.add_format:
+        class: ApiPlatform\Symfony\EventListener\AddFormatListener
+        arguments:
+            - '@api_platform.state_provider.content_negotiation'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+        tags:
+            - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 28 }
+    api_platform.state_provider.read:
+        class: ApiPlatform\State\Provider\ReadProvider
+        arguments:
+            0: '@api_platform.state_provider.locator'
+            1: '@api_platform.serializer.context_builder'
+            $logger: '@?logger'
+    api_platform.state_provider.parameter:
+        class: ApiPlatform\State\Provider\ParameterProvider
+        decorates: api_platform.state_provider.read
+        decoration_priority: -10
+        arguments:
+            - '@api_platform.state_provider.parameter.inner'
+            - !tagged_locator { tag: api_platform.parameter_provider, index_by: key, default_index_method: getDefaultKeyName, default_priority_method: getDefaultKeyPriority }
+            - '@api_platform.pagination_options'
+    api_platform.listener.request.read:
+        class: ApiPlatform\Symfony\EventListener\ReadListener
+        arguments:
+            - '@api_platform.state_provider.read'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+            - '@api_platform.uri_variables.converter'
+        tags:
+            - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 4 }
+    api_platform.state.denormalization_violation_factory:
+        class: ApiPlatform\Validator\DenormalizationViolationFactory
+        arguments:
+            - '@validator'
+            - '@?translator'
+            - !tagged_locator { tag: api_platform.validation_groups_generator, index_by: validation_groups_generator, default_index_method: getDefaultValidationGroupsGeneratorName, default_priority_method: getDefaultValidationGroupsGeneratorPriority }
+    api_platform.state_provider.deserialize:
+        class: ApiPlatform\State\Provider\DeserializeProvider
+        arguments:
+            - ~
+            - '@api_platform.serializer'
+            - '@api_platform.serializer.context_builder'
+            - '@?api_platform.state.denormalization_violation_factory'
+    api_platform.listener.request.deserialize:
+        class: ApiPlatform\Symfony\EventListener\DeserializeListener
+        arguments:
+            - '@api_platform.state_provider.deserialize'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+        tags:
+            - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 2 }
+    api_platform.state_processor.serialize:
+        class: ApiPlatform\State\Processor\SerializeProcessor
+        arguments:
+            - ~
+            - '@api_platform.serializer'
+            - '@api_platform.serializer.context_builder'
+            - '%api_platform.enable_head_request_optimization%'
+    api_platform.state_processor.write:
+        class: ApiPlatform\State\Processor\WriteProcessor
+        arguments:
+            - ~
+            - '@api_platform.state_processor.locator'
+    api_platform.state_processor.respond:
+        class: ApiPlatform\State\Processor\RespondProcessor
+        arguments:
+            - '@api_platform.iri_converter'
+            - '@api_platform.resource_class_resolver'
+            - '@api_platform.metadata.operation.metadata_factory'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+            - !tagged_locator { tag: api_platform.parameter_provider, index_by: key, default_index_method: getDefaultKeyName, default_priority_method: getDefaultKeyPriority }
+            - '@api_platform.metadata.resource.view_resolver_factory'
+    api_platform.state_processor.add_link_header:
+        class: ApiPlatform\State\Processor\AddLinkHeaderProcessor
+        decorates: api_platform.state_processor.respond
+        arguments:
+            - '@api_platform.state_processor.add_link_header.inner'
+    api_platform.listener.view.write:
+        class: ApiPlatform\Symfony\EventListener\WriteListener
+        arguments:
+            - '@api_platform.state_processor.write'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+        tags:
+            - { name: kernel.event_listener, event: kernel.view, method: onKernelView, priority: 32 }
+    api_platform.listener.view.serialize:
+        class: ApiPlatform\Symfony\EventListener\SerializeListener
+        arguments:
+            - '@api_platform.state_processor.serialize'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+        tags:
+            - { name: kernel.event_listener, event: kernel.view, method: onKernelView, priority: 16 }
+    api_platform.listener.view.respond:
+        class: ApiPlatform\Symfony\EventListener\RespondListener
+        arguments:
+            - '@api_platform.state_processor.respond'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+        tags:
+            - { name: kernel.event_listener, event: kernel.view, method: onKernelView, priority: 8 }
+    api_platform.error_listener:
+        class: ApiPlatform\Symfony\EventListener\ErrorListener
+        arguments:
+            $controller: api_platform.action.placeholder
+            $logger: '@?logger'
+            $debug: '%kernel.debug%'
+            $exceptionsMapping: {}
+            $resourceMetadataCollectionFactory: '@api_platform.metadata.resource.metadata_collection_factory'
+            $errorFormats: '%api_platform.error_formats%'
+            $exceptionToStatus: '%api_platform.exception_to_status%'
+            $identifiersExtractor: ~
+            $resourceClassResolver: '@api_platform.resource_class_resolver'
+            $negotiator: '@api_platform.negotiator'
+    api_platform.state_processor.documentation.serialize:
+        class: ApiPlatform\State\Processor\SerializeProcessor
+        decorates: api_platform.state_processor.documentation
+        decoration_priority: 200
+        arguments:
+            - '@api_platform.state_processor.documentation.serialize.inner'
+            - '@api_platform.serializer'
+            - '@api_platform.serializer.context_builder'
+            - '%api_platform.enable_head_request_optimization%'
+    api_platform.state_processor.documentation.write:
+        class: ApiPlatform\State\Processor\WriteProcessor
+        decorates: api_platform.state_processor.documentation
+        decoration_priority: 100
+        arguments:
+            - '@api_platform.state_processor.documentation.write.inner'
+            - '@api_platform.state_processor.locator'
+    api_platform.state_provider.documentation.content_negotiation:
+        class: ApiPlatform\State\Provider\ContentNegotiationProvider
+        decorates: api_platform.state_provider.documentation
+        decoration_priority: 100
+        arguments:
+            - '@api_platform.state_provider.documentation.content_negotiation.inner'
+            - '@api_platform.negotiator'
+            - '%api_platform.formats%'
+            - '%api_platform.error_formats%'
+    api_platform.state_provider.documentation.read:
+        class: ApiPlatform\State\Provider\ReadProvider
+        decorates: api_platform.state_provider.documentation
+        decoration_priority: 500
+        arguments:
+            - '@api_platform.state_provider.documentation.read.inner'
+            - '@api_platform.serializer.context_builder'
+    api_platform.action.entrypoint:
+        class: ApiPlatform\Symfony\Action\EntrypointAction
+        public: true
+        arguments:
+            - '@api_platform.metadata.resource.name_collection_factory'
+            - '@api_platform.state_provider.documentation'
+            - '@api_platform.state_processor.documentation'
+            - '%api_platform.entrypoint_formats%'
+    api_platform.action.documentation:
+        class: ApiPlatform\Symfony\Action\DocumentationAction
+        public: true
+        arguments:
+            - '@api_platform.metadata.resource.name_collection_factory'
+            - '%api_platform.title%'
+            - '%api_platform.description%'
+            - '%api_platform.version%'
+            - '@?api_platform.openapi.factory'
+            - '@api_platform.state_provider.documentation'
+            - '@api_platform.state_processor.documentation'
+            - '@?api_platform.negotiator'
+            - '%api_platform.docs_formats%'
+            - '%api_platform.enable_swagger_ui%'
+            - '%api_platform.enable_docs%'
+            - '%api_platform.enable_re_doc%'
+            - '%api_platform.enable_scalar%'
+    api_platform.action.placeholder:
+        class: ApiPlatform\Symfony\Action\PlaceholderAction
+        public: true
+    ApiPlatform\State\DenormalizationViolationFactoryInterface: '@api_platform.state.denormalization_violation_factory'
+    api_platform.state_processor.documentation: '@api_platform.state_processor.respond'
+    api_platform.state_provider.documentation: '@api_platform.state_provider.locator'
+    ApiPlatform\Symfony\Action\PlaceholderAction:
+        alias: api_platform.action.placeholder
+        public: true
+    api_platform.action.get_collection:
+        alias: api_platform.action.placeholder
+        public: true
+    api_platform.action.post_collection:
+        alias: api_platform.action.placeholder
+        public: true
+    api_platform.action.get_item:
+        alias: api_platform.action.placeholder
+        public: true
+    api_platform.action.patch_item:
+        alias: api_platform.action.placeholder
+        public: true
+    api_platform.action.put_item:
+        alias: api_platform.action.placeholder
+        public: true
+    api_platform.action.delete_item:
+        alias: api_platform.action.placeholder
+        public: true

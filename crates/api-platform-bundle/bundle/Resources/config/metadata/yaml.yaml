@@ -1,0 +1,43 @@
+# Upstream: Bundle/Resources/config/metadata/yaml.php
+
+services:
+    api_platform.metadata.resource_extractor.yaml:
+        class: ApiPlatform\Metadata\Extractor\YamlResourceExtractor
+        arguments:
+            - {}
+            - '@service_container'
+    api_platform.metadata.property_extractor.yaml:
+        class: ApiPlatform\Metadata\Extractor\YamlPropertyExtractor
+        arguments:
+            - {}
+            - '@service_container'
+    api_platform.metadata.resource.name_collection_factory.yaml:
+        class: ApiPlatform\Metadata\Resource\Factory\ExtractorResourceNameCollectionFactory
+        decorates: api_platform.metadata.resource.name_collection_factory
+        arguments:
+            - '@api_platform.metadata.resource_extractor.yaml'
+            - '@api_platform.metadata.resource.name_collection_factory.yaml.inner'
+    api_platform.metadata.resource.metadata_collection_factory.yaml:
+        class: ApiPlatform\Metadata\Resource\Factory\ExtractorResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 800
+        arguments:
+            - '@api_platform.metadata.resource_extractor.yaml'
+            - '@api_platform.metadata.resource.metadata_collection_factory.yaml.inner'
+            - '%api_platform.defaults%'
+            - '@?logger'
+            - '%api_platform.graphql.enabled%'
+            - '@serializer.mapping.class_discriminator_resolver'
+    api_platform.metadata.property.metadata_factory.yaml:
+        class: ApiPlatform\Metadata\Property\Factory\ExtractorPropertyMetadataFactory
+        decorates: api_platform.metadata.property.metadata_factory
+        decoration_priority: 20
+        arguments:
+            - '@api_platform.metadata.property_extractor.yaml'
+            - '@api_platform.metadata.property.metadata_factory.yaml.inner'
+    api_platform.metadata.property.name_collection_factory.yaml:
+        class: ApiPlatform\Metadata\Property\Factory\ExtractorPropertyNameCollectionFactory
+        decorates: api_platform.metadata.property.name_collection_factory
+        arguments:
+            - '@api_platform.metadata.property_extractor.yaml'
+            - '@api_platform.metadata.property.name_collection_factory.yaml.inner'

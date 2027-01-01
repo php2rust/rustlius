@@ -1,0 +1,11 @@
+# Upstream: Bundle/Resources/config/symfony/controller_operation.php
+
+services:
+    api_platform.listener.request.controller_api_operation:
+        class: ApiPlatform\Symfony\EventListener\ControllerApiOperationListener
+        arguments:
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+            - '%api_platform.controller_operations%'
+        tags:
+            - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 30 }
+            - { name: kernel.event_listener, event: kernel.controller, method: onKernelController }

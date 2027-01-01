@@ -1,0 +1,34 @@
+# Upstream: Bundle/Resources/config/state/processor.php
+
+services:
+    api_platform.state_processor.serialize:
+        class: ApiPlatform\State\Processor\SerializeProcessor
+        decorates: api_platform.state_processor.main
+        decoration_priority: 200
+        arguments:
+            - '@api_platform.state_processor.serialize.inner'
+            - '@api_platform.serializer'
+            - '@api_platform.serializer.context_builder'
+            - '%api_platform.enable_head_request_optimization%'
+    api_platform.state_processor.write:
+        class: ApiPlatform\State\Processor\WriteProcessor
+        decorates: api_platform.state_processor.main
+        decoration_priority: 100
+        arguments:
+            - '@api_platform.state_processor.write.inner'
+            - '@api_platform.state_processor.locator'
+    api_platform.state_processor.respond:
+        class: ApiPlatform\State\Processor\RespondProcessor
+        arguments:
+            - '@api_platform.iri_converter'
+            - '@api_platform.resource_class_resolver'
+            - '@api_platform.metadata.operation.metadata_factory'
+            - '@api_platform.metadata.resource.metadata_collection_factory'
+            - !tagged_locator { tag: api_platform.parameter_provider, index_by: key, default_index_method: getDefaultKeyName, default_priority_method: getDefaultKeyPriority }
+            - '@api_platform.metadata.resource.view_resolver_factory'
+    api_platform.state_processor.add_link_header:
+        class: ApiPlatform\State\Processor\AddLinkHeaderProcessor
+        decorates: api_platform.state_processor.respond
+        arguments:
+            - '@api_platform.state_processor.add_link_header.inner'
+    api_platform.state_processor.main: '@api_platform.state_processor.respond'

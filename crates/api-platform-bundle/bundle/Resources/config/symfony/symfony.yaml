@@ -1,0 +1,18 @@
+# Upstream: Bundle/Resources/config/symfony/symfony.php
+
+services:
+    api_platform.listener.exception:
+        class: ApiPlatform\Symfony\EventListener\ExceptionListener
+        arguments:
+            - '@?api_platform.error_listener'
+            - '%api_platform.handle_symfony_errors%'
+        tags:
+            - { name: kernel.event_listener, event: kernel.exception, method: onKernelException, priority: -96 }
+            - { name: monolog.logger, channel: request }
+    api_platform.cache_warmer.cache_pool_clearer:
+        class: ApiPlatform\Symfony\Bundle\CacheWarmer\CachePoolClearerCacheWarmer
+        arguments:
+            - '@cache.system_clearer'
+            - [api_platform.cache.metadata.property, api_platform.cache.metadata.resource, api_platform.cache.metadata.resource_collection, api_platform.cache.metadata.operation, api_platform.cache.route_name_resolver, api_platform.cache.identifiers_extractor, api_platform.elasticsearch.cache.metadata.document, cache.property_info]
+        tags:
+            - { name: kernel.cache_warmer, priority: 64 }

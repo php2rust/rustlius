@@ -1,0 +1,39 @@
+# Upstream: Bundle/Resources/config/json_schema.php
+
+services:
+    api_platform.json_schema.schema_factory:
+        class: ApiPlatform\JsonSchema\SchemaFactory
+        arguments:
+            0: '@api_platform.metadata.resource.metadata_collection_factory'
+            1: '@api_platform.metadata.property.name_collection_factory'
+            2: '@api_platform.metadata.property.metadata_factory'
+            3: '@?api_platform.name_converter'
+            4: '@api_platform.resource_class_resolver'
+            5: '@?api_platform.json_schema.definition_name_factory'
+            6: '@?serializer.mapping.class_discriminator_resolver'
+            $resourcePolymorphism: '%api_platform.serializer.resource_polymorphism%'
+    api_platform.json_schema.json_schema_generate_command:
+        class: ApiPlatform\JsonSchema\Command\JsonSchemaGenerateCommand
+        arguments:
+            - '@api_platform.json_schema.schema_factory'
+            - '%api_platform.formats%'
+        tags:
+            - console.command
+    api_platform.json_schema.metadata.property.metadata_factory.schema:
+        class: ApiPlatform\JsonSchema\Metadata\Property\Factory\SchemaPropertyMetadataFactory
+        decorates: api_platform.metadata.property.metadata_factory
+        decoration_priority: 10
+        arguments:
+            - '@api_platform.resource_class_resolver'
+            - '@api_platform.json_schema.metadata.property.metadata_factory.schema.inner'
+    api_platform.json_schema.backward_compatible_schema_factory:
+        class: ApiPlatform\JsonSchema\BackwardCompatibleSchemaFactory
+        decorates: api_platform.json_schema.schema_factory
+        decoration_priority: -2
+        arguments:
+            - '@api_platform.json_schema.backward_compatible_schema_factory.inner'
+    api_platform.json_schema.definition_name_factory:
+        class: ApiPlatform\JsonSchema\DefinitionNameFactory
+        tags:
+            - { name: kernel.reset, method: reset }
+    ApiPlatform\JsonSchema\SchemaFactoryInterface: '@api_platform.json_schema.schema_factory'

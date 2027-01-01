@@ -1,0 +1,11 @@
+# Upstream: Bundle/Resources/config/symfony/uid.php
+
+services:
+    api_platform.symfony.uri_variables.transformer.ulid:
+        class: ApiPlatform\Symfony\UriVariableTransformer\UlidUriVariableTransformer
+        tags:
+            - api_platform.uri_variables.transformer
+    api_platform.symfony.uri_variables.transformer.uuid:
+        class: ApiPlatform\Symfony\UriVariableTransformer\UuidUriVariableTransformer
+        tags:
+            - api_platform.uri_variables.transformer

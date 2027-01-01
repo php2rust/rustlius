@@ -1,0 +1,10 @@
+# Upstream: Bundle/Resources/config/openapi/yaml.php
+
+services:
+    api_platform.yamlopenapi.encoder:
+        class: ApiPlatform\Serializer\YamlEncoder
+        arguments:
+            - yamlopenapi
+            - '@?serializer.encoder.yaml'
+        tags:
+            - serializer.encoder

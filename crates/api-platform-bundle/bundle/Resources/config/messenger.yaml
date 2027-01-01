@@ -1,0 +1,16 @@
+# Upstream: Bundle/Resources/config/messenger.php
+
+services:
+    api_platform.messenger.metadata.resource.metadata_collection_factory:
+        class: ApiPlatform\Symfony\Messenger\Metadata\MessengerResourceMetadataCollectionFactory
+        decorates: api_platform.metadata.resource.metadata_collection_factory
+        decoration_priority: 50
+        arguments:
+            - '@api_platform.messenger.metadata.resource.metadata_collection_factory.inner'
+    ApiPlatform\Symfony\Messenger\Processor:
+        class: ApiPlatform\Symfony\Messenger\Processor
+        arguments:
+            - '@api_platform.message_bus'
+        tags:
+            - { name: api_platform.state_processor, priority: -900 }
+    api_platform.message_bus: '@messenger.default_bus'

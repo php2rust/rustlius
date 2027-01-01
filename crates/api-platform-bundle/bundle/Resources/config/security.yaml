@@ -1,0 +1,17 @@
+# Upstream: Bundle/Resources/config/security.php
+
+services:
+    api_platform.security.resource_access_checker:
+        class: ApiPlatform\Symfony\Security\ResourceAccessChecker
+        arguments:
+            - '@?api_platform.security.expression_language'
+            - '@?security.authentication.trust_resolver'
+            - '@?security.role_hierarchy'
+            - '@?security.token_storage'
+            - '@?security.authorization_checker'
+    api_platform.security.expression_language_provider:
+        class: ApiPlatform\Symfony\Security\Core\Authorization\ExpressionLanguageProvider
+        tags:
+            - security.expression_language_provider
+    api_platform.security.expression_language: '@security.expression_language'
+    ApiPlatform\Metadata\ResourceAccessCheckerInterface: '@api_platform.security.resource_access_checker'

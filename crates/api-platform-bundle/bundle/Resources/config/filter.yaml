@@ -1,0 +1,7 @@
+# Upstream: Bundle/Resources/config/filter.php
+
+services:
+    api_platform.filter_locator:
+        class: Symfony\Component\DependencyInjection\ServiceLocator
+        tags:
+            - container.service_locator

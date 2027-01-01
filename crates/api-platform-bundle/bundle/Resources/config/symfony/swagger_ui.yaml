@@ -1,0 +1,9 @@
+# Upstream: Bundle/Resources/config/symfony/swagger_ui.php
+
+services:
+    api_platform.swagger_ui.documentation.provider:
+        class: ApiPlatform\Symfony\Bundle\SwaggerUi\SwaggerUiProvider
+        decorates: api_platform.state_provider.documentation.read
+        arguments:
+            - '@api_platform.swagger_ui.documentation.provider.inner'
+            - '@api_platform.openapi.factory'

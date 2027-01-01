@@ -16,13 +16,10 @@ def blocks(path):
     text = text.replace("ROOT/vendor/sylius/sylius/src/", "ROOT/src/")
     params = re.search(r"<parameters>(.*?)</parameters>\n  (?=<services>)", text, re.S)
     found = {}
-    for b in re.finditer(r"^    <(service|defaults)\b.*?(?:/>\n|\n    </service>\n)", text, re.S | re.M):
+    # An inline service is deeper in the text than the service that has it.
+    for b in re.finditer(r"^    <(?:service|defaults)\b[^\n]*(?:/>\n|[^/]>\n.*?\n    </service>\n)", text, re.S | re.M):
         block = b.group(0)
         first = block.split("\n", 1)[0]
-        if not first.rstrip().endswith("/>"):
-            pass
-        else:
-            block = first + "\n"
         found[re.search(r'id="([^"]*)"', first).group(1) if 'id="' in first else first] = block
     return (params.group(1) if params else "").splitlines(), inline(found)
 
