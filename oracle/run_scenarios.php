@@ -114,7 +114,11 @@ final class Scenario
         try {
             return $this->show($call());
         } catch (Throwable $thrown) {
-            return [$thrown::class, $thrown->getMessage()];
+            // The name of the database, and the place of a wrong call, are
+            // not part of the result.
+            $message = str_replace($this->manager->getConnection()->getDatabase() . '.', '', $thrown->getMessage());
+
+            return [$thrown::class, preg_replace('/, called in \S+ on line \d+$/', '', $message)];
         }
     }
 

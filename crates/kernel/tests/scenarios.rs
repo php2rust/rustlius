@@ -12,7 +12,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Once};
 
-use php_class::{Class, Outcome, Php as _, construct, same};
+use php_class::{Class, Outcome, Php as _, construct, php, same};
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, date_create, json};
 use php2rs_doctrine_dbal::{Connection, ParameterTypes};
 use php2rs_doctrine_orm::entity_manager_interface::EntityManagerInterface;
@@ -118,6 +118,10 @@ impl Scenario<'_> {
                 }
                 if value.is_a(r"Doctrine\Common\Collections\Collection") {
                     return self.show(&value.call("toArray", &[])?);
+                }
+                if value.is_a("IteratorAggregate") {
+                    let values = value.call("getIterator", &[])?;
+                    return self.show(&php::iterator_to_array(&[&values])?);
                 }
                 let known = self.objects.iter().find(|(_, known)| same(known, value));
                 json!(
@@ -444,7 +448,10 @@ fn rows(connection: &Connection, tables: &[String]) -> Json {
 }
 
 fn error_of(thrown: &Thrown) -> Json {
-    json!([thrown.class, thrown.message.to_string_lossy()])
+    let message = thrown.message.to_string_lossy();
+    // The name of the database is not part of the result.
+    let message = message.replace(&format!("{}.", database()), "");
+    json!([thrown.class, message])
 }
 
 fn steps_of(file: &Path) -> Vec<Json> {

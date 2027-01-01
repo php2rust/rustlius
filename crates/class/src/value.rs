@@ -240,7 +240,7 @@ fn owned(arguments: &[&Value]) -> Vec<Value> {
 
 /// `new $class(...$arguments)`.
 pub fn construct(class: &str, arguments: &[&Value]) -> Outcome {
-    if let Some(object) = native::construct(class) {
+    if let Some(object) = native::construct(class, arguments) {
         return Ok(object);
     }
     if let Some(date) = crate::php::date(class, arguments) {

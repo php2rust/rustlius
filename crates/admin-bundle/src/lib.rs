@@ -9,6 +9,7 @@ pub mod doctrine;
 pub mod event;
 pub mod event_listener;
 pub mod exception;
+pub mod form;
 pub mod generator;
 pub mod notification;
 pub mod pending_action;
@@ -44,6 +45,7 @@ impl Package for SyliusAdminBundle {
         notification::declare();
         generator::declare();
         exception::declare();
+        form::declare();
         event_listener::declare();
         event::declare();
         doctrine::declare();

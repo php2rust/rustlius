@@ -8,6 +8,7 @@ pub mod doctrine;
 pub mod event;
 pub mod event_listener;
 pub mod exception;
+pub mod form;
 pub mod mailer;
 pub mod provider;
 pub mod reloader;
@@ -43,6 +44,7 @@ impl Package for SyliusUserBundle {
         provider::declare();
         mailer::declare();
         exception::declare();
+        form::declare();
         event::declare();
         authentication::declare();
         event_listener::declare();
