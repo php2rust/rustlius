@@ -1,0 +1,22 @@
+[
+  ["include", "account_register.json"],
+  ["keep", "user", "customer", "getUser"],
+  ["request", "$request", {"uri": "https://shop.example.com/admin/impersonate/ann"}],
+  ["keep", "$request_flash", "$request_session", "getFlashBag"],
+  ["service", "$voter", "scenario.sylius.security.voter.impersonation"],
+  ["service", "$tokens", "scenario.security.token_storage"],
+  ["new", "$token", "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken", "@user", "shop", ["ROLE_USER"]],
+  ["call", "$tokens", "setToken", "@$token"],
+  ["try", "$voter", "vote", "@$token", "shop", ["IS_IMPERSONATOR_SYLIUS"]],
+  ["try", "$voter", "vote", "@$token", null, ["ROLE_USER"]],
+  ["try", "$voter", "vote", "@$token", null, ["IS_IMPERSONATOR_SYLIUS"]],
+  ["try", "$voter", "supportsAttribute", "IS_IMPERSONATOR_SYLIUS"],
+  ["try", "$voter", "supportsAttribute", "ROLE_USER"],
+  ["try", "$voter", "supportsType", "string"],
+  ["service", "$as", "scenario.sylius_admin.security.shop_user_impersonator"],
+  ["try", "$as", "impersonate", "@user"],
+  ["try", "$request_session", "get", "_security_impersonate_sylius_shop"],
+  ["try", "$request_session", "has", "_security_shop"],
+  ["try", "$voter", "vote", "@$token", "shop", ["IS_IMPERSONATOR_SYLIUS"]],
+  ["try", "$voter", "vote", "@$token", "admin", ["IS_IMPERSONATOR_SYLIUS"]]
+]

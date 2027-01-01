@@ -125,6 +125,7 @@ impl Install {
             &mut registry,
         );
         resource_bundle::register_classes(&mut registry);
+        api_bundle::register_classes(&mut registry);
         api_platform_bundle::register_classes(&mut registry);
         core_bundle::register_classes(&mut registry);
         payment_bundle::register_classes(&mut registry);

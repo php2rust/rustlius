@@ -1,0 +1,21 @@
+[
+  ["include", "account_register.json"],
+  ["keep", "user", "customer", "getUser"],
+  ["service", "$events", "event_dispatcher"],
+  ["new", "$c4", "Sylius\\Bundle\\ApiBundle\\Command\\Cart\\PickupCart", "WEB", "en_US", null, "cart1"],
+  ["call", "$bus", "dispatch", "@$c4"],
+  ["new", "$c5", "Sylius\\Bundle\\ApiBundle\\Command\\Cart\\AddItemToCart", "cart1", "mug", 2],
+  ["call", "$bus", "dispatch", "@$c5"],
+  ["clear"],
+  ["find", "order", "Sylius\\Component\\Core\\Model\\Order", {"tokenValue": "cart1"}],
+  ["find", "user", "Sylius\\Component\\Core\\Model\\ShopUser", {"username": "ann@example.com"}],
+  ["find", "channel", "Sylius\\Component\\Core\\Model\\Channel", {}],
+  ["request", "$request", {"uri": "https://shop.example.com/admin/login"}],
+  ["keep", "$request_flash", "$request_session", "getFlashBag"],
+  ["service", "$cart", "scenario.sylius_shop.storage.cart_session"],
+  ["try", "$cart", "setForChannel", "@channel", "@order"],
+  ["new", "$e20", "Sylius\\Bundle\\UserBundle\\Event\\UserEvent", "@user"],
+  ["try", "$events", "dispatch", "@$e20", "sylius.user.security.implicit_login"],
+  ["flush"],
+  ["show", "order", "getCustomer"]
+]

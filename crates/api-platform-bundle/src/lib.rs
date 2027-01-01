@@ -9,6 +9,7 @@
 //!
 //! Upstream: api-platform/symfony Bundle
 
+mod api_loader;
 mod autoconfiguration;
 mod configuration;
 mod features;
@@ -17,6 +18,7 @@ mod names;
 mod parameters;
 mod pass;
 mod resources;
+mod serializer;
 mod validator;
 
 use include_dir::{Dir, include_dir};
@@ -36,6 +38,8 @@ use crate::resources::ResourceFiles;
 
 /// Gives the classes of the services their constructors.
 pub fn register_classes(classes: &mut ClassRegistry) {
+    api_loader::register_classes(classes);
+    serializer::register_classes(classes);
     validator::register_classes(classes);
 }
 

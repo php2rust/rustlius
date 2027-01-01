@@ -1,0 +1,10 @@
+[
+  ["include", "account_register.json"],
+  ["keep", "user", "customer", "getUser"],
+  ["new", "$c23", "Sylius\\Bundle\\CoreBundle\\Command\\Account\\ResendVerificationEmail", "WEB", "en_US", "ann@example.com", true],
+  ["try", "$bus", "dispatch", "@$c23"],
+  ["new", "$c24", "Sylius\\Bundle\\CoreBundle\\Command\\Account\\ResendVerificationEmail", "WEB", "en_US", "ann@example.com"],
+  ["try", "$bus", "dispatch", "@$c24"],
+  ["new", "$c25", "Sylius\\Bundle\\CoreBundle\\Command\\Account\\ResendVerificationEmail", "WEB", "en_US", "none@example.com", true],
+  ["try", "$bus", "dispatch", "@$c25"]
+]

@@ -1,0 +1,19 @@
+[
+  ["include", "account_register.json"],
+  ["keep", "user", "customer", "getUser"],
+  ["new", "admin", "Sylius\\Component\\Core\\Model\\AdminUser"],
+  ["call", "admin", "setUsername", "admin"],
+  ["call", "admin", "setEmail", "admin@example.com"],
+  ["call", "admin", "setPlainPassword", "first-secret"],
+  ["call", "admin", "setLocaleCode", "en_US"],
+  ["call", "admin", "setEnabled", true],
+  ["persist", "admin"],
+  ["flush"],
+  ["service", "$events", "event_dispatcher"],
+  ["new", "$e1", "Sylius\\Bundle\\UserBundle\\Event\\UserEvent", "@user"],
+  ["try", "$events", "dispatch", "@$e1", "sylius.user.security.implicit_login"],
+  ["show", "user", "getLastLogin"],
+  ["new", "$e2", "Sylius\\Bundle\\UserBundle\\Event\\UserEvent", "@admin"],
+  ["try", "$events", "dispatch", "@$e2", "sylius.user.security.implicit_login"],
+  ["show", "admin", "getLastLogin"]
+]

@@ -19,6 +19,7 @@ pub mod context;
 pub mod doctrine;
 pub mod event_listener;
 pub mod factory;
+mod inflector;
 pub mod installer;
 pub mod mailer;
 pub mod order;
@@ -81,6 +82,7 @@ impl Package for SyliusCoreBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        inflector::declare();
         twig::declare();
         validator::declare();
         resource::declare();

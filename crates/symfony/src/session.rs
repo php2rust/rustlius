@@ -15,8 +15,10 @@ use symfony_http_foundation::session::storage::mock_array_session_storage::MockA
 use symfony_http_foundation::session::storage::session_storage_interface::SessionStorageInterface;
 use symfony_http_foundation::session_object::SessionObject;
 
-const SESSION: &str = r"Symfony\Component\HttpFoundation\Session\Session";
-const MOCK_STORAGE: &str =
+/// The name of the class of a session.
+pub const SESSION: &str = r"Symfony\Component\HttpFoundation\Session\Session";
+/// The name of the class of a session storage in memory.
+pub const MOCK_STORAGE: &str =
     r"Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage";
 
 /// A session storage, which the code of the shop only gives to a session.

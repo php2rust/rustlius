@@ -13,7 +13,9 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Once};
 
 use php_class::{Class, Outcome, Php as _, construct, php, same};
-use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, date_create, json};
+use php2rs_compatibility_tools::value::{
+    Handle, Object, PhpArray, Thrown, Value, date_create, json,
+};
 use php2rs_doctrine_dbal::{Connection, ParameterTypes};
 use php2rs_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rs_doctrine_orm::persistent_collection::PersistentCollection;
@@ -26,6 +28,9 @@ use symfony_dependency_injection::exception::to_thrown;
 use symfony_dependency_injection::kernel::KernelInterface as _;
 use symfony_dotenv::Globals;
 use symfony_framework_bundle::kernel::MicroAppKernel;
+use symfony_http_foundation::request::{Content, Create, Request};
+use symfony_http_foundation::request_object::RequestObject;
+use symfony_objects::session::{MOCK_STORAGE, SESSION};
 
 use crate::common;
 
@@ -163,6 +168,8 @@ impl Scenario<'_> {
                 let made = rest[0].get(&rest[1].text()?)?;
                 self.keep(name, made);
             }
+            // The current request, with a session in "NAME_session".
+            "request" => self.request(name, &rest[0])?,
             "new" => self.keep(name, construct(&first()?, &arguments)?),
             "call" => {
                 self.named(name).call(&first()?, &arguments)?;
@@ -210,6 +217,32 @@ impl Scenario<'_> {
             }
             _ => panic!("no step {what}"),
         }
+        Ok(())
+    }
+
+    fn request(&mut self, name: &str, options: &Value) -> Outcome<()> {
+        let option = |name: &str| options.as_array().and_then(|all| all.get(&name.into()));
+        let array = |name: &str| option(name).and_then(Value::as_array).cloned();
+        let text = |name: &str| option(name).and_then(Value::to_php_string);
+        let uri = text("uri").expect("the address");
+        let create = Create {
+            method: text("method"),
+            parameters: array("parameters").unwrap_or_default(),
+            server: array("server").unwrap_or_default(),
+            content: text("content").map_or_else(Content::default, Content::String),
+            ..Create::default()
+        };
+        let request = Request::create_with(uri.as_bytes(), create).expect("a request");
+        let request = RequestObject::value(Handle::new(request));
+        let attributes = Value::Array(array("attributes").unwrap_or_default());
+        request.get("attributes")?.call("add", &[&attributes])?;
+        let storage = construct(MOCK_STORAGE, &[])?;
+        let session = construct(SESSION, &[&storage])?;
+        request.call("setSession", &[&session])?;
+        let requests = common::service(self.kernel, "request_stack").map_err(to_thrown)?;
+        requests.call("push", &[&request])?;
+        self.keep(name, request);
+        self.keep(&format!("{name}_session"), session);
         Ok(())
     }
 
@@ -335,6 +368,26 @@ fn without_secrets(text: &str) -> String {
     shown
 }
 
+/// The length of each random token in the place of the token.
+fn without_tokens(text: &str) -> String {
+    let is_token = |character: char| character.is_ascii_alphanumeric() || "_~-".contains(character);
+    let mut shown = String::new();
+    let mut rest = text;
+    while let Some(start) = rest.find(is_token) {
+        let (before, token) = rest.split_at(start);
+        let end = token.find(|character| !is_token(character));
+        let (token, after) = token.split_at(end.unwrap_or(token.len()));
+        shown.push_str(before);
+        shown.push_str(if token.len() == 64 {
+            "64 random characters"
+        } else {
+            token
+        });
+        rest = after;
+    }
+    shown + rest
+}
+
 /// The code of a coupon without its random part: `PRE-******-END`.
 fn without_coupon(text: &str) -> Option<Json> {
     let code = text.strip_prefix("PRE-")?.strip_suffix("-END")?;
@@ -379,7 +432,7 @@ fn scalar(value: &Value) -> Json {
                 json!(hex.collect::<String>())
             },
             |text| {
-                let text = &without_secrets(text);
+                let text = &without_tokens(&without_secrets(text));
                 recent(text)
                     .or_else(|| without_random(text))
                     .or_else(|| without_coupon(text))
@@ -451,7 +504,7 @@ fn error_of(thrown: &Thrown) -> Json {
     let message = thrown.message.to_string_lossy();
     // The name of the database is not part of the result.
     let message = message.replace(&format!("{}.", database()), "");
-    json!([thrown.class, message])
+    json!([thrown.class, without_tokens(&message)])
 }
 
 fn steps_of(file: &Path) -> Vec<Json> {
@@ -566,6 +619,10 @@ fn next((kernel, manager, mails): Started) -> Started {
     common::service(&kernel, "doctrine").expect("the registry");
     let resetter = common::service(&kernel, "services_resetter").expect("the resetter");
     resetter.call("reset", &[]).expect("a reset");
+    // The kernel takes each request from the stack at its end. Here the
+    // request of a scenario stays there.
+    let requests = common::service(&kernel, "request_stack").expect("the requests");
+    while !requests.call("pop", &[]).expect("a request").is_null() {}
     let manager = common::entity_manager(&kernel);
     (kernel, manager, mails)
 }

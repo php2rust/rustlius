@@ -1,0 +1,18 @@
+[
+  ["include", "parts/shop.json"],
+  ["request", "$request", {"uri": "https://shop.example.com/en_US/order/after-pay"}],
+  ["keep", "$request_flash", "$request_session", "getFlashBag"],
+  ["new", "$h", "Sylius\\Bundle\\CoreBundle\\OrderPay\\Handler\\PaymentStateFlashHandler"],
+  ["new", "$h2", "Sylius\\Bundle\\CoreBundle\\OrderPay\\Handler\\PaymentStateFlashHandler", "app.%s!"],
+  ["try", "$h", "handle", "@$request", "new"],
+  ["try", "$h2", "handle", "@$request", "new"],
+  ["try", "$h", "handle", "@$request", "completed"],
+  ["try", "$h2", "handle", "@$request", "completed"],
+  ["try", "$h", "handle", "@$request", "failed"],
+  ["try", "$h2", "handle", "@$request", "failed"],
+  ["try", "$h", "handle", "@$request", "cancelled"],
+  ["try", "$h2", "handle", "@$request", "cancelled"],
+  ["try", "$request_flash", "all"],
+  ["new", "$plain", "Symfony\\Component\\HttpFoundation\\Request"],
+  ["try", "$h", "handle", "@$plain", "failed"]
+]

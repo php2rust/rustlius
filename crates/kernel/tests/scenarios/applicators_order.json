@@ -1,0 +1,20 @@
+[
+  ["include", "order_complete.json"],
+  ["clear"],
+  ["find", "order", "Sylius\\Component\\Core\\Model\\Order", {"tokenValue": "cart1"}],
+  ["keep", "$p", "order", "getPayments"],
+  ["keep", "payment", "$p", "first"],
+  ["keep", "$pid", "payment", "getId"],
+  ["keep", "$s", "order", "getShipments"],
+  ["keep", "shipment", "$s", "first"],
+  ["keep", "$sid", "shipment", "getId"],
+  ["service", "$o", "scenario.sylius_api.applicator.order_state_machine_transition"],
+  ["service", "$p", "scenario.sylius_api.applicator.payment_state_machine_transition"],
+  ["try", "$p", "refund", "@payment"],
+  ["try", "$p", "complete", "@payment"],
+  ["try", "$p", "complete", "@payment"],
+  ["try", "$p", "refund", "@payment"],
+  ["try", "$o", "cancel", "@order"],
+  ["try", "$o", "cancel", "@order"],
+  ["flush"]
+]

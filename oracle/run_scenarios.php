@@ -91,6 +91,8 @@ final class Scenario
             'keep' => $this->objects[$name] = $this->objects[ltrim($step[2], '@')]->{$rest[1]}(...array_slice($rest, 2)),
             // A private property: the service that an object got.
             'part' => $this->objects[$name] = (new ReflectionProperty($rest[0], $rest[1]))->getValue($rest[0]),
+            // The current request, with a session in "NAME_session".
+            'request' => $this->request($name, $rest[0]),
             'new' => $this->objects[$name] = new $rest[0](...array_slice($rest, 1)),
             'call' => $this->objects[$name]->{$rest[0]}(...array_slice($rest, 1)),
             'set' => $this->manager->getClassMetadata($this->objects[$name]::class)
@@ -109,6 +111,25 @@ final class Scenario
         };
     }
 
+    private function request(string $name, array $options): void
+    {
+        $request = Symfony\Component\HttpFoundation\Request::create(
+            $options['uri'],
+            $options['method'] ?? 'GET',
+            $options['parameters'] ?? [],
+            server: $options['server'] ?? [],
+            content: $options['content'] ?? null,
+        );
+        $request->attributes->add($options['attributes'] ?? []);
+        $session = new Symfony\Component\HttpFoundation\Session\Session(
+            new Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage(),
+        );
+        $request->setSession($session);
+        $this->container->get('request_stack')->push($request);
+        $this->objects[$name] = $request;
+        $this->objects[$name . '_session'] = $session;
+    }
+
     private function attempt(Closure $call): mixed
     {
         try {
@@ -118,7 +139,7 @@ final class Scenario
             // not part of the result.
             $message = str_replace($this->manager->getConnection()->getDatabase() . '.', '', $thrown->getMessage());
 
-            return [$thrown::class, preg_replace('/, called in \S+ on line \d+$/', '', $message)];
+            return [$thrown::class, preg_replace('/, called in \S+ on line \d+$/', '', without_tokens($message))];
         }
     }
 
@@ -168,10 +189,16 @@ final class Scenario
     }
 }
 
+function without_tokens(string $text): string
+{
+    return preg_replace('/(?<![\w~-])[\w~-]{64}(?![\w~-])/', '64 random characters', $text) ?? $text;
+}
+
 function recent(mixed $value): mixed
 {
     if (is_string($value)) {
         $value = preg_replace_callback('/[\w-]+=*#ENCRYPTED/', static fn (array $found) => strlen($found[0]) . ' encrypted characters', $value) ?? $value;
+        $value = without_tokens($value);
     }
     if (is_string($value) && preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/', $value)
         && abs(time() - strtotime($value)) < 86400) {

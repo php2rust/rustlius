@@ -23,11 +23,12 @@ mod listeners;
 pub mod mapping;
 mod mapping_driver_chain;
 pub mod metadata;
-mod metadata_object;
+pub mod metadata_object;
 mod pagerfanta;
 pub mod registry;
 mod repository_factory;
 pub mod resource_node;
+pub mod routing;
 pub mod storage;
 pub mod validator;
 
@@ -49,6 +50,7 @@ pub fn register_classes(classes: &mut ClassRegistry) {
     listeners::register_classes(classes);
     mapping_driver_chain::register_classes(classes);
     repository_factory::register_classes(classes);
+    routing::register_classes(classes);
 }
 
 /// The bundle of sylius/resource-bundle.
