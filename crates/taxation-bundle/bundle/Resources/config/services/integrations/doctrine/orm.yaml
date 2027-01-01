@@ -1,0 +1,4 @@
+# Upstream: TaxationBundle/Resources/config/services/integrations/doctrine/orm.php
+
+parameters:
+    sylius.repository.tax_category.class: Sylius\Bundle\TaxationBundle\Doctrine\ORM\TaxCategoryRepository

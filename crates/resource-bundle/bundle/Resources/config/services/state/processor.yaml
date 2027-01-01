@@ -1,0 +1,29 @@
+# Upstream: src/Bundle/Resources/config/services/state/processor.php
+
+services:
+    sylius.state_processor.respond:
+        class: Sylius\Resource\State\Processor\RespondProcessor
+        arguments:
+            - '@sylius.state_responder'
+    sylius.state_processor.write:
+        class: Sylius\Resource\State\Processor\WriteProcessor
+        decorates: sylius.state_processor.main
+        decoration_priority: 100
+        arguments:
+            - '@.inner'
+            - '@sylius.state_processor.locator'
+    sylius.state_processor.serialize:
+        class: Sylius\Resource\Symfony\Serializer\State\SerializeProcessor
+        decorates: sylius.state_processor.main
+        decoration_priority: 200
+        arguments:
+            - '@.inner'
+            - '@?serializer'
+    sylius.state_processor.flash:
+        class: Sylius\Resource\State\Processor\FlashProcessor
+        decorates: sylius.state_processor.main
+        decoration_priority: 300
+        arguments:
+            - '@.inner'
+            - '@sylius.helper.flash'
+    sylius.state_processor.main: '@sylius.state_processor.respond'

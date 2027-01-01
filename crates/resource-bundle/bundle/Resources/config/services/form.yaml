@@ -1,0 +1,20 @@
+# Upstream: src/Bundle/Resources/config/services/form.php
+
+services:
+    sylius.form.type.resource_autocomplete_choice:
+        class: Sylius\Bundle\ResourceBundle\Form\Type\ResourceAutocompleteChoiceType
+        public: true
+        arguments:
+            - '@sylius.registry.resource_repository'
+        tags:
+            - form.type
+    sylius.form.factory:
+        class: Sylius\Resource\Symfony\Form\Factory\FormFactory
+        arguments:
+            - '@form.factory'
+    Sylius\Bundle\ResourceBundle\Form\Type\ResourceAutocompleteChoiceType:
+        alias: sylius.form.type.resource_autocomplete_choice
+        public: true
+    Sylius\Resource\Symfony\Form\Factory\FormFactoryInterface:
+        alias: sylius.form.factory
+        public: true

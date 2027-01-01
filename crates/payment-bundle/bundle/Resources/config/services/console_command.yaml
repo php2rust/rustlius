@@ -1,0 +1,11 @@
+# Upstream: PaymentBundle/Resources/config/services/console_command.php
+
+services:
+    sylius.console.command.generate_encryption_key:
+        class: Sylius\Bundle\PaymentBundle\Console\Command\GenerateEncryptionKeyCommand
+        public: true
+        arguments:
+            - '@filesystem'
+            - '%env(resolve:SYLIUS_PAYMENT_ENCRYPTION_KEY_PATH)%'
+        tags:
+            - console.command

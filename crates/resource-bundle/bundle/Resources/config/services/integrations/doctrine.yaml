@@ -1,0 +1,20 @@
+# Upstream: src/Bundle/Resources/config/services/integrations/doctrine.php
+
+services:
+    Sylius\Bundle\ResourceBundle\Doctrine\ResourceMappingDriverChain:
+        public: true
+        decorates: doctrine.orm.default_metadata_driver
+        arguments:
+            - '@Sylius\Bundle\ResourceBundle\Doctrine\ResourceMappingDriverChain.inner'
+            - '@sylius.resource_registry'
+    Sylius\Resource\Doctrine\Common\State\PersistProcessor:
+        arguments:
+            - '@doctrine'
+        tags:
+            - sylius.state_processor
+    Sylius\Resource\Doctrine\Common\State\RemoveProcessor:
+        arguments:
+            - '@doctrine'
+        tags:
+            - sylius.state_processor
+    sylius_resource.doctrine.mapping_driver_chain: '@Sylius\Bundle\ResourceBundle\Doctrine\ResourceMappingDriverChain'

@@ -1,0 +1,5 @@
+# Upstream: src/Bundle/Resources/config/services/metadata/inflector.php
+
+services:
+    sylius.metadata.inflector:
+        class: Sylius\Resource\Metadata\Inflector\Inflector

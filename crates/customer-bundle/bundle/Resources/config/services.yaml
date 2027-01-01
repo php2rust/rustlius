@@ -1,0 +1,50 @@
+# Upstream: CustomerBundle/Resources/config/services.php
+
+parameters:
+    sylius.form.type.customer.validation_groups:
+        - sylius
+    sylius.form.type.customer_profile.validation_groups:
+        - sylius
+        - sylius_customer_profile
+    sylius.form.type.customer_group.validation_groups:
+        - sylius
+services:
+    sylius.form.type.customer:
+        class: Sylius\Bundle\CustomerBundle\Form\Type\CustomerType
+        arguments:
+            - '%sylius.model.customer.class%'
+            - '%sylius.form.type.customer.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.customer_profile:
+        class: Sylius\Bundle\CustomerBundle\Form\Type\CustomerProfileType
+        arguments:
+            - '%sylius.model.customer.class%'
+            - '%sylius.form.type.customer_profile.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.customer_choice:
+        class: Sylius\Bundle\CustomerBundle\Form\Type\CustomerChoiceType
+        arguments:
+            - '@sylius.repository.customer'
+        tags:
+            - form.type
+    sylius.form.type.customer_group:
+        class: Sylius\Bundle\CustomerBundle\Form\Type\CustomerGroupType
+        arguments:
+            - '%sylius.model.customer_group.class%'
+            - '%sylius.form.type.customer_group.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.customer_group_choice:
+        class: Sylius\Bundle\CustomerBundle\Form\Type\CustomerGroupChoiceType
+        arguments:
+            - '@sylius.repository.customer_group'
+        tags:
+            - form.type
+    sylius.form.type.customer_group_code_choice:
+        class: Sylius\Bundle\CustomerBundle\Form\Type\CustomerGroupCodeChoiceType
+        arguments:
+            - '@sylius.repository.customer_group'
+        tags:
+            - form.type

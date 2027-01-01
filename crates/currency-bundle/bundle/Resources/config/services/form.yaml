@@ -1,0 +1,28 @@
+# Upstream: CurrencyBundle/Resources/config/services/form.php
+
+parameters:
+    sylius.form.type.currency.validation_groups:
+        - sylius
+    sylius.form.type.exchange_rate.validation_groups:
+        - sylius
+services:
+    sylius.form.type.currency:
+        class: Sylius\Bundle\CurrencyBundle\Form\Type\CurrencyType
+        arguments:
+            - '%sylius.model.currency.class%'
+            - '%sylius.form.type.currency.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.currency_choice:
+        class: Sylius\Bundle\CurrencyBundle\Form\Type\CurrencyChoiceType
+        arguments:
+            - '@sylius.repository.currency'
+        tags:
+            - form.type
+    sylius.form.type.exchange_rate:
+        class: Sylius\Bundle\CurrencyBundle\Form\Type\ExchangeRateType
+        arguments:
+            - '%sylius.model.exchange_rate.class%'
+            - '%sylius.form.type.exchange_rate.validation_groups%'
+        tags:
+            - form.type

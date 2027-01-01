@@ -1,0 +1,22 @@
+# Upstream: src/Bundle/Resources/config/services/twig.php
+
+services:
+    sylius.twig.context.factory:
+        class: Sylius\Resource\Twig\Context\Factory\ContextFactory
+        arguments:
+            - !tagged_locator { tag: sylius.twig_context_factory, index_by: twig_context_factory, default_index_method: getDefaultTwigContextFactoryName, default_priority_method: getDefaultTwigContextFactoryPriority }
+    sylius.twig.context.factory.default:
+        class: Sylius\Resource\Twig\Context\Factory\DefaultContextFactory
+        tags:
+            - sylius.twig_context_factory
+    sylius.twig.context.factory.request:
+        class: Sylius\Resource\Twig\Context\Factory\RequestContextFactory
+        decorates: sylius.twig.context.factory
+        arguments:
+            - '@.inner'
+    sylius.twig.context.factory.legacy:
+        class: Sylius\Bundle\ResourceBundle\Twig\Context\LegacyContextFactory
+        decorates: sylius.twig.context.factory
+        arguments:
+            - '@.inner'
+    Sylius\Resource\Twig\Context\Factory\ContextFactoryInterface: '@sylius.twig.context.factory.default'

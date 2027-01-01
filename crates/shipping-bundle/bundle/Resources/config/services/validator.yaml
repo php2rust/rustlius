@@ -1,0 +1,24 @@
+# Upstream: ShippingBundle/Resources/config/services/validator.php
+
+services:
+    sylius.validator.shipping_method_calculator_exists:
+        class: Sylius\Bundle\ShippingBundle\Validator\ShippingMethodCalculatorExistsValidator
+        arguments:
+            - '%sylius.shipping_calculators%'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_shipping_method_calculator_exists }
+    sylius.validator.shipping_method_rule:
+        class: Sylius\Bundle\ShippingBundle\Validator\ShippingMethodRuleValidator
+        arguments:
+            - '%sylius.shipping_method_rules%'
+            - '%sylius.shipping.shipping_method_rule.validation_groups%'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_shipping_method_rule }
+    sylius.validator.groups_generator.shipping_method_configuration:
+        class: Sylius\Bundle\ShippingBundle\Validator\GroupsGenerator\ShippingMethodConfigurationGroupsGenerator
+        arguments:
+            - '%sylius.shipping.shipping_method_calculator.validation_groups%'
+    sylius.validator.shipping_method_valid_delivery_time_range:
+        class: Sylius\Bundle\ShippingBundle\Validator\ValidDeliveryTimeRangeValidator
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_shipping_method_valid_delivery_time_range }

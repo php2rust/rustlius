@@ -1,0 +1,80 @@
+# Upstream: src/Bundle/Resources/config/services.php
+
+imports:
+    - { resource: services/console.yaml }
+    - { resource: services/context.yaml }
+    - { resource: services/controller.yaml }
+    - { resource: services/dispatcher.yaml }
+    - { resource: services/expression_language.yaml }
+    - { resource: services/form.yaml }
+    - { resource: services/helper.yaml }
+    - { resource: services/listener.yaml }
+    - { resource: services/metadata.yaml }
+    - { resource: services/routing.yaml }
+    - { resource: services/security.yaml }
+    - { resource: services/state.yaml }
+    - { resource: services/state_machine.yaml }
+    - { resource: services/storage.yaml }
+    - { resource: services/twig.yaml }
+
+parameters:
+    sylius.state_machine.class: Sylius\Resource\StateMachine\StateMachine
+services:
+    sylius.random_generator:
+        class: Sylius\Resource\Generator\RandomnessGenerator
+        public: true
+    sylius.form.type_extension.form.request_handler:
+        class: Sylius\Bundle\ResourceBundle\Form\Extension\HttpFoundation\HttpFoundationRequestHandler
+        decorates: form.type_extension.form.request_handler
+        decoration_priority: 256
+    sylius.resource_registry:
+        class: Sylius\Resource\Metadata\Registry
+    sylius.expression_language:
+        class: Sylius\Bundle\ResourceBundle\ExpressionLanguage\ExpressionLanguage
+    sylius.form.extension.type.collection:
+        class: Sylius\Bundle\ResourceBundle\Form\Extension\CollectionTypeExtension
+        public: true
+        tags:
+            - { name: form.type_extension, extended_type: Symfony\Component\Form\Extension\Core\Type\CollectionType }
+    sylius.form.type.default:
+        class: Sylius\Bundle\ResourceBundle\Form\Type\DefaultResourceType
+        public: true
+        arguments:
+            - '@sylius.resource_registry'
+            - '@sylius.registry.form_builder'
+        tags:
+            - form.type
+    sylius.registry.resource_repository:
+        class: Sylius\Component\Registry\ServiceRegistry
+        arguments:
+            - Doctrine\Persistence\ObjectRepository
+            - 'resource repository'
+    sylius.registry.form_builder:
+        class: Sylius\Component\Registry\ServiceRegistry
+        arguments:
+            - Sylius\Bundle\ResourceBundle\Form\Builder\DefaultFormBuilderInterface
+            - 'form builder'
+    Sylius\Resource\Generator\RandomnessGeneratorInterface:
+        alias: sylius.random_generator
+        public: true
+    Sylius\Component\Resource\Generator\RandomnessGeneratorInterface:
+        alias: sylius.random_generator
+        public: true
+        deprecated:
+            package: sylius/resource-bundle
+            version: '1.11'
+            message: 'The "%alias_id%" service alias is deprecated since sylius/resource-bundle 1.11 and will be removed in sylius/resource-bundle 2.0. Use Sylius\Resource\Generator\RandomnessGeneratorInterface instead.'
+    Sylius\Resource\Metadata\RegistryInterface: '@sylius.resource_registry'
+    Sylius\Component\Resource\Metadata\RegistryInterface:
+        alias: sylius.resource_registry
+        deprecated:
+            package: sylius/resource-bundle
+            version: '1.11'
+            message: 'The "%alias_id%" service alias is deprecated since sylius/resource-bundle 1.11 and will be removed in sylius/resource-bundle 2.0. Use Sylius\Resource\Metadata\RegistryInterface instead.'
+    Sylius\Bundle\ResourceBundle\ExpressionLanguage\ExpressionLanguage: '@sylius.expression_language'
+    Sylius\Bundle\ResourceBundle\Form\Extension\CollectionTypeExtension:
+        alias: sylius.form.extension.type.collection
+        public: true
+    Sylius\Bundle\ResourceBundle\Form\Type\DefaultResourceType:
+        alias: sylius.form.type.default
+        public: true

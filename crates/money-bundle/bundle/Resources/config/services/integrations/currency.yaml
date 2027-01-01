@@ -1,0 +1,9 @@
+# Upstream: MoneyBundle/Resources/config/services/integrations/currency.php
+
+services:
+    sylius.twig.extension.convert_money:
+        class: Sylius\Bundle\MoneyBundle\Twig\ConvertMoneyExtension
+        arguments:
+            - '@sylius.converter.currency'
+        tags:
+            - twig.extension

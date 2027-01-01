@@ -1,0 +1,5 @@
+# Upstream: src/Bundle/Resources/config/services/metadata/repository_argument_resolver.php
+
+services:
+    sylius.repository_argument_resolver.request:
+        class: Sylius\Resource\Symfony\Request\RepositoryArgumentResolver

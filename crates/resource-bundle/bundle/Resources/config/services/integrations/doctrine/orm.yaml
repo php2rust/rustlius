@@ -1,0 +1,40 @@
+# Upstream: src/Bundle/Resources/config/services/integrations/doctrine/orm.php
+
+parameters:
+    sylius.orm.repository.class: Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository
+    sylius.translation.translatable_listener.doctrine.orm.class: Sylius\Bundle\ResourceBundle\EventListener\ORMTranslatableListener
+services:
+    sylius.event_subscriber.orm_mapped_super_class:
+        class: Sylius\Bundle\ResourceBundle\EventListener\ORMMappedSuperClassSubscriber
+        public: true
+        arguments:
+            - '@sylius.resource_registry'
+        tags:
+            - { name: doctrine.event_listener, event: loadClassMetadata, priority: 8192 }
+    sylius.event_subscriber.orm_repository_class:
+        class: Sylius\Bundle\ResourceBundle\EventListener\ORMRepositoryClassSubscriber
+        public: true
+        arguments:
+            - '@sylius.resource_registry'
+        tags:
+            - { name: doctrine.event_listener, event: loadClassMetadata, priority: 8192 }
+    sylius.form_builder.default:
+        class: Sylius\Bundle\ResourceBundle\Doctrine\ORM\Form\Builder\DefaultFormBuilder
+        arguments:
+            - '@doctrine.orm.default_entity_manager'
+        tags:
+            - { name: sylius.default_resource_form.builder, type: doctrine/orm }
+    sylius.doctrine.orm.container_repository_factory:
+        class: Sylius\Bundle\ResourceBundle\Doctrine\ORM\ContainerRepositoryFactory
+        decorates: doctrine.orm.container_repository_factory
+        arguments:
+            - '@sylius.doctrine.orm.container_repository_factory.inner'
+            - '%sylius.doctrine.orm.container_repository_factory.entities%'
+    Sylius\Bundle\ResourceBundle\EventListener\ORMMappedSuperClassSubscriber:
+        alias: sylius.event_subscriber.orm_mapped_super_class
+        public: true
+    Sylius\Bundle\ResourceBundle\EventListener\ORMRepositoryClassSubscriber:
+        alias: sylius.event_subscriber.orm_repository_class
+        public: true
+    Sylius\Bundle\ResourceBundle\Doctrine\ORM\Form\Builder\DefaultFormBuilder: '@sylius.form_builder.default'
+    Sylius\Bundle\ResourceBundle\Doctrine\ORM\ContainerRepositoryFactory: '@sylius.doctrine.orm.container_repository_factory'

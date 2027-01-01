@@ -1,0 +1,13 @@
+# Upstream: AddressingBundle/Resources/config/services/listeners.php
+
+services:
+    sylius.listener.zone_member_integrity:
+        class: Sylius\Bundle\AddressingBundle\EventListener\ZoneMemberIntegrityListener
+        public: true
+        arguments:
+            - '@request_stack'
+            - '@sylius.checker.zone_deletion'
+            - '@sylius.checker.country_provinces_deletion'
+        tags:
+            - { name: kernel.event_listener, event: sylius.zone.pre_delete, method: protectFromRemovingZone }
+            - { name: kernel.event_listener, event: sylius.country.pre_update, method: protectFromRemovingProvinceWithinCountry }

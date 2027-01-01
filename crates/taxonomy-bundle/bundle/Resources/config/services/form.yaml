@@ -1,0 +1,31 @@
+# Upstream: TaxonomyBundle/Resources/config/services/form.php
+
+parameters:
+    sylius.form.type.taxon.validation_groups:
+        - sylius
+    sylius.form.type.taxon_translation.validation_groups:
+        - sylius
+    sylius.form.type.taxon_position.validation_groups:
+        - sylius
+services:
+    sylius.form.type.taxon:
+        class: Sylius\Bundle\TaxonomyBundle\Form\Type\TaxonType
+        arguments:
+            - '%sylius.model.taxon.class%'
+            - '%sylius.form.type.taxon.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.taxon_translation:
+        class: Sylius\Bundle\TaxonomyBundle\Form\Type\TaxonTranslationType
+        arguments:
+            - '%sylius.model.taxon_translation.class%'
+            - '%sylius.form.type.taxon_translation.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.taxon_position:
+        class: Sylius\Bundle\TaxonomyBundle\Form\Type\TaxonPositionType
+        arguments:
+            - '%sylius.model.taxon.class%'
+            - '%sylius.form.type.taxon_position.validation_groups%'
+        tags:
+            - form.type

@@ -1,0 +1,10 @@
+# Upstream: ReviewBundle/Resources/config/integrations/doctrine/orm.php
+
+services:
+    sylius.doctrine.orm.event_subscriber.load_metadata.review:
+        class: Sylius\Bundle\ReviewBundle\Doctrine\ORM\Subscriber\LoadMetadataSubscriber
+        public: true
+        arguments:
+            - '%sylius.review.subjects%'
+        tags:
+            - doctrine.event_subscriber

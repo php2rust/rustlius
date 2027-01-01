@@ -1,0 +1,56 @@
+# Upstream: PaymentBundle/Resources/config/services/form.php
+
+parameters:
+    sylius.form.type.payment.validation_groups:
+        - sylius
+    sylius.form.type.payment_method.validation_groups:
+        - sylius
+    sylius.form.type.payment_method_translation.validation_groups:
+        - sylius
+    sylius.form.type.gateway_config.validation_groups:
+        - sylius
+services:
+    sylius.form.type.gateway_config:
+        class: Sylius\Bundle\PaymentBundle\Form\Type\GatewayConfigType
+        arguments:
+            - '%sylius.model.gateway_config.class%'
+            - '%sylius.form.type.gateway_config.validation_groups%'
+            - '@sylius.form_registry.payment_gateway_config'
+        tags:
+            - form.type
+    sylius.form.type.payment:
+        class: Sylius\Bundle\PaymentBundle\Form\Type\PaymentType
+        arguments:
+            - '%sylius.model.payment.class%'
+            - '%sylius.form.type.payment.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.payment_method:
+        class: Sylius\Bundle\PaymentBundle\Form\Type\PaymentMethodType
+        arguments:
+            - '%sylius.model.payment_method.class%'
+            - '%sylius.form.type.payment_method.validation_groups%'
+            - '@sylius.validator.groups_generator.payment_method'
+            - '@sylius.generator.gateway_name'
+        tags:
+            - form.type
+    sylius.form.type.payment_method_translation:
+        class: Sylius\Bundle\PaymentBundle\Form\Type\PaymentMethodTranslationType
+        arguments:
+            - '%sylius.model.payment_method_translation.class%'
+            - '%sylius.form.type.payment_method_translation.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.payment_method_choice:
+        class: Sylius\Bundle\PaymentBundle\Form\Type\PaymentMethodChoiceType
+        arguments:
+            - '@sylius.resolver.payment_methods'
+            - '@sylius.repository.payment_method'
+        tags:
+            - form.type
+    sylius.form.type.payment_gateway_choice:
+        class: Sylius\Bundle\PaymentBundle\Form\Type\PaymentGatewayChoiceType
+        arguments:
+            - '%sylius.payment_gateways%'
+        tags:
+            - form.type

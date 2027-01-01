@@ -1,0 +1,4 @@
+# Upstream: UserBundle/Resources/config/services/integrations/doctrine/orm.php
+
+parameters:
+    sylius.repository.user.class: Sylius\Bundle\UserBundle\Doctrine\ORM\UserRepository

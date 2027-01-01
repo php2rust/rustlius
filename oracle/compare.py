@@ -12,6 +12,8 @@ limit = int(sys.argv[4]) if len(sys.argv) > 4 else 80
 def blocks(path):
     """The parameters, and the services and aliases by id."""
     text = open(path).read()
+    # The recorded site is the repository of the shop, not a project that installs it.
+    text = text.replace("ROOT/vendor/sylius/sylius/src/", "ROOT/src/")
     params = re.search(r"<parameters>(.*?)</parameters>\n  (?=<services>)", text, re.S)
     found = {}
     for b in re.finditer(r"^    <(service|defaults)\b.*?(?:/>\n|\n    </service>\n)", text, re.S | re.M):

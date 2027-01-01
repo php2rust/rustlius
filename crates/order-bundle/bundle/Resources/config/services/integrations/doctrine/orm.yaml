@@ -1,0 +1,5 @@
+# Upstream: OrderBundle/Resources/config/services/integrations/doctrine/orm.php
+
+parameters:
+    sylius.repository.order.class: Sylius\Bundle\OrderBundle\Doctrine\ORM\OrderRepository
+    sylius.repository.order_item.class: Sylius\Bundle\OrderBundle\Doctrine\ORM\OrderItemRepository

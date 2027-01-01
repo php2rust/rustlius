@@ -1,0 +1,4 @@
+# Upstream: ShippingBundle/Resources/config/services/integrations/doctrine/orm.php
+
+parameters:
+    sylius.repository.shipping_method.class: Sylius\Bundle\ShippingBundle\Doctrine\ORM\ShippingMethodRepository

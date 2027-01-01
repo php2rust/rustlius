@@ -1,0 +1,11 @@
+# Upstream: PaymentBundle/Resources/config/services/canceller.php
+
+services:
+    sylius.canceller.payment_request:
+        class: Sylius\Bundle\PaymentBundle\Canceller\PaymentRequestCanceller
+        arguments:
+            - '@sylius.repository.payment_request'
+            - '@sylius_abstraction.state_machine'
+            - '@doctrine.orm.entity_manager'
+            - '%sylius.payment_request.states_to_be_cancelled_when_payment_method_changed%'
+    Sylius\Component\Payment\Canceller\PaymentRequestCancellerInterface: '@sylius.canceller.payment_request'

@@ -1,0 +1,79 @@
+# Upstream: ProductBundle/Resources/config/services.php
+
+imports:
+    - { resource: 'services/**/*.yaml' }
+
+services:
+    sylius.custom_factory.product_variant:
+        class: Sylius\Component\Product\Factory\ProductVariantFactory
+        decorates: sylius.factory.product_variant
+        decoration_priority: 256
+        arguments:
+            - '@sylius.custom_factory.product_variant.inner'
+    sylius.custom_factory.product:
+        class: Sylius\Component\Product\Factory\ProductFactory
+        decorates: sylius.factory.product
+        decoration_priority: 256
+        arguments:
+            - '@sylius.custom_factory.product.inner'
+            - '@sylius.factory.product_variant'
+    sylius.generator.product_variant:
+        class: Sylius\Component\Product\Generator\ProductVariantGenerator
+        public: true
+        arguments:
+            - '@sylius.factory.product_variant'
+            - '@sylius.checker.product_variants_parity'
+    sylius.checker.product_variants_parity:
+        class: Sylius\Component\Product\Checker\ProductVariantsParityChecker
+        public: true
+    sylius.generator.slug:
+        class: Sylius\Component\Product\Generator\SlugGenerator
+        public: true
+        arguments:
+            - '@slugger'
+    sylius.resolver.product_variant:
+        class: Sylius\Component\Product\Resolver\CompositeProductVariantResolver
+        public: true
+        arguments:
+            - !tagged_iterator sylius.product_variant_resolver
+    sylius.resolver.product_variant.default:
+        class: Sylius\Component\Product\Resolver\DefaultProductVariantResolver
+        public: true
+        arguments:
+            - '@sylius.repository.product_variant'
+        tags:
+            - { name: sylius.product_variant_resolver, priority: -999 }
+    sylius.listener.select_product_attribute_choice_remove:
+        class: Sylius\Bundle\ProductBundle\EventListener\SelectProductAttributeChoiceRemoveListener
+        public: true
+        arguments:
+            - '%sylius.model.product_attribute_value.class%'
+        tags:
+            - { name: doctrine.event_listener, event: postUpdate, lazy: true }
+    sylius.resolver.available_product_option_values:
+        class: Sylius\Component\Product\Resolver\AvailableProductOptionValuesResolver
+        public: true
+    Sylius\Component\Product\Factory\ProductVariantFactoryInterface:
+        alias: sylius.factory.product_variant
+        public: true
+    Sylius\Component\Product\Factory\ProductFactoryInterface:
+        alias: sylius.factory.product
+        public: true
+    Sylius\Component\Product\Generator\ProductVariantGeneratorInterface:
+        alias: sylius.generator.product_variant
+        public: true
+    Sylius\Component\Product\Checker\ProductVariantsParityCheckerInterface:
+        alias: sylius.checker.product_variants_parity
+        public: true
+    Sylius\Component\Product\Generator\SlugGeneratorInterface:
+        alias: sylius.generator.slug
+        public: true
+    Sylius\Component\Product\Resolver\ProductVariantResolverInterface:
+        alias: sylius.resolver.product_variant
+        public: true
+    sylius.resolver.product_variant.composite:
+        alias: sylius.resolver.product_variant
+        public: true
+    Sylius\Component\Product\Resolver\AvailableProductOptionValuesResolverInterface:
+        alias: sylius.resolver.available_product_option_values
+        public: true

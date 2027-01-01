@@ -1,0 +1,20 @@
+# Upstream: ShippingBundle/Resources/config/services/registry.php
+
+services:
+    sylius.registry.shipping_calculator:
+        class: Sylius\Component\Registry\ServiceRegistry
+        arguments:
+            - Sylius\Component\Shipping\Calculator\CalculatorInterface
+            - 'shipping calculator'
+    sylius.registry.shipping_methods_resolver:
+        class: Sylius\Component\Registry\PrioritizedServiceRegistry
+        arguments:
+            - '%sylius.shipping_methods_resolver.interface%'
+            - 'Shipping methods resolver'
+    sylius.registry.shipping_method_rule_checker:
+        class: Sylius\Component\Registry\ServiceRegistry
+        arguments:
+            - Sylius\Component\Shipping\Checker\Rule\RuleCheckerInterface
+            - 'shipping method rule checker'
+    sylius.form_registry.shipping_method_rule_checker:
+        class: Sylius\Bundle\ResourceBundle\Form\Registry\FormTypeRegistry

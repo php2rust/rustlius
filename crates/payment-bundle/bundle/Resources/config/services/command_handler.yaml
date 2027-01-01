@@ -1,0 +1,17 @@
+# Upstream: PaymentBundle/Resources/config/services/command_handler.php
+
+services:
+    sylius.command_handler.offline.capture_payment_request:
+        class: Sylius\Bundle\PaymentBundle\CommandHandler\Offline\CapturePaymentRequestHandler
+        arguments:
+            - '@sylius.provider.payment_request'
+            - '@sylius_abstraction.state_machine'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.payment_request.command_bus }
+    sylius.command_handler.offline.status_payment_request:
+        class: Sylius\Bundle\PaymentBundle\CommandHandler\Offline\StatusPaymentRequestHandler
+        arguments:
+            - '@sylius.provider.payment_request'
+            - '@sylius_abstraction.state_machine'
+        tags:
+            - { name: messenger.message_handler, bus: sylius.payment_request.command_bus }

@@ -1,0 +1,14 @@
+# Upstream: src/Bundle/Resources/config/services/dispatcher.php
+
+services:
+    sylius.dispatcher.operation:
+        class: Sylius\Resource\Symfony\EventDispatcher\OperationEventDispatcher
+        arguments:
+            - '@event_dispatcher'
+    sylius.event_handler.operation:
+        class: Sylius\Resource\Symfony\EventDispatcher\OperationEventHandler
+        arguments:
+            - '@sylius.routing.redirect_handler'
+            - '@sylius.helper.flash'
+    Sylius\Resource\Symfony\EventDispatcher\OperationEventDispatcherInterface: '@sylius.dispatcher.operation'
+    Sylius\Resource\Symfony\EventDispatcher\OperationEventHandlerInterface: '@sylius.event_handler.operation'

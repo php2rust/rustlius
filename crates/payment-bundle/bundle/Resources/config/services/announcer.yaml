@@ -1,0 +1,10 @@
+# Upstream: PaymentBundle/Resources/config/services/announcer.php
+
+services:
+    sylius.announcer.payment_request:
+        class: Sylius\Bundle\PaymentBundle\Announcer\PaymentRequestAnnouncer
+        arguments:
+            - '@sylius.checker.finalized_payment_request'
+            - '@sylius.command_provider.payment_request.default'
+            - '@sylius.payment_request.command_bus'
+    Sylius\Bundle\PaymentBundle\Announcer\PaymentRequestAnnouncerInterface: '@sylius.announcer.payment_request'

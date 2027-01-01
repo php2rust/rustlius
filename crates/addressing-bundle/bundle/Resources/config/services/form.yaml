@@ -1,0 +1,88 @@
+# Upstream: AddressingBundle/Resources/config/services/form.php
+
+parameters:
+    sylius.form.type.address.validation_groups:
+        - sylius
+    sylius.form.type.country.validation_groups:
+        - sylius
+    sylius.form.type.province.validation_groups:
+        - sylius
+    sylius.form.type.zone.validation_groups:
+        - sylius
+    sylius.form.type.zone_member.validation_groups:
+        - sylius
+services:
+    sylius.form.type.address:
+        class: Sylius\Bundle\AddressingBundle\Form\Type\AddressType
+        arguments:
+            - '%sylius.model.address.class%'
+            - '%sylius.form.type.address.validation_groups%'
+            - !service { class: Sylius\Bundle\AddressingBundle\Form\EventListener\BuildAddressFormSubscriber, arguments: ['@sylius.repository.country', '@form.factory'] }
+        tags:
+            - form.type
+    sylius.form.type.country:
+        class: Sylius\Bundle\AddressingBundle\Form\Type\CountryType
+        arguments:
+            - '%sylius.model.country.class%'
+            - '%sylius.form.type.country.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.country_choice:
+        class: Sylius\Bundle\AddressingBundle\Form\Type\CountryChoiceType
+        arguments:
+            - '@sylius.repository.country'
+        tags:
+            - form.type
+    sylius.form.type.country_code_choice:
+        class: Sylius\Bundle\AddressingBundle\Form\Type\CountryCodeChoiceType
+        arguments:
+            - '@sylius.repository.country'
+        tags:
+            - form.type
+    sylius.form.type.province:
+        class: Sylius\Bundle\AddressingBundle\Form\Type\ProvinceType
+        arguments:
+            - '%sylius.model.province.class%'
+            - '%sylius.form.type.province.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.province_choice:
+        class: Sylius\Bundle\AddressingBundle\Form\Type\ProvinceChoiceType
+        arguments:
+            - '@sylius.repository.province'
+        tags:
+            - form.type
+    sylius.form.type.province_code_choice:
+        class: Sylius\Bundle\AddressingBundle\Form\Type\ProvinceCodeChoiceType
+        arguments:
+            - '@sylius.repository.province'
+        tags:
+            - form.type
+    sylius.form.type.zone:
+        class: Sylius\Bundle\AddressingBundle\Form\Type\ZoneType
+        arguments:
+            - '%sylius.model.zone.class%'
+            - '%sylius.form.type.zone.validation_groups%'
+            - '%sylius.scope.zone%'
+        tags:
+            - form.type
+    sylius.form.type.zone_choice:
+        class: Sylius\Bundle\AddressingBundle\Form\Type\ZoneChoiceType
+        arguments:
+            - '@sylius.repository.zone'
+            - '%sylius.scope.zone%'
+        tags:
+            - form.type
+    sylius.form.type.zone_code_choice:
+        class: Sylius\Bundle\AddressingBundle\Form\Type\ZoneCodeChoiceType
+        arguments:
+            - '@sylius.repository.zone'
+        tags:
+            - form.type
+    sylius.form.type.zone_member:
+        class: Sylius\Bundle\AddressingBundle\Form\Type\ZoneMemberType
+        arguments:
+            - '%sylius.model.zone_member.class%'
+            - '%sylius.form.type.zone_member.validation_groups%'
+        tags:
+            - form.type

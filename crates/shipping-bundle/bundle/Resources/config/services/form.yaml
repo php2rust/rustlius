@@ -1,0 +1,96 @@
+# Upstream: ShippingBundle/Resources/config/services/form.php
+
+parameters:
+    sylius.form.type.shipping_method.validation_groups:
+        - sylius
+    sylius.form.type.shipping_method_translation.validation_groups:
+        - sylius
+    sylius.form.type.shipping_method_rule.validation_groups:
+        - sylius
+    sylius.form.type.shipping_category.validation_groups:
+        - sylius
+    sylius.form.type.shipment.validation_groups:
+        - sylius
+    sylius.form.type.shipment_ship.validation_groups:
+        - sylius
+services:
+    sylius.form_registry.shipping_calculator:
+        class: Sylius\Bundle\ResourceBundle\Form\Registry\FormTypeRegistry
+    sylius.form.type.shipping_method:
+        class: Sylius\Bundle\ShippingBundle\Form\Type\ShippingMethodType
+        arguments:
+            - '%sylius.model.shipping_method.class%'
+            - '%sylius.form.type.shipping_method.validation_groups%'
+            - Sylius\Bundle\ShippingBundle\Form\Type\ShippingMethodTranslationType
+            - '@sylius.registry.shipping_calculator'
+            - '@sylius.form_registry.shipping_calculator'
+        tags:
+            - form.type
+    sylius.form.type.shipping_method_translation:
+        class: Sylius\Bundle\ShippingBundle\Form\Type\ShippingMethodTranslationType
+        arguments:
+            - '%sylius.model.shipping_method_translation.class%'
+            - '%sylius.form.type.shipping_method_translation.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.shipping_method_choice:
+        class: Sylius\Bundle\ShippingBundle\Form\Type\ShippingMethodChoiceType
+        arguments:
+            - '@sylius.resolver.shipping_methods'
+            - '@sylius.registry.shipping_calculator'
+            - '@sylius.repository.shipping_method'
+        tags:
+            - form.type
+    sylius.form.type.shipping_method_rule:
+        class: Sylius\Bundle\ShippingBundle\Form\Type\ShippingMethodRuleType
+        arguments:
+            - '%sylius.model.shipping_method_rule.class%'
+            - '%sylius.form.type.shipping_method_rule.validation_groups%'
+            - '@sylius.form_registry.shipping_method_rule_checker'
+        tags:
+            - form.type
+    sylius.form.type.shipping_method_rule_collection:
+        class: Sylius\Bundle\ShippingBundle\Form\Type\ShippingMethodRuleCollectionType
+        arguments:
+            - '@sylius.registry.shipping_method_rule_checker'
+        tags:
+            - form.type
+    sylius.form.type.shipping_method_rule_choice:
+        class: Sylius\Bundle\ShippingBundle\Form\Type\ShippingMethodRuleChoiceType
+        arguments:
+            - '%sylius.shipping_method_rules%'
+        tags:
+            - form.type
+    sylius.form.type.shipping_category:
+        class: Sylius\Bundle\ShippingBundle\Form\Type\ShippingCategoryType
+        arguments:
+            - '%sylius.model.shipping_category.class%'
+            - '%sylius.form.type.shipping_category.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.shipping_category_choice:
+        class: Sylius\Bundle\ShippingBundle\Form\Type\ShippingCategoryChoiceType
+        arguments:
+            - '@sylius.repository.shipping_category'
+        tags:
+            - form.type
+    sylius.form.type.shipment:
+        class: Sylius\Bundle\ShippingBundle\Form\Type\ShipmentType
+        arguments:
+            - '%sylius.model.shipment.class%'
+            - '%sylius.form.type.shipment.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.shipment_ship:
+        class: Sylius\Bundle\ShippingBundle\Form\Type\ShipmentShipType
+        arguments:
+            - '%sylius.model.shipment.class%'
+            - '%sylius.form.type.shipment_ship.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.shipping_calculator_choice:
+        class: Sylius\Bundle\ShippingBundle\Form\Type\CalculatorChoiceType
+        arguments:
+            - '%sylius.shipping_calculators%'
+        tags:
+            - form.type

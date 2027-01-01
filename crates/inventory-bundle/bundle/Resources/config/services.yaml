@@ -1,0 +1,18 @@
+# Upstream: InventoryBundle/Resources/config/services.php
+
+services:
+    sylius.checker.inventory.availability:
+        class: Sylius\Component\Inventory\Checker\AvailabilityChecker
+    sylius.validator.in_stock:
+        class: Sylius\Bundle\InventoryBundle\Validator\Constraints\InStockValidator
+        arguments:
+            - '@sylius.checker.inventory.availability'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_in_stock }
+    sylius.twig.extension.inventory:
+        class: Sylius\Bundle\InventoryBundle\Twig\InventoryExtension
+        arguments:
+            - '@sylius.checker.inventory.availability'
+        tags:
+            - twig.extension
+    Sylius\Component\Inventory\Checker\AvailabilityCheckerInterface: '@sylius.checker.inventory.availability'

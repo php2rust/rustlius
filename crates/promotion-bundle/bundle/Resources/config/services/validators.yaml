@@ -1,0 +1,77 @@
+# Upstream: PromotionBundle/Resources/config/services/validators.php
+
+services:
+    sylius.validator.comparison_operator_exists:
+        class: Sylius\Bundle\PromotionBundle\Validator\ComparisonOperatorExistsValidator
+        arguments:
+            - '@sylius.promotion.comparison_operator_matcher'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_comparison_operator_exists }
+    sylius.validator.promotion_subject_coupon:
+        class: Sylius\Bundle\PromotionBundle\Validator\PromotionSubjectCouponValidator
+        arguments:
+            - '@sylius.checker.promotion_eligibility.without_own_adjustments'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_promotion_subject_validator }
+    sylius.validator.promotion_date_range:
+        class: Sylius\Bundle\PromotionBundle\Validator\PromotionDateRangeValidator
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_promotion_date_range_validator }
+    sylius.validator.promotion_coupon_generation_amount:
+        class: Sylius\Bundle\PromotionBundle\Validator\CouponGenerationAmountValidator
+        arguments:
+            - '@sylius.generator.percentage_generation_policy'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_coupon_generation_amount_validator }
+    sylius.validator.catalog_promotion_action_group:
+        class: Sylius\Bundle\PromotionBundle\Validator\CatalogPromotionActionGroupValidator
+        arguments:
+            - '%sylius.promotion.catalog_promotion_action.validation_groups%'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_catalog_promotion_action_group }
+    sylius.validator.catalog_promotion_action_type:
+        class: Sylius\Bundle\PromotionBundle\Validator\CatalogPromotionActionTypeValidator
+        arguments:
+            - '%sylius.catalog_promotion.actions_types%'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_catalog_promotion_action_type_validator }
+    sylius.validator.catalog_promotion_scope_group:
+        class: Sylius\Bundle\PromotionBundle\Validator\CatalogPromotionScopeGroupValidator
+        arguments:
+            - '%sylius.promotion.catalog_promotion_scope.validation_groups%'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_catalog_promotion_scope_group }
+    sylius.validator.catalog_promotion_scope_type:
+        class: Sylius\Bundle\PromotionBundle\Validator\CatalogPromotionScopeTypeValidator
+        arguments:
+            - '%sylius.catalog_promotion.scopes_types%'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_catalog_promotion_scope_type_validator }
+    sylius.validator.promotion_action_group:
+        class: Sylius\Bundle\PromotionBundle\Validator\PromotionActionGroupValidator
+        arguments:
+            - '%sylius.promotion.promotion_action.validation_groups%'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_promotion_action_group }
+    sylius.validator.promotion_action_type:
+        class: Sylius\Bundle\PromotionBundle\Validator\PromotionActionTypeValidator
+        arguments:
+            - '%sylius.promotion_actions%'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_promotion_action_type }
+    sylius.validator.promotion_role_group:
+        class: Sylius\Bundle\PromotionBundle\Validator\PromotionRuleGroupValidator
+        arguments:
+            - '%sylius.promotion.promotion_rule.validation_groups%'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_promotion_rule_group }
+    sylius.validator.promotion_role_type:
+        class: Sylius\Bundle\PromotionBundle\Validator\PromotionRuleTypeValidator
+        arguments:
+            - '%sylius.promotion_rules%'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_promotion_rule_type }
+    sylius.validator.promotion_not_coupon_based:
+        class: Sylius\Bundle\PromotionBundle\Validator\PromotionNotCouponBasedValidator
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_promotion_not_coupon_based_validator }

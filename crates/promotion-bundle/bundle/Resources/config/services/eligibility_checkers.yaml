@@ -1,0 +1,52 @@
+# Upstream: PromotionBundle/Resources/config/services/eligibility_checkers.php
+
+services:
+    sylius.checker.promotion_coupon.duration_eligibility:
+        class: Sylius\Component\Promotion\Checker\Eligibility\PromotionCouponDurationEligibilityChecker
+        tags:
+            - sylius.promotion_coupon_eligibility_checker
+    sylius.checker.promotion_coupon.usage_limit_eligibility:
+        class: Sylius\Component\Promotion\Checker\Eligibility\PromotionCouponUsageLimitEligibilityChecker
+        tags:
+            - sylius.promotion_coupon_eligibility_checker
+    sylius.checker.promotion_coupon_eligibility:
+        class: Sylius\Component\Promotion\Checker\Eligibility\CompositePromotionCouponEligibilityChecker
+        arguments:
+            - {}
+    sylius.checker.promotion.duration_eligibility:
+        class: Sylius\Component\Promotion\Checker\Eligibility\PromotionDurationEligibilityChecker
+        tags:
+            - sylius.promotion_eligibility_checker
+    sylius.checker.promotion.usage_limit_eligibility:
+        class: Sylius\Component\Promotion\Checker\Eligibility\PromotionUsageLimitEligibilityChecker
+        tags:
+            - sylius.promotion_eligibility_checker
+    sylius.checker.promotion.subject_coupon_eligibility:
+        class: Sylius\Component\Promotion\Checker\Eligibility\PromotionSubjectCouponEligibilityChecker
+        arguments:
+            - '@sylius.checker.promotion_coupon_eligibility'
+        tags:
+            - sylius.promotion_eligibility_checker
+    sylius.checker.promotion.rules_eligibility:
+        class: Sylius\Component\Promotion\Checker\Eligibility\PromotionRulesEligibilityChecker
+        arguments:
+            - '@sylius.registry.promotion.rule_checker'
+        tags:
+            - sylius.promotion_eligibility_checker
+    sylius.checker.promotion_eligibility:
+        class: Sylius\Component\Promotion\Checker\Eligibility\CompositePromotionEligibilityChecker
+        arguments:
+            - {}
+    sylius.checker.promotion_eligibility.without_own_adjustments:
+        class: Sylius\Component\Promotion\Checker\Eligibility\WithoutOwnAdjustmentsPromotionEligibilityChecker
+        arguments:
+            - '@sylius.checker.promotion_eligibility'
+            - '@sylius.action.applicator.promotion'
+    sylius.checker.promotion.archival_eligibility:
+        class: Sylius\Component\Promotion\Checker\Eligibility\PromotionArchivalEligibilityChecker
+        tags:
+            - sylius.promotion_eligibility_checker
+    sylius.checker.promotion_coupon_eligibility.composite: '@sylius.checker.promotion_coupon_eligibility'
+    Sylius\Component\Promotion\Checker\Eligibility\PromotionCouponEligibilityCheckerInterface: '@sylius.checker.promotion_coupon_eligibility'
+    sylius.checker.promotion_eligibility.composite: '@sylius.checker.promotion_eligibility'
+    Sylius\Component\Promotion\Checker\Eligibility\PromotionEligibilityCheckerInterface: '@sylius.checker.promotion_eligibility'

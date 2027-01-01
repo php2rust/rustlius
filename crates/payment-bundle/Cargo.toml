@@ -1,0 +1,23 @@
+[package]
+name = "php2rs-shop-payment-bundle"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+# Not published before the owner's decision.
+publish = false
+description = "Port of sylius/payment-bundle: payments, payment methods and payment requests"
+
+[lib]
+name = "payment_bundle"
+
+[lints]
+workspace = true
+
+[dependencies]
+include_dir.workspace = true
+package_bundle.workspace = true
+php2rs-compatibility-tools.workspace = true
+resource_bundle.workspace = true
+symfony-config.workspace = true
+symfony-dependency-injection.workspace = true
+symfony-deprecation-contracts.workspace = true

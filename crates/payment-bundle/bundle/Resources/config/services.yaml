@@ -1,0 +1,49 @@
+# Upstream: PaymentBundle/Resources/config/services.php
+
+imports:
+    - { resource: 'services/*.yaml' }
+
+parameters:
+    sylius.payment_methods_resolver.interface: Sylius\Component\Payment\Resolver\PaymentMethodsResolverInterface
+services:
+    sylius.custom_factory.payment:
+        class: Sylius\Component\Payment\Factory\PaymentFactory
+        decorates: sylius.factory.payment
+        decoration_priority: 256
+        arguments:
+            - '@sylius.custom_factory.payment.inner'
+    sylius.registry.payment_methods_resolver:
+        class: Sylius\Component\Registry\PrioritizedServiceRegistry
+        arguments:
+            - '%sylius.payment_methods_resolver.interface%'
+            - 'Payment methods resolver'
+    sylius.resolver.payment_methods:
+        class: Sylius\Component\Payment\Resolver\CompositeMethodsResolver
+        arguments:
+            - '@sylius.registry.payment_methods_resolver'
+    sylius.resolver.payment_methods.default:
+        class: Sylius\Component\Payment\Resolver\PaymentMethodsResolver
+        arguments:
+            - '@sylius.repository.payment_method'
+        tags:
+            - { name: sylius.payment_method_resolver, type: default, label: Default }
+    sylius.form_registry.payment_gateway_config:
+        class: Sylius\Bundle\ResourceBundle\Form\Registry\FormTypeRegistry
+    sylius.validator.groups_generator.gateway_config:
+        class: Sylius\Bundle\PaymentBundle\Validator\GroupsGenerator\GatewayConfigGroupsGenerator
+        arguments:
+            - '%sylius.form.type.gateway_config.validation_groups%'
+            - '%sylius.gateway_config.validation_groups%'
+    sylius.validator.groups_generator.payment_method:
+        class: Sylius\Bundle\PaymentBundle\Validator\GroupsGenerator\PaymentMethodGroupsGenerator
+        arguments:
+            - '%sylius.form.type.payment_method.validation_groups%'
+            - '@sylius.validator.groups_generator.gateway_config'
+    sylius.generator.gateway_name:
+        class: Sylius\Bundle\PaymentBundle\Generator\GatewayNameGenerator
+    Sylius\Component\Payment\Factory\PaymentFactoryInterface: '@sylius.factory.payment'
+    sylius.resolver.payment_methods.composite: '@sylius.resolver.payment_methods'
+    Sylius\Component\Payment\Resolver\PaymentMethodsResolverInterface: '@sylius.resolver.payment_methods'
+    Sylius\Bundle\PaymentBundle\Validator\GroupsGenerator\GatewayConfigGroupsGeneratorInterface: '@sylius.validator.groups_generator.gateway_config'
+    Sylius\Bundle\PaymentBundle\Validator\GroupsGenerator\PaymentMethodGroupsGeneratorInterface: '@sylius.validator.groups_generator.payment_method'
+    Sylius\Bundle\PaymentBundle\Generator\GatewayNameGeneratorInterface: '@sylius.generator.gateway_name'

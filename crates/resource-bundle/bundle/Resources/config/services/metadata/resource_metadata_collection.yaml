@@ -1,0 +1,96 @@
+# Upstream: src/Bundle/Resources/config/services/metadata/resource_metadata_collection.php
+
+services:
+    sylius.cache.metadata.resource_collection:
+        parent: cache.system
+        tags:
+            - cache.pool
+    sylius.resource_metadata_collection.factory.attributes:
+        class: Sylius\Resource\Metadata\Resource\Factory\AttributesResourceMetadataCollectionFactory
+        arguments:
+            - '@sylius.resource_registry'
+            - '@sylius.routing.factory.operation_route_name_factory'
+    sylius.resource_metadata_collection.factory.php_file:
+        class: Sylius\Resource\Metadata\Resource\Factory\PhpFileResourceMetadataCollectionFactory
+        decorates: sylius.resource_metadata_collection.factory
+        decoration_priority: 400
+        arguments:
+            - '@sylius.resource_registry'
+            - '@sylius.routing.factory.operation_route_name_factory'
+            - '@sylius.metadata.resource_extractor.php_file'
+            - '@.inner'
+    sylius.metadata.resource.metadata_collection_factory.mutator:
+        class: Sylius\Resource\Metadata\Resource\Factory\MutatorResourceMetadataCollectionFactory
+        decorates: sylius.resource_metadata_collection.factory
+        decoration_priority: 400
+        arguments:
+            - '@sylius.metadata.mutator_collection.resource'
+            - '@sylius.metadata.mutator_collection.operation'
+            - '@.inner'
+    sylius.resource_metadata_collection.factory.plural_name:
+        class: Sylius\Resource\Metadata\Resource\Factory\PluralNameResourceMetadataCollectionFactory
+        decorates: sylius.resource_metadata_collection.factory
+        decoration_priority: 300
+        arguments:
+            - '@.inner'
+            - '@sylius.metadata.inflector'
+            - '%sylius.routing_path_bc_layer%'
+            - '@sylius.resource_registry'
+    sylius.resource_metadata_collection.factory.state_machine:
+        class: Sylius\Resource\Metadata\Resource\Factory\StateMachineResourceMetadataCollectionFactory
+        decorates: sylius.resource_metadata_collection.factory
+        decoration_priority: 300
+        arguments:
+            - '@sylius.resource_registry'
+            - '@.inner'
+            - '%sylius.state_machine_component.default%'
+    sylius.resource_metadata_collection.factory.doctrine:
+        class: Sylius\Resource\Doctrine\Common\Metadata\Resource\Factory\DoctrineResourceMetadataCollectionFactory
+        decorates: sylius.resource_metadata_collection.factory
+        decoration_priority: 200
+        arguments:
+            - '@sylius.resource_registry'
+            - '@.inner'
+    sylius.resource_metadata_collection.factory.redirect:
+        class: Sylius\Resource\Metadata\Resource\Factory\RedirectResourceMetadataCollectionFactory
+        decorates: sylius.resource_metadata_collection.factory
+        decoration_priority: 200
+        arguments:
+            - '@sylius.routing.factory.operation_route_name_factory'
+            - '@.inner'
+    sylius.resource_metadata_collection.factory.vars:
+        class: Sylius\Resource\Metadata\Resource\Factory\VarsResourceMetadataCollectionFactory
+        decorates: sylius.resource_metadata_collection.factory
+        arguments:
+            - '@.inner'
+    sylius.resource_metadata_collection.factory.provider:
+        class: Sylius\Resource\Metadata\Resource\Factory\ProviderResourceMetadataCollectionFactory
+        decorates: sylius.resource_metadata_collection.factory
+        arguments:
+            - '@.inner'
+    sylius.resource_metadata_collection.factory.resource_factory:
+        class: Sylius\Resource\Metadata\Resource\Factory\FactoryResourceMetadataCollectionFactory
+        decorates: sylius.resource_metadata_collection.factory
+        arguments:
+            - '@sylius.resource_registry'
+            - '@.inner'
+    sylius.resource_metadata_collection.factory.event_short_name:
+        class: Sylius\Resource\Metadata\Resource\Factory\EventShortNameResourceMetadataCollectionFactory
+        decorates: sylius.resource_metadata_collection.factory
+        arguments:
+            - '@.inner'
+    sylius.resource_metadata_collection.factory.templates_dir:
+        class: Sylius\Resource\Metadata\Resource\Factory\TemplatesDirResourceMetadataCollectionFactory
+        decorates: sylius.resource_metadata_collection.factory
+        arguments:
+            - '@.inner'
+            - '%sylius.resource.settings%'
+    sylius.resource_metadata_collection.factory.cached:
+        class: Sylius\Resource\Metadata\Resource\Factory\CachedResourceMetadataCollectionFactory
+        decorates: sylius.resource_metadata_collection.factory
+        decoration_priority: -10
+        arguments:
+            - '@sylius.cache.metadata.resource_collection'
+            - '@.inner'
+    sylius.resource_metadata_collection.factory: '@sylius.resource_metadata_collection.factory.attributes'
+    Sylius\Resource\Metadata\Resource\Factory\ResourceMetadataCollectionFactoryInterface: '@sylius.resource_metadata_collection.factory.attributes'

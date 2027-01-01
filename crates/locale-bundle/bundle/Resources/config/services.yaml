@@ -1,0 +1,88 @@
+# Upstream: LocaleBundle/Resources/config/services.php
+
+parameters:
+    sylius.form.type.locale.validation_groups:
+        - sylius
+services:
+    sylius.form.type.locale:
+        class: Sylius\Bundle\LocaleBundle\Form\Type\LocaleType
+        arguments:
+            - '%sylius.model.locale.class%'
+            - '%sylius.form.type.locale.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.data_transformer.locale_to_code:
+        class: Sylius\Bundle\LocaleBundle\Form\DataTransformer\LocaleToCodeTransformer
+        arguments:
+            - '@sylius.provider.locale_collection'
+    sylius.form.type.locale_choice:
+        class: Sylius\Bundle\LocaleBundle\Form\Type\LocaleChoiceType
+        arguments:
+            - '@sylius.repository.locale'
+        tags:
+            - form.type
+    sylius.context.locale:
+        class: Sylius\Component\Locale\Context\ImmutableLocaleContext
+        public: true
+        arguments:
+            - '%sylius_locale.locale%'
+    sylius.context.locale.composite:
+        class: Sylius\Component\Locale\Context\CompositeLocaleContext
+        decorates: sylius.context.locale
+        decoration_priority: 256
+    sylius.context.locale.request_header_based:
+        class: Sylius\Bundle\LocaleBundle\Context\RequestHeaderBasedLocaleContext
+        arguments:
+            - '@request_stack'
+            - '@sylius.provider.locale'
+        tags:
+            - { name: sylius.context.locale, priority: 32 }
+    sylius.provider.locale_collection:
+        class: Sylius\Component\Locale\Provider\LocaleCollectionProvider
+        arguments:
+            - '@sylius.repository.locale'
+    sylius.provider.locale_collection.cached:
+        class: Sylius\Component\Locale\Provider\CachedLocaleCollectionProvider
+        decorates: sylius.provider.locale_collection
+        arguments:
+            - '@.inner'
+            - '@cache.app'
+    sylius.provider.locale:
+        class: Sylius\Component\Locale\Provider\LocaleProvider
+        arguments:
+            - '@sylius.provider.locale_collection'
+            - '%sylius_locale.locale%'
+    sylius.converter.locale:
+        class: Sylius\Component\Locale\Converter\LocaleConverter
+    sylius.listener.request_locale_setter:
+        class: Sylius\Bundle\LocaleBundle\Listener\RequestLocaleSetter
+        arguments:
+            - '@sylius.context.locale'
+            - '@sylius.provider.locale'
+        tags:
+            - { name: kernel.event_listener, event: kernel.request, priority: 4 }
+    sylius.twig.extension.locale:
+        class: Sylius\Bundle\LocaleBundle\Twig\LocaleExtension
+        arguments:
+            - '@sylius.converter.locale'
+            - '@sylius.context.locale'
+        tags:
+            - twig.extension
+    sylius.checker.locale_usage:
+        class: Sylius\Bundle\LocaleBundle\Checker\LocaleUsageChecker
+        arguments:
+            - '@sylius.repository.locale'
+            - '@sylius.resource_registry'
+            - '@doctrine.orm.entity_manager'
+    sylius.doctrine.listener.locale_modification:
+        class: Sylius\Bundle\LocaleBundle\Doctrine\EventListener\LocaleModificationListener
+        arguments:
+            - '@cache.app'
+        tags:
+            - { name: doctrine.orm.entity_listener, event: postPersist, entity: Sylius\Component\Locale\Model\Locale, method: invalidateCachedLocales }
+            - { name: doctrine.orm.entity_listener, event: postUpdate, entity: Sylius\Component\Locale\Model\Locale, method: invalidateCachedLocales }
+            - { name: doctrine.orm.entity_listener, event: postRemove, entity: Sylius\Component\Locale\Model\Locale, method: invalidateCachedLocales }
+    Sylius\Component\Locale\Context\LocaleContextInterface: '@sylius.context.locale'
+    Sylius\Component\Locale\Provider\LocaleProviderInterface: '@sylius.provider.locale'
+    Sylius\Component\Locale\Converter\LocaleConverterInterface: '@sylius.converter.locale'
+    Sylius\Bundle\LocaleBundle\Checker\LocaleUsageCheckerInterface: '@sylius.checker.locale_usage'

@@ -1,0 +1,84 @@
+# Upstream: src/Bundle/Resources/config/services/expression_language.php
+
+services:
+    sylius.metadata.expression_language:
+        class: Symfony\Component\ExpressionLanguage\ExpressionLanguage
+    sylius.resource_factory.expression_language:
+        class: Symfony\Component\ExpressionLanguage\ExpressionLanguage
+    sylius.repository.expression_language:
+        class: Symfony\Component\ExpressionLanguage\ExpressionLanguage
+    sylius.routing.expression_language:
+        class: Symfony\Component\ExpressionLanguage\ExpressionLanguage
+    sylius.expression_language.variables.token:
+        class: Sylius\Resource\Symfony\ExpressionLanguage\TokenVariables
+        arguments:
+            - '@?security.token_storage'
+        tags:
+            - sylius.metadata_variables
+            - sylius.resource_factory_variables
+            - sylius.repository_variables
+    sylius.expression_language.variables.request:
+        class: Sylius\Resource\Symfony\ExpressionLanguage\RequestVariables
+        arguments:
+            - '@request_stack'
+        tags:
+            - sylius.metadata_variables
+            - sylius.resource_factory_variables
+            - sylius.repository_variables
+            - sylius.routing_variables
+    sylius.expression_language.variables.sylius_repositories:
+        class: Sylius\Resource\Symfony\ExpressionLanguage\SyliusRepositoriesVariables
+        arguments:
+            - !tagged_locator { tag: sylius.repository, index_by: repository, default_index_method: getDefaultRepositoryName, default_priority_method: getDefaultRepositoryPriority }
+        tags:
+            - sylius.metadata_variables
+            - sylius.resource_factory_variables
+    sylius.expression_language.variables_collection.metadata:
+        class: Sylius\Resource\Symfony\ExpressionLanguage\VariablesCollection
+        arguments:
+            - !tagged_iterator sylius.metadata_variables
+    sylius.expression_language.variables_collection.factory:
+        class: Sylius\Resource\Symfony\ExpressionLanguage\VariablesCollection
+        arguments:
+            - !tagged_iterator sylius.resource_factory_variables
+    sylius.expression_language.variables_collection.repository:
+        class: Sylius\Resource\Symfony\ExpressionLanguage\VariablesCollection
+        arguments:
+            - !tagged_iterator sylius.repository_variables
+    sylius.expression_language.variables_collection.routing:
+        class: Sylius\Resource\Symfony\ExpressionLanguage\VariablesCollection
+        arguments:
+            - !tagged_iterator sylius.routing_variables
+    sylius.expression_language.providers.throw_not_found_on_null:
+        class: Sylius\Resource\Symfony\ExpressionLanguage\Provider\ThrowNotFoundOnNullExpressionFunctionProvider
+        tags:
+            - sylius.metadata_providers
+            - sylius.resource_factory_providers
+    sylius.expression_language.vars_resolver.metadata:
+        class: Sylius\Resource\Symfony\ExpressionLanguage\VarsResolver
+        arguments:
+            - '@sylius.expression_language.argument_parser.metadata'
+    sylius.expression_language.argument_parser.metadata:
+        class: Sylius\Resource\Symfony\ExpressionLanguage\ArgumentParser
+        arguments:
+            - '@sylius.metadata.expression_language'
+            - '@sylius.expression_language.variables_collection.metadata'
+            - !tagged_iterator sylius.metadata_providers
+    sylius.expression_language.argument_parser.factory:
+        class: Sylius\Resource\Symfony\ExpressionLanguage\ArgumentParser
+        arguments:
+            - '@sylius.resource_factory.expression_language'
+            - '@sylius.expression_language.variables_collection.factory'
+            - !tagged_iterator sylius.resource_factory_providers
+    sylius.expression_language.argument_parser.repository:
+        class: Sylius\Resource\Symfony\ExpressionLanguage\ArgumentParser
+        arguments:
+            - '@sylius.repository.expression_language'
+            - '@sylius.expression_language.variables_collection.repository'
+            - !tagged_iterator sylius.repository_providers
+    sylius.expression_language.argument_parser.routing:
+        class: Sylius\Resource\Symfony\ExpressionLanguage\ArgumentParser
+        arguments:
+            - '@sylius.routing.expression_language'
+            - '@sylius.expression_language.variables_collection.routing'
+            - !tagged_iterator sylius.routing_providers

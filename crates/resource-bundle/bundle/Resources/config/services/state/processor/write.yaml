@@ -1,0 +1,29 @@
+# Upstream: src/Bundle/Resources/config/services/state/processor/write.php
+
+services:
+    sylius.state_processor.locator:
+        class: Sylius\Resource\State\Processor
+        arguments:
+            - !tagged_locator { tag: sylius.state_processor, index_by: state_processor, default_index_method: getDefaultStateProcessorName, default_priority_method: getDefaultStateProcessorPriority }
+    sylius.state_processor.dispatch_pre_write_event:
+        class: Sylius\Resource\Symfony\EventDispatcher\State\DispatchPreWriteEventProcessor
+        decorates: sylius.state_processor.locator
+        decoration_priority: 200
+        arguments:
+            - '@.inner'
+            - '@sylius.dispatcher.operation'
+            - '@sylius.event_handler.operation'
+    sylius.state_processor.dispatch_post_write_event:
+        class: Sylius\Resource\Symfony\EventDispatcher\State\DispatchPostWriteEventProcessor
+        decorates: sylius.state_processor.locator
+        decoration_priority: 200
+        arguments:
+            - '@.inner'
+            - '@sylius.dispatcher.operation'
+            - '@sylius.event_handler.operation'
+    sylius.state_processor.bulk_aware:
+        class: Sylius\Resource\State\Processor\BulkAwareProcessor
+        decorates: sylius.state_processor.locator
+        decoration_priority: 100
+        arguments:
+            - '@.inner'

@@ -1,0 +1,14 @@
+# Upstream: src/Bundle/Resources/config/services/context.php
+
+services:
+    sylius.context.initiator.request_context:
+        class: Sylius\Resource\Context\Initiator\RequestContextInitiator
+    sylius.context.initiator.legacy_request_context:
+        class: Sylius\Bundle\ResourceBundle\Context\Initiator\LegacyRequestContextInitiator
+        decorates: sylius.context.initiator.request_context
+        arguments:
+            - '@sylius.resource_registry'
+            - '@sylius.resource_controller.request_configuration_factory'
+            - '@.inner'
+            - '@sylius.expression_language.vars_resolver.metadata'
+    Sylius\Resource\Context\Initiator\RequestContextInitiatorInterface: '@sylius.context.initiator.request_context'

@@ -5,8 +5,24 @@
 
 use std::sync::Arc;
 
+use addressing_bundle::SyliusAddressingBundle;
+use attribute_bundle::SyliusAttributeBundle;
+use channel_bundle::SyliusChannelBundle;
+use currency_bundle::SyliusCurrencyBundle;
+use customer_bundle::SyliusCustomerBundle;
 use doctrine_bundle::DoctrineBundle;
+use inventory_bundle::SyliusInventoryBundle;
+use locale_bundle::SyliusLocaleBundle;
+use money_bundle::SyliusMoneyBundle;
+use order_bundle::SyliusOrderBundle;
+use package_bundle::{Package, PackageBundle};
+use payment_bundle::SyliusPaymentBundle;
 use php2rs_compatibility_tools::value::Value;
+use product_bundle::SyliusProductBundle;
+use promotion_bundle::SyliusPromotionBundle;
+use resource_bundle::SyliusResourceBundle;
+use review_bundle::SyliusReviewBundle;
+use shipping_bundle::SyliusShippingBundle;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
 use symfony_dependency_injection::container_interface::ContainerInterface;
 use symfony_dependency_injection::exception::Result;
@@ -22,7 +38,10 @@ use symfony_ux_autocomplete::autocomplete_bundle::AutocompleteBundle;
 use symfony_ux_icons::ux_icons_bundle::UXIconsBundle;
 use symfony_ux_live_component::live_component_bundle::LiveComponentBundle;
 use symfony_ux_twig_component::twig_component_bundle::TwigComponentBundle;
+use taxation_bundle::SyliusTaxationBundle;
+use taxonomy_bundle::SyliusTaxonomyBundle;
 use twig_extra_bundle::TwigExtraBundle;
+use user_bundle::SyliusUserBundle;
 
 use crate::classes::RecordedBundle;
 
@@ -42,6 +61,24 @@ pub fn ported(class: &str, platform: &Platform) -> Option<Arc<dyn BundleInterfac
         "Symfony\\UX\\Autocomplete\\AutocompleteBundle" => Arc::new(AutocompleteBundle::new()),
         "Symfony\\UX\\Icons\\UXIconsBundle" => Arc::new(UXIconsBundle::new()),
         "Twig\\Extra\\TwigExtraBundle\\TwigExtraBundle" => Arc::new(TwigExtraBundle::new()),
+        SyliusResourceBundle::CLASS => Arc::new(PackageBundle::<SyliusResourceBundle>::new()),
+        SyliusAddressingBundle::CLASS => Arc::new(PackageBundle::<SyliusAddressingBundle>::new()),
+        SyliusAttributeBundle::CLASS => Arc::new(PackageBundle::<SyliusAttributeBundle>::new()),
+        SyliusChannelBundle::CLASS => Arc::new(PackageBundle::<SyliusChannelBundle>::new()),
+        SyliusCurrencyBundle::CLASS => Arc::new(PackageBundle::<SyliusCurrencyBundle>::new()),
+        SyliusCustomerBundle::CLASS => Arc::new(PackageBundle::<SyliusCustomerBundle>::new()),
+        SyliusInventoryBundle::CLASS => Arc::new(PackageBundle::<SyliusInventoryBundle>::new()),
+        SyliusLocaleBundle::CLASS => Arc::new(PackageBundle::<SyliusLocaleBundle>::new()),
+        SyliusMoneyBundle::CLASS => Arc::new(PackageBundle::<SyliusMoneyBundle>::new()),
+        SyliusOrderBundle::CLASS => Arc::new(PackageBundle::<SyliusOrderBundle>::new()),
+        SyliusPaymentBundle::CLASS => Arc::new(PackageBundle::<SyliusPaymentBundle>::new()),
+        SyliusProductBundle::CLASS => Arc::new(PackageBundle::<SyliusProductBundle>::new()),
+        SyliusPromotionBundle::CLASS => Arc::new(PackageBundle::<SyliusPromotionBundle>::new()),
+        SyliusReviewBundle::CLASS => Arc::new(PackageBundle::<SyliusReviewBundle>::new()),
+        SyliusShippingBundle::CLASS => Arc::new(PackageBundle::<SyliusShippingBundle>::new()),
+        SyliusTaxationBundle::CLASS => Arc::new(PackageBundle::<SyliusTaxationBundle>::new()),
+        SyliusTaxonomyBundle::CLASS => Arc::new(PackageBundle::<SyliusTaxonomyBundle>::new()),
+        SyliusUserBundle::CLASS => Arc::new(PackageBundle::<SyliusUserBundle>::new()),
         _ => return None,
     })
 }

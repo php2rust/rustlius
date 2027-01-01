@@ -1,0 +1,48 @@
+# Upstream: AttributeBundle/Resources/config/services.php
+
+imports:
+    - { resource: services/attribute_types.yaml }
+
+parameters:
+    sylius.model.attribute.interface: Sylius\Component\Attribute\AttributeType\AttributeTypeInterface
+services:
+    sylius.doctrine.orm.event_subscriber.load_metadata.attribute:
+        class: Sylius\Bundle\AttributeBundle\Doctrine\ORM\Subscriber\LoadMetadataSubscriber
+        public: true
+        arguments:
+            - '%sylius.attribute.subjects%'
+        tags:
+            - doctrine.event_subscriber
+    sylius.registry.attribute_type:
+        class: Sylius\Component\Registry\ServiceRegistry
+        arguments:
+            - '%sylius.model.attribute.interface%'
+            - 'attribute type'
+    sylius.form_registry.attribute_type:
+        class: Sylius\Bundle\ResourceBundle\Form\Registry\FormTypeRegistry
+    sylius.form.type.attribute_type_choice:
+        class: Sylius\Bundle\AttributeBundle\Form\Type\AttributeTypeChoiceType
+        arguments:
+            - '%sylius.attribute.attribute_types%'
+        tags:
+            - form.type
+    sylius.validator.attribute_type:
+        class: Sylius\Bundle\AttributeBundle\Validator\Constraints\AttributeTypeValidator
+        arguments:
+            - '@sylius.registry.attribute_type'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_attribute_type_validator }
+    sylius.validator.valid_attribute_value:
+        class: Sylius\Bundle\AttributeBundle\Validator\Constraints\ValidAttributeValueValidator
+        arguments:
+            - '@sylius.registry.attribute_type'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_valid_attribute_value_validator }
+    sylius.validator.valid_text_attribute_configuration:
+        class: Sylius\Bundle\AttributeBundle\Validator\Constraints\ValidTextAttributeConfigurationValidator
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_valid_text_attribute_validator }
+    sylius.validator.valid_select_attribute_configuration:
+        class: Sylius\Bundle\AttributeBundle\Validator\Constraints\ValidSelectAttributeConfigurationValidator
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_valid_select_attribute_validator }

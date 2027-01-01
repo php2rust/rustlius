@@ -1,0 +1,14 @@
+# Upstream: src/Bundle/Resources/config/services/console.php
+
+services:
+    sylius.console.command.resource_debug:
+        class: Sylius\Bundle\ResourceBundle\Command\DebugResourceCommand
+        public: true
+        arguments:
+            - '@sylius.resource_registry'
+            - '@sylius.resource_metadata_collection.factory'
+        tags:
+            - console.command
+    Sylius\Bundle\ResourceBundle\Command\DebugResourceCommand:
+        alias: sylius.console.command.resource_debug
+        public: true

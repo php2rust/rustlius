@@ -1,0 +1,11 @@
+# Upstream: src/Bundle/Resources/config/services/metadata/path_segment_name_generator.php
+
+services:
+    sylius.metadata.path_segment_name_generator.underscore:
+        class: Sylius\Resource\Metadata\Operation\UnderscorePathSegmentNameGenerator
+        arguments:
+            - '@sylius.metadata.inflector'
+    sylius.metadata.path_segment_name_generator.dash:
+        class: Sylius\Resource\Metadata\Operation\DashPathSegmentNameGenerator
+        arguments:
+            - '@sylius.metadata.inflector'

@@ -1,0 +1,83 @@
+# Upstream: OrderBundle/Resources/config/services.php
+
+imports:
+    - { resource: services/form.yaml }
+    - { resource: services/twig.yaml }
+
+services:
+    sylius.console.command.remove_expired_carts:
+        class: Sylius\Bundle\OrderBundle\Console\Command\RemoveExpiredCartsCommand
+        public: true
+        arguments:
+            - '@sylius.remover.expired_carts'
+            - '%sylius_order.cart_expiration_period%'
+        tags:
+            - console.command
+    sylius.context.cart.new:
+        class: Sylius\Component\Order\Context\CartContext
+        arguments:
+            - '@sylius.factory.order'
+        tags:
+            - { name: sylius.context.cart, priority: -999 }
+    sylius.context.cart.composite:
+        class: Sylius\Component\Order\Context\CompositeCartContext
+    sylius.order_processing.order_processor.composite:
+        class: Sylius\Component\Order\Processor\CompositeOrderProcessor
+    sylius.modifier.order:
+        class: Sylius\Component\Order\Modifier\OrderModifier
+        arguments:
+            - '@sylius.order_processing.order_processor'
+            - '@sylius.modifier.order_item_quantity'
+    sylius.modifier.order_item_quantity:
+        class: Sylius\Component\Order\Modifier\OrderItemQuantityModifier
+        arguments:
+            - '@sylius.factory.order_item_unit'
+    sylius.number_generator.sequential_order:
+        class: Sylius\Bundle\OrderBundle\NumberGenerator\SequentialOrderNumberGenerator
+        arguments:
+            - '@sylius.repository.order_sequence'
+            - '@sylius.factory.order_sequence'
+    sylius.number_assigner.order_number:
+        class: Sylius\Bundle\OrderBundle\NumberAssigner\OrderNumberAssigner
+        public: true
+        arguments:
+            - '@sylius.number_generator.sequential_order'
+    sylius.aggregator.adjustments_by_label:
+        class: Sylius\Component\Order\Aggregator\AdjustmentsByLabelAggregator
+    sylius.custom_factory.adjustment:
+        class: Sylius\Component\Order\Factory\AdjustmentFactory
+        decorates: sylius.factory.adjustment
+        decoration_priority: 256
+        arguments:
+            - '@sylius.custom_factory.adjustment.inner'
+    sylius.remover.expired_carts:
+        class: Sylius\Bundle\OrderBundle\Remover\ExpiredCartsRemover
+        arguments:
+            - '@sylius.repository.order'
+            - '@sylius.manager.order'
+            - '@event_dispatcher'
+            - '%sylius_order.cart_expiration_period%'
+    sylius.factory.add_to_cart_command:
+        class: Sylius\Bundle\OrderBundle\Factory\AddToCartCommandFactory
+    sylius.adder.cart_item:
+        class: Sylius\Bundle\OrderBundle\Adder\CartItemAdder
+        arguments:
+            - '@event_dispatcher'
+            - '@sylius.manager.order'
+    sylius.resetter.cart_changes:
+        class: Sylius\Bundle\OrderBundle\Resetter\CartChangesResetter
+        public: true
+        arguments:
+            - '@sylius.manager.order'
+    Sylius\Component\Order\Modifier\OrderModifierInterface: '@sylius.modifier.order'
+    Sylius\Component\Order\Modifier\OrderItemQuantityModifierInterface: '@sylius.modifier.order_item_quantity'
+    Sylius\Bundle\OrderBundle\NumberGenerator\OrderNumberGeneratorInterface: '@sylius.number_generator.sequential_order'
+    Sylius\Bundle\OrderBundle\NumberAssigner\OrderNumberAssignerInterface:
+        alias: sylius.number_assigner.order_number
+        public: true
+    Sylius\Component\Order\Aggregator\AdjustmentsAggregatorInterface: '@sylius.aggregator.adjustments_by_label'
+    Sylius\Component\Order\Factory\AdjustmentFactoryInterface: '@sylius.factory.adjustment'
+    Sylius\Component\Order\Remover\ExpiredCartsRemoverInterface: '@sylius.remover.expired_carts'
+    Sylius\Bundle\OrderBundle\Factory\AddToCartCommandFactoryInterface: '@sylius.factory.add_to_cart_command'
+    Sylius\Bundle\OrderBundle\Adder\CartItemAdderInterface: '@sylius.adder.cart_item'
+    Sylius\Bundle\OrderBundle\Resetter\CartChangesResetterInterface: '@sylius.resetter.cart_changes'

@@ -1,0 +1,55 @@
+# Upstream: AttributeBundle/Resources/config/services/attribute_types.php
+
+services:
+    sylius.attribute_type.text:
+        class: Sylius\Component\Attribute\AttributeType\TextAttributeType
+        tags:
+            - { name: sylius.attribute.type, attribute_type: text, label: Text, form_type: Sylius\Bundle\AttributeBundle\Form\Type\AttributeType\TextAttributeType, configuration_form_type: Sylius\Bundle\AttributeBundle\Form\Type\AttributeType\Configuration\TextAttributeConfigurationType }
+    sylius.attribute_type.textarea:
+        class: Sylius\Component\Attribute\AttributeType\TextareaAttributeType
+        tags:
+            - { name: sylius.attribute.type, attribute_type: textarea, label: Textarea, form_type: Sylius\Bundle\AttributeBundle\Form\Type\AttributeType\TextareaAttributeType }
+    sylius.attribute_type.checkbox:
+        class: Sylius\Component\Attribute\AttributeType\CheckboxAttributeType
+        tags:
+            - { name: sylius.attribute.type, attribute_type: checkbox, label: Checkbox, form_type: Sylius\Bundle\AttributeBundle\Form\Type\AttributeType\CheckboxAttributeType }
+    sylius.attribute_type.integer:
+        class: Sylius\Component\Attribute\AttributeType\IntegerAttributeType
+        tags:
+            - { name: sylius.attribute.type, attribute_type: integer, label: Integer, form_type: Sylius\Bundle\AttributeBundle\Form\Type\AttributeType\IntegerAttributeType }
+    sylius.attribute_type.float:
+        class: Sylius\Component\Attribute\AttributeType\FloatAttributeType
+        tags:
+            - { name: sylius.attribute.type, attribute_type: float, label: Float, form_type: Sylius\Bundle\AttributeBundle\Form\Type\AttributeType\FloatAttributeType }
+    sylius.attribute_type.percent:
+        class: Sylius\Component\Attribute\AttributeType\PercentAttributeType
+        tags:
+            - { name: sylius.attribute.type, attribute_type: percent, label: Percent, form_type: Sylius\Bundle\AttributeBundle\Form\Type\AttributeType\PercentAttributeType }
+    sylius.attribute_type.datetime:
+        class: Sylius\Component\Attribute\AttributeType\DatetimeAttributeType
+        tags:
+            - { name: sylius.attribute.type, attribute_type: datetime, label: Datetime, form_type: Sylius\Bundle\AttributeBundle\Form\Type\AttributeType\DatetimeAttributeType, configuration_form_type: Sylius\Bundle\AttributeBundle\Form\Type\AttributeType\Configuration\DatetimeAttributeConfigurationType }
+    sylius.attribute_type.date:
+        class: Sylius\Component\Attribute\AttributeType\DateAttributeType
+        tags:
+            - { name: sylius.attribute.type, attribute_type: date, label: Date, form_type: Sylius\Bundle\AttributeBundle\Form\Type\AttributeType\DateAttributeType, configuration_form_type: Sylius\Bundle\AttributeBundle\Form\Type\AttributeType\Configuration\DateAttributeConfigurationType }
+    sylius.attribute_type.select:
+        class: Sylius\Component\Attribute\AttributeType\SelectAttributeType
+        tags:
+            - { name: sylius.attribute.type, attribute_type: select, label: Select, form_type: Sylius\Bundle\AttributeBundle\Form\Type\AttributeType\SelectAttributeType, configuration_form_type: Sylius\Bundle\AttributeBundle\Form\Type\AttributeType\Configuration\SelectAttributeConfigurationType }
+    sylius.form.type.attribute_type.select:
+        class: Sylius\Bundle\AttributeBundle\Form\Type\AttributeType\SelectAttributeType
+        arguments:
+            - '@sylius.translation_locale_provider'
+        tags:
+            - form.type
+    sylius.form.type.attribute_type.configuration.select_attribute_choices_collection:
+        class: Sylius\Bundle\AttributeBundle\Form\Type\AttributeType\Configuration\SelectAttributeChoicesCollectionType
+        tags:
+            - form.type
+    sylius.form.type.attribute_type.configuration.select_attribute_value_translations:
+        class: Sylius\Bundle\AttributeBundle\Form\Type\AttributeType\Configuration\SelectAttributeValueTranslationsType
+        arguments:
+            - '@sylius.translation_locale_provider'
+        tags:
+            - form.type

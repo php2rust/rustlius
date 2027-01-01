@@ -1,0 +1,4 @@
+# Upstream: src/Bundle/Resources/config/services/integrations/doctrine/phpcr-odm.php
+
+parameters:
+    sylius.phpcr_odm.repository.class: Sylius\Bundle\ResourceBundle\Doctrine\ODM\PHPCR\DocumentRepository

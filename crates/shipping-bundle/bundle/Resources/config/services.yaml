@@ -1,0 +1,52 @@
+# Upstream: ShippingBundle/Resources/config/services.php
+
+imports:
+    - { resource: 'services/**.yaml' }
+
+parameters:
+    sylius.shipping_methods_resolver.interface: Sylius\Component\Shipping\Resolver\ShippingMethodsResolverInterface
+services:
+    sylius.resolver.shipping_methods:
+        class: Sylius\Component\Shipping\Resolver\CompositeMethodsResolver
+        arguments:
+            - '@sylius.registry.shipping_methods_resolver'
+    sylius.resolver.shipping_methods.default:
+        class: Sylius\Component\Shipping\Resolver\ShippingMethodsResolver
+        arguments:
+            - '@sylius.repository.shipping_method'
+            - '@sylius.checker.shipping_method_eligibility'
+        tags:
+            - { name: sylius.shipping_method_resolver, type: default, label: Default }
+    sylius.resolver.shipping_method.default:
+        class: Sylius\Component\Shipping\Resolver\DefaultShippingMethodResolver
+        arguments:
+            - '@sylius.repository.shipping_method'
+    sylius.calculator.shipping:
+        class: Sylius\Component\Shipping\Calculator\DelegatingCalculator
+        arguments:
+            - '@sylius.registry.shipping_calculator'
+    sylius.calculator.shipping.flat_rate:
+        class: Sylius\Component\Shipping\Calculator\FlatRateCalculator
+        tags:
+            - { name: sylius.shipping_calculator, calculator: flat_rate, form_type: Sylius\Bundle\ShippingBundle\Form\Type\Calculator\FlatRateConfigurationType, label: sylius.form.shipping_calculator.flat_rate_configuration.label }
+    sylius.calculator.shipping.per_unit_rate:
+        class: Sylius\Component\Shipping\Calculator\PerUnitRateCalculator
+        tags:
+            - { name: sylius.shipping_calculator, calculator: per_unit_rate, form_type: Sylius\Bundle\ShippingBundle\Form\Type\Calculator\PerUnitRateConfigurationType, label: sylius.form.shipping_calculator.per_unit_rate_configuration.label }
+    sylius.assigner.shipping_date:
+        class: Sylius\Bundle\ShippingBundle\Assigner\ShippingDateAssigner
+        public: true
+        arguments:
+            - '@clock'
+    sylius.checker.shipping_method_rule.total_weight_greater_than_or_equal:
+        class: Sylius\Component\Shipping\Checker\Rule\TotalWeightGreaterThanOrEqualRuleChecker
+        tags:
+            - { name: sylius.shipping_method_rule_checker, type: total_weight_greater_than_or_equal, label: sylius.form.shipping_method_rule.total_weight_greater_than_or_equal, form_type: Sylius\Bundle\ShippingBundle\Form\Type\Rule\TotalWeightGreaterThanOrEqualConfigurationType }
+    sylius.checker.shipping_method_rule.total_weight_less_than_or_equal:
+        class: Sylius\Component\Shipping\Checker\Rule\TotalWeightLessThanOrEqualRuleChecker
+        tags:
+            - { name: sylius.shipping_method_rule_checker, type: total_weight_less_than_or_equal, label: sylius.form.shipping_method_rule.total_weight_less_than_or_equal, form_type: Sylius\Bundle\ShippingBundle\Form\Type\Rule\TotalWeightLessThanOrEqualConfigurationType }
+    sylius.resolver.shipping_methods.composite: '@sylius.resolver.shipping_methods'
+    Sylius\Component\Shipping\Resolver\ShippingMethodsResolverInterface: '@sylius.resolver.shipping_methods'
+    Sylius\Component\Shipping\Resolver\DefaultShippingMethodResolverInterface: '@sylius.resolver.shipping_method.default'
+    Sylius\Component\Shipping\Calculator\DelegatingCalculatorInterface: '@sylius.calculator.shipping'

@@ -1,0 +1,10 @@
+# Upstream: PaymentBundle/Resources/config/services/listener.php
+
+services:
+    sylius.listener.payment_method_change:
+        class: Sylius\Bundle\PaymentBundle\EventListener\PaymentMethodChangeEventListener
+        public: true
+        arguments:
+            - '@sylius.canceller.payment_request'
+        tags:
+            - { name: doctrine.event_listener, event: postUpdate }

@@ -1,0 +1,4 @@
+# Upstream: ChannelBundle/Resources/config/services/integrations/doctrine/orm.php
+
+parameters:
+    sylius.repository.channel.class: Sylius\Bundle\ChannelBundle\Doctrine\ORM\ChannelRepository

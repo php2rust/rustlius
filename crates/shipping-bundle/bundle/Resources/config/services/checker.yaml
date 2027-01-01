@@ -1,0 +1,19 @@
+# Upstream: ShippingBundle/Resources/config/services/checker.php
+
+services:
+    sylius.checker.shipping_method.category_requirement_eligibility:
+        class: Sylius\Component\Shipping\Checker\Eligibility\CategoryRequirementEligibilityChecker
+        tags:
+            - sylius.shipping_method_eligibility_checker
+    sylius.checker.shipping_method.rules_eligibility:
+        class: Sylius\Component\Shipping\Checker\Eligibility\ShippingMethodRulesEligibilityChecker
+        arguments:
+            - '@sylius.registry.shipping_method_rule_checker'
+        tags:
+            - sylius.shipping_method_eligibility_checker
+    sylius.checker.shipping_method_eligibility:
+        class: Sylius\Component\Shipping\Checker\Eligibility\CompositeShippingMethodEligibilityChecker
+        arguments:
+            - {}
+    sylius.checker.shipping_method_eligibility.composite: '@sylius.checker.shipping_method_eligibility'
+    Sylius\Component\Shipping\Checker\Eligibility\ShippingMethodEligibilityCheckerInterface: '@sylius.checker.shipping_method_eligibility'

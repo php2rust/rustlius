@@ -1,0 +1,138 @@
+# Upstream: src/Bundle/Resources/config/services/routing.php
+
+imports:
+    - { resource: 'routing/**/**.yaml' }
+
+services:
+    sylius.routing.loader.resource:
+        class: Sylius\Bundle\ResourceBundle\Routing\ResourceLoader
+        deprecated:
+            package: sylius/resource
+            version: '1.13'
+            message: 'The "%service_id%" service is deprecated since sylius/resource-bundle 1.13 and will be removed in sylius/resource-bundle 2.0. Use "sylius.symfony.routing.loader.resource" instead.'
+        arguments:
+            - '@sylius.resource_registry'
+            - !service { class: Sylius\Bundle\ResourceBundle\Routing\RouteFactory }
+            - '%kernel.environment%'
+            - '%sylius.routing_path_bc_layer%'
+        tags:
+            - routing.loader
+    sylius.routing.loader.crud_routes_attributes:
+        class: Sylius\Bundle\ResourceBundle\Routing\CrudRoutesAttributesLoader
+        arguments:
+            - '%sylius.resource.mapping%'
+            - '@sylius.routing.loader.resource'
+        tags:
+            - routing.route_loader
+    sylius.routing.loader.routes_attributes:
+        class: Sylius\Bundle\ResourceBundle\Routing\RoutesAttributesLoader
+        deprecated:
+            package: sylius/resource
+            version: '1.13'
+            message: 'The "%service_id%" service is deprecated since sylius/resource-bundle 1.13 and will be removed in sylius/resource-bundle 2.0. Use "sylius.symfony.routing.loader.resource" instead.'
+        arguments:
+            - '%sylius.resource.mapping%'
+            - '@sylius.routing.factory.route_attributes'
+            - '@sylius.routing.factory.attributes_operation_route'
+        tags:
+            - routing.route_loader
+    sylius.routing.factory.operation_route_name_factory:
+        class: Sylius\Resource\Symfony\Routing\Factory\RouteName\OperationRouteNameFactory
+    sylius.routing.factory.operation_route_path_factory.default:
+        class: Sylius\Resource\Symfony\Routing\Factory\RoutePath\OperationRoutePathFactory
+    sylius.routing.factory.operation_route_path_factory.collection:
+        class: Sylius\Resource\Symfony\Routing\Factory\RoutePath\CollectionOperationRoutePathFactory
+        public: true
+        decorates: sylius.routing.factory.operation_route_path_factory.default
+        decoration_priority: 60
+        arguments:
+            - '@.inner'
+    sylius.routing.factory.operation_route_path_factory.create:
+        class: Sylius\Resource\Symfony\Routing\Factory\RoutePath\CreateOperationRoutePathFactory
+        public: true
+        decorates: sylius.routing.factory.operation_route_path_factory.default
+        decoration_priority: -50
+        arguments:
+            - '@.inner'
+    sylius.routing.factory.operation_route_path_factory.bulk_operation:
+        class: Sylius\Resource\Symfony\Routing\Factory\RoutePath\BulkOperationRoutePathFactory
+        public: true
+        decorates: sylius.routing.factory.operation_route_path_factory.default
+        decoration_priority: -40
+        arguments:
+            - '@.inner'
+    sylius.routing.factory.operation_route_path_factory.update:
+        class: Sylius\Resource\Symfony\Routing\Factory\RoutePath\UpdateOperationRoutePathFactory
+        public: true
+        decorates: sylius.routing.factory.operation_route_path_factory.default
+        decoration_priority: -30
+        arguments:
+            - '@.inner'
+    sylius.routing.factory.operation_route_path_factory.delete:
+        class: Sylius\Resource\Symfony\Routing\Factory\RoutePath\DeleteOperationRoutePathFactory
+        public: true
+        decorates: sylius.routing.factory.operation_route_path_factory.default
+        decoration_priority: -20
+        arguments:
+            - '@.inner'
+    sylius.routing.factory.operation_route_path_factory.show:
+        class: Sylius\Resource\Symfony\Routing\Factory\RoutePath\ShowOperationRoutePathFactory
+        public: true
+        decorates: sylius.routing.factory.operation_route_path_factory.default
+        decoration_priority: -10
+        arguments:
+            - '@.inner'
+    sylius.routing.factory.route_attributes:
+        class: Sylius\Bundle\ResourceBundle\Routing\RouteAttributesFactory
+    sylius.routing.factory.attributes_operation_route:
+        class: Sylius\Resource\Symfony\Routing\Factory\AttributesOperationRouteFactory
+        deprecated:
+            package: sylius/resource-bundle
+            version: '1.13'
+            message: 'The "%service_id%" service is deprecated since sylius/resource-bundle 1.13 and will be removed in sylius/resource-bundle 2.0. Use "sylius.routing.resource.route_collection_factory" instead.'
+        arguments:
+            - '@sylius.resource_registry'
+            - '@sylius.routing.factory.operation_route'
+            - '@sylius.resource_metadata_collection.factory'
+    sylius.routing.factory.operation_route:
+        class: Sylius\Resource\Symfony\Routing\Factory\OperationRouteFactory
+        arguments:
+            - '@sylius.routing.factory.operation_route_path_factory'
+            - '@sylius.path_segment_name_generator'
+            - '%sylius.routing_path_bc_layer%'
+    sylius.routing.redirect_handler:
+        class: Sylius\Resource\Symfony\Routing\RedirectHandler
+        public: true
+        arguments:
+            - '@router'
+            - '@sylius.expression_language.argument_parser.routing'
+            - '@sylius.routing.factory.operation_route_name_factory'
+            - '@?sylius.grid.filter_storage'
+    Sylius\Bundle\ResourceBundle\Routing\ResourceLoader: '@sylius.routing.loader.resource'
+    Sylius\Bundle\ResourceBundle\Routing\CrudRoutesAttributesLoader: '@sylius.routing.loader.crud_routes_attributes'
+    Sylius\Bundle\ResourceBundle\Routing\RoutesAttributesLoader: '@sylius.routing.loader.routes_attributes'
+    Sylius\Resource\Symfony\Routing\Factory\RouteName\OperationRouteNameFactoryInterface:
+        alias: sylius.routing.factory.operation_route_name_factory
+        public: true
+    sylius.routing.factory.operation_route_path_factory:
+        alias: sylius.routing.factory.operation_route_path_factory.default
+        public: true
+    Sylius\Resource\Symfony\Routing\Factory\RoutePath\OperationRoutePathFactoryInterface:
+        alias: sylius.routing.factory.operation_route_path_factory
+        public: true
+    Sylius\Bundle\ResourceBundle\Routing\RouteAttributesFactoryInterface:
+        alias: sylius.routing.factory.route_attributes
+        public: true
+    Sylius\Resource\Symfony\Routing\Factory\AttributesOperationRouteFactoryInterface:
+        alias: sylius.routing.factory.attributes_operation_route
+        public: true
+        deprecated:
+            package: sylius/resource-bundle
+            version: '1.13'
+            message: 'The "%alias_id%" service is deprecated since sylius/resource-bundle 1.13 and will be removed in sylius/resource-bundle 2.0. Use "sylius.routing.resource.route_collection_factory" instead.'
+    Sylius\Resource\Symfony\Routing\Factory\OperationRouteFactoryInterface:
+        alias: sylius.routing.factory.operation_route
+        public: true
+    Sylius\Resource\Symfony\Routing\RedirectHandlerInterface:
+        alias: sylius.routing.redirect_handler
+        public: true

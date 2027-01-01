@@ -1,0 +1,45 @@
+# Upstream: PaymentBundle/Resources/config/services/encryption/encryption.php
+
+services:
+    sylius.checker.gateway_config_encryption:
+        class: Sylius\Bundle\PaymentBundle\Checker\GatewayConfigEncryptionChecker
+        arguments:
+            - '%sylius.encryption.disabled_for_factories%'
+    sylius.encrypter:
+        class: Sylius\Component\Payment\Encryption\Encrypter
+        arguments:
+            - '%env(resolve:SYLIUS_PAYMENT_ENCRYPTION_KEY_PATH)%'
+            - '%sylius.encryption.strict_mode%'
+    sylius.encrypter.payment_request:
+        class: Sylius\Component\Payment\Encryption\PaymentRequestEncrypter
+        arguments:
+            - '@sylius.encrypter'
+            - '%sylius.encryption.allowed_classes%'
+            - '%sylius.encryption.strict_mode%'
+    sylius.encrypter.gateway_config:
+        class: Sylius\Component\Payment\Encryption\GatewayConfigEncrypter
+        arguments:
+            - '@sylius.encrypter'
+            - '%sylius.encryption.allowed_classes%'
+            - '%sylius.encryption.strict_mode%'
+    sylius.listener.gateway_config_encryption:
+        class: Sylius\Bundle\PaymentBundle\Listener\GatewayConfigEncryptionListener
+        arguments:
+            - '@sylius.encrypter.gateway_config'
+            - '%sylius.model.gateway_config.class%'
+            - '@sylius.checker.gateway_config_encryption'
+        tags:
+            - { name: doctrine.event_listener, event: onFlush }
+            - { name: doctrine.event_listener, event: postFlush }
+            - { name: doctrine.event_listener, event: postLoad }
+    sylius.listener.payment_request_encryption:
+        class: Sylius\Bundle\PaymentBundle\Listener\EntityEncryptionListener
+        arguments:
+            - '@sylius.encrypter.payment_request'
+            - '%sylius.model.payment_request.class%'
+        tags:
+            - { name: doctrine.event_listener, event: onFlush }
+            - { name: doctrine.event_listener, event: postFlush }
+            - { name: doctrine.event_listener, event: postLoad }
+    Sylius\Bundle\PaymentBundle\Checker\GatewayConfigEncryptionCheckerInterface: '@sylius.checker.gateway_config_encryption'
+    Sylius\Component\Payment\Encryption\EncrypterInterface: '@sylius.encrypter'

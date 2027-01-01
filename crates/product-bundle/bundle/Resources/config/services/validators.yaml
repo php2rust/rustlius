@@ -1,0 +1,22 @@
+# Upstream: ProductBundle/Resources/config/services/validators.php
+
+services:
+    sylius.validator.product_variant_combination:
+        class: Sylius\Bundle\ProductBundle\Validator\ProductVariantCombinationValidator
+        public: true
+        arguments:
+            - '@sylius.checker.product_variants_parity'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius.validator.product_variant_combination }
+    sylius.validator.product_variant_option_values_configuration:
+        class: Sylius\Bundle\ProductBundle\Validator\ProductVariantOptionValuesConfigurationValidator
+        public: true
+        tags:
+            - { name: validator.constraint_validator, alias: sylius.validator.product_variant_option_values_configuration }
+    sylius.validator.unique_simple_product_code:
+        class: Sylius\Bundle\ProductBundle\Validator\UniqueSimpleProductCodeValidator
+        public: true
+        arguments:
+            - '@sylius.repository.product_variant'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius.validator.unique_simple_product_code }

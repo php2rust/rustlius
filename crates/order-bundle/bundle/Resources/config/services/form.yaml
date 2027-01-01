@@ -1,0 +1,47 @@
+# Upstream: OrderBundle/Resources/config/services/form.php
+
+parameters:
+    sylius.form.type.order.validation_groups:
+        - sylius
+    sylius.form.type.order_item.validation_groups:
+        - sylius
+    sylius.form.type.cart.validation_groups:
+        - sylius
+    sylius.form.type.cart_item.validation_groups:
+        - sylius
+services:
+    sylius.form.data_mapper.order_item_quantity:
+        class: Sylius\Bundle\OrderBundle\Form\DataMapper\OrderItemQuantityDataMapper
+        arguments:
+            - '@sylius.modifier.order_item_quantity'
+            - !service { class: Symfony\Component\Form\Extension\Core\DataMapper\DataMapper }
+    sylius.form.type.order:
+        class: Sylius\Bundle\OrderBundle\Form\Type\OrderType
+        arguments:
+            - '%sylius.model.order.class%'
+            - '%sylius.form.type.order.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.order_item:
+        class: Sylius\Bundle\OrderBundle\Form\Type\OrderItemType
+        arguments:
+            - '%sylius.model.order_item.class%'
+            - '%sylius.form.type.order_item.validation_groups%'
+            - '@sylius.form.data_mapper.order_item_quantity'
+        tags:
+            - form.type
+    sylius.form.type.cart:
+        class: Sylius\Bundle\OrderBundle\Form\Type\CartType
+        arguments:
+            - '%sylius.model.order.class%'
+            - '%sylius.form.type.cart.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.cart_item:
+        class: Sylius\Bundle\OrderBundle\Form\Type\CartItemType
+        arguments:
+            - '%sylius.model.order_item.class%'
+            - '%sylius.form.type.cart_item.validation_groups%'
+            - '@sylius.form.data_mapper.order_item_quantity'
+        tags:
+            - form.type

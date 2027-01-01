@@ -1,0 +1,51 @@
+# Upstream: src/Bundle/Resources/config/services/state/provider.php
+
+services:
+    sylius.state_provider.read:
+        class: Sylius\Resource\State\Provider\ReadProvider
+        decorates: sylius.state_provider.locator
+        arguments:
+            - '@.inner'
+    sylius.state_provider.factory:
+        class: Sylius\Resource\State\Provider\FactoryProvider
+        decorates: sylius.state_provider.read
+        decoration_priority: 500
+        arguments:
+            - '@.inner'
+            - '@sylius.state_factory'
+    sylius.state_provider.dispatch_post_read_event:
+        class: Sylius\Resource\Symfony\EventDispatcher\State\DispatchPostReadEventProvider
+        decorates: sylius.state_provider.read
+        decoration_priority: 400
+        arguments:
+            - '@.inner'
+            - '@sylius.dispatcher.operation'
+    sylius.state_provider.deserialize:
+        class: Sylius\Resource\Symfony\Serializer\State\DeserializeProvider
+        decorates: sylius.state_provider.read
+        decoration_priority: 300
+        arguments:
+            - '@.inner'
+            - '@?serializer'
+    sylius.state_provider.form:
+        class: Sylius\Resource\Symfony\Form\State\FormProvider
+        decorates: sylius.state_provider.read
+        decoration_priority: 200
+        arguments:
+            - '@.inner'
+            - '@sylius.form.factory'
+    sylius.state_provider.validate:
+        class: Sylius\Resource\Symfony\Validator\State\ValidateProvider
+        decorates: sylius.state_provider.read
+        decoration_priority: 100
+        arguments:
+            - '@.inner'
+            - '@validator'
+    sylius.state_provider.security:
+        class: Sylius\Resource\State\Provider\SecurityProvider
+        decorates: sylius.state_provider.read
+        decoration_priority: -100
+        arguments:
+            - '@.inner'
+            - '@sylius.security.operation_access_checker'
+    sylius.state_provider.main: '@sylius.state_provider.read'

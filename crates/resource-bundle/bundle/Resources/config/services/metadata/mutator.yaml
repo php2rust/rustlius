@@ -1,0 +1,7 @@
+# Upstream: src/Bundle/Resources/config/services/metadata/mutator.php
+
+services:
+    sylius.metadata.mutator_collection.resource:
+        class: Sylius\Resource\Metadata\Mutator\ResourceMutatorCollection
+    sylius.metadata.mutator_collection.operation:
+        class: Sylius\Resource\Metadata\Mutator\OperationMutatorCollection

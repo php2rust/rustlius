@@ -1,0 +1,66 @@
+# Upstream: ChannelBundle/Resources/config/services.php
+
+parameters:
+    sylius.channel.validation_groups:
+        - sylius
+    sylius.form.type.channel.validation_groups:
+        - sylius
+services:
+    sylius.custom_factory.channel:
+        class: Sylius\Component\Channel\Factory\ChannelFactory
+        decorates: sylius.factory.channel
+        decoration_priority: 256
+        arguments:
+            - '@sylius.custom_factory.channel.inner'
+    sylius.form.type.channel:
+        class: Sylius\Bundle\ChannelBundle\Form\Type\ChannelType
+        arguments:
+            - '%sylius.model.channel.class%'
+            - '%sylius.form.type.channel.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.channel_choice:
+        class: Sylius\Bundle\ChannelBundle\Form\Type\ChannelChoiceType
+        arguments:
+            - '@sylius.repository.channel'
+        tags:
+            - form.type
+    sylius.context.channel.composite:
+        class: Sylius\Component\Channel\Context\CompositeChannelContext
+    sylius.context.channel.request_based:
+        class: Sylius\Component\Channel\Context\RequestBased\ChannelContext
+        arguments:
+            - '@sylius.context.channel.request_based.resolver'
+            - '@request_stack'
+        tags:
+            - sylius.context.channel
+    sylius.context.channel.single_channel:
+        class: Sylius\Component\Channel\Context\SingleChannelContext
+        arguments:
+            - '@sylius.repository.channel'
+        tags:
+            - { name: sylius.context.channel, priority: -128 }
+    sylius.context.channel.request_based.resolver.composite:
+        class: Sylius\Component\Channel\Context\RequestBased\CompositeRequestResolver
+    sylius.context.channel.request_based.resolver.hostname_based:
+        class: Sylius\Component\Channel\Context\RequestBased\HostnameBasedRequestResolver
+        arguments:
+            - '@sylius.repository.channel'
+        tags:
+            - sylius.context.channel.request_based.resolver
+    sylius.collector.channel:
+        class: Sylius\Bundle\ChannelBundle\Collector\ChannelCollector
+        arguments:
+            - '@sylius.repository.channel'
+            - '@sylius.context.channel'
+            - false
+        tags:
+            - { name: data_collector, template: '@SyliusChannel/Collector/channel.html.twig', id: sylius.collector.channel }
+    sylius.checker.channel_deletion:
+        class: Sylius\Component\Channel\Checker\ChannelDeletionChecker
+        arguments:
+            - '@sylius.repository.channel'
+    Sylius\Component\Channel\Factory\ChannelFactoryInterface: '@sylius.custom_factory.channel'
+    Sylius\Component\Channel\Context\ChannelContextInterface: '@sylius.context.channel'
+    Sylius\Component\Channel\Context\RequestBased\RequestResolverInterface: '@sylius.context.channel.request_based.resolver.composite'
+    Sylius\Component\Channel\Checker\ChannelDeletionCheckerInterface: '@sylius.checker.channel_deletion'

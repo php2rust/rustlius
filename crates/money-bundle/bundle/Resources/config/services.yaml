@@ -1,0 +1,16 @@
+# Upstream: MoneyBundle/Resources/config/services.php
+
+services:
+    sylius.form.type.money:
+        class: Sylius\Bundle\MoneyBundle\Form\Type\MoneyType
+        tags:
+            - form.type
+    sylius.formatter.money:
+        class: Sylius\Bundle\MoneyBundle\Formatter\MoneyFormatter
+    sylius.twig.extension.format_money:
+        class: Sylius\Bundle\MoneyBundle\Twig\FormatMoneyExtension
+        arguments:
+            - '@sylius.formatter.money'
+        tags:
+            - twig.extension
+    Sylius\Bundle\MoneyBundle\Formatter\MoneyFormatterInterface: '@sylius.formatter.money'

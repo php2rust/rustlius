@@ -1,0 +1,65 @@
+# Upstream: AddressingBundle/Resources/config/services.php
+
+imports:
+    - { resource: 'services/*.yaml' }
+
+services:
+    sylius.custom_factory.zone:
+        class: Sylius\Component\Addressing\Factory\ZoneFactory
+        decorates: sylius.factory.zone
+        decoration_priority: 256
+        arguments:
+            - '@sylius.custom_factory.zone.inner'
+            - '@sylius.factory.zone_member'
+    sylius.provider.province_naming:
+        class: Sylius\Component\Addressing\Provider\ProvinceNamingProvider
+        lazy: true
+        arguments:
+            - '@sylius.repository.province'
+    sylius.matcher.zone:
+        class: Sylius\Component\Addressing\Matcher\ZoneMatcher
+        public: true
+        arguments:
+            - '@sylius.repository.zone'
+    sylius.converter.country_name:
+        class: Sylius\Component\Addressing\Converter\CountryNameConverter
+    sylius.comparator.address:
+        class: Sylius\Component\Addressing\Comparator\AddressComparator
+    sylius.twig.extension.country_name:
+        class: Sylius\Bundle\AddressingBundle\Twig\CountryNameExtension
+        tags:
+            - twig.extension
+    sylius.twig.extension.province_naming:
+        class: Sylius\Bundle\AddressingBundle\Twig\ProvinceNamingExtension
+        arguments:
+            - '@sylius.provider.province_naming'
+        tags:
+            - twig.extension
+    sylius.validator.valid_province_address:
+        class: Sylius\Bundle\AddressingBundle\Validator\Constraints\ProvinceAddressConstraintValidator
+        arguments:
+            - '@sylius.repository.country'
+            - '@sylius.repository.province'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_province_address_validator }
+    sylius.validator.zone_cannot_contain_itself:
+        class: Sylius\Bundle\AddressingBundle\Validator\Constraints\ZoneCannotContainItselfValidator
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_zone_cannot_contain_itself_validator }
+    sylius.validator.unique_province_collection:
+        class: Sylius\Bundle\AddressingBundle\Validator\Constraints\UniqueProvinceCollectionValidator
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_unique_province_collection_validator }
+    sylius.validator.zone_member_group:
+        class: Sylius\Bundle\AddressingBundle\Validator\Constraints\ZoneMemberGroupValidator
+        arguments:
+            - '%sylius.addressing.zone_member.validation_groups%'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_zone_member_group }
+    Sylius\Component\Addressing\Factory\ZoneFactoryInterface: '@sylius.custom_factory.zone'
+    Sylius\Component\Addressing\Provider\ProvinceNamingProviderInterface: '@sylius.provider.province_naming'
+    Sylius\Component\Addressing\Matcher\ZoneMatcherInterface:
+        alias: sylius.matcher.zone
+        public: true
+    Sylius\Component\Addressing\Converter\CountryNameConverterInterface: '@sylius.converter.country_name'
+    Sylius\Component\Addressing\Comparator\AddressComparatorInterface: '@sylius.comparator.address'

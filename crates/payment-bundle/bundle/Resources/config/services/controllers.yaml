@@ -1,0 +1,24 @@
+# Upstream: PaymentBundle/Resources/config/services/controllers.php
+
+services:
+    sylius.controller.payment_request_notify:
+        class: Sylius\Bundle\PaymentBundle\Action\PaymentRequestNotifyAction
+        public: true
+        arguments:
+            - '@sylius.repository.payment_request'
+            - '@sylius.checker.finalized_payment_request'
+            - '@sylius.processor.payment_request.notify_payload'
+            - '@sylius.manager.payment_request'
+            - '@sylius.announcer.payment_request'
+            - '@sylius.provider.payment_request.notify_response'
+    sylius.controller.payment_method_notify:
+        class: Sylius\Bundle\PaymentBundle\Action\PaymentMethodNotifyAction
+        public: true
+        arguments:
+            - '@sylius.repository.payment_method'
+            - '@sylius.provider.payment_request.notify_payment'
+            - '@sylius.factory.payment_request'
+            - '@sylius.processor.payment_request.notify_payload'
+            - '@sylius.repository.payment_request'
+            - '@sylius.announcer.payment_request'
+            - '@sylius.provider.payment_request.notify_response'

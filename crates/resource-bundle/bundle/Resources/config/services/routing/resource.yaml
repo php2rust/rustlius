@@ -1,0 +1,10 @@
+# Upstream: src/Bundle/Resources/config/services/routing/resource.php
+
+services:
+    sylius.routing.resource.route_collection_factory:
+        class: Sylius\Resource\Symfony\Routing\Factory\Resource\ResourceRouteCollectionFactory
+        arguments:
+            - '@sylius.routing.factory.operation_route'
+            - '@sylius.resource_metadata_collection.factory'
+            - '@sylius.resource_registry'
+    Sylius\Resource\Symfony\Routing\Factory\Resource\ResourceRouteCollectionFactoryInterface: '@sylius.routing.resource.route_collection_factory'

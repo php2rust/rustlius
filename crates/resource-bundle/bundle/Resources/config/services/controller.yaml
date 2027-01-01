@@ -1,0 +1,81 @@
+# Upstream: src/Bundle/Resources/config/services/controller.php
+
+services:
+    sylius.main_controller:
+        class: Sylius\Resource\Symfony\Controller\MainController
+        arguments:
+            - '@sylius.resource_metadata_operation.initiator.http_operation'
+            - '@sylius.context.initiator.request_context'
+            - '@sylius.state_provider.main'
+            - '@sylius.state_processor.main'
+        tags:
+            - controller.service_arguments
+    sylius.resource_controller.parameters_parser:
+        class: Sylius\Bundle\ResourceBundle\Controller\ParametersParser
+        arguments:
+            - '@service_container'
+            - '@sylius.expression_language'
+    sylius.resource_controller.request_configuration_factory:
+        class: Sylius\Bundle\ResourceBundle\Controller\RequestConfigurationFactory
+        arguments:
+            - '@sylius.resource_controller.parameters_parser'
+            - Sylius\Bundle\ResourceBundle\Controller\RequestConfiguration
+            - '%sylius.resource.settings%'
+    sylius.resource_controller.new_resource_factory:
+        class: Sylius\Bundle\ResourceBundle\Controller\NewResourceFactory
+    sylius.resource_controller.single_resource_provider:
+        class: Sylius\Bundle\ResourceBundle\Controller\SingleResourceProvider
+    sylius.resource_controller.pagerfanta_representation_factory:
+        class: Hateoas\Representation\Factory\PagerfantaFactory
+    sylius.resource_controller.resources_resolver:
+        class: Sylius\Bundle\ResourceBundle\Controller\ResourcesResolver
+    sylius.resource_controller.resources_collection_provider:
+        class: Sylius\Bundle\ResourceBundle\Controller\ResourcesCollectionProvider
+        arguments:
+            - '@sylius.resource_controller.resources_resolver'
+            - '@?sylius.resource_controller.pagerfanta_representation_factory'
+    sylius.resource_controller.form_factory:
+        class: Sylius\Bundle\ResourceBundle\Controller\ResourceFormFactory
+        arguments:
+            - '@form.factory'
+    sylius.resource_controller.redirect_handler:
+        class: Sylius\Bundle\ResourceBundle\Controller\RedirectHandler
+        arguments:
+            - '@router'
+    sylius.resource_controller.authorization_checker.disabled:
+        class: Sylius\Bundle\ResourceBundle\Controller\DisabledAuthorizationChecker
+    sylius.resource_controller.flash_helper:
+        class: Sylius\Bundle\ResourceBundle\Controller\FlashHelper
+        arguments:
+            - '@request_stack'
+            - '@translator'
+            - '%locale%'
+    sylius.resource_controller.event_dispatcher:
+        class: Sylius\Bundle\ResourceBundle\Controller\EventDispatcher
+        arguments:
+            - '@event_dispatcher'
+    sylius.resource_controller.view_handler:
+        class: Sylius\Bundle\ResourceBundle\Controller\ViewHandler
+        arguments:
+            - '@?fos_rest.view_handler'
+    sylius.resource_controller.resource_update_handler:
+        class: Sylius\Bundle\ResourceBundle\Controller\ResourceUpdateHandler
+        arguments:
+            - '@?sylius.resource_controller.state_machine'
+    sylius.resource_controller.resource_delete_handler:
+        class: Sylius\Bundle\ResourceBundle\Controller\ResourceDeleteHandler
+    Sylius\Bundle\ResourceBundle\Controller\ParametersParserInterface: '@sylius.resource_controller.parameters_parser'
+    Sylius\Bundle\ResourceBundle\Controller\RequestConfigurationFactoryInterface: '@sylius.resource_controller.request_configuration_factory'
+    Sylius\Bundle\ResourceBundle\Controller\NewResourceFactoryInterface: '@sylius.resource_controller.new_resource_factory'
+    Sylius\Bundle\ResourceBundle\Controller\SingleResourceProviderInterface: '@sylius.resource_controller.single_resource_provider'
+    Hateoas\Representation\Factory\PagerfantaFactory: '@sylius.resource_controller.pagerfanta_representation_factory'
+    Sylius\Bundle\ResourceBundle\Controller\ResourcesResolverInterface: '@sylius.resource_controller.resources_resolver'
+    Sylius\Bundle\ResourceBundle\Controller\ResourcesCollectionProviderInterface: '@sylius.resource_controller.resources_collection_provider'
+    Sylius\Bundle\ResourceBundle\Controller\ResourceFormFactoryInterface: '@sylius.resource_controller.form_factory'
+    Sylius\Bundle\ResourceBundle\Controller\RedirectHandlerInterface: '@sylius.resource_controller.redirect_handler'
+    Sylius\Bundle\ResourceBundle\Controller\DisabledAuthorizationChecker: '@sylius.resource_controller.authorization_checker.disabled'
+    Sylius\Bundle\ResourceBundle\Controller\FlashHelperInterface: '@sylius.resource_controller.flash_helper'
+    Sylius\Bundle\ResourceBundle\Controller\EventDispatcherInterface: '@sylius.resource_controller.event_dispatcher'
+    Sylius\Bundle\ResourceBundle\Controller\ViewHandlerInterface: '@sylius.resource_controller.view_handler'
+    Sylius\Bundle\ResourceBundle\Controller\ResourceUpdateHandlerInterface: '@sylius.resource_controller.resource_update_handler'
+    Sylius\Bundle\ResourceBundle\Controller\ResourceDeleteHandlerInterface: '@sylius.resource_controller.resource_delete_handler'

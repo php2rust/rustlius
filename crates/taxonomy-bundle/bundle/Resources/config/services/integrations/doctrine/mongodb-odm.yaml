@@ -1,0 +1,22 @@
+# Upstream: TaxonomyBundle/Resources/config/services/integrations/doctrine/mongodb-odm.php
+
+services:
+    sylius.doctrine.odm.mongodb.unit_of_work:
+        class: Doctrine\ODM\MongoDB\UnitOfWork
+        factory:
+            - '@doctrine.odm.mongodb.document_manager'
+            - getUnitOfWork
+    sylius.doctrine.odm.mongodb.metadata.taxon:
+        class: Doctrine\ODM\MongoDB\Mapping\ClassMetadata
+        factory:
+            - '@sylius.manager.taxon'
+            - getClassMetadata
+        arguments:
+            - '%sylius.model.taxon.class%'
+    sylius.repository.taxon:
+        class: Sylius\Bundle\ResourceBundle\Doctrine\ODM\MongoDB\DocumentRepository
+        arguments:
+            - '@sylius.manager.taxon'
+            - '@sylius.doctrine.odm.mongodb.unit_of_work'
+            - '@sylius.doctrine.odm.mongodb.metadata.taxon'
+    sylius.manager.taxon: '@doctrine.odm.mongodb.document_manager'

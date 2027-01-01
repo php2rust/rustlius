@@ -1,0 +1,9 @@
+# Upstream: OrderBundle/Resources/config/services/twig.php
+
+services:
+    sylius.twig.extension.aggregate_adjustments:
+        class: Sylius\Bundle\OrderBundle\Twig\AggregateAdjustmentsExtension
+        arguments:
+            - '@sylius.aggregator.adjustments_by_label'
+        tags:
+            - twig.extension

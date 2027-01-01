@@ -1,0 +1,70 @@
+# Upstream: src/Bundle/Resources/config/services/integrations/grid.php
+
+services:
+    sylius.grid.resource_view_factory:
+        class: Sylius\Bundle\ResourceBundle\Grid\View\ResourceGridViewFactory
+        public: true
+        arguments:
+            - '@sylius.grid.data_provider'
+            - '@sylius.resource_controller.parameters_parser'
+    sylius.resource_controller.resources_resolver.grid_aware:
+        class: Sylius\Bundle\ResourceBundle\Grid\Controller\ResourcesResolver
+        public: true
+        decorates: sylius.resource_controller.resources_resolver
+        decoration_priority: 256
+        arguments:
+            - '@sylius.resource_controller.resources_resolver.grid_aware.inner'
+            - '@sylius.grid.provider'
+            - '@sylius.grid.resource_view_factory'
+    sylius.custom_grid_renderer.twig:
+        class: Sylius\Bundle\ResourceBundle\Grid\Renderer\TwigGridRenderer
+        public: true
+        decorates: sylius.grid.renderer.twig
+        decoration_priority: 256
+        arguments:
+            - '@sylius.custom_grid_renderer.twig.inner'
+            - '@twig'
+            - '@sylius.grid_options_parser'
+            - '%sylius.grid.templates.action%'
+    sylius.custom_bulk_action_grid_renderer.twig:
+        class: Sylius\Bundle\ResourceBundle\Grid\Renderer\TwigBulkActionGridRenderer
+        public: true
+        decorates: sylius.grid.bulk_action_renderer.twig
+        decoration_priority: 256
+        arguments:
+            - '@twig'
+            - '@sylius.grid_options_parser'
+            - '%sylius.grid.templates.bulk_action%'
+    sylius.grid_options_parser:
+        class: Sylius\Bundle\ResourceBundle\Grid\Parser\OptionsParser
+        arguments:
+            - '@service_container'
+            - '@sylius.expression_language'
+            - '@property_accessor'
+    sylius.grid.view_factory.legacy:
+        class: Sylius\Bundle\ResourceBundle\Grid\View\LegacyGridViewFactory
+        decorates: sylius.grid.view_factory.resource
+        arguments:
+            - '@sylius.grid.resource_view_factory'
+            - '@.inner'
+    sylius.grid.view_factory.resource:
+        class: Sylius\Resource\Grid\View\Factory\GridViewFactory
+        public: true
+        arguments:
+            - '@sylius.grid.data_provider'
+    Sylius\Bundle\ResourceBundle\Grid\View\ResourceGridViewFactoryInterface:
+        alias: sylius.grid.resource_view_factory
+        public: true
+    Sylius\Bundle\ResourceBundle\Controller\ResourcesResolverInterface:
+        alias: sylius.resource_controller.resources_resolver.grid_aware
+        public: true
+    Sylius\Bundle\ResourceBundle\Grid\Renderer\TwigGridRenderer:
+        alias: sylius.custom_grid_renderer.twig
+        public: true
+    Sylius\Bundle\ResourceBundle\Grid\Renderer\TwigBulkActionGridRenderer:
+        alias: sylius.custom_bulk_action_grid_renderer.twig
+        public: true
+    Sylius\Bundle\ResourceBundle\Grid\Parser\OptionsParserInterface: '@sylius.grid_options_parser'
+    Sylius\Resource\Grid\View\Factory\GridViewFactoryInterface:
+        alias: sylius.grid.view_factory.resource
+        public: true

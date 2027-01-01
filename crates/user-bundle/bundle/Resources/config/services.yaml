@@ -1,0 +1,112 @@
+# Upstream: UserBundle/Resources/config/services.php
+
+parameters:
+    sylius.form.type.user_request_password_reset.validation_groups:
+        - sylius
+    sylius.form.type.user_reset_password.validation_groups:
+        - sylius
+    sylius.form.type.user_change_password.validation_groups:
+        - sylius
+services:
+    sylius.console.command.demote_user:
+        class: Sylius\Bundle\UserBundle\Console\Command\DemoteUserCommand
+        public: true
+        arguments:
+            - '@doctrine'
+            - '%sylius.user.users%'
+        tags:
+            - console.command
+    sylius.console.command.promote_user:
+        class: Sylius\Bundle\UserBundle\Console\Command\PromoteUserCommand
+        public: true
+        arguments:
+            - '@doctrine'
+            - '%sylius.user.users%'
+        tags:
+            - console.command
+    sylius.authentication.success_handler:
+        parent: security.authentication.success_handler
+        class: Sylius\Bundle\UserBundle\Authentication\AuthenticationSuccessHandler
+    sylius.authentication.failure_handler:
+        parent: security.authentication.failure_handler
+        class: Sylius\Bundle\UserBundle\Authentication\AuthenticationFailureHandler
+        arguments:
+            - '@translator'
+    sylius.controller.user_security:
+        class: Sylius\Bundle\UserBundle\Controller\SecurityController
+        public: true
+        arguments:
+            - '@security.authentication_utils'
+            - '@form.factory'
+            - '@twig'
+    sylius.canonicalizer:
+        class: Sylius\Component\User\Canonicalizer\Canonicalizer
+    sylius.security.password_updater:
+        class: Sylius\Component\User\Security\PasswordUpdater
+        arguments:
+            - '@security.user_password_hasher'
+    sylius.listener.password_updater:
+        class: Sylius\Bundle\UserBundle\EventListener\PasswordUpdaterListener
+        public: true
+        arguments:
+            - '@sylius.security.password_updater'
+        tags:
+            - { name: kernel.event_listener, event: sylius.user.pre_password_reset, method: genericEventUpdater }
+            - { name: kernel.event_listener, event: sylius.user.pre_password_change, method: genericEventUpdater }
+            - { name: doctrine.event_listener, event: prePersist, lazy: true }
+            - { name: doctrine.event_listener, event: preUpdate, lazy: true }
+    sylius.listener.user_mailer:
+        class: Sylius\Bundle\UserBundle\EventListener\MailerListener
+        arguments:
+            - '@sylius.email_sender'
+        tags:
+            - { name: kernel.event_listener, event: sylius.user.password_reset.request.token, method: sendResetPasswordTokenEmail }
+            - { name: kernel.event_listener, event: sylius.user.email_verification.token, method: sendVerificationTokenEmail }
+    sylius.form.type.user_login:
+        class: Sylius\Bundle\UserBundle\Form\Type\UserLoginType
+        tags:
+            - form.type
+    sylius.form.type.user_request_password_reset:
+        class: Sylius\Bundle\UserBundle\Form\Type\UserRequestPasswordResetType
+        arguments:
+            - Sylius\Bundle\UserBundle\Form\Model\PasswordResetRequest
+            - '%sylius.form.type.user_request_password_reset.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.user_reset_password:
+        class: Sylius\Bundle\UserBundle\Form\Type\UserResetPasswordType
+        arguments:
+            - Sylius\Bundle\UserBundle\Form\Model\PasswordReset
+            - '%sylius.form.type.user_reset_password.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.user_change_password:
+        class: Sylius\Bundle\UserBundle\Form\Type\UserChangePasswordType
+        arguments:
+            - Sylius\Bundle\UserBundle\Form\Model\ChangePassword
+            - '%sylius.form.type.user_change_password.validation_groups%'
+        tags:
+            - form.type
+    sylius.user_checker.enabled:
+        class: Sylius\Component\User\Security\Checker\EnabledUserChecker
+        arguments:
+            - '@translator'
+        tags:
+            - { name: security.user_checker.admin, priority: 100 }
+            - { name: security.user_checker.api_admin, priority: 100 }
+            - { name: security.user_checker.api_shop, priority: 100 }
+    sylius.user_checker.verification_aware_enabled:
+        class: Sylius\Bundle\CoreBundle\Security\Checker\VerificationAwareEnabledUserChecker
+        arguments:
+            - '@sylius.user_checker.enabled'
+            - '@sylius.context.channel'
+        tags:
+            - { name: security.user_checker.shop, priority: 100 }
+    sylius.user_checker.email_verification:
+        class: Sylius\Bundle\CoreBundle\Security\Checker\EmailVerificationUserChecker
+        arguments:
+            - '@sylius.context.channel'
+        tags:
+            - { name: security.user_checker.shop, priority: 50 }
+    Sylius\Component\User\Canonicalizer\CanonicalizerInterface: '@sylius.canonicalizer'
+    Sylius\Component\User\Security\PasswordUpdaterInterface: '@sylius.security.password_updater'

@@ -1,0 +1,232 @@
+# Upstream: ProductBundle/Resources/config/services/form.php
+
+parameters:
+    sylius.form.type.product_association.validation_groups:
+        - sylius
+    sylius.form.type.product_association_type.validation_groups:
+        - sylius
+    sylius.form.type.product_association_type_translation.validation_groups:
+        - sylius
+    sylius.form.type.product_attribute.validation_groups:
+        - sylius
+    sylius.form.type.product_attribute_translation.validation_groups:
+        - sylius
+    sylius.form.type.product_attribute_value.validation_groups:
+        - sylius
+    sylius.form.type.product.validation_groups:
+        - sylius
+    sylius.form.type.product_translation.validation_groups:
+        - sylius
+    sylius.form.type.product_generate_variants.validation_groups:
+        - sylius
+    sylius.form.type.product_option.validation_groups:
+        - sylius
+    sylius.form.type.product_option_translation.validation_groups:
+        - sylius
+    sylius.form.type.product_option_value.validation_groups:
+        - sylius
+    sylius.form.type.product_option_value_translation.validation_groups:
+        - sylius
+    sylius.form.type.product_variant.validation_groups:
+        - sylius
+    sylius.form.type.product_variant_translation.validation_groups:
+        - sylius
+    sylius.form.type.product_variant_generation.validation_groups:
+        - sylius
+services:
+    sylius.form.type.product_association:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductAssociationType
+        public: true
+        arguments:
+            - '%sylius.model.product_association.class%'
+            - '%sylius.form.type.product_association.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.product_association_type:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductAssociationTypeType
+        public: true
+        arguments:
+            - '%sylius.model.product_association_type.class%'
+            - '%sylius.form.type.product_association_type.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.product_association_type_translation:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductAssociationTypeTranslationType
+        public: true
+        arguments:
+            - '%sylius.model.product_association_type_translation.class%'
+            - '%sylius.form.type.product_association_type_translation.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.product_association_type_choice:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductAssociationTypeChoiceType
+        public: true
+        arguments:
+            - '@sylius.repository.product_association_type'
+        tags:
+            - form.type
+    sylius.form.type.product_associations:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductAssociationsType
+        public: true
+        arguments:
+            - '@sylius.repository.product_association_type'
+            - '@sylius.form.type.data_transformer.products_to_product_associations'
+        tags:
+            - form.type
+    sylius.form.type.product_attribute:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductAttributeType
+        public: true
+        arguments:
+            - '%sylius.model.product_attribute.class%'
+            - '%sylius.form.type.product_attribute.validation_groups%'
+            - Sylius\Bundle\ProductBundle\Form\Type\ProductAttributeTranslationType
+            - '@sylius.form_registry.attribute_type'
+        tags:
+            - form.type
+    sylius.form.type.product_attribute_translation:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductAttributeTranslationType
+        public: true
+        arguments:
+            - '%sylius.model.product_attribute_translation.class%'
+            - '%sylius.form.type.product_attribute_translation.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.product_attribute_choice:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductAttributeChoiceType
+        public: true
+        arguments:
+            - '@sylius.repository.product_attribute'
+        tags:
+            - form.type
+    sylius.form.type.product_attribute_value:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductAttributeValueType
+        public: true
+        arguments:
+            - '%sylius.model.product_attribute_value.class%'
+            - '%sylius.form.type.product_attribute_value.validation_groups%'
+            - Sylius\Bundle\ProductBundle\Form\Type\ProductAttributeChoiceType
+            - '@sylius.repository.product_attribute'
+            - '@sylius.repository.locale'
+            - '@sylius.form_registry.attribute_type'
+            - '@sylius.form.data_transformer.locale_to_code'
+        tags:
+            - form.type
+    sylius.form.type.product:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductType
+        public: true
+        arguments:
+            - '%sylius.model.product.class%'
+            - '%sylius.model.product_option.class%'
+            - '%sylius.form.type.product.validation_groups%'
+            - '@sylius.resolver.product_variant'
+            - '@sylius.factory.product_attribute_value'
+            - '@sylius.translation_locale_provider'
+        tags:
+            - form.type
+    sylius.form.type.product_translation:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductTranslationType
+        public: true
+        arguments:
+            - '%sylius.model.product_translation.class%'
+            - '%sylius.form.type.product_translation.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.product_choice:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductChoiceType
+        public: true
+        arguments:
+            - '@sylius.repository.product'
+        tags:
+            - form.type
+    sylius.form.type.product_code_choice:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductCodeChoiceType
+        public: true
+        arguments:
+            - '@sylius.repository.product'
+        tags:
+            - form.type
+    sylius.form.type.product_generate_variants:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductGenerateVariantsType
+        public: true
+        arguments:
+            - '%sylius.model.product.class%'
+            - '%sylius.form.type.product_generate_variants.validation_groups%'
+            - '@sylius.form.event_subscriber.generate_product_variants'
+        tags:
+            - form.type
+    sylius.form.type.product_option:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductOptionType
+        public: true
+        arguments:
+            - '%sylius.model.product_option.class%'
+            - '%sylius.form.type.product_option.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.product_option_translation:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductOptionTranslationType
+        public: true
+        arguments:
+            - '%sylius.model.product_option_translation.class%'
+            - '%sylius.form.type.product_option_translation.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.product_option_value:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductOptionValueType
+        public: true
+        arguments:
+            - '%sylius.model.product_option_value.class%'
+            - '%sylius.form.type.product_option_value.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.product_option_value_translation:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductOptionValueTranslationType
+        public: true
+        arguments:
+            - '%sylius.model.product_option_value_translation.class%'
+            - '%sylius.form.type.product_option_value_translation.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.product_variant:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductVariantType
+        public: true
+        arguments:
+            - '%sylius.model.product_variant.class%'
+            - '%sylius.form.type.product_variant.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.product_variant_translation:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductVariantTranslationType
+        public: true
+        arguments:
+            - '%sylius.model.product_variant_translation.class%'
+            - '%sylius.form.type.product_variant_translation.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.product_variant_generation:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductVariantGenerationType
+        public: true
+        arguments:
+            - '%sylius.model.product_variant.class%'
+            - '%sylius.form.type.product_variant_generation.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.event_subscriber.generate_product_variants:
+        class: Sylius\Bundle\ProductBundle\Form\EventSubscriber\GenerateProductVariantsSubscriber
+        public: true
+        arguments:
+            - '@sylius.generator.product_variant'
+            - '@request_stack'
+    sylius.form.type.data_transformer.products_to_product_associations:
+        class: Sylius\Bundle\ProductBundle\Form\DataTransformer\ProductsToProductAssociationsTransformer
+        public: true
+        arguments:
+            - '@sylius.factory.product_association'
+            - '@sylius.repository.product'
+            - '@sylius.repository.product_association_type'
+    sylius.form.type.product_option_value_choice:
+        class: Sylius\Bundle\ProductBundle\Form\Type\ProductOptionValueChoiceType
+        public: true
+        arguments:
+            - '@sylius.resolver.available_product_option_values'
+        tags:
+            - form.type

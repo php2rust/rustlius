@@ -1,0 +1,74 @@
+# Upstream: PromotionBundle/Resources/config/services.php
+
+imports:
+    - { resource: 'services/*.yaml' }
+
+services:
+    sylius.promotion.comparison_operator_matcher:
+        class: Sylius\Component\Promotion\Checker\Comparison\ComparisonOperatorMatcher
+    sylius.custom_factory.promotion_coupon:
+        class: Sylius\Component\Promotion\Factory\PromotionCouponFactory
+        decorates: sylius.factory.promotion_coupon
+        decoration_priority: 256
+        arguments:
+            - '@sylius.custom_factory.promotion_coupon.inner'
+    sylius.factory.promotion_coupon_generator_instruction:
+        class: Sylius\Component\Promotion\Factory\PromotionCouponGeneratorInstructionFactory
+    sylius.processor.promotion:
+        class: Sylius\Component\Promotion\Processor\PromotionProcessor
+        arguments:
+            - '@sylius.provider.active_promotions'
+            - '@sylius.checker.promotion_eligibility'
+            - '@sylius.action.applicator.promotion'
+    sylius.action.applicator.promotion:
+        class: Sylius\Component\Promotion\Action\PromotionApplicator
+        arguments:
+            - '@sylius.registry.promotion_action'
+    sylius.registry.promotion.rule_checker:
+        class: Sylius\Component\Registry\ServiceRegistry
+        arguments:
+            - Sylius\Component\Promotion\Checker\Rule\RuleCheckerInterface
+            - 'rule checker'
+    sylius.form_registry.promotion_rule_checker:
+        class: Sylius\Bundle\ResourceBundle\Form\Registry\FormTypeRegistry
+    sylius.registry.promotion_action:
+        class: Sylius\Component\Registry\ServiceRegistry
+        arguments:
+            - Sylius\Component\Promotion\Action\PromotionActionCommandInterface
+            - 'promotion action'
+    sylius.form_registry.promotion_action:
+        class: Sylius\Bundle\ResourceBundle\Form\Registry\FormTypeRegistry
+    sylius.provider.active_promotions:
+        class: Sylius\Component\Promotion\Provider\ActivePromotionsProvider
+        arguments:
+            - '@sylius.repository.promotion'
+    sylius.generator.promotion_coupon:
+        class: Sylius\Component\Promotion\Generator\PromotionCouponGenerator
+        public: true
+        arguments:
+            - '@sylius.factory.promotion_coupon'
+            - '@sylius.repository.promotion_coupon'
+            - '@sylius.manager.promotion_coupon'
+            - '@sylius.generator.percentage_generation_policy'
+    sylius.generator.percentage_generation_policy:
+        class: Sylius\Component\Promotion\Generator\PercentageGenerationPolicy
+        arguments:
+            - '@sylius.repository.promotion_coupon'
+    sylius.provider.eligible_catalog_promotions:
+        class: Sylius\Bundle\PromotionBundle\Provider\EligibleCatalogPromotionsProvider
+        public: true
+        arguments:
+            - '@sylius.repository.catalog_promotion'
+            - !tagged_iterator sylius.catalog_promotion.criteria
+    Sylius\Component\Promotion\Checker\Comparison\ComparisonOperatorMatcherInterface: '@sylius.promotion.comparison_operator_matcher'
+    Sylius\Component\Promotion\Factory\PromotionCouponFactoryInterface: '@sylius.factory.promotion_coupon'
+    Sylius\Component\Promotion\Factory\PromotionCouponGeneratorInstructionFactoryInterface: '@sylius.factory.promotion_coupon_generator_instruction'
+    Sylius\Component\Promotion\Processor\PromotionProcessorInterface: '@sylius.processor.promotion'
+    Sylius\Component\Promotion\Action\PromotionApplicatorInterface: '@sylius.action.applicator.promotion'
+    Sylius\Component\Promotion\Provider\ActivePromotionsProvider: '@sylius.provider.active_promotions'
+    Sylius\Component\Promotion\Generator\PromotionCouponGeneratorInterface:
+        alias: sylius.generator.promotion_coupon
+        public: true
+    Sylius\Bundle\PromotionBundle\Provider\EligibleCatalogPromotionsProviderInterface:
+        alias: sylius.provider.eligible_catalog_promotions
+        public: true

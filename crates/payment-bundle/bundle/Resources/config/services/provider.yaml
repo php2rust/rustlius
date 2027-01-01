@@ -1,0 +1,41 @@
+# Upstream: PaymentBundle/Resources/config/services/provider.php
+
+services:
+    sylius.provider.payment_request.gateway_factory_name:
+        class: Sylius\Bundle\PaymentBundle\Provider\GatewayFactoryNameProvider
+    sylius.provider.payment_request:
+        class: Sylius\Bundle\PaymentBundle\Provider\PaymentRequestProvider
+        arguments:
+            - '@sylius.repository.payment_request'
+    sylius.provider.payment_request.http_response.gateway_factory:
+        class: Sylius\Bundle\PaymentBundle\Provider\GatewayFactoryHttpResponseProvider
+        arguments:
+            - '@sylius.provider.payment_request.gateway_factory_name'
+            - !tagged_locator { tag: sylius.payment_request.provider.http_response, index_by: gateway_factory, default_index_method: getDefaultGatewayFactoryName, default_priority_method: getDefaultGatewayFactoryPriority }
+    sylius.provider.payment_request.default_action:
+        class: Sylius\Bundle\PaymentBundle\Provider\DefaultActionProvider
+        arguments:
+            - '@sylius.repository.payment_method'
+            - capture
+    sylius.provider.payment_request.default_payload:
+        class: Sylius\Bundle\PaymentBundle\Provider\DefaultPayloadProvider
+    sylius.provider.payment_request.http_response.offline:
+        class: Sylius\Bundle\PaymentBundle\Provider\ActionsHttpResponseProvider
+        arguments:
+            - !tagged_locator { tag: sylius.provider.payment_request.http_response.offline, index_by: action, default_index_method: getDefaultActionName, default_priority_method: getDefaultActionPriority }
+        tags:
+            - { name: sylius.payment_request.provider.http_response, gateway_factory: offline }
+    sylius.provider.payment_request.notify_payment:
+        class: Sylius\Bundle\PaymentBundle\Provider\CompositeNotifyPaymentProvider
+        arguments:
+            - !tagged_iterator sylius.payment_request.payment_notify_provider
+    sylius.provider.payment_request.notify_response:
+        class: Sylius\Bundle\PaymentBundle\Provider\NotifyResponseProvider
+    Sylius\Bundle\PaymentBundle\Provider\GatewayFactoryNameProviderInterface: '@sylius.provider.payment_request.gateway_factory_name'
+    Sylius\Bundle\PaymentBundle\Provider\PaymentRequestProviderInterface: '@sylius.provider.payment_request'
+    sylius.provider.http_response.default: '@sylius.provider.payment_request.http_response.gateway_factory'
+    Sylius\Bundle\PaymentBundle\Provider\DefaultActionProviderInterface: '@sylius.provider.payment_request.default_action'
+    Sylius\Bundle\PaymentBundle\Provider\DefaultPayloadProviderInterface: '@sylius.provider.payment_request.default_payload'
+    sylius.provider.payment_request.notify_payment.composite: '@sylius.provider.payment_request.notify_payment'
+    Sylius\Bundle\PaymentBundle\Provider\NotifyPaymentProviderInterface: '@sylius.provider.payment_request.notify_payment'
+    Sylius\Bundle\PaymentBundle\Provider\NotifyResponseProviderInterface: '@sylius.provider.payment_request.notify_response'

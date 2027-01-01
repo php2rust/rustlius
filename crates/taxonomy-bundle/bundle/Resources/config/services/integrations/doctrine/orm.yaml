@@ -1,0 +1,4 @@
+# Upstream: TaxonomyBundle/Resources/config/services/integrations/doctrine/orm.php
+
+parameters:
+    sylius.repository.taxon.class: Sylius\Bundle\TaxonomyBundle\Doctrine\ORM\TaxonRepository

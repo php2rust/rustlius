@@ -1,0 +1,19 @@
+# Upstream: src/Bundle/Resources/config/services/listener.php
+
+services:
+    sylius.negotiator:
+        class: Negotiation\Negotiator
+    sylius.listener.add_format:
+        class: Sylius\Resource\Symfony\EventListener\AddFormatListener
+        arguments:
+            - '@sylius.resource_metadata_operation.initiator.http_operation'
+            - '@sylius.negotiator'
+        tags:
+            - { name: kernel.event_listener, event: kernel.request, priority: 28 }
+    sylius.listener.exception.validation:
+        class: Sylius\Resource\Symfony\Validator\EventListener\ValidationExceptionListener
+        lazy: true
+        arguments:
+            - '@?serializer'
+        tags:
+            - { name: kernel.event_listener, event: kernel.exception, method: onKernelException }

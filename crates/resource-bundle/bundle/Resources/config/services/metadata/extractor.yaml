@@ -1,0 +1,8 @@
+# Upstream: src/Bundle/Resources/config/services/metadata/extractor.php
+
+services:
+    sylius.metadata.resource_extractor.php_file:
+        class: Sylius\Resource\Metadata\Extractor\PhpFileResourceExtractor
+        arguments:
+            - {}
+            - '@service_container'

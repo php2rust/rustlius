@@ -1,0 +1,37 @@
+# Upstream: TaxationBundle/Resources/config/services.php
+
+imports:
+    - { resource: services/form.yaml }
+
+parameters:
+    sylius.tax_calculator.interface: Sylius\Component\Taxation\Calculator\CalculatorInterface
+services:
+    sylius.registry.tax_calculator:
+        class: Sylius\Component\Registry\ServiceRegistry
+        arguments:
+            - '%sylius.tax_calculator.interface%'
+            - 'Tax calculator'
+    sylius.tax_calculator:
+        class: Sylius\Component\Taxation\Calculator\DelegatingCalculator
+        arguments:
+            - '@sylius.registry.tax_calculator'
+    sylius.tax_calculator.default:
+        class: Sylius\Component\Taxation\Calculator\DefaultCalculator
+        tags:
+            - { name: sylius.tax_calculator, calculator: default }
+    sylius.tax_calculator.decimal:
+        class: Sylius\Component\Taxation\Calculator\DecimalCalculator
+        tags:
+            - { name: sylius.tax_calculator, calculator: decimal }
+    sylius.resolver.tax_rate:
+        class: Sylius\Component\Taxation\Resolver\TaxRateResolver
+        arguments:
+            - '@sylius.repository.tax_rate'
+            - '@?sylius.checker.tax_rate_date_eligibility'
+    sylius.checker.tax_rate_date_eligibility:
+        class: Sylius\Component\Taxation\Checker\TaxRateDateEligibilityChecker
+        arguments:
+            - '@clock'
+    Sylius\Component\Taxation\Calculator\CalculatorInterface: '@sylius.tax_calculator'
+    Sylius\Component\Taxation\Resolver\TaxRateResolverInterface: '@sylius.resolver.tax_rate'
+    Sylius\Component\Taxation\Checker\TaxRateDateEligibilityCheckerInterface: '@sylius.checker.tax_rate_date_eligibility'

@@ -1,0 +1,29 @@
+# Upstream: src/Bundle/Resources/config/services/metadata/resource_class_list.php
+
+services:
+    sylius.cache.metadata.resource_class_list:
+        parent: cache.system
+        tags:
+            - cache.pool
+    sylius.metadata.resource_class_list.factory.attributes:
+        class: Sylius\Resource\Metadata\Resource\Factory\AttributesResourceClassListFactory
+        arguments:
+            - '%sylius.resource.mapping%'
+    sylius.metadata.resource_class_list.cached:
+        class: Sylius\Resource\Metadata\Resource\Factory\CachedResourceClassListFactory
+        decorates: sylius.metadata.resource_class_list.factory
+        decoration_priority: -10
+        arguments:
+            - '@sylius.cache.metadata.resource_class_list'
+            - '@.inner'
+    sylius.metadata.resource_class_list.factory.php_file:
+        class: Sylius\Resource\Metadata\Resource\Factory\PhpFileResourceClassListFactory
+        decorates: sylius.metadata.resource_class_list.factory
+        decoration_priority: 100
+        arguments:
+            - '@sylius.metadata.resource_extractor.php_file'
+            - '@.inner'
+    sylius.metadata.resource_class_list.factory: '@sylius.metadata.resource_class_list.factory.attributes'
+    Sylius\Resource\Metadata\Resource\Factory\ResourceClassListFactoryInterface: '@sylius.metadata.resource_class_list.factory'
+    Sylius\Resource\Metadata\Resource\Factory\AttributesResourceClassListFactory: '@sylius.metadata.resource_class_list.factory.attributes'
+    Sylius\Resource\Metadata\Resource\Factory\PhpFileResourceClassListFactory: '@sylius.metadata.resource_class_list.factory.php_file'

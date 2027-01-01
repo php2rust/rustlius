@@ -1,0 +1,5 @@
+# Upstream: ReviewBundle/Resources/config/services.php
+
+services:
+    sylius.calculator.average_rating:
+        class: Sylius\Component\Review\Calculator\AverageRatingCalculator

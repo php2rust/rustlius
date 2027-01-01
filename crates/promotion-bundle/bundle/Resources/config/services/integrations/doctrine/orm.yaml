@@ -1,0 +1,6 @@
+# Upstream: PromotionBundle/Resources/config/services/integrations/doctrine/orm.php
+
+parameters:
+    sylius.repository.catalog_promotion.class: Sylius\Bundle\PromotionBundle\Doctrine\ORM\CatalogPromotionRepository
+    sylius.repository.promotion.class: Sylius\Bundle\PromotionBundle\Doctrine\ORM\PromotionRepository
+    sylius.repository.promotion_coupon.class: Sylius\Bundle\PromotionBundle\Doctrine\ORM\PromotionCouponRepository

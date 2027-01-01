@@ -1,0 +1,14 @@
+# Upstream: AddressingBundle/Resources/config/services/checkers.php
+
+services:
+    sylius.checker.zone_deletion:
+        class: Sylius\Component\Addressing\Checker\ZoneDeletionChecker
+        arguments:
+            - '@sylius.repository.zone_member'
+    sylius.checker.country_provinces_deletion:
+        class: Sylius\Component\Addressing\Checker\CountryProvincesDeletionChecker
+        arguments:
+            - '@sylius.repository.zone_member'
+            - '@sylius.repository.province'
+    Sylius\Component\Addressing\Checker\ZoneDeletionCheckerInterface: '@sylius.checker.zone_deletion'
+    Sylius\Component\Addressing\Checker\CountryProvincesDeletionCheckerInterface: '@sylius.checker.country_provinces_deletion'

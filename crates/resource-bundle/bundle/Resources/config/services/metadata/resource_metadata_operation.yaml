@@ -1,0 +1,10 @@
+# Upstream: src/Bundle/Resources/config/services/metadata/resource_metadata_operation.php
+
+services:
+    sylius.resource_metadata_operation.initiator.http_operation:
+        class: Sylius\Resource\Metadata\Operation\HttpOperationInitiator
+        arguments:
+            - '@sylius.resource_registry'
+            - '@sylius.resource_metadata_collection.factory'
+            - '@sylius.expression_language.vars_resolver.metadata'
+    Sylius\Resource\Metadata\Operation\HttpOperationInitiatorInterface: '@sylius.resource_metadata_operation.initiator.http_operation'

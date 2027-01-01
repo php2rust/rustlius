@@ -1,0 +1,18 @@
+# Upstream: PaymentBundle/Resources/config/services/checker.php
+
+services:
+    sylius.checker.payment_request_duplication:
+        class: Sylius\Bundle\PaymentBundle\Checker\PaymentRequestDuplicationChecker
+        arguments:
+            - '@sylius.repository.payment_request'
+    sylius.checker.finalized_payment_request:
+        class: Sylius\Bundle\PaymentBundle\Checker\FinalizedPaymentRequestChecker
+        arguments:
+            - '@sylius_abstraction.state_machine'
+    sylius.checker.payment_method_gateway_factory:
+        class: Sylius\Bundle\PaymentBundle\Checker\PaymentMethodGatewayFactoryChecker
+        arguments:
+            - '@sylius.repository.payment_method'
+    Sylius\Bundle\PaymentBundle\Checker\PaymentRequestDuplicationCheckerInterface: '@sylius.checker.payment_request_duplication'
+    Sylius\Bundle\PaymentBundle\Checker\FinalizedPaymentRequestCheckerInterface: '@sylius.checker.finalized_payment_request'
+    Sylius\Component\Payment\Checker\PaymentMethodGatewayFactoryCheckerInterface: '@sylius.checker.payment_method_gateway_factory'

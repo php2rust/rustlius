@@ -1,0 +1,11 @@
+# Upstream: PromotionBundle/Resources/config/services/console_command.php
+
+services:
+    sylius.console.command.generate_coupons:
+        class: Sylius\Bundle\PromotionBundle\Console\Command\GenerateCouponsCommand
+        public: true
+        arguments:
+            - '@sylius.repository.promotion'
+            - '@sylius.generator.promotion_coupon'
+        tags:
+            - console.command

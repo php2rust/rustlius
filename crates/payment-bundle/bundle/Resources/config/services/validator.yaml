@@ -1,0 +1,13 @@
+# Upstream: PaymentBundle/Resources/config/services/validator.php
+
+services:
+    sylius.validator.gateway_factory_exists:
+        class: Sylius\Bundle\PaymentBundle\Validator\Constraints\GatewayFactoryExistsValidator
+        arguments:
+            - '%sylius.gateway_factories%'
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_gateway_factory_exists_validator }
+    sylius.validator.safe_gateway_config_values:
+        class: Sylius\Bundle\PaymentBundle\Validator\Constraints\SafeGatewayConfigValuesValidator
+        tags:
+            - { name: validator.constraint_validator, alias: sylius_safe_gateway_config_values_validator }

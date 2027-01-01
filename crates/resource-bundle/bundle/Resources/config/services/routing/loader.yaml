@@ -1,0 +1,11 @@
+# Upstream: src/Bundle/Resources/config/services/routing/loader.php
+
+services:
+    sylius.symfony.routing.loader.resource:
+        class: Sylius\Resource\Symfony\Routing\Loader\ResourceLoader
+        arguments:
+            - '@sylius.metadata.resource_class_list.factory'
+            - '@sylius.routing.resource.route_collection_factory'
+        tags:
+            - routing.route_loader
+    Sylius\Resource\Symfony\Routing\Loader\ResourceLoader: '@sylius.symfony.routing.loader.resource'

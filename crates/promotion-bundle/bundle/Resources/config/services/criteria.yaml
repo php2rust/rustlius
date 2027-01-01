@@ -1,0 +1,13 @@
+# Upstream: PromotionBundle/Resources/config/services/criteria.php
+
+services:
+    sylius.catalog_promotion.criteria.enabled:
+        class: Sylius\Bundle\PromotionBundle\Criteria\Enabled
+        tags:
+            - sylius.catalog_promotion.criteria
+    sylius.catalog_promotion.criteria.date_range:
+        class: Sylius\Bundle\PromotionBundle\Criteria\DateRange
+        arguments:
+            - '@clock'
+        tags:
+            - sylius.catalog_promotion.criteria

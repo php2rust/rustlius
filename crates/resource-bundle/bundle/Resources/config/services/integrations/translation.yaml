@@ -1,0 +1,52 @@
+# Upstream: src/Bundle/Resources/config/services/integrations/translation.php
+
+services:
+    sylius.translation_locale_provider.immutable:
+        class: Sylius\Resource\Translation\Provider\ImmutableTranslationLocaleProvider
+        public: true
+        arguments:
+            - { '': '%locale%' }
+            - '%locale%'
+    sylius.translation.translatable_listener.doctrine.orm:
+        class: Sylius\Bundle\ResourceBundle\EventListener\ORMTranslatableListener
+        public: true
+        arguments:
+            - '@sylius.resource_registry'
+            - '@sylius.translatable_entity_locale_assigner'
+        tags:
+            - { name: doctrine.event_listener, connection: default, event: loadClassMetadata, priority: 99 }
+            - { name: doctrine.event_listener, connection: default, event: postLoad, priority: 99 }
+    sylius.form.type.resource_translations:
+        class: Sylius\Bundle\ResourceBundle\Form\Type\ResourceTranslationsType
+        public: true
+        arguments:
+            - '@sylius.translation_locale_provider'
+        tags:
+            - form.type
+    sylius.translatable_entity_locale_assigner:
+        class: Sylius\Component\Resource\Translation\TranslatableEntityLocaleAssigner
+        public: true
+        arguments:
+            - '@sylius.translation_locale_provider'
+    Sylius\Component\Resource\Translation\Provider\ImmutableTranslationLocaleProvider:
+        alias: sylius.translation_locale_provider.immutable
+        public: true
+        deprecated:
+            package: sylius/resource-bundle
+            version: '1.11'
+            message: 'The "%alias_id%" service alias is deprecated since sylius/resource-bundle 1.11 and will be removed in sylius/resource-bundle 2.0. Use Sylius\Resource\Translation\Provider\ImmutableTranslationLocaleProvider instead.'
+    Sylius\Resource\Translation\Provider\ImmutableTranslationLocaleProvider:
+        alias: sylius.translation_locale_provider.immutable
+        public: true
+    Sylius\Resource\Translation\Provider\TranslationLocaleProviderInterface:
+        alias: sylius.translation_locale_provider.immutable
+        public: true
+    Sylius\Bundle\ResourceBundle\EventListener\ORMTranslatableListener:
+        alias: sylius.translation.translatable_listener.doctrine.orm
+        public: true
+    Sylius\Bundle\ResourceBundle\Form\Type\ResourceTranslationsType:
+        alias: sylius.form.type.resource_translations
+        public: true
+    Sylius\Component\Resource\Translation\TranslatableEntityLocaleAssignerInterface:
+        alias: sylius.translatable_entity_locale_assigner
+        public: true

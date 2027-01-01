@@ -1,0 +1,19 @@
+# Upstream: TaxonomyBundle/Resources/config/services/tree_repository.php
+
+services:
+    sylius.custom_repository.tree.taxon:
+        class: Sylius\Bundle\TaxonomyBundle\Repository\TaxonTreeRepository
+        decorates: sylius.repository.tree.taxon
+        arguments:
+            - '@.inner'
+    sylius.repository.tree.taxon:
+        class: Gedmo\Tree\Entity\Repository\NestedTreeRepository
+        arguments:
+            - '@doctrine.orm.entity_manager'
+            - !service { class: Doctrine\ORM\Mapping\ClassMetadata, factory: ['@doctrine.orm.entity_manager', getClassMetadata], arguments: ['%sylius.model.taxon.class%'] }
+    sylius.repository.nested_tree.taxon:
+        class: Gedmo\Tree\Entity\Repository\NestedTreeRepository
+        arguments:
+            - '@doctrine.orm.entity_manager'
+            - !service { class: Doctrine\ORM\Mapping\ClassMetadata, factory: ['@doctrine.orm.entity_manager', getClassMetadata], arguments: ['%sylius.model.taxon.class%'] }
+    Sylius\Bundle\TaxonomyBundle\Repository\TaxonTreeRepositoryInterface: '@sylius.custom_repository.tree.taxon'

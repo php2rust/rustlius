@@ -1,0 +1,12 @@
+# Upstream: src/Bundle/Resources/config/services/security.php
+
+services:
+    sylius.security.operation_access_checker:
+        class: Sylius\Resource\Symfony\Security\OperationAccessChecker
+        arguments:
+            - '@?sylius.expression_language'
+            - '@?security.authentication.trust_resolver'
+            - '@?security.role_hierarchy'
+            - '@?security.token_storage'
+            - '@?security.authorization_checker'
+    Sylius\Resource\Metadata\OperationAccessCheckerInterface: '@sylius.security.operation_access_checker'

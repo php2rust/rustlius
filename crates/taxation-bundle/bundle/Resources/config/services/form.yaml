@@ -1,0 +1,34 @@
+# Upstream: TaxationBundle/Resources/config/services/form.php
+
+parameters:
+    sylius.form.type.tax_category.validation_groups:
+        - sylius
+    sylius.form.type.tax_rate.validation_groups:
+        - sylius
+services:
+    sylius.form.type.tax_category:
+        class: Sylius\Bundle\TaxationBundle\Form\Type\TaxCategoryType
+        arguments:
+            - '%sylius.model.tax_category.class%'
+            - '%sylius.form.type.tax_category.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.tax_category_choice:
+        class: Sylius\Bundle\TaxationBundle\Form\Type\TaxCategoryChoiceType
+        arguments:
+            - '@sylius.repository.tax_category'
+        tags:
+            - form.type
+    sylius.form.type.tax_rate:
+        class: Sylius\Bundle\TaxationBundle\Form\Type\TaxRateType
+        arguments:
+            - '%sylius.model.tax_rate.class%'
+            - '%sylius.form.type.tax_rate.validation_groups%'
+        tags:
+            - form.type
+    sylius.form.type.tax_calculator_choice:
+        class: Sylius\Bundle\TaxationBundle\Form\Type\TaxCalculatorChoiceType
+        arguments:
+            - '%sylius.tax_calculators%'
+        tags:
+            - form.type

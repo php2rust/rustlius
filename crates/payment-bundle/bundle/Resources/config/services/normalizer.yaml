@@ -1,0 +1,6 @@
+# Upstream: PaymentBundle/Resources/config/services/normalizer.php
+
+services:
+    sylius.normalizer.symfony_request:
+        class: Sylius\Bundle\PaymentBundle\Normalizer\SymfonyRequestNormalizer
+    Sylius\Bundle\PaymentBundle\Normalizer\SymfonyRequestNormalizerInterface: '@sylius.normalizer.symfony_request'

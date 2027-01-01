@@ -1,17 +1,39 @@
 [workspace]
-members = ["crates/kernel"]
+members = ["crates/*"]
 resolver = "3"
 
 [workspace.dependencies]
 php2rs-compatibility-tools = { git = "https://github.com/php2rust/compatibility-tools", branch = "main", features = ["date", "regex", "value"] }
 doctrine_bundle = { package = "php2rs-doctrine-doctrinebundle", git = "https://github.com/php2rust/doctrine--DoctrineBundle-rs", branch = "main", features = ["messenger", "security-bundle", "serializer"] }
+include_dir = "0.7.4"
+package_bundle = { package = "php2rs-shop-package-bundle", path = "crates/package-bundle" }
+addressing_bundle = { package = "php2rs-shop-addressing-bundle", path = "crates/addressing-bundle" }
+attribute_bundle = { package = "php2rs-shop-attribute-bundle", path = "crates/attribute-bundle" }
+channel_bundle = { package = "php2rs-shop-channel-bundle", path = "crates/channel-bundle" }
+currency_bundle = { package = "php2rs-shop-currency-bundle", path = "crates/currency-bundle" }
+customer_bundle = { package = "php2rs-shop-customer-bundle", path = "crates/customer-bundle" }
+inventory_bundle = { package = "php2rs-shop-inventory-bundle", path = "crates/inventory-bundle" }
+locale_bundle = { package = "php2rs-shop-locale-bundle", path = "crates/locale-bundle" }
+money_bundle = { package = "php2rs-shop-money-bundle", path = "crates/money-bundle" }
+order_bundle = { package = "php2rs-shop-order-bundle", path = "crates/order-bundle" }
+payment_bundle = { package = "php2rs-shop-payment-bundle", path = "crates/payment-bundle" }
+product_bundle = { package = "php2rs-shop-product-bundle", path = "crates/product-bundle" }
+promotion_bundle = { package = "php2rs-shop-promotion-bundle", path = "crates/promotion-bundle" }
+review_bundle = { package = "php2rs-shop-review-bundle", path = "crates/review-bundle" }
+shipping_bundle = { package = "php2rs-shop-shipping-bundle", path = "crates/shipping-bundle" }
+taxation_bundle = { package = "php2rs-shop-taxation-bundle", path = "crates/taxation-bundle" }
+taxonomy_bundle = { package = "php2rs-shop-taxonomy-bundle", path = "crates/taxonomy-bundle" }
+user_bundle = { package = "php2rs-shop-user-bundle", path = "crates/user-bundle" }
+resource_bundle = { package = "php2rs-shop-resource-bundle", path = "crates/resource-bundle" }
 rstest = { version = "0.29.1", default-features = false }
 serde_json = { version = "1.0.154", features = ["unbounded_depth"] }
 symfony-cache = { package = "php2rs-rustfony-cache", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-config = { package = "php2rs-rustfony-config", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-console-dependency-injection = { package = "php2rs-rustfony-console-dependency-injection", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main", features = ["vectors"] }
+symfony-deprecation-contracts = { package = "php2rs-rustfony-deprecation-contracts", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-dotenv = { package = "php2rs-rustfony-dotenv", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
+symfony-finder = { package = "php2rs-rustfony-finder", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-framework-bundle = { package = "php2rs-rustfony-framework-bundle", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", git = "https://github.com/php2rust/symfony--symfony-rs", branch = "main" }
 symfony-monolog-bundle = { package = "php2rs-rustfony-monolog-bundle", git = "https://github.com/php2rust/symfony--monolog-bundle-rs", branch = "main" }

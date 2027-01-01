@@ -1,0 +1,64 @@
+# Upstream: src/Bundle/Resources/config/services/state.php
+
+imports:
+    - { resource: 'state/**/*.yaml' }
+
+services:
+    sylius.resource_factory.expression_language:
+        class: Symfony\Component\ExpressionLanguage\ExpressionLanguage
+    sylius.state_provider.locator:
+        class: Sylius\Resource\State\Provider
+        arguments:
+            - !tagged_locator { tag: sylius.state_provider, index_by: state_provider, default_index_method: getDefaultStateProviderName, default_priority_method: getDefaultStateProviderPriority }
+    sylius.state_factory:
+        class: Sylius\Resource\State\Factory
+        arguments:
+            - !tagged_locator { tag: sylius.resource_factory, index_by: resource_factory, default_index_method: getDefaultResourceFactoryName, default_priority_method: getDefaultResourceFactoryPriority }
+            - '@sylius.expression_language.argument_parser.factory'
+    sylius.state_responder:
+        class: Sylius\Resource\State\Responder
+        arguments:
+            - !tagged_locator { tag: sylius.state_responder, index_by: state_responder, default_index_method: getDefaultStateResponderName, default_priority_method: getDefaultStateResponderPriority }
+    Sylius\Resource\Symfony\Request\State\Provider:
+        arguments:
+            - !tagged_locator { tag: sylius.repository, index_by: repository, default_index_method: getDefaultRepositoryName, default_priority_method: getDefaultRepositoryPriority }
+            - '@sylius.repository_argument_resolver.request'
+            - '@sylius.expression_language.argument_parser.repository'
+        tags:
+            - sylius.state_provider
+    Sylius\Resource\StateMachine\State\ApplyStateMachineTransitionProcessor:
+        arguments:
+            - '@sylius.state_machine.operation'
+            - '@?Sylius\Resource\Doctrine\Common\State\PersistProcessor'
+        tags:
+            - sylius.state_processor
+    Sylius\Resource\Symfony\Request\State\Responder:
+        arguments:
+            - !tagged_locator { tag: sylius.state_responder, index_by: state_responder, default_index_method: getDefaultStateResponderName, default_priority_method: getDefaultStateResponderPriority }
+        tags:
+            - sylius.state_responder
+    sylius.state_responder.html:
+        class: Sylius\Resource\Symfony\Request\State\TwigResponder
+        arguments:
+            - '@sylius.routing.redirect_handler'
+            - '@sylius.twig.context.factory'
+            - '@?twig'
+        tags:
+            - sylius.state_responder
+    sylius.headers_initiator.api:
+        class: Sylius\Resource\Symfony\Response\ApiHeadersInitiator
+    sylius.state_responder.api:
+        class: Sylius\Resource\Symfony\Request\State\ApiResponder
+        arguments:
+            - '@sylius.headers_initiator.api'
+        tags:
+            - sylius.state_responder
+    Sylius\Resource\Grid\State\RequestGridProvider:
+        arguments:
+            - '@?sylius.grid.view_factory.resource'
+            - '@?sylius.grid.provider'
+        tags:
+            - sylius.state_provider
+    Sylius\Resource\State\ProviderInterface: '@sylius.state_provider'
+    Sylius\Resource\State\FactoryInterface: '@sylius.state_factory'
+    Sylius\Resource\State\ResponderInterface: '@sylius.state_responder'

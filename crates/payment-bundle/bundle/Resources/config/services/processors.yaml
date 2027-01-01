@@ -1,0 +1,14 @@
+# Upstream: PaymentBundle/Resources/config/services/processors.php
+
+services:
+    sylius.processor.payment_request.notify_payload:
+        class: Sylius\Bundle\PaymentBundle\Processor\NotifyPayloadProcessor
+        arguments:
+            - '@sylius.normalizer.symfony_request'
+    sylius.processor.payment_request.http_response:
+        class: Sylius\Bundle\PaymentBundle\Processor\HttpResponseProcessor
+        arguments:
+            - '@sylius.announcer.payment_request'
+            - '@sylius.provider.http_response.default'
+    Sylius\Bundle\PaymentBundle\Processor\NotifyPayloadProcessorInterface: '@sylius.processor.payment_request.notify_payload'
+    Sylius\Bundle\PaymentBundle\Processor\HttpResponseProcessorInterface: '@sylius.processor.payment_request.http_response'

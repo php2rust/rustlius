@@ -1,0 +1,4 @@
+# Upstream: CurrencyBundle/Resources/config/services/integrations/doctrine/orm.php
+
+parameters:
+    sylius.repository.exchange_rate.class: Sylius\Bundle\CurrencyBundle\Doctrine\ORM\ExchangeRateRepository

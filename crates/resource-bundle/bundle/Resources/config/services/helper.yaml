@@ -1,0 +1,8 @@
+# Upstream: src/Bundle/Resources/config/services/helper.php
+
+services:
+    sylius.helper.flash:
+        class: Sylius\Resource\Symfony\Session\Flash\FlashHelper
+        arguments:
+            - '@translator'
+    Sylius\Resource\Symfony\Session\Flash\FlashHelperInterface: '@sylius.helper.flash'

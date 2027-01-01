@@ -1,0 +1,19 @@
+# Upstream: src/Bundle/Resources/config/services/storage.php
+
+services:
+    sylius.storage.session:
+        class: Sylius\Bundle\ResourceBundle\Storage\SessionStorage
+        public: true
+        arguments:
+            - '@request_stack'
+    sylius.storage.cookie:
+        class: Sylius\Bundle\ResourceBundle\Storage\CookieStorage
+        public: true
+        tags:
+            - kernel.event_subscriber
+    Sylius\Bundle\ResourceBundle\Storage\SessionStorage:
+        alias: sylius.storage.session
+        public: true
+    Sylius\Bundle\ResourceBundle\Storage\CookieStorage:
+        alias: sylius.storage.cookie
+        public: true

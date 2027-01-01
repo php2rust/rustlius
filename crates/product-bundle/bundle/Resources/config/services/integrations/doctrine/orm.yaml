@@ -1,0 +1,7 @@
+# Upstream: ProductBundle/Resources/config/services/integrations/doctrine/orm.php
+
+parameters:
+    sylius.repository.product.class: Sylius\Bundle\ProductBundle\Doctrine\ORM\ProductRepository
+    sylius.repository.product_variant.class: Sylius\Bundle\ProductBundle\Doctrine\ORM\ProductVariantRepository
+    sylius.repository.product_attribute.class: Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository
+    sylius.repository.product_option.class: Sylius\Bundle\ProductBundle\Doctrine\ORM\ProductOptionRepository
