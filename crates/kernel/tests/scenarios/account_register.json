@@ -1,0 +1,6 @@
+[
+  ["include", "parts/shop.json"],
+  ["new", "$reg", "Sylius\\Bundle\\ApiBundle\\Command\\Account\\RegisterShopUser", "WEB", "en_US", "Ann", "Lee", "ann@example.com", "secret123", true],
+  ["call", "$bus", "dispatch", "@$reg"],
+  ["find", "customer", "Sylius\\Component\\Core\\Model\\Customer", {"email": "ann@example.com"}]
+]

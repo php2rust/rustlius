@@ -24,6 +24,7 @@ mod signature;
 mod value;
 
 pub use class::{Body, Class, body};
+pub use native::register_static_method;
 pub use php::Flow;
 use php2rs_compatibility_tools::value::{Thrown, Value};
 pub use signature::{Property, Signature};

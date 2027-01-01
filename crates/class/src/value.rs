@@ -227,6 +227,9 @@ pub(crate) fn construct_object(class: &str, arguments: &[Value]) -> Outcome<Obje
 
 /// `$class::$method(...$arguments)`.
 pub fn call_static(class: &str, method: &str, arguments: &[&Value]) -> Outcome {
+    if let Some(body) = native::static_method(class, method) {
+        return body(arguments);
+    }
     let body = find_method(class, method)
         .ok_or_else(|| error(format!("Call to undefined method {class}::{method}()")))?;
     let class =

@@ -21,6 +21,7 @@ use php2rs_doctrine_orm::run_now::run_now;
 use rstest::rstest;
 use serde_json::{Map, Value as Json, json};
 use shop_kernel::kernel::ShopKernel;
+use symfony_dependency_injection::exception::to_thrown;
 use symfony_dotenv::Globals;
 use symfony_framework_bundle::kernel::MicroAppKernel;
 
@@ -37,7 +38,10 @@ type Started = (
 
 /// The entities of one scenario by their names.
 struct Scenario<'a> {
+    kernel: &'a MicroAppKernel<ShopKernel>,
     manager: &'a Arc<dyn EntityManagerInterface>,
+    /// The folder of the scenarios.
+    folder: &'a Path,
     objects: Vec<(String, Value)>,
     log: Vec<Json>,
 }
@@ -128,6 +132,23 @@ impl Scenario<'_> {
         let arguments: Vec<&Value> = rest.iter().skip(1).collect();
         let first = || rest[0].text();
         match what {
+            // The steps of another file.
+            "include" => {
+                for step in &steps_of(&self.folder.join(name)) {
+                    self.run(step)?;
+                }
+            }
+            "service" => {
+                let service = common::service(self.kernel, &first()?);
+                self.keep(name, service.map_err(to_thrown)?);
+            }
+            // What a method gives, under a new name.
+            "keep" => {
+                let made = self
+                    .named(&first()?)
+                    .call(&rest[1].text()?, &arguments[1..])?;
+                self.keep(name, made);
+            }
             "new" => self.keep(name, construct(&first()?, &arguments)?),
             "call" => {
                 self.named(name).call(&first()?, &arguments)?;
@@ -164,7 +185,10 @@ impl Scenario<'_> {
     fn entities(&self) -> Outcome<Json> {
         let mut entities = Map::new();
         for (name, value) in &self.objects {
-            let object = value.as_object().expect("an object");
+            // A name with a dollar sign is not one of an entity.
+            let Some(object) = value.as_object().filter(|_| !name.starts_with('$')) else {
+                continue;
+            };
             let class = self.manager.get_class_metadata(object.class())?;
             let class = class.read();
             let mut fields = Map::new();
@@ -280,13 +304,18 @@ fn rows(connection: &Connection, tables: &[String]) -> Json {
     all.into()
 }
 
-fn run(manager: &Arc<dyn EntityManagerInterface>, platform: &str, file: &Path) -> Json {
-    let steps: Vec<Json> =
-        serde_json::from_slice(&fs::read(file).expect("the scenario")).expect("the steps");
+fn steps_of(file: &Path) -> Vec<Json> {
+    serde_json::from_slice(&fs::read(file).expect("the scenario")).expect("the steps")
+}
+
+fn run((kernel, manager): &Started, platform: &str, file: &Path) -> Json {
+    let steps = steps_of(file);
     let connection = manager.get_connection();
     let tables = empty_tables(connection, platform);
     let mut scenario = Scenario {
+        kernel,
         manager,
+        folder: file.parent().expect("a folder"),
         objects: Vec::new(),
         log: Vec::new(),
     };
@@ -333,6 +362,10 @@ fn files(directory: &Path) -> Vec<PathBuf> {
         .expect("the scenarios")
         .map(|entry| entry.expect("a file").path())
         .filter(|file| {
+            file.extension()
+                .is_some_and(|extension| extension == "json")
+        })
+        .filter(|file| {
             only.as_ref().is_none_or(|only| {
                 file.file_stem()
                     .is_some_and(|stem| stem.to_string_lossy().contains(only.as_str()))
@@ -357,10 +390,10 @@ fn the_database_is_that_of_php(#[case] platform: &str, #[case] url: &str) {
         &scenarios.display().to_string(),
     )) {
         // An error closes the entity manager.
-        let (kernel, manager) = started.take().unwrap_or_else(|| start(url));
+        let shop = started.take().unwrap_or_else(|| start(url));
         let name = file.file_stem().expect("a name").display().to_string();
         let name = format!("{name}_{platform}.json");
-        let made = sorted(run(&manager, platform, &file));
+        let made = sorted(run(&shop, platform, &file));
         let text = serde_json::to_string_pretty(&made).expect("JSON");
         fs::write(out.join(&name), text).expect("the file");
         let recorded = common::record().join("scenarios").join(&name);
@@ -369,9 +402,9 @@ fn the_database_is_that_of_php(#[case] platform: &str, #[case] url: &str) {
         if made != recorded {
             different.push(name);
         }
-        if manager.is_open() {
-            manager.clear().expect("no entities");
-            started = Some((kernel, manager));
+        if shop.1.is_open() {
+            shop.1.clear().expect("no entities");
+            started = Some(shop);
         }
     }
     assert!(different.is_empty(), "not as in PHP: {different:?}");

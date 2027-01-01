@@ -1,0 +1,17 @@
+[
+  ["include", "parts/shop.json"],
+  ["new", "$pick", "Sylius\\Bundle\\ApiBundle\\Command\\Cart\\PickupCart", "WEB", "en_US", null, "cart1"],
+  ["call", "$bus", "dispatch", "@$pick"],
+  ["new", "$a1", "Sylius\\Bundle\\ApiBundle\\Command\\Cart\\AddItemToCart", "cart1", "mug", 2],
+  ["call", "$bus", "dispatch", "@$a1"],
+  ["new", "$a2", "Sylius\\Bundle\\ApiBundle\\Command\\Cart\\AddItemToCart", "cart1", "book", 1],
+  ["call", "$bus", "dispatch", "@$a2"],
+  ["find", "order", "Sylius\\Component\\Core\\Model\\Order", {"tokenValue": "cart1"}],
+  ["keep", "item", "order", "getItems"],
+  ["keep", "item", "item", "first"],
+  ["keep", "$iid", "item", "getId"],
+  ["new", "$rm", "Sylius\\Bundle\\ApiBundle\\Command\\Cart\\RemoveItemFromCart", "cart1", "@$iid"],
+  ["call", "$bus", "dispatch", "@$rm"],
+  ["find", "order", "Sylius\\Component\\Core\\Model\\Order", {"tokenValue": "cart1"}],
+  ["show", "order", "getTotal"]
+]

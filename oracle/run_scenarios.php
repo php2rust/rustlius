@@ -17,7 +17,7 @@ final class Scenario
     /** @var list<mixed> */
     public array $log = [];
 
-    public function __construct(private Doctrine\ORM\EntityManagerInterface $manager)
+    public function __construct(private Doctrine\ORM\EntityManagerInterface $manager, private Psr\Container\ContainerInterface $container, private string $folder)
     {
     }
 
@@ -64,6 +64,11 @@ final class Scenario
         [$what, $name] = $step + [1 => null];
         $rest = array_map($this->value(...), array_slice($step, 2));
         match ($what) {
+            // The steps of another file.
+            'include' => array_map($this->run(...), json_decode(file_get_contents("$this->folder/$name"), true)),
+            'service' => $this->objects[$name] = $this->container->get($rest[0]),
+            // What a method gives, under a new name.
+            'keep' => $this->objects[$name] = $this->objects[ltrim($step[2], '@')]->{$rest[1]}(...array_slice($rest, 2)),
             'new' => $this->objects[$name] = new $rest[0](...array_slice($rest, 1)),
             'call' => $this->objects[$name]->{$rest[0]}(...array_slice($rest, 1)),
             'set' => $this->manager->getClassMetadata($this->objects[$name]::class)
@@ -83,6 +88,10 @@ final class Scenario
     {
         $entities = [];
         foreach ($this->objects as $name => $object) {
+            // A name with a dollar sign is not one of an entity.
+            if (str_starts_with($name, '$') || null === $object) {
+                continue;
+            }
             $class = $this->manager->getClassMetadata($object::class);
             $entities[$name] = [];
             foreach ([...$class->getFieldNames(), ...$class->getAssociationNames()] as $field) {
@@ -118,7 +127,7 @@ function tables(Doctrine\DBAL\Connection $connection): array
 
 foreach (glob("$scenarios/*.json") as $file) {
     $name = basename($file, '.json');
-    if (isset($argv[5]) && $argv[5] !== $name) {
+    if (isset($argv[5]) && !fnmatch($argv[5], $name)) {
         continue;
     }
     $kernel = new App\Kernel('prod', false);
@@ -139,7 +148,7 @@ foreach (glob("$scenarios/*.json") as $file) {
         }
     }
     $connection->executeQuery("SELECT 'begin $name'");
-    $scenario = new Scenario($manager);
+    $scenario = new Scenario($manager, $kernel->getContainer(), $scenarios);
     $error = null;
     try {
         foreach (json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR) as $step) {

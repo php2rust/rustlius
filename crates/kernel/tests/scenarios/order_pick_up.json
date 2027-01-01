@@ -1,0 +1,6 @@
+[
+  ["include", "parts/shop.json"],
+  ["new", "$pick", "Sylius\\Bundle\\ApiBundle\\Command\\Cart\\PickupCart", "WEB", "en_US", null, "cart1"],
+  ["call", "$bus", "dispatch", "@$pick"],
+  ["find", "order", "Sylius\\Component\\Core\\Model\\Order", {"tokenValue": "cart1"}]
+]

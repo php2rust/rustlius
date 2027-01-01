@@ -9,10 +9,12 @@ use std::env;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
+use php2rs_compatibility_tools::value::Value;
 use php2rs_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use shop_kernel::classes::Install;
 use shop_kernel::kernel::ShopKernel;
 use symfony_dependency_injection::container_interface::InvalidBehavior;
+use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::kernel::{AbstractKernel, KernelInterface as _};
 use symfony_dependency_injection::service_object::initialize_lazy_object;
 use symfony_doctrine_bridge::form::values::ObjectManagerObject;
@@ -40,14 +42,16 @@ pub fn kernel() -> Arc<MicroAppKernel<ShopKernel>> {
     kernel_with(Globals::new())
 }
 
+/// A service of a kernel.
+pub fn service(kernel: &MicroAppKernel<ShopKernel>, id: &str) -> Result<Value> {
+    let container = kernel.get_container().expect("the container");
+    let service = container.get(id, InvalidBehavior::Exception)?;
+    initialize_lazy_object(&service.expect("a service"))
+}
+
 /// The entity manager of a kernel.
 pub fn entity_manager(kernel: &MicroAppKernel<ShopKernel>) -> Arc<dyn EntityManagerInterface> {
-    let container = kernel.get_container().expect("the container");
-    let manager = container
-        .get("doctrine.orm.entity_manager", InvalidBehavior::Exception)
-        .expect("the entity manager")
-        .expect("a service");
-    let manager = initialize_lazy_object(&manager).expect("the real entity manager");
+    let manager = service(kernel, "doctrine.orm.entity_manager").expect("the entity manager");
     ObjectManagerObject::entity_manager_of(&manager).expect("an entity manager")
 }
 

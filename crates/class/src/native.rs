@@ -1,11 +1,15 @@
 //! The classes of PHP and of its libraries that the code of the shop makes.
 
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::collections::BTreeMap;
+use std::sync::{Mutex, MutexGuard, PoisonError, RwLock};
 
+use php2rs_compatibility_tools::value::datetime::{DateTime, DateTimeImmutable};
 use php2rs_compatibility_tools::value::spl::SplObjectStorage;
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, ops};
 use symfony_options_resolver::OptionsResolver;
 use symfony_options_resolver::object::resolver_value;
+
+use crate::{Outcome, Php as _, construct as construct_value};
 
 /// `new $class()` of one of these classes.
 pub fn construct(class: &str) -> Option<Value> {
@@ -15,6 +19,46 @@ pub fn construct(class: &str) -> Option<Value> {
         OptionsResolver::CLASS => resolver_value(&OptionsResolver::new()),
         _ => return None,
     })
+}
+
+/// A static method of a class of PHP or of a library.
+pub type StaticMethod = fn(&[&Value]) -> Outcome;
+
+static STATIC_METHODS: RwLock<BTreeMap<(&str, &str), StaticMethod>> = RwLock::new(BTreeMap::new());
+
+/// Gives `$class::$method()` of a class of a library.
+pub fn register_static_method(class: &'static str, method: &'static str, body: StaticMethod) {
+    STATIC_METHODS
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert((class, method), body);
+}
+
+/// The static method of a class of PHP or of a library.
+pub(crate) fn static_method(class: &str, method: &str) -> Option<StaticMethod> {
+    if (class, method) == ("DateTime", "createFromImmutable") {
+        return Some(create_from_immutable);
+    }
+    STATIC_METHODS
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(&(class, method))
+        .copied()
+}
+
+/// `DateTime::createFromImmutable($date)`.
+fn create_from_immutable(arguments: &[&Value]) -> Outcome {
+    let date = arguments[0];
+    let known = date
+        .as_object()
+        .and_then(|date| date.downcast_ref::<DateTimeImmutable>());
+    match known {
+        Some(date) => Ok(DateTime::object(date.clone())),
+        None => {
+            let text = date.call("format", &[&Value::from("Y-m-d\\TH:i:s.uP")])?;
+            construct_value("DateTime", &[&text])
+        }
+    }
 }
 
 /// `Laminas\Stdlib\PriorityQueue`: the elements with the highest priority
