@@ -2,7 +2,10 @@
 //!
 //! Upstream: sylius/sylius src/Sylius/Component/Taxation
 
+pub mod calculator;
+pub mod checker;
 pub mod model;
+pub mod resolver;
 
 use std::sync::Once;
 
@@ -12,5 +15,8 @@ pub fn declare() {
     DECLARED.call_once(|| {
         resource::declare();
         model::declare();
+        calculator::declare();
+        checker::declare();
+        resolver::declare();
     });
 }

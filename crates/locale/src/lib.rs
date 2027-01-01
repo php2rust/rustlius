@@ -3,6 +3,7 @@
 //! Upstream: sylius/sylius src/Sylius/Component/Locale
 
 pub mod context;
+pub mod converter;
 pub mod model;
 pub mod provider;
 
@@ -16,5 +17,6 @@ pub fn declare() {
         model::declare();
         context::declare();
         provider::declare();
+        converter::declare();
     });
 }

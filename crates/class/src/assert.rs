@@ -4,7 +4,7 @@
 
 use php2rs_compatibility_tools::value::{Thrown, Value, ops};
 
-use crate::{Outcome, Php, php, same};
+use crate::{Outcome, Php, loose, php, same};
 
 /// `reportInvalidArgument()`. `$message` has the place of the value as its
 /// first parameter, and the one of the expectation as its second.
@@ -73,6 +73,214 @@ pub fn all_is_instance_of(arguments: &[&Value]) -> Outcome<()> {
         is_instance_of(&each)?;
     }
     Ok(())
+}
+
+/// `notEmpty($value, $message)`.
+pub fn not_empty(arguments: &[&Value]) -> Outcome<()> {
+    if arguments[0].is_truthy() {
+        return Ok(());
+    }
+    Err(report(
+        arguments.get(1).copied(),
+        "Expected a non-empty value. Got: %s",
+        text_of(arguments[0])?,
+        String::new(),
+    ))
+}
+
+/// `true($value, $message)`.
+pub fn is_true(arguments: &[&Value]) -> Outcome<()> {
+    is_bool(arguments, true)
+}
+
+/// `false($value, $message)`.
+pub fn is_false(arguments: &[&Value]) -> Outcome<()> {
+    is_bool(arguments, false)
+}
+
+fn is_bool(arguments: &[&Value], expected: bool) -> Outcome<()> {
+    if matches!(arguments[0], Value::Bool(value) if *value == expected) {
+        return Ok(());
+    }
+    Err(report(
+        arguments.get(1).copied(),
+        &format!("Expected a value to be {expected}. Got: %s"),
+        text_of(arguments[0])?,
+        String::new(),
+    ))
+}
+
+/// `notNull($value, $message)` of each element.
+pub fn all_not_null(arguments: &[&Value]) -> Outcome<()> {
+    for (_, value) in arguments[0].pairs()? {
+        check(
+            !value.is_null(),
+            "Expected a value other than null.",
+            &value,
+            &[],
+            arguments.get(1),
+        )?;
+    }
+    Ok(())
+}
+
+/// `integer($value, $message)`.
+pub fn integer(arguments: &[&Value]) -> Outcome<()> {
+    if matches!(arguments[0], Value::Int(_)) {
+        return Ok(());
+    }
+    Err(report(
+        arguments.get(1).copied(),
+        "Expected an integer. Got: %s",
+        type_of(arguments[0]),
+        String::new(),
+    ))
+}
+
+/// `integer($value, $message)` of each element.
+pub fn all_integer(arguments: &[&Value]) -> Outcome<()> {
+    for (_, value) in arguments[0].pairs()? {
+        let mut each = arguments.to_vec();
+        each[0] = &value;
+        integer(&each)?;
+    }
+    Ok(())
+}
+
+/// `isArray($value, $message)`.
+pub fn is_array(arguments: &[&Value]) -> Outcome<()> {
+    if matches!(arguments[0], Value::Array(_)) {
+        return Ok(());
+    }
+    Err(report(
+        arguments.get(1).copied(),
+        "Expected an array. Got: %s",
+        type_of(arguments[0]),
+        String::new(),
+    ))
+}
+
+/// `keyExists($array, $key, $message)`.
+pub fn key_exists(arguments: &[&Value]) -> Outcome<()> {
+    let [array, key] = [arguments[0], arguments[1]];
+    check(
+        php::array_key_exists(&[key, array])?.is_truthy(),
+        "Expected the key %s to exist.",
+        key,
+        &[],
+        arguments.get(2),
+    )
+}
+
+/// `eq($value, $expect, $message)`.
+pub fn eq(arguments: &[&Value]) -> Outcome<()> {
+    let [value, expect] = [arguments[0], arguments[1]];
+    check(
+        loose(value, expect),
+        "Expected a value equal to %2$s. Got: %s",
+        value,
+        &[expect],
+        arguments.get(2),
+    )
+}
+
+/// `notEq($value, $expect, $message)`.
+pub fn not_eq(arguments: &[&Value]) -> Outcome<()> {
+    let [value, expect] = [arguments[0], arguments[1]];
+    check(
+        !loose(value, expect),
+        "Expected a different value than %s.",
+        expect,
+        &[],
+        arguments.get(2),
+    )
+}
+
+/// `notSame($value, $expect, $message)`.
+pub fn not_same(arguments: &[&Value]) -> Outcome<()> {
+    let [value, expect] = [arguments[0], arguments[1]];
+    check(
+        !same(value, expect),
+        "Expected a value not identical to %s.",
+        expect,
+        &[],
+        arguments.get(2),
+    )
+}
+
+/// `greaterThan($value, $limit, $message)`.
+pub fn greater_than(arguments: &[&Value]) -> Outcome<()> {
+    let [value, limit] = [arguments[0], arguments[1]];
+    check(
+        ops::less(limit, value),
+        "Expected a value greater than %2$s. Got: %s",
+        value,
+        &[limit],
+        arguments.get(2),
+    )
+}
+
+/// `greaterThanEq($value, $limit, $message)`.
+pub fn greater_than_eq(arguments: &[&Value]) -> Outcome<()> {
+    let [value, limit] = [arguments[0], arguments[1]];
+    check(
+        !ops::less(value, limit),
+        "Expected a value greater than or equal to %2$s. Got: %s",
+        value,
+        &[limit],
+        arguments.get(2),
+    )
+}
+
+/// `lessThanEq($value, $limit, $message)`.
+pub fn less_than_eq(arguments: &[&Value]) -> Outcome<()> {
+    let [value, limit] = [arguments[0], arguments[1]];
+    check(
+        !ops::less(limit, value),
+        "Expected a value less than or equal to %2$s. Got: %s",
+        value,
+        &[limit],
+        arguments.get(2),
+    )
+}
+
+/// `nullOrRange($value, $min, $max, $message)`.
+pub fn null_or_range(arguments: &[&Value]) -> Outcome<()> {
+    let [value, min, max] = [arguments[0], arguments[1], arguments[2]];
+    check(
+        value.is_null() || !ops::less(value, min) && !ops::less(max, value),
+        "Expected a value between %2$s and %3$s. Got: %s",
+        value,
+        &[min, max],
+        arguments.get(3),
+    )
+}
+
+/// The error with `value` and then `limits` in its message, if `holds` is
+/// false.
+fn check(
+    holds: bool,
+    default: &str,
+    value: &Value,
+    limits: &[&Value],
+    message: Option<&&Value>,
+) -> Outcome<()> {
+    if holds {
+        return Ok(());
+    }
+    let format = message
+        .filter(|message| message.is_truthy())
+        .map_or_else(|| default.into(), |message| (*message).clone());
+    let mut parts = vec![format, text_of(value)?.into()];
+    for limit in limits {
+        parts.push(text_of(limit)?.into());
+    }
+    let text = php::sprintf(&parts.iter().collect::<Vec<_>>())?;
+    Err(Thrown::new(
+        r"Webmozart\Assert\InvalidArgumentException",
+        ops::to_string(&text)?,
+        0,
+    ))
 }
 
 /// `string($value, $message)`.

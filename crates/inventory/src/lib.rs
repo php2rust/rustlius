@@ -2,6 +2,7 @@
 //!
 //! Upstream: sylius/sylius src/Sylius/Component/Inventory
 
+pub mod checker;
 pub mod model;
 
 use std::sync::Once;
@@ -11,5 +12,6 @@ pub fn declare() {
     static DECLARED: Once = Once::new();
     DECLARED.call_once(|| {
         model::declare();
+        checker::declare();
     });
 }

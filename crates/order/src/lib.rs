@@ -2,7 +2,12 @@
 //!
 //! Upstream: sylius/sylius src/Sylius/Component/Order
 
+pub mod aggregator;
+pub mod context;
+pub mod factory;
 pub mod model;
+pub mod modifier;
+pub mod processor;
 
 use std::sync::Once;
 
@@ -12,5 +17,10 @@ pub fn declare() {
     DECLARED.call_once(|| {
         resource::declare();
         model::declare();
+        aggregator::declare();
+        context::declare();
+        factory::declare();
+        modifier::declare();
+        processor::declare();
     });
 }

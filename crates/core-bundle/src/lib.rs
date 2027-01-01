@@ -56,6 +56,7 @@ impl Package for SyliusCoreBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        association_hydrator::declare();
         price_history::declare();
         event_listener::declare();
         doctrine::declare();

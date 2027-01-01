@@ -4,7 +4,10 @@
 //!
 //! Upstream: sylius/state-machine-abstraction
 
+pub mod composite_state_machine;
 pub mod exception;
+pub mod symfony_workflow_adapter;
+pub mod transition;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::{Package, Services};
@@ -29,6 +32,9 @@ impl Package for SyliusStateMachineAbstractionBundle {
 
     fn declare() {
         exception::declare();
+        composite_state_machine::declare();
+        symfony_workflow_adapter::declare();
+        transition::declare();
     }
 
     fn configuration() -> std::result::Result<TreeBuilder, symfony_config::Error> {

@@ -2,7 +2,11 @@
 //!
 //! Upstream: sylius/sylius src/Sylius/Component/Shipping
 
+pub mod calculator;
+pub mod checker;
+pub mod exception;
 pub mod model;
+pub mod resolver;
 
 use std::sync::Once;
 
@@ -12,5 +16,9 @@ pub fn declare() {
     DECLARED.call_once(|| {
         resource::declare();
         model::declare();
+        calculator::declare();
+        checker::declare();
+        exception::declare();
+        resolver::declare();
     });
 }

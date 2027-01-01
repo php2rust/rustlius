@@ -1,0 +1,132 @@
+//! Functions for arrays and numbers.
+//!
+//! Upstream: none
+
+use std::cmp::Ordering;
+
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, ops, random};
+
+use super::{argument, array};
+use crate::{Outcome, Php};
+
+/// The flag `SORT_NUMERIC`.
+const SORT_NUMERIC: i64 = 1;
+
+/// `is_int()`.
+pub fn is_int(arguments: &[&Value]) -> Outcome {
+    Ok(matches!(argument(arguments, 0), Value::Int(_)).into())
+}
+
+/// `abs()`.
+pub fn abs(arguments: &[&Value]) -> Outcome {
+    let number = argument(arguments, 0);
+    if ops::less(number, &0.into()) {
+        ops::neg(number)
+    } else {
+        ops::add(number, &0.into())
+    }
+}
+
+/// `random_int()`.
+pub fn random_int(arguments: &[&Value]) -> Outcome {
+    let [min, max] = [0, 1].map(|index| ops::to_int(argument(arguments, index)));
+    random::random_int(min, max).map(Value::from)
+}
+
+/// `(array) $value`.
+pub fn to_array(value: &Value) -> Outcome {
+    Ok(match value {
+        Value::Null => PhpArray::new().into(),
+        Value::Array(_) => value.clone(),
+        Value::Object(object) => object.properties().into(),
+        value => PhpArray::list([value.clone()]).into(),
+    })
+}
+
+/// `array_combine()`.
+pub fn array_combine(arguments: &[&Value]) -> Outcome {
+    let [keys, values] = [0, 1].map(|index| array(arguments, index));
+    if keys.len() != values.len() {
+        return Err(Thrown::new(
+            "ValueError",
+            "array_combine(): Argument #1 ($keys) and argument #2 ($values) must have the same number of elements",
+            0,
+        ));
+    }
+    let mut combined = PhpArray::new();
+    for (key, value) in keys.values().zip(values.values()) {
+        combined.insert(Key::from(ops::to_string(key)?), value.clone());
+    }
+    Ok(combined.into())
+}
+
+/// `array_fill_keys()`.
+pub fn array_fill_keys(arguments: &[&Value]) -> Outcome {
+    let mut filled = PhpArray::new();
+    for key in array(arguments, 0).values() {
+        filled.insert(
+            Key::from(ops::to_string(key)?),
+            argument(arguments, 1).clone(),
+        );
+    }
+    Ok(filled.into())
+}
+
+/// `array_shift()`: the numbers in the keys start again at 0.
+pub fn array_shift(list: &mut Value, _: &[&Value]) -> Outcome {
+    let old = array(&[&*list], 0);
+    let mut pairs = old.iter();
+    let first = pairs.next().map(|(_, value)| value.clone());
+    let mut rest = PhpArray::new();
+    let mut index = 0;
+    for (key, value) in pairs {
+        let key = match key {
+            Key::Int(_) => {
+                index += 1;
+                Key::Int(index - 1)
+            }
+            Key::Str(_) => key.clone(),
+        };
+        rest.insert(key, value.clone());
+    }
+    *list = rest.into();
+    Ok(first.unwrap_or_default())
+}
+
+/// `reset()`, for the value that it gives: the arrays here have no
+/// position.
+pub fn reset(arguments: &[&Value]) -> Outcome {
+    super::current(arguments)
+}
+
+/// `sort()` with the flag `SORT_REGULAR` or `SORT_NUMERIC`.
+pub fn sort(list: &mut Value, arguments: &[&Value]) -> Outcome {
+    let numeric = ops::to_int(argument(arguments, 0)) == SORT_NUMERIC;
+    let mut values: Vec<Value> = array(&[&*list], 0).values().cloned().collect();
+    values.sort_by(|a, b| {
+        if numeric {
+            let [a, b] = [a, b].map(|value| ops::add(value, &0.into()).unwrap_or_default());
+            ops::compare(&a, &b)
+        } else {
+            ops::compare(a, b)
+        }
+    });
+    *list = PhpArray::list(values).into();
+    Ok(true.into())
+}
+
+/// `array_uintersect($a, $b, $compare)`.
+pub fn array_uintersect(arguments: &[&Value]) -> Outcome {
+    let others = array(arguments, 1);
+    let mut common = PhpArray::new();
+    for (key, value) in array(arguments, 0).iter() {
+        for other in others.values() {
+            let order = argument(arguments, 2).run(&[value, other])?;
+            if ops::to_int(&order).cmp(&0) == Ordering::Equal {
+                common.insert(key.clone(), value.clone());
+                break;
+            }
+        }
+    }
+    Ok(common.into())
+}

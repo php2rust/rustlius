@@ -3,7 +3,10 @@
 //! Upstream: sylius/sylius src/Sylius/Component/Payment
 
 pub mod encryption;
+pub mod exception;
+pub mod factory;
 pub mod model;
+pub mod resolver;
 
 use std::sync::Once;
 
@@ -14,5 +17,8 @@ pub fn declare() {
         resource::declare();
         model::declare();
         encryption::declare();
+        exception::declare();
+        factory::declare();
+        resolver::declare();
     });
 }

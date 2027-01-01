@@ -7,12 +7,14 @@
     reason = "each function of this module has the same form"
 )]
 
+mod arrays;
 mod files;
 mod text;
 
 use std::collections::BTreeMap;
 use std::sync::{PoisonError, RwLock};
 
+pub use arrays::*;
 pub use files::*;
 use php2rs_compatibility_tools::value::constants::Registry;
 use php2rs_compatibility_tools::value::object::is_instance;

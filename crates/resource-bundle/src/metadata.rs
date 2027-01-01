@@ -35,6 +35,21 @@ impl Metadata {
         format!("{}.{}", self.application, self.name)
     }
 
+    /// `getApplicationName()`.
+    pub fn application(&self) -> &str {
+        &self.application
+    }
+
+    /// `getName()`.
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// `getParameters()`.
+    pub const fn parameters(&self) -> &PhpArray {
+        &self.parameters
+    }
+
     /// `getHumanizedName()`.
     pub fn humanized_name(&self) -> String {
         let mut words = String::new();

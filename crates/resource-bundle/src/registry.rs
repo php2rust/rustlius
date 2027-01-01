@@ -10,6 +10,7 @@ use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::Error;
 
 use crate::metadata::Metadata;
+use crate::metadata_object::metadata_value;
 
 const CLASS: &str = "Sylius\\Resource\\Metadata\\Registry";
 const INTERFACE: &str = "Sylius\\Resource\\Metadata\\RegistryInterface";
@@ -85,6 +86,32 @@ impl Registry {
             .cloned()
     }
 
+    /// `$registry->$name(...$arguments)`.
+    fn call(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let first = || arguments.first().map_or_default(text);
+        match name.to_ascii_lowercase().as_str() {
+            "addfromaliasandconfiguration" => {
+                Some(self.add_from_alias_and_configuration(arguments))
+            }
+            "get" => Some(self.get(&first()).map(metadata_value)),
+            "getall" => {
+                let all = self.all().into_iter();
+                let pairs = all.map(|metadata| (metadata.alias(), metadata_value(metadata)));
+                Some(Ok(pairs.collect::<PhpArray>().into()))
+            }
+            "getbyclass" => {
+                let class = first();
+                let metadata = self.by_class(&class).ok_or_else(|| {
+                    invalid_argument(format!(
+                        "Resource with model class \"{class}\" does not exist."
+                    ))
+                });
+                Some(metadata.map(metadata_value))
+            }
+            _ => None,
+        }
+    }
+
     /// `addFromAliasAndConfiguration($alias, $configuration)`.
     fn add_from_alias_and_configuration(&self, arguments: &[Value]) -> Result<Value, Thrown> {
         let arguments = PhpArray::list(arguments.iter().cloned());
@@ -112,11 +139,13 @@ pub(crate) fn register_classes(classes: &mut ClassRegistry) {
         Ok(Service::new(CLASS, Arc::new(Registry::default()))
             .implementing(&[INTERFACE])
             .with_methods(
-                &["addFromAliasAndConfiguration"],
-                |registry, name, arguments| {
-                    name.eq_ignore_ascii_case("addFromAliasAndConfiguration")
-                        .then(|| registry.add_from_alias_and_configuration(arguments))
-                },
+                &[
+                    "addFromAliasAndConfiguration",
+                    "get",
+                    "getAll",
+                    "getByClass",
+                ],
+                |registry, name, arguments| registry.call(name, arguments),
             )
             .into_value())
     });

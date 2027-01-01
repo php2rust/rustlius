@@ -2,6 +2,9 @@
 //!
 //! Upstream: sylius/sylius src/Sylius/Component/Taxonomy
 
+pub mod exception;
+pub mod factory;
+pub mod generator;
 pub mod model;
 
 use std::sync::Once;
@@ -12,5 +15,8 @@ pub fn declare() {
     DECLARED.call_once(|| {
         resource::declare();
         model::declare();
+        exception::declare();
+        factory::declare();
+        generator::declare();
     });
 }

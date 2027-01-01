@@ -14,8 +14,6 @@ use symfony_doctrine_bridge::form::values::{ENTITY_MANAGER, ObjectManagerObject}
 use crate::arguments::{array, object, optional_int, text, value};
 use crate::{add_methods, connection, expr, metadata, query, query_builder, unit_of_work};
 
-const DEFAULT_REPOSITORY: &str = "Doctrine\\ORM\\EntityRepository";
-
 /// The entity manager as a PHP value.
 pub fn object_of(manager: &Arc<dyn EntityManagerInterface>) -> Value {
     ObjectManagerObject::value(&object_manager_of(Arc::clone(manager)))
@@ -46,22 +44,10 @@ fn lock_mode(value: &Value) -> Outcome<Option<LockMode>> {
 /// `$repositoryFactory->getRepository()`: an object of the repository class
 /// of the entity.
 fn get_repository(this: &Object, arguments: &[Value]) -> Outcome {
-    let manager = manager_of(this)?;
-    let class = manager.get_class_metadata(&text(arguments, 0)?)?;
-    let custom = class.read().custom_repository_class_name.clone();
-    let name = match custom {
-        Some(name) => name,
-        None => manager
-            .get_configuration()
-            .get_default_repository_class_name(),
-    };
-    let name = if name.is_empty() {
-        DEFAULT_REPOSITORY
-    } else {
-        &name
-    };
+    let repository = manager_of(this)?.get_repository(&text(arguments, 0)?)?;
+    let class = metadata::object_of(Arc::clone(repository.get_class_metadata()));
     let this = Value::Object(Arc::clone(this));
-    construct(name, &[&this, &metadata::object_of(class)])
+    construct(repository.get_repository_class(), &[&this, &class])
 }
 
 fn find(this: &Object, arguments: &[Value]) -> Outcome {

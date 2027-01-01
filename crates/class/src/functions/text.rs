@@ -225,6 +225,12 @@ pub fn bin2hex(arguments: &[&Value]) -> Outcome {
     Ok(text(url::bin2hex(bytes(arguments, 0)?.as_bytes())))
 }
 
+/// `ucfirst()`.
+pub fn ucfirst(arguments: &[&Value]) -> Outcome {
+    let value = ops::to_string(argument(arguments, 0))?;
+    functions::ucfirst(&value.into()).map(Value::from)
+}
+
 /// `random_bytes()`.
 pub fn random_bytes(arguments: &[&Value]) -> Outcome {
     random::random_bytes(ops::to_int(argument(arguments, 0))).map(text)

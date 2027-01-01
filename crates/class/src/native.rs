@@ -4,12 +4,15 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use php2rs_compatibility_tools::value::spl::SplObjectStorage;
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, ops};
+use symfony_options_resolver::OptionsResolver;
+use symfony_options_resolver::object::resolver_value;
 
 /// `new $class()` of one of these classes.
 pub fn construct(class: &str) -> Option<Value> {
     Some(match class {
         PriorityQueue::CLASS => Value::new_object(PriorityQueue::default()),
         SplObjectStorage::CLASS => Value::new_object(SplObjectStorage::new()),
+        OptionsResolver::CLASS => resolver_value(&OptionsResolver::new()),
         _ => return None,
     })
 }

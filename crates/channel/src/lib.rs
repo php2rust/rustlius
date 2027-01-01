@@ -2,7 +2,9 @@
 //!
 //! Upstream: sylius/sylius src/Sylius/Component/Channel
 
+pub mod checker;
 pub mod context;
+pub mod factory;
 pub mod model;
 
 use std::sync::Once;
@@ -14,5 +16,7 @@ pub fn declare() {
         resource::declare();
         model::declare();
         context::declare();
+        checker::declare();
+        factory::declare();
     });
 }

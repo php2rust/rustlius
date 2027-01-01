@@ -2,7 +2,13 @@
 //!
 //! Upstream: sylius/sylius src/Sylius/Component/Addressing
 
+pub mod checker;
+pub mod comparator;
+pub mod converter;
+pub mod factory;
+pub mod matcher;
 pub mod model;
+pub mod provider;
 
 use std::sync::Once;
 
@@ -12,5 +18,11 @@ pub fn declare() {
     DECLARED.call_once(|| {
         resource::declare();
         model::declare();
+        checker::declare();
+        comparator::declare();
+        converter::declare();
+        factory::declare();
+        matcher::declare();
+        provider::declare();
     });
 }

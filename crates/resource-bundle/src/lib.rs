@@ -23,6 +23,7 @@ mod listeners;
 pub mod mapping;
 mod mapping_driver_chain;
 pub mod metadata;
+mod metadata_object;
 mod pagerfanta;
 pub mod registry;
 mod repository_factory;

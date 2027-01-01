@@ -33,6 +33,7 @@ shipping.workspace = true
 taxation.workspace = true
 taxonomy.workspace = true
 user.workspace = true
+symfony-string.workspace = true
 
 [dev-dependencies]
 currency.workspace = true
