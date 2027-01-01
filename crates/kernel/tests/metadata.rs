@@ -4,6 +4,7 @@
 use std::fs;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value, json, php_array};
+use php2rs_doctrine_orm::id::IdGenerator;
 use php2rs_doctrine_orm::mapping::AssociationMapping;
 use php2rs_doctrine_orm::mapping::class_metadata::{ClassMetadataInfo, sort_direction};
 use php2rs_doctrine_orm::mapping::ordered_map::OrderedMap;
@@ -65,7 +66,7 @@ fn describe(class: &ClassMetadataInfo) -> PhpArray {
         "identifier" => list(&class.identifier),
         "inheritance" => class.inheritance_type,
         "generator" => class.generator_type,
-        "idGenerator" => text(class.id_generator.as_ref().map(|generator| generator.class_name())),
+        "idGenerator" => text(class.id_generator.as_ref().map(IdGenerator::class_name)),
         "sequence" => class.sequence_generator_definition.clone().map_or(Value::Null, Value::from),
         "table" => class.table.clone(),
         "discriminator" => discriminator.map_or(Value::Null, |column| {
@@ -93,6 +94,7 @@ fn describe(class: &ClassMetadataInfo) -> PhpArray {
     ]
 }
 
+#[expect(clippy::expect_used, reason = "only the tests use this")]
 fn describe_association(association: &AssociationMapping) -> PhpArray {
     let mut described = php_array!["class" => association.class_name()];
     let mapping = association.to_array().expect("the array of a mapping");

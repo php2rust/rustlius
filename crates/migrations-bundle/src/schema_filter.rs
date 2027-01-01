@@ -39,7 +39,7 @@ pub(crate) fn register_class(classes: &mut ClassRegistry) {
         };
         Ok(Service::new(CLASS, listener)
             .with_methods(&["__invoke"], |listener, name, arguments| {
-                let asset = arguments.first().map(text).unwrap_or_default();
+                let asset = arguments.first().map_or_default(text);
                 (name == "__invoke").then(|| Ok(listener.shows(&asset).into()))
             })
             .into_value())

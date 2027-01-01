@@ -1,5 +1,10 @@
 //! The kernel of the shop, for the tests that use its services.
 
+#![expect(
+    clippy::expect_used,
+    reason = "a test without the kernel of the shop must stop"
+)]
+
 use std::env;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};

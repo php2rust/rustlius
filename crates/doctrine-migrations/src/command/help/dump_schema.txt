@@ -1,0 +1,5 @@
+The <info>%command.name%</info> command dumps the schema for your database to a migration:
+
+    <info>%command.full_name%</info>
+
+After dumping your schema to a migration, you can rollup your migrations using the <info>migrations:rollup</info> command.

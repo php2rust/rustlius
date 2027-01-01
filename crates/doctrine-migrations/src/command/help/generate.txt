@@ -1,0 +1,3 @@
+The <info>%command.name%</info> command generates a blank migration class:
+
+    <info>%command.full_name%</info>

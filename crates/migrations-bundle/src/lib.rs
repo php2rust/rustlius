@@ -7,6 +7,7 @@ mod compiler;
 mod configuration;
 mod extension;
 pub mod schema_filter;
+pub mod services;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::pass::add_passes;
@@ -20,6 +21,7 @@ use symfony_dependency_injection::exception::Result;
 /// Gives the classes of the services their constructors.
 pub fn register_classes(classes: &mut ClassRegistry) {
     schema_filter::register_class(classes);
+    services::register_classes(classes);
 }
 
 /// The bundle of doctrine/doctrine-migrations-bundle.

@@ -3,12 +3,20 @@
 //!
 //! Upstream: sylius-labs/doctrine-migrations-extra-bundle
 
+mod comparator;
+
 use include_dir::{Dir, include_dir};
 use package_bundle::{Package, Services};
 use php2rs_compatibility_tools::value::PhpArray;
 use symfony_config::definition::builder::TreeBuilder;
 use symfony_dependency_injection::bundle_support::config;
+use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::Result;
+
+/// Gives the classes of the services their constructors.
+pub fn register_classes(classes: &mut ClassRegistry) {
+    comparator::register_class(classes);
+}
 
 /// The bundle of sylius-labs/doctrine-migrations-extra-bundle.
 #[derive(Debug)]

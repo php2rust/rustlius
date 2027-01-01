@@ -3210,6 +3210,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "php2rs-doctrine-migrations"
+version = "0.1.0+3.10.0"
+dependencies = [
+ "php2rs-compatibility-tools",
+ "php2rs-doctrine-dbal",
+ "php2rs-doctrine-event-manager",
+ "php2rs-doctrine-orm",
+ "php2rs-rustfony-console",
+ "rstest",
+ "tokio",
+]
+
+[[package]]
 name = "php2rs-doctrine-orm"
 version = "0.1.0+3.8.0"
 source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#32f496530ab019d71014211e66b37ce34ddccfcf"
@@ -5022,6 +5035,7 @@ dependencies = [
  "include_dir",
  "php2rs-compatibility-tools",
  "php2rs-doctrine-dbal",
+ "php2rs-doctrine-migrations",
  "php2rs-doctrine-orm",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
@@ -5189,6 +5203,7 @@ dependencies = [
  "php2rs-doctrine-orm",
  "php2rs-doctrine-persistence",
  "php2rs-rustfony-config",
+ "php2rs-rustfony-console",
  "php2rs-rustfony-console-dependency-injection",
  "php2rs-rustfony-dependency-injection",
  "php2rs-rustfony-doctrine-bridge",
@@ -5256,6 +5271,7 @@ dependencies = [
  "symfony-ux-icons",
  "symfony-ux-live-component",
  "symfony-ux-twig-component",
+ "tokio",
 ]
 
 [[package]]
@@ -5307,7 +5323,13 @@ version = "0.1.0"
 dependencies = [
  "include_dir",
  "php2rs-compatibility-tools",
+ "php2rs-doctrine-dbal",
+ "php2rs-doctrine-doctrinebundle",
+ "php2rs-doctrine-migrations",
+ "php2rs-doctrine-orm",
+ "php2rs-doctrine-persistence",
  "php2rs-rustfony-config",
+ "php2rs-rustfony-console",
  "php2rs-rustfony-dependency-injection",
  "php2rs-shop-package-bundle",
 ]
@@ -5318,9 +5340,12 @@ version = "0.1.0"
 dependencies = [
  "include_dir",
  "php2rs-compatibility-tools",
+ "php2rs-doctrine-migrations",
  "php2rs-rustfony-config",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-shop-migrations-bundle",
  "php2rs-shop-package-bundle",
+ "rstest",
 ]
 
 [[package]]

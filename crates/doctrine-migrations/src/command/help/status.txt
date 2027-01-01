@@ -1,0 +1,3 @@
+The <info>%command.name%</info> command outputs the status of a set of migrations:
+
+    <info>%command.full_name%</info>

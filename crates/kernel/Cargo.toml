@@ -19,6 +19,8 @@ path = "tests/main.rs"
 workspace = true
 
 [dependencies]
+symfony-console.workspace = true
+tokio = { workspace = true, features = ["macros"] }
 php_class.workspace = true
 shop_core.workspace = true
 currency.workspace = true

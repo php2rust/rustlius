@@ -1,7 +1,9 @@
-//! The listeners that complete the tables of the shop.
+//! The listeners for the tables and the migrations of the shop.
 //!
 //! Upstream: sylius/sylius src/Sylius/Bundle/CoreBundle/EventListener/PostgreSQLDefaultSchemaListener.php
 
+use doctrine_migrations::event::{self, MigrationsVersionEventArgs};
+use doctrine_migrations::plan::Direction;
 use orm_listener::Listener;
 use package_bundle::service::add_class;
 use php2rs_compatibility_tools::value::Thrown;
@@ -20,6 +22,10 @@ const TELEMETRY_INDEX: &str = "Sylius\\Telemetry\\EventListener\\TelemetryIndexS
 /// adds there.
 const TELEMETRY: (&str, &str) = ("sylius_order", "IDX_TELEMETRY_ORDER_STATS");
 
+/// Marks a migration as done that is for another database, so that no list
+/// shows it as new.
+const MIGRATION_SKIP: &str = "Sylius\\Bundle\\CoreBundle\\EventListener\\MigrationSkipListener";
+
 /// Gives the classes of the listeners their constructors.
 pub(crate) fn register_classes(classes: &mut ClassRegistry) {
     add_class(classes, DEFAULT_SCHEMA, &[], |_| {
@@ -27,11 +33,24 @@ pub(crate) fn register_classes(classes: &mut ClassRegistry) {
             .on("postGenerateSchema", add_schemas)
             .into_value())
     });
+    add_class(classes, MIGRATION_SKIP, &[], |_| {
+        Ok(Listener::new(MIGRATION_SKIP)
+            .on(event::VERSION_SKIPPED, mark_as_done)
+            .into_value())
+    });
     add_class(classes, TELEMETRY_INDEX, &[], |_| {
         Ok(Listener::new(TELEMETRY_INDEX)
             .on("postGenerateSchema", keep_index)
             .into_value())
     });
+}
+
+/// PHP does this also in a dry run.
+fn mark_as_done(args: &MigrationsVersionEventArgs) -> Result<(), Thrown> {
+    if args.direction == Direction::Up && args.is_skipped {
+        args.complete()?;
+    }
+    Ok(())
 }
 
 /// The schemas that a PostgreSQL database has already stay.
