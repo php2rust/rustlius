@@ -10,6 +10,10 @@ It also has ports of parts of these packages:
   in crates/api-platform-bundle
     Copyright (c) 2015-present Kévin Dunglas.
     MIT licence: licenses/api-platform-metadata.txt.
+  api-platform/serializer 5.1.1 (https://github.com/api-platform/serializer),
+  in crates/api-platform-bundle
+    Copyright (c) 2015-present Kévin Dunglas.
+    MIT licence: licenses/api-platform-serializer.txt.
   api-platform/symfony 5.1.1 (https://github.com/api-platform/symfony),
   in crates/api-platform-bundle
     Copyright (c) 2015-present Kévin Dunglas.
@@ -146,6 +150,18 @@ It also has ports of parts of these packages:
   in crates/symfony
     Copyright (c) 2018-present Fabien Potencier.
     MIT licence: licenses/symfony-event-dispatcher-contracts.txt.
+  symfony/http-foundation 8.2.2 (https://github.com/symfony/http-foundation),
+  in crates/symfony
+    Copyright (c) 2004-present Fabien Potencier.
+    MIT licence: licenses/symfony-http-foundation.txt.
+  symfony/http-kernel 8.2.2 (https://github.com/symfony/http-kernel),
+  in crates/symfony
+    Copyright (c) 2004-present Fabien Potencier.
+    MIT licence: licenses/symfony-http-kernel.txt.
+  symfony/security-core 8.2.2 (https://github.com/symfony/security-core),
+  in crates/symfony
+    Copyright (c) 2004-present Fabien Potencier.
+    MIT licence: licenses/symfony-security-core.txt.
   symfony/validator 8.2.2 (https://github.com/symfony/validator),
   in crates/symfony
     Copyright (c) 2004-present Fabien Potencier.

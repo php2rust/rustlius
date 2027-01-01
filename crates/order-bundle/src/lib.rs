@@ -4,6 +4,7 @@
 
 pub mod adder;
 pub mod context;
+pub mod controller;
 pub mod doctrine;
 pub mod factory;
 pub mod number_assigner;
@@ -45,6 +46,7 @@ impl Package for SyliusOrderBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        controller::declare();
         twig::declare();
         number_generator::declare();
         context::declare();

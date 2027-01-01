@@ -8,6 +8,7 @@ mod email_validator;
 mod event;
 mod exceptions;
 mod generic_event;
+mod http_exceptions;
 mod security;
 pub mod session;
 pub mod slug;
@@ -17,13 +18,16 @@ mod voter;
 
 use std::sync::{Arc, Once};
 
-use php_class::register_static_method;
 use php_class::service::register_constructor;
+use php_class::{Outcome, register_static_method};
 use php2rs_compatibility_tools::value::{Handle, Value, ops};
 use symfony_finder::Finder;
 use symfony_finder::object::FinderObject;
+use symfony_http_foundation::cookie_object::{self, CookieObject};
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_object::RequestObject;
+use symfony_http_foundation::response_object::ResponseObject;
+use symfony_http_foundation::{json_response, redirect_response, response};
 use symfony_messenger::stamp::{DelayStamp, DispatchAfterCurrentBusStamp};
 use symfony_mime::address;
 use symfony_mime::objects::{AddressObject, EMAIL, EmailObject};
@@ -41,6 +45,7 @@ pub fn declare() {
         event::declare();
         generic_event::declare();
         exceptions::declare();
+        http_exceptions::declare();
         security::declare();
         session::declare();
         slug::declare();
@@ -50,6 +55,16 @@ pub fn declare() {
         register_constructor(r"Symfony\Component\HttpFoundation\ParameterBag", |_| {
             Ok(parameter_bag())
         });
+        register_constructor(response::CLASS, |arguments| {
+            new_response(response::CLASS, arguments)
+        });
+        register_constructor(redirect_response::CLASS, |arguments| {
+            new_response(redirect_response::CLASS, arguments)
+        });
+        register_constructor(json_response::CLASS, |arguments| {
+            new_response(json_response::CLASS, arguments)
+        });
+        register_constructor(cookie_object::CLASS, CookieObject::construct);
         register_constructor(FinderObject::CLASS, |_| Ok(finder()));
         register_constructor(DispatchAfterCurrentBusStamp::CLASS, |_| {
             Ok(Value::new_object(DispatchAfterCurrentBusStamp::default()))
@@ -70,6 +85,11 @@ pub fn declare() {
         });
         register_static_method(FinderObject::CLASS, "create", |_| Ok(finder()));
     });
+}
+
+/// `new $class(...$arguments)` of a class of responses.
+fn new_response(class: &str, arguments: &[Value]) -> Outcome {
+    ResponseObject::construct(class, arguments).unwrap_or(Ok(Value::Null))
 }
 
 /// `new ParameterBag()`: the attributes of a request that nobody else has.

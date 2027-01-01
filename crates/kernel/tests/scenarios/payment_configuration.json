@@ -1,0 +1,13 @@
+[
+  ["include", "order_complete.json"],
+  ["clear"],
+  ["find", "order", "Sylius\\Component\\Core\\Model\\Order", {"tokenValue": "cart1"}],
+  ["keep", "$p", "order", "getPayments"],
+  ["keep", "payment", "$p", "first"],
+  ["keep", "$pid", "payment", "getId"],
+  ["keep", "$s", "order", "getShipments"],
+  ["keep", "shipment", "$s", "first"],
+  ["keep", "$sid", "shipment", "getId"],
+  ["service", "$conf", "scenario.sylius_api.provider.payment_configuration"],
+  ["try", "$conf", "provide", "@payment"]
+]
