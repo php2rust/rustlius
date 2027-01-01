@@ -6,18 +6,19 @@
     reason = "a scenario that cannot be read must stop the test"
 )]
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::{Debug, Write as _};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Once};
 
 use php_class::{Class, Outcome, Php as _, construct, same};
-use php2rs_compatibility_tools::value::{Object, PhpArray, Value, date_create, json};
+use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, date_create, json};
 use php2rs_doctrine_dbal::{Connection, ParameterTypes};
 use php2rs_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rs_doctrine_orm::persistent_collection::PersistentCollection;
 use php2rs_doctrine_orm::run_now::run_now;
+use php2rs_doctrine_persistence::php_reflection::class_info;
 use rstest::rstest;
 use serde_json::{Map, Value as Json, json};
 use shop_kernel::kernel::ShopKernel;
@@ -28,9 +29,9 @@ use symfony_framework_bundle::kernel::MicroAppKernel;
 
 use crate::common;
 
-const MYSQL: &str = "mysql://root@127.0.0.1:3390/scen_rust?serverVersion=8.4&charset=utf8mb4";
+const MYSQL: &str = "mysql://root@127.0.0.1:3390/SCHEMA?serverVersion=8.4&charset=utf8mb4";
 const POSTGRESQL: &str =
-    "postgresql://shop:shop@127.0.0.1:3391/scen_rust?serverVersion=16&charset=utf8";
+    "postgresql://shop:shop@127.0.0.1:3391/SCHEMA?serverVersion=16&charset=utf8";
 
 /// The kernel, its entity manager and its mail recorder.
 type Started = (
@@ -186,9 +187,77 @@ impl Scenario<'_> {
             }
             "flush" => run_now(self.manager.flush())?,
             "clear" => self.manager.clear()?,
+            "getters" => {
+                let values = self.getters(&self.named(name));
+                self.log.push(json!([name, what, values]));
+            }
+            "violations" => {
+                let groups = rest.first().cloned().unwrap_or_default();
+                let found = self
+                    .violations(&self.named(name), &groups)
+                    .unwrap_or_else(|thrown| error_of(&thrown));
+                self.log.push(json!([name, what, found]));
+            }
+            // What a method gives, or its error.
+            "try" => {
+                let method = first()?;
+                let value = self.attempt(self.named(name).call(&method, &arguments));
+                self.log.push(json!([name, method, value]));
+            }
             _ => panic!("no step {what}"),
         }
         Ok(())
+    }
+
+    fn attempt(&self, result: Outcome) -> Json {
+        result
+            .and_then(|value| self.show(&value))
+            .unwrap_or_else(|thrown| error_of(&thrown))
+    }
+
+    /// What each public method without arguments says about an object.
+    fn getters(&self, object: &Value) -> Json {
+        let is_getter = |name: &str| {
+            ["get", "is", "has"].iter().any(|start| {
+                name.strip_prefix(start)
+                    .is_some_and(|rest| rest.starts_with(|first: char| first.is_ascii_uppercase()))
+            })
+        };
+        let mut names = BTreeSet::new();
+        let mut class = Some(object.as_object().expect("an object").class().to_owned());
+        while let Some(info) = class.as_deref().and_then(class_info) {
+            let methods = info.methods().iter().filter(|method| method.is_public());
+            names.extend(
+                methods
+                    .map(|method| method.name().to_owned())
+                    .filter(|name| is_getter(name)),
+            );
+            class = info.parent().map(str::to_owned);
+        }
+        let values = names.into_iter().filter_map(|name| {
+            let result = object.call(&name, &[]);
+            // A method with arguments.
+            let is_skipped = matches!(&result, Err(thrown) if thrown.class == "ArgumentCountError");
+            (!is_skipped).then(|| json!([name, self.attempt(result)]))
+        });
+        Json::Array(values.collect())
+    }
+
+    /// The errors that the validator finds in an object.
+    fn violations(&self, object: &Value, groups: &Value) -> Outcome<Json> {
+        let validator = common::service(self.kernel, "validator").map_err(to_thrown)?;
+        let found = validator.call("validate", &[object, &Value::Null, groups])?;
+        let mut shown = Vec::new();
+        for (_, violation) in found.pairs()? {
+            let part = |method: &str| self.show(&violation.call(method, &[])?);
+            shown.push(json!([
+                part("getPropertyPath")?,
+                part("getMessageTemplate")?,
+                part("getParameters")?,
+                part("getCode")?
+            ]));
+        }
+        Ok(Json::Array(shown))
     }
 
     fn entities(&self) -> Outcome<Json> {
@@ -374,6 +443,10 @@ fn rows(connection: &Connection, tables: &[String]) -> Json {
     all.into()
 }
 
+fn error_of(thrown: &Thrown) -> Json {
+    json!([thrown.class, thrown.message.to_string_lossy()])
+}
+
 fn steps_of(file: &Path) -> Vec<Json> {
     serde_json::from_slice(&fs::read(file).expect("the scenario")).expect("the steps")
 }
@@ -394,7 +467,10 @@ fn run((kernel, manager, mails): &Started, platform: &str, file: &Path) -> Json 
     let error = steps.iter().try_for_each(|step| scenario.run(step)).err();
     let error = error.map(|error| {
         // The name of the database is not part of the result.
-        let message = error.message.to_string_lossy().replace("`scen_rust`.", "");
+        let message = error
+            .message
+            .to_string_lossy()
+            .replace(&format!("`{}`.", database()), "");
         json!([error.class, message])
     });
     json!({
@@ -487,10 +563,17 @@ fn next((kernel, manager, mails): Started) -> Started {
     (kernel, manager, mails)
 }
 
+/// The name of the database for the scenarios.
+fn database() -> String {
+    std::env::var("SHOP_DATABASE").unwrap_or_else(|_| "scen_rust".to_owned())
+}
+
+/// The scenarios of a directory. `SHOP_SCENARIO` has parts of the names of
+/// those to run, with commas; `SHOP_PART` such as `1/2` takes each second one
+/// from the first, for more processes at the same time.
 fn files(directory: &Path) -> Vec<PathBuf> {
-    let only = std::env::var("SHOP_SCENARIO")
-        .ok()
-        .filter(|only| !only.is_empty());
+    let only = std::env::var("SHOP_SCENARIO").unwrap_or_default();
+    let only: Vec<&str> = only.split(',').collect();
     let mut files: Vec<PathBuf> = fs::read_dir(directory)
         .expect("the scenarios")
         .map(|entry| entry.expect("a file").path())
@@ -499,14 +582,19 @@ fn files(directory: &Path) -> Vec<PathBuf> {
                 .is_some_and(|extension| extension == "json")
         })
         .filter(|file| {
-            only.as_ref().is_none_or(|only| {
-                file.file_stem()
-                    .is_some_and(|stem| stem.to_string_lossy().contains(only.as_str()))
-            })
+            let name = file.file_stem().expect("a name").to_string_lossy();
+            only.iter().any(|only| name.contains(only))
         })
         .collect();
     files.sort();
+    let part = std::env::var("SHOP_PART").unwrap_or_else(|_| "0/1".to_owned());
+    let (part, parts) = part.split_once('/').expect("a part");
+    let number = |text: &str| text.parse::<usize>().expect("a number");
     files
+        .into_iter()
+        .skip(number(part))
+        .step_by(number(parts))
+        .collect()
 }
 
 #[rstest]
@@ -518,6 +606,7 @@ fn the_database_is_that_of_php(#[case] platform: &str, #[case] url: &str) {
     let scenarios = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/scenarios");
     let mut different = Vec::new();
     let mut started = None;
+    let url = url.replace("SCHEMA", &database());
     for file in files(&common::path(
         "SHOP_SCENARIOS",
         &scenarios.display().to_string(),
@@ -527,7 +616,7 @@ fn the_database_is_that_of_php(#[case] platform: &str, #[case] url: &str) {
         let shop = started
             .take()
             .filter(|(_, was_sync)| *was_sync == is_sync)
-            .map_or_else(|| start(url, is_sync), |(shop, _)| shop);
+            .map_or_else(|| start(&url, is_sync), |(shop, _)| shop);
         let name = format!("{name}_{platform}.json");
         let made = sorted(run(&shop, platform, &file));
         let text = serde_json::to_string_pretty(&made).expect("JSON");

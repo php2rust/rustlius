@@ -10,6 +10,7 @@ use php2rs_compatibility_tools::value::html::{
     Doctype, InvalidUtf8, Quotes, htmlspecialchars_with,
 };
 use php2rs_compatibility_tools::value::json::{self, EncodeFailure, JsonError};
+use php2rs_compatibility_tools::value::numeric::{self, RoundingMode};
 use php2rs_compatibility_tools::value::{
     PhpArray, PhpString, Thrown, Value, base64, error_handler, functions, ops, random,
     string as strings, url,
@@ -392,8 +393,19 @@ pub fn ceil(arguments: &[&Value]) -> Outcome {
 
 /// `round()`.
 pub fn round(arguments: &[&Value]) -> Outcome {
+    let number = argument(arguments, 0);
     let precision = ops::to_int(argument(arguments, 1));
-    functions::round(argument(arguments, 0), precision).map(Value::from)
+    let mode = match argument(arguments, 2) {
+        Value::Null | Value::Int(1) => return functions::round(number, precision).map(Value::from),
+        Value::Int(2) => RoundingMode::HalfTowardsZero,
+        Value::Int(3) => RoundingMode::HalfEven,
+        Value::Int(4) => RoundingMode::HalfOdd,
+        _ => {
+            let message = "round(): Argument #3 ($mode) must be a valid rounding mode";
+            return Err(Thrown::new("ValueError", message, 0));
+        }
+    };
+    Ok(numeric::round_with_mode(ops::to_float(number), precision, mode).into())
 }
 
 /// The values that `min()` and `max()` compare.
@@ -516,5 +528,28 @@ pub fn call_user_func(arguments: &[&Value]) -> Outcome {
             argument(&parts, 0).call(&argument(&parts, 1).text()?, rest)
         }
         callable => callable.run(rest),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use php2rs_compatibility_tools::value::Value;
+    use rstest::rstest;
+
+    use crate::{Php, php};
+
+    #[rstest]
+    fn round_has_the_modes_of_php(
+        #[values(0, 1, 2, 3, 4)] number: i64,
+        #[values(0, 1, 2, 3)] mode: i64,
+    ) {
+        let recorded: Value = include_str!("../../tests/data/round.json").into();
+        let recorded = php::json_decode(&[&recorded, &true.into()]).unwrap();
+        let case = recorded.item(&(5 * mode + number).into()).unwrap();
+        let part = |index: i64| case.item(&index.into()).unwrap();
+
+        let found = php::round(&[&part(0), &part(1), &part(2)]).unwrap();
+
+        assert_eq!(found, part(3));
     }
 }
