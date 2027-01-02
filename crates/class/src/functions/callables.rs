@@ -1,13 +1,13 @@
-//! `is_callable()`.
+//! `is_callable()`, and the call of a function by its name.
 
 use std::collections::HashSet;
 use std::sync::LazyLock;
 
-use php2rs_compatibility_tools::value::{Key, Value};
+use php2rs_compatibility_tools::value::{Key, Thrown, Value, numeric, ops};
 use symfony_type_info::class_table;
 
 use super::argument;
-use crate::{Outcome, Php};
+use crate::{Outcome, Php, call_static, php};
 
 /// The functions of PHP and of the libraries, recorded by
 /// `oracle/record_functions.php`.
@@ -15,6 +15,37 @@ static FUNCTIONS: LazyLock<HashSet<String>> = LazyLock::new(|| {
     let recorded = include_str!("../../data/functions.json");
     serde_json::from_str(recorded).unwrap_or_default()
 });
+
+/// `$name(...)` of a text: a static method or one of the functions whose
+/// names the code of the shop passes on.
+pub fn call_by_name(name: &str, arguments: &[&Value]) -> Outcome {
+    if let Some((class, method)) = name.split_once("::") {
+        return call_static(class, method, arguments);
+    }
+    match name.trim_start_matches('\\').to_ascii_lowercase().as_str() {
+        "array_sum" => php::array_sum(arguments),
+        "get_class" => php::get_class(arguments),
+        "hexdec" => php::hexdec(arguments),
+        "intval" => Ok(php::intval(argument(arguments, 0))),
+        "rawurlencode" => php::rawurlencode(arguments),
+        "strtolower" => php::strtolower(arguments),
+        "trim" => php::trim(arguments),
+        _ => Err(Thrown::new(
+            "Error",
+            format!("Call to undefined function {name}()"),
+            0,
+        )),
+    }
+}
+
+/// `hexdec($text)`.
+pub fn hexdec(arguments: &[&Value]) -> Outcome {
+    let text = ops::to_string(argument(arguments, 0))?;
+    Ok(match numeric::hexdec(text.as_bytes()) {
+        numeric::Number::Int(number) => number.into(),
+        numeric::Number::Float(number) => number.into(),
+    })
+}
 
 /// Whether `$class::$method()` can be called without an object.
 fn is_static_method(class: &str, method: &str) -> bool {

@@ -4,6 +4,7 @@
 
 pub mod assigner;
 pub mod doctrine;
+pub mod form;
 mod resources;
 pub mod validator;
 
@@ -39,6 +40,7 @@ impl Package for SyliusShippingBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        form::declare();
         validator::declare();
         assigner::declare();
         doctrine::declare();

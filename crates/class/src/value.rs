@@ -2,14 +2,14 @@
 
 use php2rs_compatibility_tools::value::compare::loose_equals;
 use php2rs_compatibility_tools::value::iteration::{Foreach, Keys, foreach};
-use php2rs_compatibility_tools::value::object::is_instance;
+use php2rs_compatibility_tools::value::object::{EnumCase, is_instance};
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, ops};
 use php2rs_doctrine_orm::object::{Call, EntityObject, find_method, invoke};
 use php2rs_doctrine_persistence::php_reflection;
 use symfony_dependency_injection::exception::to_thrown;
 use symfony_dependency_injection::service_object::{initialize_lazy_object, is_lazy_object};
 
-use crate::{Outcome, exception, native, property_types};
+use crate::{Outcome, exception, native, php, property_types};
 
 fn error(message: String) -> Thrown {
     Thrown::new("Error", message, 0)
@@ -166,6 +166,9 @@ impl Php for Value {
                 };
             }
         }
+        if let Self::String(_) = self {
+            return php::call_by_name(&self.text()?, arguments);
+        }
         self.call("__invoke", arguments)
     }
 
@@ -234,7 +237,7 @@ fn collect(elements: Foreach) -> Outcome<Vec<(Value, Value)>> {
     elements.collect()
 }
 
-fn owned(arguments: &[&Value]) -> Vec<Value> {
+pub(crate) fn owned(arguments: &[&Value]) -> Vec<Value> {
     arguments.iter().map(|&value| value.clone()).collect()
 }
 
@@ -264,6 +267,12 @@ fn is_declared(class: &str) -> bool {
 
 pub(crate) fn construct_object(class: &str, arguments: &[Value]) -> Outcome<Object> {
     php2rs_doctrine_orm::object::construct(class, arguments)
+}
+
+/// `$class::$name`: a case of an enum without backing values.
+#[expect(clippy::unnecessary_wraps, reason = "used as the other expressions")]
+pub fn enum_case(class: &str, name: &str) -> Outcome {
+    Ok(Value::Object(EnumCase::new(class, name, None).object()))
 }
 
 /// `$class::$method(...$arguments)`.

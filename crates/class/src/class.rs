@@ -1,7 +1,9 @@
 //! The declaration of a class and the tables that it goes to.
 
+use std::mem;
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::value::object::Closure;
 use php2rs_compatibility_tools::value::reflection::types::{self, Scope, Type};
 use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, MethodInfo, ParameterKind, PropertyInfo, PropertyKind, Visibility,
@@ -51,6 +53,36 @@ pub struct Class {
     properties: Vec<Property>,
     methods: Vec<(Signature, Body)>,
     attributes: Vec<Attribute>,
+    /// The members of its traits, which PHP lists after its own ones.
+    of_traits: Members,
+}
+
+/// The members that traits give to a class.
+#[derive(Clone, Default)]
+struct Members {
+    properties: Vec<Property>,
+    methods: Vec<(Signature, Body)>,
+    attributes: Vec<Attribute>,
+}
+
+impl Members {
+    /// Takes those of another trait.
+    fn add(&mut self, other: Self) {
+        for property in other.properties {
+            self.properties.retain(|known| known.name != property.name);
+            self.properties.push(property);
+        }
+        for (signature, body) in other.methods {
+            self.remove_method(&signature.0.name);
+            self.methods.push((signature, body));
+        }
+        self.attributes.extend(other.attributes);
+    }
+
+    fn remove_method(&mut self, name: &str) {
+        self.methods
+            .retain(|(known, _)| !known.0.name.eq_ignore_ascii_case(name));
+    }
 }
 
 impl Class {
@@ -70,6 +102,7 @@ impl Class {
             properties: Vec::new(),
             methods: Vec::new(),
             attributes: Vec::new(),
+            of_traits: Members::default(),
         }
     }
 
@@ -109,15 +142,49 @@ impl Class {
     /// `use $trait`: a function that adds the members of the trait. A member
     /// that the class declares after it replaces the one of the trait.
     #[must_use]
-    pub fn uses(self, members: impl FnOnce(Self) -> Self) -> Self {
-        members(self)
+    pub fn uses(mut self, members: impl FnOnce(Self) -> Self) -> Self {
+        let own = self.take_members();
+        let mut of_traits = mem::take(&mut self.of_traits);
+        let mut class = members(self).with_members_of_traits();
+        of_traits.add(class.take_members());
+        class.properties = own.properties;
+        class.methods = own.methods;
+        class.attributes = own.attributes;
+        class.of_traits = of_traits;
+        class
+    }
+
+    fn take_members(&mut self) -> Members {
+        Members {
+            properties: mem::take(&mut self.properties),
+            methods: mem::take(&mut self.methods),
+            attributes: mem::take(&mut self.attributes),
+        }
+    }
+
+    /// The class with the members of its traits after its own ones.
+    fn with_members_of_traits(mut self) -> Self {
+        let mut of_traits = mem::take(&mut self.of_traits);
+        for property in &self.properties {
+            let is_other = |known: &Property| known.name != property.name;
+            of_traits.properties.retain(is_other);
+        }
+        for (signature, _) in &self.methods {
+            of_traits.remove_method(&signature.0.name);
+        }
+        self.properties.extend(of_traits.properties);
+        self.methods.extend(of_traits.methods);
+        self.attributes.extend(of_traits.attributes);
+        self
     }
 
     /// A property, such as `protected ?string $code = null`.
     #[must_use]
     pub fn property(mut self, declaration: &str) -> Self {
         let property = Property::parse(declaration, &self.names);
-        self.properties.retain(|known| known.name != property.name);
+        let is_other = |known: &Property| known.name != property.name;
+        self.properties.retain(is_other);
+        self.of_traits.properties.retain(is_other);
         self.properties.push(property);
         self
     }
@@ -136,6 +203,7 @@ impl Class {
         let signature = Signature::parse(declaration, &self.names);
         self.methods
             .retain(|(known, _)| !known.0.name.eq_ignore_ascii_case(&signature.0.name));
+        self.of_traits.remove_method(&signature.0.name);
         self.methods.push((signature, body));
         self
     }
@@ -178,6 +246,7 @@ impl Class {
         let found = self
             .methods
             .iter()
+            .chain(&self.of_traits.methods)
             .find(|(signature, _)| signature.0.name.eq_ignore_ascii_case(name))
             .cloned();
         if let Some((mut signature, body)) = found {
@@ -192,7 +261,7 @@ impl Class {
                 }
                 _ => alias.clone_into(&mut signature.0.name),
             }
-            self.methods.push((signature, body));
+            self.of_traits.methods.push((signature, body));
         }
         self
     }
@@ -215,6 +284,10 @@ impl Class {
 
     /// Adds the class to the tables of the ports.
     pub fn register(self) {
+        self.with_members_of_traits().register_members();
+    }
+
+    fn register_members(self) {
         attributes::add(&self.name, self.parent.as_deref(), &self.attributes);
         property_types::add(&self.name, self.parent.as_deref(), &self.properties);
         self.register_reflection();
@@ -373,6 +446,25 @@ const fn visibility(visibility: Visibility) -> php_reflection::Visibility {
         Visibility::Protected => php_reflection::Visibility::Protected,
         Visibility::Private => php_reflection::Visibility::Private,
     }
+}
+
+/// A PHP closure of `class` with the declaration of its parameters, such as
+/// `(string $name, ?string $value = null): string`, which Twig reads. The
+/// names of classes are full names.
+pub fn declared_closure(
+    class: &str,
+    declaration: &str,
+    body: impl Fn(&[Value]) -> Outcome + Send + Sync + 'static,
+) -> Value {
+    let text = format!("{{closure}}{declaration}");
+    let Signature(function) = Signature::parse(&text, &Names::default());
+    let body = checked(
+        class,
+        function.clone(),
+        Arc::new(move |_, arguments| body(arguments)),
+    );
+    let closure = Closure::throwing(move |arguments| body(&Value::Null, arguments));
+    Value::Object(Arc::new(closure.with_reflection(function)))
 }
 
 /// The body with what PHP does before it: it counts the arguments, looks at

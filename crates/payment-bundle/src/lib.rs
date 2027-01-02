@@ -12,6 +12,7 @@ mod configuration;
 pub mod doctrine;
 pub mod event_listener;
 pub mod exception;
+pub mod form;
 pub mod generator;
 pub mod listener;
 pub mod normalizer;
@@ -57,6 +58,7 @@ impl Package for SyliusPaymentBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        form::declare();
         validator::declare();
         generator::declare();
         provider::declare();

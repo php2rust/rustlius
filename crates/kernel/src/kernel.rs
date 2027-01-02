@@ -4,10 +4,12 @@
 
 use std::sync::Arc;
 
-use package_bundle::pass::add_passes;
+use package_bundle::pass::add_pass;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::compiler::PassType;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
+use symfony_dependency_injection::definition::Definition;
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::kernel::{
     BundleClasses, BundleInterface, SERVICES_BUNDLE, ServicesBundle,
@@ -39,23 +41,61 @@ pub struct ShopKernel {
     bundles_file: PhpArray,
     classes: Arc<ClassRegistry>,
     decorator: Decorator,
-    has_api_listeners: bool,
+    has_api: bool,
 }
 
-/// Removes the listeners of the API, whose classes are not ported yet
-/// (phase 7 in PLAN.md).
-fn remove_api_listeners(container: &mut ContainerBuilder) -> Result<()> {
-    for tag in ["kernel.event_listener", "kernel.event_subscriber"] {
+/// The tags through which the services of the shop pages get services of the
+/// API.
+const SHARED_TAGS: [&str; 10] = [
+    "controller.argument_value_resolver",
+    "kernel.cache_warmer",
+    "kernel.event_listener",
+    "kernel.event_subscriber",
+    "property_info.list_extractor",
+    "security.expression_language_provider",
+    "security.voter",
+    "serializer.encoder",
+    "serializer.normalizer",
+    "serializer.normalizer.default",
+];
+
+/// Takes the services of the API, whose classes are not ported yet (phase 7
+/// in PLAN.md), out of the services of Symfony.
+fn separate_api_services(container: &mut ContainerBuilder) -> Result<()> {
+    for tag in SHARED_TAGS {
         for id in container.find_tagged_service_ids(tag, false)?.keys() {
             let definition = container.get_definition(id)?;
-            let is_api = definition.class().is_some_and(|class| {
-                class.starts_with("ApiPlatform\\")
-                    || class.starts_with("Sylius\\Bundle\\ApiBundle\\")
-            });
-            if is_api {
+            if is_of_api(&definition.class().unwrap_or_else(|| (*id).to_owned())) {
                 definition.clear_tag(tag);
             }
         }
+    }
+    Ok(())
+}
+
+fn is_of_api(class: &str) -> bool {
+    class.starts_with("ApiPlatform\\") || class.starts_with("Sylius\\Bundle\\ApiBundle\\")
+}
+
+/// Takes the loaders that the API gives to the serializer out of its
+/// services.
+fn separate_api_loaders(container: &mut ContainerBuilder) -> Result<()> {
+    for id in [
+        "serializer.mapping.chain_loader",
+        "serializer.mapping.cache_warmer",
+    ] {
+        if !container.has_definition(id) {
+            continue;
+        }
+        let definition = container.get_definition(id)?;
+        let Value::Array(loaders) = definition.argument(0)? else {
+            continue;
+        };
+        let others = loaders.values().filter(|loader| {
+            let class = Definition::from_value(loader).and_then(|loader| loader.class());
+            !class.is_some_and(|class| is_of_api(&class))
+        });
+        definition.replace_argument(0, PhpArray::list(others.cloned()))?;
     }
     Ok(())
 }
@@ -90,14 +130,14 @@ impl ShopKernel {
             bundles_file: install.bundles_file(),
             classes,
             decorator,
-            has_api_listeners: true,
+            has_api: true,
         }
     }
 
-    /// The kernel without the listeners of the API.
+    /// The kernel whose pages do not use the services of the API.
     #[must_use]
-    pub fn without_api_listeners(mut self) -> Self {
-        self.has_api_listeners = false;
+    pub fn without_api(mut self) -> Self {
+        self.has_api = false;
         self
     }
 
@@ -165,10 +205,25 @@ impl MicroKernelSubclass for ShopKernel {
         _kernel: &MicroAppKernel<Self>,
         container: &mut ContainerBuilder,
     ) -> Result<()> {
-        if self.has_api_listeners {
+        if self.has_api {
             return Ok(());
         }
-        add_passes(container, &[("RemoveApiListeners", remove_api_listeners)])
+        // before the passes that collect the services with these tags
+        add_pass(
+            container,
+            "SeparateApiServices",
+            separate_api_services,
+            PassType::BeforeOptimization,
+            50,
+        )?;
+        // after the passes of the API that add the loaders
+        add_pass(
+            container,
+            "SeparateApiLoaders",
+            separate_api_loaders,
+            PassType::BeforeOptimization,
+            -1000,
+        )
     }
 
     fn platform(&self) -> Platform {

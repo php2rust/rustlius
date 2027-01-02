@@ -4,6 +4,7 @@
 
 pub mod checker;
 mod compiler;
+pub mod form;
 pub mod model;
 mod resources;
 mod routing;
@@ -32,6 +33,7 @@ pub fn declare() {
         model::declare();
         checker::declare();
         routing::declare();
+        form::declare();
     });
 }
 

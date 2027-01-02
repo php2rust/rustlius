@@ -16,8 +16,9 @@ use symfony_property_access::PropertyAccessorInterface as _;
 use symfony_property_access::dependency_injection::PropertyAccessorObject;
 use symfony_type_info::class_table;
 
+pub use crate::class::declared_closure;
 pub use crate::functions::*;
-use crate::value::same;
+use crate::value::{owned, same};
 use crate::{Outcome, Php, construct, exception, loose};
 
 static NULL: Value = Value::Null;
@@ -153,6 +154,11 @@ pub fn to_thrown(exception: &Value) -> Thrown {
 pub fn exception(class: &str, arguments: &[&Value]) -> Outcome<Thrown> {
     if !exception::is_native(class) && object::find_method(class, "__construct").is_some() {
         return construct(class, arguments).map(|exception| to_thrown(&exception));
+    }
+    if !exception::is_native(class)
+        && let Some(made) = crate::service::construct(class, &owned(arguments))
+    {
+        return made.map(|exception| to_thrown(&exception));
     }
     exception::plain(class, arguments)
 }
@@ -427,24 +433,57 @@ pub fn array_reduce(arguments: &[&Value]) -> Outcome {
     Ok(carry)
 }
 
-/// `array_map()` with one array.
+/// `array_map()`. One array keeps its keys; of more arrays, the callback (or
+/// without one, a list) gets one element of each.
 pub fn array_map(arguments: &[&Value]) -> Outcome {
-    let mut result = PhpArray::new();
-    for (key, value) in array(argument(arguments, 1))?.iter() {
-        result.insert(key.clone(), argument(arguments, 0).run(&[value])?);
+    let (callback, arrays) = arguments.split_first().unwrap_or((&&Value::Null, &[]));
+    if let [only] = arrays {
+        let mut result = PhpArray::new();
+        for (key, value) in array(only)?.iter() {
+            let value = if callback.is_null() {
+                value.clone()
+            } else {
+                callback.run(&[value])?
+            };
+            result.insert(key.clone(), value);
+        }
+        return Ok(result.into());
     }
-    Ok(result.into())
+    let lists: Vec<Vec<Value>> = arrays
+        .iter()
+        .map(|list| Ok(array(list)?.values().cloned().collect()))
+        .collect::<Result<_, Thrown>>()?;
+    let length = lists.iter().map(Vec::len).max().unwrap_or(0);
+    let mut result = Vec::with_capacity(length);
+    for index in 0..length {
+        let row = lists
+            .iter()
+            .map(|list| list.get(index).unwrap_or(&Value::Null));
+        result.push(if callback.is_null() {
+            PhpArray::list(row.cloned()).into()
+        } else {
+            callback.run(&row.collect::<Vec<_>>())?
+        });
+    }
+    Ok(PhpArray::list(result).into())
 }
 
-/// `array_filter()` without flags.
+/// `array_filter()`, with the flags `ARRAY_FILTER_USE_BOTH` (1) and
+/// `ARRAY_FILTER_USE_KEY` (2).
 pub fn array_filter(arguments: &[&Value]) -> Outcome {
     let callback = argument(arguments, 1);
+    let mode = match argument(arguments, 2) {
+        Value::Int(mode) => *mode,
+        _ => 0,
+    };
     let mut result = PhpArray::new();
     for (key, value) in array(argument(arguments, 0))?.iter() {
-        let keeps = if callback.is_null() {
-            value.is_truthy()
-        } else {
-            callback.run(&[value])?.is_truthy()
+        let key_value = || Value::from(key.clone());
+        let keeps = match mode {
+            _ if callback.is_null() => value.is_truthy(),
+            1 => callback.run(&[value, &key_value()])?.is_truthy(),
+            2 => callback.run(&[&key_value()])?.is_truthy(),
+            _ => callback.run(&[value])?.is_truthy(),
         };
         if keeps {
             result.insert(key.clone(), value.clone());

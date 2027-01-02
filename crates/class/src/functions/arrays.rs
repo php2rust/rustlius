@@ -145,6 +145,14 @@ pub fn sort(list: &mut Value, arguments: &[&Value]) -> Outcome {
     Ok(true.into())
 }
 
+/// `ksort()` with the flag `SORT_REGULAR`.
+pub fn ksort(list: &mut Value, _: &[&Value]) -> Outcome {
+    let mut sorted = array(&[&*list], 0);
+    sorted.ksort();
+    *list = sorted.into();
+    Ok(true.into())
+}
+
 /// `array_uintersect($a, $b, $compare)`.
 pub fn array_uintersect(arguments: &[&Value]) -> Outcome {
     let others = array(arguments, 1);

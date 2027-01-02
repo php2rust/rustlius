@@ -2,6 +2,7 @@
 //!
 //! Upstream: sylius/money-bundle
 
+pub mod form;
 pub mod formatter;
 pub mod twig;
 
@@ -26,6 +27,7 @@ impl Package for SyliusMoneyBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        form::declare();
         twig::declare();
         formatter::declare();
     }

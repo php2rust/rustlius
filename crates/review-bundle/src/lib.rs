@@ -5,6 +5,7 @@
 mod configuration;
 pub mod doctrine;
 pub mod event_listener;
+pub mod form;
 mod resources;
 pub mod updater;
 
@@ -37,6 +38,7 @@ impl Package for SyliusReviewBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        form::declare();
         doctrine::declare();
         updater::declare();
         event_listener::declare();

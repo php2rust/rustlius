@@ -3,7 +3,6 @@ ApiPlatform\Doctrine\Orm\Metadata\Property\DoctrineOrmPropertyMetadataFactory
 ApiPlatform\Doctrine\Orm\Metadata\Resource\DoctrineOrmLinkFactory
 ApiPlatform\Doctrine\Orm\Metadata\Resource\DoctrineOrmParameterResourceMetadataCollectionFactory
 ApiPlatform\Doctrine\Orm\Metadata\Resource\DoctrineOrmResourceCollectionMetadataFactory
-ApiPlatform\Hydra\Serializer\HydraPrefixNameConverter
 ApiPlatform\JsonSchema\Metadata\Property\Factory\SchemaPropertyMetadataFactory
 ApiPlatform\Metadata\Extractor\PhpFileResourceExtractor
 ApiPlatform\Metadata\Extractor\XmlPropertyExtractor

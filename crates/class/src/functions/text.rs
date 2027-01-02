@@ -400,6 +400,11 @@ pub fn random_bytes(arguments: &[&Value]) -> Outcome {
     random::random_bytes(ops::to_int(argument(arguments, 0))).map(text)
 }
 
+/// `rawurlencode($text)`.
+pub fn rawurlencode(arguments: &[&Value]) -> Outcome {
+    Ok(text(url::rawurlencode(bytes(arguments, 0)?.as_bytes())))
+}
+
 /// `rawurldecode()`.
 pub fn rawurldecode(arguments: &[&Value]) -> Outcome {
     Ok(text(url::rawurldecode(bytes(arguments, 0)?.as_bytes())))

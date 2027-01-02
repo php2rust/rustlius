@@ -3,6 +3,7 @@
 //! Upstream: sylius/currency-bundle
 
 pub mod doctrine;
+pub mod form;
 mod resources;
 pub mod twig;
 pub mod validator;
@@ -40,6 +41,7 @@ impl Package for SyliusCurrencyBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        form::declare();
         twig::declare();
         validator::declare();
         doctrine::declare();

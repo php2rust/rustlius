@@ -3,6 +3,7 @@
 //! Upstream: sylius/customer-bundle
 
 pub mod doctrine;
+pub mod form;
 mod resources;
 
 use include_dir::{Dir, include_dir};
@@ -34,6 +35,7 @@ impl Package for SyliusCustomerBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        form::declare();
         doctrine::declare();
     }
 

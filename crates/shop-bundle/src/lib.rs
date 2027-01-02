@@ -6,6 +6,7 @@ mod checkout;
 mod configuration;
 pub mod controller;
 pub mod event_listener;
+pub mod form;
 pub mod locale;
 pub mod menu;
 pub mod modifier;
@@ -39,6 +40,7 @@ impl Package for SyliusShopBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        form::declare();
         controller::declare();
         menu::declare();
         twig::declare();

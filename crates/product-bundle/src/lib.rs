@@ -4,6 +4,7 @@
 
 pub mod doctrine;
 pub mod event_listener;
+pub mod form;
 mod resources;
 pub mod validator;
 
@@ -37,6 +38,7 @@ impl Package for SyliusProductBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        form::declare();
         validator::declare();
         event_listener::declare();
         doctrine::declare();

@@ -53,7 +53,7 @@ pub fn start(
     let environment = text(&globals.server, "APP_ENV").unwrap_or_else(|| "dev".to_owned());
     let is_debug =
         text(&globals.server, "APP_DEBUG").is_some_and(|debug| !matches!(debug.as_str(), "" | "0"));
-    let shop = ShopKernel::new(&install, root, Arc::new(|bundle| bundle)).without_api_listeners();
+    let shop = ShopKernel::new(&install, root, Arc::new(|bundle| bundle)).without_api();
     register_components().map_err(|error| error.to_string())?;
     let kernel = AbstractKernel::with_globals(
         &environment,

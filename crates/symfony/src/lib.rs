@@ -3,16 +3,22 @@
 //!
 //! Upstream: none
 
+mod asset;
+mod cache;
 mod date_period;
 mod email_validator;
 mod event;
 mod exceptions;
+mod form;
 mod generic_event;
 mod http_exceptions;
+mod number_formatter;
 mod security;
+pub mod serializer;
 pub mod session;
 pub mod slug;
 mod twig;
+mod twig_error;
 mod validator;
 mod voter;
 
@@ -40,16 +46,21 @@ const PROPERTY_ACCESS: &str = r"Symfony\Component\PropertyAccess\PropertyAccess"
 pub fn declare() {
     static DECLARED: Once = Once::new();
     DECLARED.call_once(|| {
+        asset::declare();
+        cache::declare();
         date_period::declare();
         email_validator::declare();
         event::declare();
         generic_event::declare();
         exceptions::declare();
+        form::declare();
         http_exceptions::declare();
+        number_formatter::declare();
         security::declare();
         session::declare();
         slug::declare();
         twig::declare();
+        twig_error::declare();
         validator::declare();
         voter::declare();
         register_constructor(r"Symfony\Component\HttpFoundation\ParameterBag", |_| {

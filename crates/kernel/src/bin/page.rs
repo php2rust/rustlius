@@ -40,6 +40,11 @@ fn run() -> Result<(), Box<dyn Error>> {
             Ok(response) => response,
             Err(error) => {
                 println!("{path}: {error}");
+                let mut previous = error.source();
+                while let Some(cause) = previous {
+                    println!("  because of: {cause}");
+                    previous = cause.source();
+                }
                 continue;
             }
         };

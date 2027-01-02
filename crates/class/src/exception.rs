@@ -31,10 +31,13 @@ const NATIVE: &[(&str, &str)] = &[
     ("UnexpectedValueException", "RuntimeException"),
 ];
 
-const PROPERTIES: [(&str, &str); 3] = [
+/// A Rust program does not know the file and the line, so they are empty.
+const PROPERTIES: [(&str, &str); 5] = [
     ("getMessage", "message"),
     ("getCode", "code"),
     ("getPrevious", "previous"),
+    ("getFile", "file"),
+    ("getLine", "line"),
 ];
 
 /// Whether `class` is one of PHP's own exceptions.
@@ -49,6 +52,8 @@ pub fn with_properties(class: Class) -> Class {
     class
         .property("protected $message = ''")
         .property("protected $code = 0")
+        .property("protected string $file = ''")
+        .property("protected int $line = 0")
         .property("private $previous = null")
 }
 
@@ -157,6 +162,8 @@ impl PhpObject for Caught {
         Some(Ok(match name.to_ascii_lowercase().as_str() {
             "getmessage" => self.0.message.clone().into(),
             "getcode" => self.0.get_code(),
+            "getfile" | "gettraceasstring" => "".into(),
+            "getline" => 0.into(),
             "getprevious" => self
                 .0
                 .previous

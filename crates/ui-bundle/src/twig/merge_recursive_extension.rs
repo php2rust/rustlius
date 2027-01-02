@@ -21,11 +21,15 @@ fn get_filters(_: &Value, _: &[Value]) -> Outcome {
         r"Twig\TwigFilter",
         &[
             &Value::from("sylius_merge_recursive"),
-            &php::closure(move |args| {
-                let first_array = &args[0];
-                let second_array = &args[1];
-                php::array_merge_recursive(&[first_array, second_array])
-            })
+            &php::declared_closure(
+                CLASS,
+                "(array $firstArray, array $secondArray): array",
+                move |args| {
+                    let first_array = &args[0];
+                    let second_array = &args[1];
+                    php::array_merge_recursive(&[first_array, second_array])
+                }
+            )
         ]
     )?]))
 }

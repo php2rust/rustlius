@@ -3,6 +3,7 @@
 //! Upstream: sylius/taxonomy-bundle
 
 pub mod doctrine;
+pub mod form;
 pub mod provider;
 pub mod repository;
 mod resources;
@@ -37,6 +38,7 @@ impl Package for SyliusTaxonomyBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        form::declare();
         validator::declare();
         repository::declare();
         provider::declare();

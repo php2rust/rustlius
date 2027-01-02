@@ -5,6 +5,7 @@
 pub mod checker;
 pub mod context;
 pub mod doctrine;
+pub mod form;
 pub mod listener;
 mod resources;
 pub mod twig;
@@ -41,6 +42,7 @@ impl Package for SyliusLocaleBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        form::declare();
         twig::declare();
         listener::declare();
         checker::declare();

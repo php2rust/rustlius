@@ -49,7 +49,7 @@ fn get_functions(this: &Value, _: &[Value]) -> Outcome {
                 &Value::from("sylius_test_form_attributes"),
                 &{
                     let this = this.clone();
-                    php::closure(move |args| {
+                    php::declared_closure(CLASS, "(array $attributes): array", move |args| {
                         let this = &this;
                         let attributes = &args[0];
                         if !php::str_starts_with(&[

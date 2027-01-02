@@ -30,7 +30,7 @@ pub use native::register_static_method;
 pub use php::Flow;
 use php2rs_compatibility_tools::value::{Thrown, Value};
 pub use signature::{Property, Signature};
-pub use value::{Php, call_static, construct, loose, same};
+pub use value::{Php, call_static, construct, enum_case, loose, same};
 
 /// What a PHP expression gives, or the exception that it throws.
 pub type Outcome<T = Value> = Result<T, Thrown>;

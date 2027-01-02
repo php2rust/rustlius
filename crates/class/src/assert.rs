@@ -194,6 +194,14 @@ pub fn is_array(arguments: &[&Value]) -> Outcome<()> {
     ))
 }
 
+/// `nullOrIsArray($value, $message)`.
+pub fn null_or_is_array(arguments: &[&Value]) -> Outcome<()> {
+    if arguments[0].is_null() {
+        return Ok(());
+    }
+    is_array(arguments)
+}
+
 /// `keyExists($array, $key, $message)`.
 pub fn key_exists(arguments: &[&Value]) -> Outcome<()> {
     let [array, key] = [arguments[0], arguments[1]];

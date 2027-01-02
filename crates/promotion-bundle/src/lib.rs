@@ -5,6 +5,7 @@
 mod configuration;
 pub mod criteria;
 pub mod doctrine;
+pub mod form;
 pub mod provider;
 mod resources;
 pub mod validator;
@@ -38,6 +39,7 @@ impl Package for SyliusPromotionBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        form::declare();
         validator::declare();
         provider::declare();
         criteria::declare();

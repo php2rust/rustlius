@@ -22,12 +22,16 @@ fn get_filters(this: &Value, _: &[Value]) -> Outcome {
         r"Twig\TwigFilter",
         &[&Value::from("sylius_merge_recursive"), &{
             let this = this.clone();
-            php::closure(move |args| {
-                let this = &this;
-                let first_array = &args[0];
-                let second_array = &args[1];
-                this.call("mergeRecursive", &[first_array, second_array])
-            })
+            php::declared_closure(
+                CLASS,
+                "(array $firstArray, array $secondArray): array",
+                move |args| {
+                    let this = &this;
+                    let first_array = &args[0];
+                    let second_array = &args[1];
+                    this.call("mergeRecursive", &[first_array, second_array])
+                },
+            )
         }]
     )?]))
 }

@@ -36,22 +36,26 @@ fn get_functions(this: &Value, _: &[Value]) -> Outcome {
             &Value::from("sylius_test_html_attribute"),
             &{
                 let this = this.clone();
-                php::closure(move |args| {
-                    let this = &this;
-                    let name = &args[0];
-                    let value = &args[1];
-                    if php::str_starts_with(&[&this.get("environment")?, &Value::from("test")])?
-                        .is_truthy()
-                        || this.get("isDebugEnabled")?.is_truthy()
-                    {
-                        return php::sprintf(&[
-                            &Value::from("data-test-%s=\"%s\""),
-                            name,
-                            &php::strval(value)?,
-                        ]);
-                    }
-                    Ok("".into())
-                })
+                php::declared_closure(
+                    CLASS,
+                    "(string $name, ?string $value = null): string",
+                    move |args| {
+                        let this = &this;
+                        let name = &args[0];
+                        let value = &args[1];
+                        if php::str_starts_with(&[&this.get("environment")?, &Value::from("test")])?
+                            .is_truthy()
+                            || this.get("isDebugEnabled")?.is_truthy()
+                        {
+                            return php::sprintf(&[
+                                &Value::from("data-test-%s=\"%s\""),
+                                name,
+                                &php::strval(value)?,
+                            ]);
+                        }
+                        Ok("".into())
+                    },
+                )
             },
             &Value::from(php_array!["is_safe" => Value::from(php_array!["html"])])
         ]

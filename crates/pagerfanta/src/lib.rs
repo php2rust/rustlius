@@ -6,6 +6,7 @@
 //! Upstream: pagerfanta/pagerfanta lib/Core
 
 pub mod adapter;
+pub mod cursor;
 pub mod doctrine;
 pub mod exception;
 mod pagerfanta;
@@ -26,5 +27,6 @@ pub fn declare() {
         view::declare();
         pagerfanta::declare();
         doctrine::declare();
+        cursor::declare();
     });
 }

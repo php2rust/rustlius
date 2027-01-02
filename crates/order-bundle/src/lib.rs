@@ -7,6 +7,7 @@ pub mod context;
 pub mod controller;
 pub mod doctrine;
 pub mod factory;
+pub mod form;
 pub mod number_assigner;
 pub mod number_generator;
 pub mod remover;
@@ -46,6 +47,7 @@ impl Package for SyliusOrderBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        form::declare();
         controller::declare();
         twig::declare();
         number_generator::declare();

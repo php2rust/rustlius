@@ -7,6 +7,7 @@ pub mod cursor;
 pub mod event_listener;
 pub mod extension;
 pub mod route_generator;
+pub mod serializer;
 pub mod twig;
 pub mod view;
 
@@ -73,6 +74,7 @@ impl Package for BabDevPagerfantaBundle {
     const ALIAS: Option<&'static str> = Some("babdev_pagerfanta");
 
     fn declare() {
+        serializer::declare();
         view::declare();
         twig::declare();
         route_generator::declare();

@@ -29,7 +29,7 @@ fn get_functions(this: &Value, _: &[Value]) -> Outcome {
         r"Twig\TwigFunction",
         &[&Value::from("is_shop_enabled"), &{
             let this = this.clone();
-            php::closure(move |_| {
+            php::declared_closure(CLASS, "(): bool", move |_| {
                 let this = &this;
                 this.get("isShopEnabled")
             })

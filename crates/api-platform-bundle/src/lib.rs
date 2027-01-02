@@ -14,6 +14,7 @@ mod autoconfiguration;
 mod configuration;
 mod features;
 mod formats;
+mod hydra_name_converter;
 mod names;
 mod parameters;
 mod pass;
@@ -55,6 +56,10 @@ impl Package for ApiPlatformBundle {
         "ApiPlatform\\Symfony\\Bundle\\DependencyInjection\\ApiPlatformExtension";
     const PATH: &'static str = "api-platform/symfony/Bundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        hydra_name_converter::declare();
+    }
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {
         pass::add(container)

@@ -4,6 +4,7 @@
 
 pub mod doctrine;
 pub mod event_listener;
+pub mod form;
 pub mod repository;
 mod resources;
 pub mod twig;
@@ -38,6 +39,7 @@ impl Package for SyliusAddressingBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        form::declare();
         twig::declare();
         validator::declare();
         event_listener::declare();
