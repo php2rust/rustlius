@@ -51,10 +51,7 @@ pub fn language(arguments: &[&Value]) -> Outcome {
 }
 
 /// `getNames($displayLocale)` of a class of names.
-fn names(
-    arguments: &[&Value],
-    read: fn(Option<&str>) -> Result<PhpArray, Error>,
-) -> Outcome {
+fn names(arguments: &[&Value], read: fn(Option<&str>) -> Result<PhpArray, Error>) -> Outcome {
     let locale = match arguments.first().copied() {
         None | Some(Value::Null) => None,
         Some(locale) => Some(locale.text()?),

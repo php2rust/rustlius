@@ -8,7 +8,7 @@ A flow is a file in compare/flows with a list STEPS of
 ("mail", path) opens the newest address in the mails that starts with `path`; it needs mail_sink.py and its folder in MAIL_FOLDER.
 """
 
-import difflib, email, html, http.client, json, os, pathlib, re, sys
+import datetime, difflib, email, html, http.client, json, mimetypes, os, pathlib, re, sys
 import urllib.parse as U
 from html.parser import HTMLParser
 
@@ -77,6 +77,22 @@ INSIDE = {
 }  # the live components in a live component, which the page script sends as its children
 
 
+def multipart(fields):
+    """The body and the header of a form with files."""
+    parts = []
+    for name, value in fields:
+        head = f'Content-Disposition: form-data; name="{name}"'
+        if isinstance(value, pathlib.Path):
+            kind = mimetypes.guess_type(value.name)[0] or "image/webp"
+            head += f'; filename="{value.name}"\r\nContent-Type: {kind}'
+            value = value.read_bytes()
+        else:
+            value = value.encode()
+        parts.append(b"--BOUNDARY\r\n" + head.encode() + b"\r\n\r\n" + value + b"\r\n")
+    body = b"".join(parts) + b"--BOUNDARY--\r\n"
+    return body, {"Content-Type": "multipart/form-data; boundary=BOUNDARY"}
+
+
 class Shop:
     def __init__(s, name, port):
         s.name = name
@@ -121,7 +137,7 @@ class Shop:
         s.type = r.getheader("Content-Type")
         if method == "GET" and s.status == 200:
             s.url = path
-        for t in re.findall(r'<[a-z]+ [^>]*data-live-name-value="[^"]*"[^>]*>', s.body):
+        for t in re.findall(r'<[a-z]+\s(?:[^<>"]|"[^"]*")*data-live-name-value="[^"]*"(?:[^<>"]|"[^"]*")*>', s.body):
             a = {
                 k: html.unescape(v) for k, v in re.findall(r'(data-live-[a-z]+-value)="([^"]*)"', t)
             }
@@ -162,6 +178,17 @@ class Shop:
                 s.cookies = []
                 return
             s.ask("GET", re.sub(r"^https?://[^/]+", "", s.loc))
+        elif k == "link":
+            links = re.findall(r'href="(' + re.escape(st[1]) + r'[^"]*)"', s.body)
+            s.ask("GET", html.unescape(links[0]) if links else "/no-such-link")
+        elif k == "formaction":
+            links = re.findall(r'formaction="(' + re.escape(st[1]) + r'[^"]*)"', s.body)
+            path = html.unescape(links[0]) if links else "/no-such-link"
+            s.ask("POST", path, U.urlencode(st[2]))
+        elif k == "json":
+            token = re.search(r'csrf-token-value="([^"]*)"', s.body)
+            data = st[3] | {"_csrf_token": html.unescape(token[1]) if token else ""}
+            s.ask(st[1], st[2], json.dumps(data), {"Content-Type": "application/json"})
         elif k == "mail":
             s.ask("GET", s.mailed(st[1]))
         elif k == "post":
@@ -216,6 +243,9 @@ class Shop:
                 else re.sub(r"^https?://[^/]+", "", to)
             )
             m = (f["attrs"].get("method") or "get").upper()
+            if any(isinstance(b, pathlib.Path) for _, b in v):
+                s.ask(m, to, *multipart(v))
+                return
             if m == "GET":
                 s.ask("GET", to.split("?")[0] + "?" + U.urlencode(v))
             else:
@@ -241,6 +271,12 @@ class Shop:
         t = re.sub(r"(class=\"accordion\" id=\"|data-bs-parent=\"#)\d+", r"\1NUMBER", t)
         # The minute of an order can change between the two shops.
         t = re.sub(r"(\w+ \d+, \d{4} \d\d):\d\d", r"\1:MINUTE", t)
+        t = re.sub(r"[0-9a-f]{2}/[0-9a-f]{2}/[\w-]{20,}(\.\w+)", r"RANDOM\1", t)
+        t = re.sub(r"(choices-)[0-9a-f]{8}-[0-9a-f-]{27}", r"\1UUID", t)
+        t = re.sub(r"(csrfToken&quot;:&quot;)[^&]*", r"\1TOKEN", t)
+        # A time of today can be one second later in the second shop.
+        t = re.sub(rf"({datetime.date.today()} \d\d):\d\d:\d\d", r"\1:MINUTE", t)
+        t = re.sub(r"(>(?:\d\d-\d\d-\d{4} )?\d\d:\d\d):\d\d(<)", r"\1:SECOND\2", t)
         t = re.sub(r"(_token&quot;:&quot;)[^&]*", r"\1TOKEN", t)
         t = re.sub(r"(checksum&quot;:&quot;)[^&]*", r"\1SUM", t)
         if s.token:
@@ -260,6 +296,9 @@ class Shop:
 
 
 # The random values in the addresses of a payment and of an account
+IMAGES = pathlib.Path(os.environ.get("SHOP_ROOT", "/tmp/sylius/core")) / (
+    "src/Sylius/Bundle/CoreBundle/Resources/fixtures"
+)
 RANDOM = r"(payum_token=|/payment/(?:capture|authorize|notify|after-pay)/|/(?:forgotten-password|verify)/)[\w~-]{43,}|(/(?:pay|after-pay)/)[0-9a-f-]{36}"
 FLOWS = pathlib.Path(__file__).parent / "flows"
 OUT = pathlib.Path(os.environ.get("FLOW_OUT", "/tmp/flow"))
@@ -267,7 +306,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 out = open(OUT / "flow.diff", "w")
 bad = 0
 for name in sys.argv[1:]:
-    ns = {}
+    ns = {"IMAGES": IMAGES}
     exec(open(FLOWS / f"{name}.py").read(), ns)
     shops = [Shop("php", 8060), Shop("rust", 8061)]
     for i, st in enumerate(ns["STEPS"]):

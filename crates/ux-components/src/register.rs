@@ -199,8 +199,8 @@ fn register_autocomplete_fields(class: &AttributedClass) {
             "AsAutocompleteField" => Kind::Choice,
             _ => continue,
         };
-        let [alias, route] = [("alias", 0), ("route", 1)]
-            .map(|(name, position)| text(attribute, name, position));
+        let [alias, route] =
+            [("alias", 0), ("route", 1)].map(|(name, position)| text(attribute, name, position));
         let field = AsAutocompleteField::new(alias.as_deref(), route.as_deref());
         declare_class_attribute(&class.class, kind, field);
     }

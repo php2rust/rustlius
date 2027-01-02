@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use php_class::{Outcome, Php as _};
+use php_class::{Outcome, Php as _, register_constructor};
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 use php2rs_doctrine_orm::query::Expr;
 use php2rs_doctrine_orm::query::expr::{
@@ -73,6 +73,17 @@ macro_rules! getters {
 }
 
 pub(crate) fn declare() {
+    register_constructor(Comparison::CLASS, |arguments| {
+        let [left, operator, right] = arguments else {
+            return Err(Thrown::new(
+                "ArgumentCountError",
+                "Comparison needs 3 arguments",
+                0,
+            ));
+        };
+        let comparison = Comparison::new((*left).clone(), operator.text()?, (*right).clone());
+        Ok(Value::new_object(comparison))
+    });
     lists!(Andx, Orx, Select, GroupBy, Literal);
     crate::add_methods(
         OrderBy::CLASS,

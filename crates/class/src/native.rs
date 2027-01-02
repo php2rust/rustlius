@@ -22,6 +22,10 @@ pub fn construct(class: &str, arguments: &[&Value]) -> Option<Value> {
             let array = array.cloned().unwrap_or_default();
             Value::new_object(ArrayIterator::with_flags(array, flags))
         }
+        r"Doctrine\Common\Collections\ArrayCollection" => {
+            let array = arguments.first().and_then(|array| array.as_array());
+            crate::collection::of(array.cloned().unwrap_or_default())
+        }
         PriorityQueue::CLASS => Value::new_object(PriorityQueue::new(PriorityQueue::CLASS)),
         PriorityQueue::SPL_CLASS => Value::new_object(PriorityQueue::new(PriorityQueue::SPL_CLASS)),
         SplObjectStorage::CLASS => Value::new_object(SplObjectStorage::new()),

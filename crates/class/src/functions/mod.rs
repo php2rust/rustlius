@@ -516,6 +516,19 @@ mod tests {
     }
 
     #[rstest]
+    fn a_function_is_called_by_its_name(
+        #[values("is_numeric", "is_object", "mb_strlen", "md5")] name: &str,
+    ) {
+        let differences = differences(name, |arguments| {
+            result_of(php::call_by_name(
+                name,
+                &arguments.iter().collect::<Vec<_>>(),
+            ))
+        });
+        assert!(differences.is_empty(), "{differences:?}");
+    }
+
+    #[rstest]
     #[case::ksort("ksort", php::ksort)]
     #[case::krsort("krsort", php::krsort)]
     #[case::array_splice("array_splice", php::array_splice)]

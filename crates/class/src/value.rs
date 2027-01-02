@@ -336,6 +336,7 @@ pub fn loose(a: &Value, b: &Value) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use php2rs_compatibility_tools::php_array;
     use php2rs_compatibility_tools::value::Value;
     use rstest::rstest;
 
@@ -355,6 +356,15 @@ mod tests {
         );
 
         assert_eq!(found, (part(2), part(3)));
+    }
+
+    #[test]
+    fn a_collection_is_made_by_its_class_name() {
+        let elements = Value::from(php_array!["a", "b"]);
+
+        let made = construct(r"Doctrine\Common\Collections\ArrayCollection", &[&elements]).unwrap();
+
+        assert_eq!(made.call("toArray", &[]).unwrap(), elements);
     }
 
     /// PHP adds the property and warns. Here the value would be lost, so the
