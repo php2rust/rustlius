@@ -11,7 +11,8 @@
 pub mod assert;
 mod class;
 pub mod collection;
-mod event;
+mod constructors;
+pub mod event;
 mod exception;
 mod functions;
 pub mod intl;
@@ -19,12 +20,14 @@ mod native;
 pub mod php;
 pub mod prelude;
 mod property_types;
+pub mod reflection;
 pub mod service;
 mod signature;
 mod validation;
 mod value;
 
 pub use class::{Body, Class, body, interface};
+pub use constructors::register_constructor;
 pub use native::register_static_method;
 pub use php::Flow;
 use php2rs_compatibility_tools::value::{Thrown, Value};

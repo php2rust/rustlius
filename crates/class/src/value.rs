@@ -243,6 +243,9 @@ pub fn construct(class: &str, arguments: &[&Value]) -> Outcome {
     if let Some(object) = native::construct(class, arguments) {
         return Ok(object);
     }
+    if let Some(made) = crate::constructors::construct(class, arguments) {
+        return made;
+    }
     if let Some(date) = crate::php::date(class, arguments) {
         return date;
     }

@@ -6,9 +6,14 @@ license = "MIT"
 # Not published before the owner's decision.
 publish = false
 description = "The objects of the Doctrine ORM with the methods that PHP code calls"
+autotests = false
 
 [lib]
 name = "orm_object"
+
+[[test]]
+name = "orm_object"
+path = "tests/main.rs"
 
 [lints]
 workspace = true
@@ -17,6 +22,11 @@ workspace = true
 php2rs-compatibility-tools.workspace = true
 doctrine_bundle.workspace = true
 php2rs-doctrine-dbal.workspace = true
+php2rs-doctrine-event-manager.workspace = true
 php2rs-doctrine-orm.workspace = true
+php2rs-doctrine-persistence.workspace = true
 php_class.workspace = true
 symfony-doctrine-bridge.workspace = true
+
+[dev-dependencies]
+rstest.workspace = true

@@ -9,6 +9,10 @@ use doctrine_bundle::services::connection::call_connection;
 use php_class::{Outcome, Php as _};
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
 use php2rs_doctrine_orm::entity_manager_interface::EntityManagerInterface;
+use php2rs_doctrine_orm::exception::from_dbal;
+use php2rs_doctrine_orm::run_now::run_now;
+
+use crate::platform;
 
 const CLASS: &str = "Doctrine\\DBAL\\Connection";
 
@@ -34,6 +38,17 @@ impl PhpObject for ConnectionObject {
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Outcome> {
+        if name.eq_ignore_ascii_case("getDatabasePlatform") {
+            return Some(run_now(async {
+                let platform = self
+                    .0
+                    .get_connection()
+                    .get_database_platform()
+                    .await
+                    .map_err(|error| from_dbal(&error))?;
+                Ok(platform::object_of(platform.class()))
+            }));
+        }
         call_connection(self.0.get_connection(), name, arguments)
     }
 }

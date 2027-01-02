@@ -5,7 +5,7 @@
 //! Upstream: doctrine/persistence src/Persistence/Event/LifecycleEventArgs.php
 
 use std::any::Any;
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError, RwLock};
 
 use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value, ops};
 use php2rs_doctrine_event_manager::EventArgs;
@@ -27,10 +27,35 @@ struct ArgumentsObject {
     changes: Option<PhpArray>,
 }
 
+/// Gives the PHP value of event arguments that this crate does not know.
+pub type Converter = fn(&dyn EventArgs) -> Option<Value>;
+
+static CONVERTERS: RwLock<Vec<Converter>> = RwLock::new(Vec::new());
+
+/// Adds event arguments that a listener gets as a PHP object.
+pub fn register_arguments(converter: Converter) {
+    let mut converters = CONVERTERS.write().unwrap_or_else(PoisonError::into_inner);
+    if !converters
+        .iter()
+        .any(|&known| std::ptr::fn_addr_eq(known, converter))
+    {
+        converters.push(converter);
+    }
+}
+
+/// The value of a registered converter.
+fn converted(event: &dyn EventArgs) -> Option<Value> {
+    let converters = CONVERTERS.read().unwrap_or_else(PoisonError::into_inner);
+    converters.iter().find_map(|converter| converter(event))
+}
+
 /// The arguments as a PHP value. An update that a listener makes with
 /// `setNewValue()` is not possible here: the listener sets the value of the
 /// entity and computes the changes again.
 pub fn value_of(event: &dyn EventArgs) -> Value {
+    if let Some(value) = converted(event) {
+        return value;
+    }
     let event: &dyn Any = event;
     let made = if let Some(event) = event.downcast_ref::<LifecycleEventArgs>() {
         ArgumentsObject {
@@ -96,7 +121,7 @@ impl PhpObject for ArgumentsObject {
             }
         };
         Some(Ok(match name.to_ascii_lowercase().as_str() {
-            "getobjectmanager" => self.manager.clone(),
+            "getobjectmanager" | "getentitymanager" => self.manager.clone(),
             "getobject" => Value::Object(Arc::clone(self.entity.as_ref()?)),
             "getentitychangeset" => self.changes.clone()?.into(),
             "haschangedfield" => {
