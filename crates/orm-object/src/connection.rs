@@ -5,9 +5,10 @@
 use std::fmt;
 use std::sync::Arc;
 
-use doctrine_bundle::services::connection::call_connection;
+use doctrine_bundle::services::query_builder::{ConnectionHolder, SharedConnection, call_shared};
 use php_class::{Outcome, Php as _};
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
+use php2rs_doctrine_dbal::Connection;
 use php2rs_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rs_doctrine_orm::exception::from_dbal;
 use php2rs_doctrine_orm::run_now::run_now;
@@ -17,6 +18,12 @@ use crate::platform;
 const CLASS: &str = "Doctrine\\DBAL\\Connection";
 
 struct ConnectionObject(Arc<dyn EntityManagerInterface>);
+
+impl ConnectionHolder for ConnectionObject {
+    fn connection(&self) -> &Connection {
+        self.0.get_connection()
+    }
+}
 
 impl fmt::Debug for ConnectionObject {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -49,7 +56,9 @@ impl PhpObject for ConnectionObject {
                 Ok(platform::object_of(platform.class()))
             }));
         }
-        call_connection(self.0.get_connection(), name, arguments)
+        let shared: SharedConnection = Arc::new(Self(Arc::clone(&self.0)));
+        let this = object_of(Arc::clone(&self.0));
+        call_shared(&shared, &this, name, arguments)
     }
 }
 

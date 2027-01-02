@@ -3063,7 +3063,7 @@ dependencies = [
 [[package]]
 name = "php2rs-compatibility-tools"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#7c8095141ef903a40b4c1ed8affa54f637f0159f"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#e84c00efe7fb43aedd3f90fb62c5a01657be88b0"
 dependencies = [
  "ahash",
  "crc32fast",
@@ -3158,7 +3158,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-doctrinebundle"
 version = "0.1.0+3.4.2"
-source = "git+https://github.com/php2rust/doctrine--DoctrineBundle-rs?branch=main#55be8112cb2a72716514b942815629b9ffba18c5"
+source = "git+https://github.com/php2rust/doctrine--DoctrineBundle-rs?branch=main#d3f369395c3e96165c4fdc4153f746a9f11d74f9"
 dependencies = [
  "backtrace",
  "php2rs-compatibility-tools",
@@ -3307,7 +3307,7 @@ dependencies = [
 [[package]]
 name = "php2rs-ext-iconv"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e677018773d88d15487cd182d2959d84675afb63"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#53198f9e1599e86bbb79f7e9a71332f0b2fb1c47"
 dependencies = [
  "encoding_rs",
 ]
@@ -3315,7 +3315,7 @@ dependencies = [
 [[package]]
 name = "php2rs-ext-intl"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e677018773d88d15487cd182d2959d84675afb63"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#53198f9e1599e86bbb79f7e9a71332f0b2fb1c47"
 dependencies = [
  "fixed_decimal",
  "icu_calendar",
@@ -5996,7 +5996,7 @@ dependencies = [
 [[package]]
 name = "php2rs-twigphp-html-extra"
 version = "0.1.0+3.32.0"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e677018773d88d15487cd182d2959d84675afb63"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#53198f9e1599e86bbb79f7e9a71332f0b2fb1c47"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-deprecation-contracts",
@@ -6008,7 +6008,7 @@ dependencies = [
 [[package]]
 name = "php2rs-twigphp-intl-extra"
 version = "0.1.0+3.32.0"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e677018773d88d15487cd182d2959d84675afb63"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#53198f9e1599e86bbb79f7e9a71332f0b2fb1c47"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-ext-intl",
@@ -6020,7 +6020,7 @@ dependencies = [
 [[package]]
 name = "php2rs-twigphp-markdown-extra"
 version = "0.1.0+3.31.1"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e677018773d88d15487cd182d2959d84675afb63"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#53198f9e1599e86bbb79f7e9a71332f0b2fb1c47"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-league-commonmark",
@@ -6033,7 +6033,7 @@ dependencies = [
 [[package]]
 name = "php2rs-twigphp-string-extra"
 version = "0.1.0+3.32.1"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e677018773d88d15487cd182d2959d84675afb63"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#53198f9e1599e86bbb79f7e9a71332f0b2fb1c47"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-rustfony-string",
@@ -6044,7 +6044,7 @@ dependencies = [
 [[package]]
 name = "php2rs-twigphp-twig"
 version = "0.1.0+3.32.1"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e677018773d88d15487cd182d2959d84675afb63"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#53198f9e1599e86bbb79f7e9a71332f0b2fb1c47"
 dependencies = [
  "dunce",
  "php2rs-compatibility-tools",
@@ -6059,7 +6059,7 @@ dependencies = [
 [[package]]
 name = "php2rs-twigphp-twig-extra-bundle"
 version = "0.1.0+3.32.0"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e677018773d88d15487cd182d2959d84675afb63"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#53198f9e1599e86bbb79f7e9a71332f0b2fb1c47"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-twigphp-html-extra",
@@ -6076,7 +6076,7 @@ dependencies = [
 [[package]]
 name = "php2rust-date"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#7c8095141ef903a40b4c1ed8affa54f637f0159f"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#e84c00efe7fb43aedd3f90fb62c5a01657be88b0"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -6116,7 +6116,7 @@ dependencies = [
 [[package]]
 name = "php2rust-dom"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#7c8095141ef903a40b4c1ed8affa54f637f0159f"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#e84c00efe7fb43aedd3f90fb62c5a01657be88b0"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -6124,7 +6124,7 @@ dependencies = [
 [[package]]
 name = "php2rust-regex"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#7c8095141ef903a40b4c1ed8affa54f637f0159f"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#e84c00efe7fb43aedd3f90fb62c5a01657be88b0"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -6140,7 +6140,7 @@ dependencies = [
 [[package]]
 name = "php2rust-twig"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e677018773d88d15487cd182d2959d84675afb63"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#53198f9e1599e86bbb79f7e9a71332f0b2fb1c47"
 dependencies = [
  "php2rs-twigphp-twig",
 ]
@@ -6148,7 +6148,7 @@ dependencies = [
 [[package]]
 name = "php2rust-twig-html-extra"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#e677018773d88d15487cd182d2959d84675afb63"
+source = "git+https://github.com/php2rust/twigphp--Twig-rs?branch=main#53198f9e1599e86bbb79f7e9a71332f0b2fb1c47"
 dependencies = [
  "php2rs-twigphp-html-extra",
 ]
@@ -6156,7 +6156,7 @@ dependencies = [
 [[package]]
 name = "php2rust-value"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#7c8095141ef903a40b4c1ed8affa54f637f0159f"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#e84c00efe7fb43aedd3f90fb62c5a01657be88b0"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
