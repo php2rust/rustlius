@@ -74,7 +74,7 @@ fn configure_options(_: &Value, args: &[Value]) -> Outcome {
             "setDefault",
             &[
                 &Value::from("choice_label"),
-                &php::closure(move |args| {
+                &php::lazy_option_with_previous(move |args| {
                     let options = &args[0];
                     let label = &args[1];
                     Ok(

@@ -38,6 +38,7 @@ use symfony_finder::Finder;
 use symfony_finder::object::FinderObject;
 use symfony_http_foundation::cookie_object::{self, CookieObject};
 use symfony_http_foundation::response_object::ResponseObject;
+use symfony_http_foundation::request::Request;
 use symfony_http_foundation::{json_response, redirect_response, response};
 use symfony_http_kernel::flatten_exception_object::FlattenExceptionObject;
 use symfony_messenger::stamp::{DelayStamp, DispatchAfterCurrentBusStamp};
@@ -117,6 +118,15 @@ pub fn declare() {
             let accessor = Arc::new(PropertyAccess::create_property_accessor());
             Ok(Value::new_object(PropertyAccessorObject(accessor)))
         });
+        php_class::intl::declare();
+        register_static_method(
+            r"Symfony\Component\HttpFoundation\Request",
+            "getTrustedHosts",
+            |_| {
+                let hosts = Request::get_trusted_hosts().into_iter();
+                Ok(PhpArray::list(hosts.map(Value::from)).into())
+            },
+        );
         register_static_method(FinderObject::CLASS, "create", |_| Ok(finder()));
         controller::declare();
     });

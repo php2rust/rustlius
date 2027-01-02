@@ -8,6 +8,9 @@ use php_class::attributes::{Attribute, AttributedClass, attributed_classes};
 use php2rs_compatibility_tools::value::reflection::ClassInfo;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, ops};
 use symfony_type_info::class_table;
+use symfony_ux_autocomplete::form::as_autocomplete_field::{
+    AsAutocompleteField, Kind, declare_class_attribute,
+};
 use symfony_ux_live_component::attribute::live_arg::LiveArg;
 use symfony_ux_live_component::attribute::live_listener::LiveListener;
 use symfony_ux_live_component::attribute::live_prop::{LiveProp, LivePropArgs, Writable};
@@ -188,6 +191,21 @@ fn inherited(class: &AttributedClass, known: &HashMap<String, Vec<Attribute>>) -
     all
 }
 
+/// `#[AsEntityAutocompleteField]` and `#[AsAutocompleteField]` of a form type.
+fn register_autocomplete_fields(class: &AttributedClass) {
+    for attribute in &class.attributes {
+        let kind = match attribute.name.as_str() {
+            "AsEntityAutocompleteField" => Kind::Entity,
+            "AsAutocompleteField" => Kind::Choice,
+            _ => continue,
+        };
+        let [alias, route] = [("alias", 0), ("route", 1)]
+            .map(|(name, position)| text(attribute, name, position));
+        let field = AsAutocompleteField::new(alias.as_deref(), route.as_deref());
+        declare_class_attribute(&class.class, kind, field);
+    }
+}
+
 /// Gives each class with attributes of Symfony UX to the libraries. The
 /// classes must be registered before.
 ///
@@ -201,6 +219,7 @@ pub fn register_components() -> Result<(), Thrown> {
         let Some(info) = class_table::get(&class.class).map(|entry| entry.info.clone()) else {
             continue;
         };
+        register_autocomplete_fields(&class);
         let attributes = inherited(&class, &known);
         register_component_class(twig_class(info.clone(), &attributes));
         register_live_component_class(live_class(info, &attributes)?);

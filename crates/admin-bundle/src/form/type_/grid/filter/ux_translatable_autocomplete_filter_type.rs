@@ -78,7 +78,7 @@ fn configure_options(_: &Value, args: &[Value]) -> Outcome {
             "setDefault",
             &[
                 &Value::from("choice_label"),
-                &php::closure(move |args| {
+                &php::lazy_option_with_previous(move |args| {
                     let options = &args[0];
                     let label = &args[1];
                     Ok(
@@ -97,7 +97,7 @@ fn configure_options(_: &Value, args: &[Value]) -> Outcome {
             "setDefault",
             &[
                 &Value::from("entity_fields"),
-                &php::closure(move |args| {
+                &php::lazy_option_with_previous(move |args| {
                     let options = &args[0];
                     let entity_fields = &args[1];
                     let extra_options = options.item(&Value::from("extra_options"))?;
@@ -114,7 +114,7 @@ fn configure_options(_: &Value, args: &[Value]) -> Outcome {
             "setDefault",
             &[
                 &Value::from("translation_fields"),
-                &php::closure(move |args| {
+                &php::lazy_option_with_previous(move |args| {
                     let options = &args[0];
                     let translation_fields = &args[1];
                     Ok(
@@ -133,7 +133,7 @@ fn configure_options(_: &Value, args: &[Value]) -> Outcome {
             "setDefault",
             &[
                 &Value::from("locale_code"),
-                &php::closure(move |args| {
+                &php::lazy_option_with_previous(move |args| {
                     let options = &args[0];
                     let locale_code = &args[1];
                     Ok(

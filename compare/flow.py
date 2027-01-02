@@ -236,6 +236,9 @@ class Shop:
         )
         t = re.sub(r"(_csrf_token=)[\w.~%-]+", r"\1TOKEN", t)
         t = re.sub(RANDOM, r"\1\2TOKEN", t)
+        t = re.sub(r"(csrf-token-value=\")[\w.~-]+", r"\1TOKEN", t)
+        # The random number of an accordion of the administration.
+        t = re.sub(r"(class=\"accordion\" id=\"|data-bs-parent=\"#)\d+", r"\1NUMBER", t)
         # The minute of an order can change between the two shops.
         t = re.sub(r"(\w+ \d+, \d{4} \d\d):\d\d", r"\1:MINUTE", t)
         t = re.sub(r"(_token&quot;:&quot;)[^&]*", r"\1TOKEN", t)

@@ -52,7 +52,7 @@ fn configure_options(this: &Value, args: &[Value]) -> Outcome {
         "setDefault",
         &[
             &Value::from("choice_label"),
-            &php::closure(move |args| {
+            &php::lazy_option_with_previous(move |args| {
                 let options = &args[0];
                 let previous_value = &args[1];
                 Ok(
@@ -71,7 +71,7 @@ fn configure_options(this: &Value, args: &[Value]) -> Outcome {
         "setDefault",
         &[
             &Value::from("choice_value"),
-            &php::closure(move |args| {
+            &php::lazy_option_with_previous(move |args| {
                 let options = &args[0];
                 let previous_value = &args[1];
                 Ok(

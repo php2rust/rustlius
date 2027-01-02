@@ -67,7 +67,7 @@ fn build_form(this: &Value, args: &[Value]) -> Outcome {
 /// `buildCredentials()`.
 fn build_credentials(this: &Value, args: &[Value]) -> Outcome {
     let event = &args[0];
-    let data = event.call("getData", &[])?;
+    let mut data = event.call("getData", &[])?;
     if data.is_null() {
         return Ok(Value::Null);
     }
