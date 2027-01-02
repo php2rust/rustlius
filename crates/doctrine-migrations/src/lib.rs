@@ -2,10 +2,11 @@
 //! commands that make, run and list them.
 //!
 //! The difference to PHP: a migration is an SQL file and not a class. See
-//! [`migration`] for its form. The table with the versions that were run is
+//! [`migration`] for its form, and [`code`] for the few that need Rust code. The table with the versions that were run is
 //! that of PHP, with the same names, so a database can change between the two.
 
 mod blocking;
+pub mod code;
 pub mod command;
 pub mod comparator;
 mod condition;
@@ -21,7 +22,7 @@ use std::pin::Pin;
 use std::sync::Arc;
 use std::{env, fmt};
 
-use php2rs_compatibility_tools::value::Thrown;
+use php2rs_compatibility_tools::value::{Thrown, Value};
 use php2rs_doctrine_dbal::Connection;
 use php2rs_doctrine_dbal::schema::Schema;
 use php2rs_doctrine_event_manager::EventManagerInterface;
@@ -53,7 +54,13 @@ pub struct Configuration {
     pub comparator: Arc<dyn Comparator>,
     /// Gives the environment variables to the conditions of the files.
     pub environment: Environment,
+    /// The service `MigrationFactory`, for the code of migrations.
+    pub factory: Option<ObjectFactory>,
 }
+
+/// `createVersion()`: gives the object of a version, or null when no class has
+/// its name.
+pub type ObjectFactory = Arc<dyn Fn(&str) -> Result<Value> + Send + Sync>;
 
 /// Gives the value of an environment variable.
 pub type Environment = Arc<dyn Fn(&str) -> Option<String> + Send + Sync>;
@@ -77,6 +84,7 @@ impl Configuration {
             all_or_nothing: false,
             comparator: Arc::new(AlphabeticalComparator),
             environment: Arc::new(|name| env::var(name).ok()),
+            factory: None,
         }
     }
 }

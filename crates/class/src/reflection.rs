@@ -31,6 +31,7 @@ pub(crate) fn construct(class: &str, arguments: &[&Value]) -> Option<Outcome> {
     let [subject, rest @ ..] = arguments else {
         return None;
     };
+    // Only for a class of reflection: the text of an object can have effects.
     let name = || {
         rest.first()
             .map_or_else(|| Ok(String::new()), |name| name.text())
@@ -467,5 +468,36 @@ impl PhpObject for ReflectedType {
 
     fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Outcome> {
         self.call(&name.to_ascii_lowercase()).map(Ok)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use php2rs_compatibility_tools::value::{Thrown, Value};
+    use rstest::rstest;
+
+    use crate::{Class, Php as _, construct};
+
+    #[rstest]
+    fn new_does_not_read_the_text_of_an_argument() {
+        Class::new("Test\\NoText")
+            .method("__toString(): string", |_, _| {
+                Err(Thrown::new("Error", "It was read.", 0))
+            })
+            .register();
+        Class::new("Test\\Two")
+            .property("public mixed $second = null")
+            .method("__construct(mixed $first, mixed $second)", |this, args| {
+                this.set("second", args[1].clone())?;
+                Ok(Value::Null)
+            })
+            .register();
+        let text = construct("Test\\NoText", &[]).expect("an object");
+        let made = construct("Test\\Two", &[&text, &text]).expect("an object");
+        assert!(
+            made.get("second")
+                .expect("the property")
+                .is_a("Test\\NoText")
+        );
     }
 }
