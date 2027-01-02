@@ -3,11 +3,12 @@ The PHP shop listens on port 8060 and the port on 8061, each with its own copy o
 database. The differences go to flow.diff in the folder FLOW_OUT (/tmp/flow).
 
 A flow is a file in compare/flows with a list STEPS of
-  ("get", path) | ("follow",) | ("submit", form, {field: value}[, button]) | ("post", path, {field: value}) | ("live", component, {..})
+  ("get", path) | ("follow",) | ("submit", form, {field: value}[, button]) | ("post", path, {field: value}) | ("live", component, {..}) | ("mail", path)
 `form` is a text in the form's opening tag. {TOKEN} in a path is the token of the last order address.
+("mail", path) opens the newest address in the mails that starts with `path`; it needs mail_sink.py and its folder in MAIL_FOLDER.
 """
 
-import difflib, html, http.client, json, os, pathlib, re, sys
+import difflib, email, html, http.client, json, os, pathlib, re, sys
 import urllib.parse as U
 from html.parser import HTMLParser
 
@@ -138,8 +139,18 @@ class Shop:
                     a.get("data-live-url-value") or s.live.get(a["data-live-name-value"], ("",))[0],
                     json.loads(a["data-live-props-value"]),
                 )
-        for m in re.findall(r"/order/([\w~-]{8,})", (s.loc or "") + s.body):
+        for m in re.findall(r"/order/([\w~-]{60,})", (s.loc or "") + s.body):
             s.token = m
+
+    def mailed(s, start):
+        """The newest address in the mails that starts with `start` (see mail_sink.py)."""
+        mails = pathlib.Path(os.environ["MAIL_FOLDER"]).glob(f"{s.name}.*.eml")
+        for path in sorted(mails, key=lambda path: -int(path.name.split(".")[1])):
+            mail = email.message_from_bytes(path.read_bytes().partition(b"\n\n")[2])
+            text = mail.get_payload(decode=True).decode()
+            if found := re.search(r"http://[^/]+(" + re.escape(start) + r"[\w~-]+)", text):
+                return found[1]
+        return "/no-such-mail"
 
     def do(s, st):
         k = st[0]
@@ -151,6 +162,8 @@ class Shop:
                 s.cookies = []
                 return
             s.ask("GET", re.sub(r"^https?://[^/]+", "", s.loc))
+        elif k == "mail":
+            s.ask("GET", s.mailed(st[1]))
         elif k == "post":
             s.ask("POST", st[1], U.urlencode(st[2]))
         elif k == "live":
@@ -222,12 +235,13 @@ class Shop:
             t,
         )
         t = re.sub(r"(_csrf_token=)[\w.~%-]+", r"\1TOKEN", t)
+        t = re.sub(RANDOM, r"\1TOKEN", t)
         t = re.sub(r"(_token&quot;:&quot;)[^&]*", r"\1TOKEN", t)
         t = re.sub(r"(checksum&quot;:&quot;)[^&]*", r"\1SUM", t)
         if s.token:
             t = t.replace(s.token, "ORDER")
         t = re.sub(r">\s*<", ">\n<", t)
-        l = (s.loc or "").replace(s.token or "\0", "ORDER")
+        l = re.sub(RANDOM, r"\1TOKEN", s.loc or "").replace(s.token or "\0", "ORDER")
         return (
             [f"status {s.status}", f"location {l}", f'type {getattr(s,"type",None)}']
             + [
@@ -240,6 +254,8 @@ class Shop:
         )
 
 
+# The random values in the addresses of a payment and of an account
+RANDOM = r"(payum_token=|/payment/(?:capture|authorize|notify|after-pay)/|/(?:forgotten-password|verify)/)[\w~-]{43,}"
 FLOWS = pathlib.Path(__file__).parent / "flows"
 OUT = pathlib.Path(os.environ.get("FLOW_OUT", "/tmp/flow"))
 OUT.mkdir(parents=True, exist_ok=True)
@@ -255,7 +271,7 @@ for name in sys.argv[1:]:
         a, b = [s.norm() for s in shops]
         d = list(difflib.unified_diff(a, b, "php", "rust", lineterm="", n=0))
         print(
-            f'{name} {i} {str(st)[:90]} PHP {shops[0].status} RUST {shops[1].status} {"SAME" if not d else len(d)}'
+            f'{name} {i} {str(st)[:90]} PHP {shops[0].status} RUST {shops[1].status} {("SAME" if isinstance(shops[0].status, int) else "STEP IMPOSSIBLE") if not d else len(d)}'
         )
         for s in shops:
             open(OUT / f"{s.name}.{i}.html", "w").write(s.body)

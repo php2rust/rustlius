@@ -40,5 +40,20 @@ STEPS = [
     ("follow",),
     ("follow",),
     ("get", "/en_US/order/{TOKEN}"),
+    (
+        "submit",
+        "sylius_checkout_select_payment",
+        {"sylius_checkout_select_payment[payments][0][method]": "nothing"},
+    ),
+    (
+        "submit",
+        "sylius_checkout_select_payment",
+        {"sylius_checkout_select_payment[payments][0][method]": "bank_transfer"},
+    ),
+    ("follow",),
+    ("follow",),
+    ("follow",),
+    ("follow",),
+    ("get", "/en_US/order/thank-you"),
     ("get", "/en_US/cart/"),
 ]
