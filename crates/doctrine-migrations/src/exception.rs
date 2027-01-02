@@ -67,6 +67,19 @@ pub fn is_no_changes(error: &Thrown) -> bool {
     error.class.ends_with("\\NoChangesDetected")
 }
 
+/// The class of the error that ends a migration without a change.
+pub const SKIP: &str = "Doctrine\\Migrations\\Exception\\SkipMigration";
+
+pub fn skipped(reason: &str) -> Thrown {
+    Thrown::new(SKIP, reason, 0)
+}
+
+/// `down()` of a migration that has none.
+pub fn no_down(version: &str) -> Thrown {
+    let message = format!("No down() migration implemented for \"{version}\"");
+    new("Exception\\AbortMigration", message, 0)
+}
+
 /// `SchemaDumpRequiresNoMigrations`.
 pub fn no_dump(namespace: &str) -> Thrown {
     let message = format!(
