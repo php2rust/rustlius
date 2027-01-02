@@ -2,9 +2,15 @@
 //!
 //! Upstream: doctrine/orm src/Query/Expr.php
 
-use php_class::Outcome;
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
+use std::sync::Arc;
+
+use php_class::{Outcome, Php as _};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
 use php2rs_doctrine_orm::query::Expr;
+use php2rs_doctrine_orm::query::expr::{
+    Andx, Comparison, DqlExpression, From, Func, GroupBy, Join, Literal, Math, Order, OrderBy, Orx,
+    Select,
+};
 
 use crate::arguments::{optional_int, text, value};
 
@@ -15,6 +21,103 @@ struct ExprObject;
 
 pub(crate) fn object() -> Value {
     Value::new_object(ExprObject)
+}
+
+/// The `$this` of a method, as the expression that it is.
+fn expression<E: PhpObject>(this: &Object) -> Outcome<&E> {
+    let refused = || Thrown::new("TypeError", "This is not an expression", 0);
+    this.downcast_ref().ok_or_else(refused)
+}
+
+/// The protected property `name` of an expression.
+fn property<E: PhpObject + DqlExpression>(this: &Object, name: &str) -> Outcome {
+    let key = Key::from_bytes(format!("\0*\0{name}").as_bytes());
+    let properties = expression::<E>(this)?.array_cast();
+    Ok(properties.get(&key).cloned().unwrap_or(Value::Null))
+}
+
+fn parts<E: PhpObject + DqlExpression>(this: &Object, _: &[Value]) -> Outcome {
+    property::<E>(this, "parts")
+}
+
+fn count<E: PhpObject + DqlExpression>(this: &Object, _: &[Value]) -> Outcome {
+    let parts = property::<E>(this, "parts")?.pairs()?.len();
+    Ok(i64::try_from(parts).unwrap_or(i64::MAX).into())
+}
+
+/// The methods of the classes that extend `Base`.
+macro_rules! lists {
+    ($($class:ident),*) => {
+        $(crate::add_methods($class::CLASS, &[
+            ("getParts", parts::<$class>),
+            ("count", count::<$class>),
+            ("add", |this, arguments| {
+                expression::<$class>(this)?.add(value(arguments, 0))?;
+                Ok(Value::Object(Arc::clone(this)))
+            }),
+            ("addMultiple", |this, arguments| {
+                expression::<$class>(this)?.add_multiple(value(arguments, 0))?;
+                Ok(Value::Object(Arc::clone(this)))
+            }),
+        ]);)*
+    };
+}
+
+/// The functions that read one property.
+macro_rules! getters {
+    ($($class:ident { $($method:literal => $property:literal),* })*) => {
+        $(crate::add_methods($class::CLASS, &[
+            $(($method, |this, _| property::<$class>(this, $property)),)*
+        ]);)*
+    };
+}
+
+pub(crate) fn declare() {
+    lists!(Andx, Orx, Select, GroupBy, Literal);
+    crate::add_methods(
+        OrderBy::CLASS,
+        &[
+            ("getParts", parts::<OrderBy>),
+            ("count", count::<OrderBy>),
+            ("add", |this, arguments| {
+                let order = match value(arguments, 1) {
+                    Value::Null => None,
+                    order => Some(Order::from(order.text()?)),
+                };
+                expression::<OrderBy>(this)?.add(&text(arguments, 0)?, order);
+                Ok(Value::Null)
+            }),
+        ],
+    );
+    getters! {
+        Comparison {
+            "getLeftExpr" => "leftExpr",
+            "getOperator" => "operator",
+            "getRightExpr" => "rightExpr"
+        }
+        From {
+            "getFrom" => "from",
+            "getAlias" => "alias",
+            "getIndexBy" => "indexBy"
+        }
+        Func {
+            "getName" => "name",
+            "getArguments" => "arguments"
+        }
+        Join {
+            "getJoinType" => "joinType",
+            "getJoin" => "join",
+            "getAlias" => "alias",
+            "getConditionType" => "conditionType",
+            "getCondition" => "condition",
+            "getIndexBy" => "indexBy"
+        }
+        Math {
+            "getLeftExpr" => "leftExpr",
+            "getOperator" => "operator",
+            "getRightExpr" => "rightExpr"
+        }
+    }
 }
 
 fn call(name: &str, arguments: &[Value]) -> Outcome<Option<Value>> {

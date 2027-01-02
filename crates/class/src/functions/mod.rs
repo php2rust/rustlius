@@ -29,7 +29,7 @@ use php2rs_doctrine_persistence::php_reflection;
 use symfony_type_info::class_table;
 pub use text::*;
 
-use crate::{Outcome, Php};
+use crate::{Outcome, Php, loose, same, unserialize};
 
 static NULL: Value = Value::Null;
 
@@ -170,10 +170,17 @@ pub fn current(arguments: &[&Value]) -> Outcome {
         .map_or_else(|| false.into(), |(_, value)| value.clone()))
 }
 
-/// `array_keys()`.
+/// `array_keys()`, of all elements or of those that are equal to a value.
 pub fn array_keys(arguments: &[&Value]) -> Outcome {
     let array = array(arguments, 0);
-    Ok(PhpArray::list(array.iter().map(|(key, _)| key.to_value())).into())
+    let is_strict = argument(arguments, 2).is_truthy();
+    let keeps = |value: &Value| match arguments.get(1) {
+        None => true,
+        Some(wanted) if is_strict => same(value, wanted),
+        Some(wanted) => loose(value, wanted),
+    };
+    let keys = array.iter().filter(|(_, value)| keeps(value));
+    Ok(PhpArray::list(keys.map(|(key, _)| key.to_value())).into())
 }
 
 /// `array_key_first()`.
@@ -260,7 +267,11 @@ pub fn unserialize(arguments: &[&Value]) -> Outcome {
     let mut classes = Classes::new();
     if let Value::Array(names) = &allowed {
         for name in names.values() {
-            classes.allow(&name.text()?);
+            let name = name.text()?;
+            match unserialize::maker_of(&name) {
+                Some(maker) => classes.allow_with_try(&name, maker),
+                None => classes.allow(&name),
+            };
         }
     }
     let constants = Registry::default();

@@ -1,7 +1,8 @@
 //! The classes of doctrine/migrations that the container makes.
 //!
-//! A migration is an SQL file here and not a class, so the service that makes
-//! the classes of migrations (`MigrationFactory`) is not used.
+//! A migration is an SQL file here and not a class. The service that makes the
+//! classes of migrations (`MigrationFactory`) is used for the versions that
+//! have Rust code, when this code asks for its object.
 //!
 //! Upstream: doctrine/migrations src/DependencyFactory.php
 
@@ -11,11 +12,14 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use doctrine_bundle::services::registry::registry_of;
 use doctrine_migrations::command::{self, CLASSES};
 use doctrine_migrations::comparator::Comparator;
-use doctrine_migrations::{Configuration, Migrations, SchemaFuture, TableConfiguration};
+use doctrine_migrations::{
+    Configuration, Migrations, ObjectFactory, SchemaFuture, TableConfiguration,
+};
 use package_bundle::service::{Service, add_class, argument, text, typed_argument};
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 use php2rs_doctrine_dbal::Connection;
 use php2rs_doctrine_orm::entity_manager_interface::{EntityManagerInterface, entity_manager_of};
+use php2rs_doctrine_orm::object::construct;
 use php2rs_doctrine_orm::tools::schema_tool::SchemaTool;
 use php2rs_doctrine_persistence::ManagerRegistry;
 use php2rs_doctrine_persistence::mapping::AbstractClassMetadataFactory as _;
@@ -24,7 +28,7 @@ use symfony_console::command::command::Command;
 use symfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, MethodMetadata, SharedGlobals, current_globals,
 };
-use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
+use symfony_dependency_injection::exception::{Error, ErrorKind, Result, to_thrown};
 use symfony_dependency_injection::service_object::call_method;
 
 const CONFIGURATION: &str = "Doctrine\\Migrations\\Configuration\\Configuration";
@@ -37,6 +41,8 @@ const CONNECTION_LOADER: &str =
     "Doctrine\\Migrations\\Configuration\\Connection\\ConnectionRegistryConnection";
 const FACTORY: &str = "Doctrine\\Migrations\\DependencyFactory";
 const COMPARATOR: &str = "Doctrine\\Migrations\\Version\\Comparator";
+const MIGRATION_FACTORY: &str = "Doctrine\\Migrations\\Version\\MigrationFactory";
+const DBAL_MIGRATION_FACTORY: &str = "Doctrine\\Migrations\\Version\\DbalMigrationFactory";
 
 /// The value of a lock; the data of a thread that stopped is still good.
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -103,6 +109,9 @@ impl Factory {
     }
 
     fn call(&self, name: &str, arguments: &[Value]) -> Option<std::result::Result<Value, Thrown>> {
+        if name == "getMigrationFactory" {
+            return Some(Ok(DbalMigrationFactory::value()));
+        }
         if name != "setDefinition" {
             return None;
         }
@@ -131,6 +140,24 @@ impl Factory {
         })
     }
 
+    /// `getMigrationFactory()`: that of the application, or that of the
+    /// package.
+    fn objects(&self) -> ObjectFactory {
+        let definition = lock(&self.definitions)
+            .get(&MIGRATION_FACTORY.into())
+            .cloned();
+        Arc::new(move |version| {
+            let version = Value::from(version);
+            let Some(definition) = &definition else {
+                return construct_version(&version);
+            };
+            let factory = call_method(definition, "__invoke", &[]);
+            let factory = factory.map_err(to_thrown)?;
+            let object = call_method(&factory, "createVersion", &[version]);
+            object.map_err(to_thrown)
+        })
+    }
+
     /// What the commands use.
     fn migrations(&self) -> Result<Migrations> {
         let settings = Service::<Settings<Configuration>>::of(&self.configuration)
@@ -139,6 +166,7 @@ impl Factory {
         if let Some(comparator) = self.comparator()? {
             configuration.comparator = comparator;
         }
+        configuration.factory = Some(self.objects());
         let globals = Arc::clone(&self.globals);
         configuration.environment = Arc::new(move |name| {
             let globals = lock(&globals);
@@ -174,6 +202,26 @@ impl fmt::Debug for Factory {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Factory").finish_non_exhaustive()
     }
+}
+
+/// `DbalMigrationFactory`.
+struct DbalMigrationFactory;
+
+impl DbalMigrationFactory {
+    /// The service.
+    fn value() -> Value {
+        Service::new(DBAL_MIGRATION_FACTORY, Self)
+            .implementing(&[MIGRATION_FACTORY])
+            .with_methods(&["createVersion"], |_, _, arguments| {
+                arguments.first().map(construct_version)
+            })
+            .into_value()
+    }
+}
+
+/// The object of a version whose class the application registered.
+fn construct_version(version: &Value) -> std::result::Result<Value, Thrown> {
+    construct(&text(version), &[]).map(Value::Object)
 }
 
 /// `MissingDependency::noSchemaProvider()`.
@@ -263,7 +311,7 @@ pub(crate) fn register_classes(classes: &mut ClassRegistry) {
         add_static(classes, FACTORY, factory, move |arguments| {
             let factory = Factory::new(arguments, has_entities)?;
             Ok(Service::new(FACTORY, factory)
-                .with_methods(&["setDefinition"], Factory::call)
+                .with_methods(&["getMigrationFactory", "setDefinition"], Factory::call)
                 .into_value())
         });
     }

@@ -147,4 +147,71 @@ pub(crate) fn declare() {
             }),
         ],
     );
+    declare_changes();
+}
+
+/// The functions for one entity: its state, and what the next flush does.
+fn declare_changes() {
+    add_methods(
+        CLASS,
+        &[
+            ("getSingleIdentifierValue", |this, arguments| {
+                let entity = object(arguments, 0, "getSingleIdentifierValue")?;
+                unit(this).get_single_identifier_value(&entity)
+            }),
+            ("isScheduledForUpdate", |this, arguments| {
+                let entity = object(arguments, 0, "isScheduledForUpdate")?;
+                Ok(unit(this).is_scheduled_for_update(&entity).into())
+            }),
+            ("isEntityScheduled", |this, arguments| {
+                let entity = object(arguments, 0, "isEntityScheduled")?;
+                Ok(unit(this).is_entity_scheduled(&entity).into())
+            }),
+            ("isUninitializedObject", |this, arguments| {
+                Ok(unit(this)
+                    .is_uninitialized_object(&value(arguments, 0))
+                    .into())
+            }),
+            ("initializeObject", |this, arguments| {
+                let entity = object(arguments, 0, "initializeObject")?;
+                run_now(unit(this).initialize_object(&entity))?;
+                Ok(Value::Null)
+            }),
+            ("removeFromIdentityMap", |this, arguments| {
+                let entity = object(arguments, 0, "removeFromIdentityMap")?;
+                Ok(unit(this).remove_from_identity_map(&entity)?.into())
+            }),
+            ("tryGetById", |this, arguments| {
+                let found = match value(arguments, 0) {
+                    Value::Array(id) => unit(this).try_get_by_id(&id, &text(arguments, 1)?),
+                    id => unit(this).try_get_by_id(&PhpArray::list([id]), &text(arguments, 1)?),
+                };
+                Ok(found.map_or(Value::Bool(false), Value::Object))
+            }),
+            ("scheduleForUpdate", |this, arguments| {
+                let entity = object(arguments, 0, "scheduleForUpdate")?;
+                unit(this).schedule_for_update(&entity)?;
+                Ok(Value::Null)
+            }),
+            ("scheduleForDelete", |this, arguments| {
+                let entity = object(arguments, 0, "scheduleForDelete")?;
+                unit(this).schedule_for_delete(&entity)?;
+                Ok(Value::Null)
+            }),
+            ("scheduleExtraUpdate", |this, arguments| {
+                let entity = object(arguments, 0, "scheduleExtraUpdate")?;
+                unit(this).schedule_extra_update(&entity, array(arguments, 1));
+                Ok(Value::Null)
+            }),
+            ("propertyChanged", |this, arguments| {
+                let entity = object(arguments, 0, "propertyChanged")?;
+                let (old, new) = (value(arguments, 2), value(arguments, 3));
+                unit(this).property_changed(&entity, &text(arguments, 1)?, old, new)?;
+                Ok(Value::Null)
+            }),
+            ("size", |this, _| {
+                Ok(i64::try_from(unit(this).size()).unwrap_or(i64::MAX).into())
+            }),
+        ],
+    );
 }

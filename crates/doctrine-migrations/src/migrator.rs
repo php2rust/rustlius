@@ -12,12 +12,14 @@ use std::time::Instant;
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::{PhpArray, Thrown};
+use php2rs_doctrine_dbal::schema::Schema;
 use php2rs_doctrine_dbal::{Exception, ParameterTypes};
 use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::output::output::{
     OutputInterface, VERBOSITY_NORMAL, VERBOSITY_VERBOSE, VERBOSITY_VERY_VERBOSE,
 };
 
+use crate::code::is_skip;
 use crate::event::{self, MigrationsEventArgs, MigrationsVersionEventArgs, dispatch};
 use crate::exception::{dbal, runtime};
 use crate::migration::Migration;
@@ -83,12 +85,14 @@ pub fn log(output: &mut dyn OutputInterface, level: Level, message: &str) -> Res
 }
 
 /// Ends or cancels a transaction. MySQL ends it before a statement that
-/// changes a table, and then there is nothing to do.
+/// changes a table, and then there is nothing to do. In the transaction for
+/// all migrations, that of a migration is a savepoint.
 fn ended(result: std::result::Result<(), Exception>) -> Result<()> {
     // DBAL puts its own text before that of the driver.
     let is_ended = |error: &Exception| {
         let message = error.message().to_string_lossy();
         message.ends_with("There is no active transaction")
+            || (message.contains("SAVEPOINT") && message.ends_with("does not exist"))
     };
     match result {
         Err(error) if !is_ended(&error) => Err(dbal(&error)),
@@ -99,8 +103,8 @@ fn ended(result: std::result::Result<(), Exception>) -> Result<()> {
 /// What a migration did.
 enum Done {
     Ran(Vec<String>),
-    /// `SkipMigration`, with its reason.
-    Skipped(String),
+    /// `SkipMigration`, with its reason and the state of the migration.
+    Skipped(String, &'static str),
 }
 
 struct Migrator<'a> {
@@ -108,6 +112,8 @@ struct Migrator<'a> {
     storage: Storage<'a>,
     options: Options,
     output: &'a mut dyn OutputInterface,
+    /// The tables after the migrations of a dry run, which the next one sees.
+    schema: Option<Schema>,
 }
 
 impl Migrator<'_> {
@@ -140,7 +146,7 @@ impl Migrator<'_> {
     async fn migrate(&mut self, migration: &Migration, up: Direction) -> Result<Done> {
         let start = Instant::now();
         if let Some(reason) = migration.reason_to_skip(self.migrations).await? {
-            return Ok(Done::Skipped(reason));
+            return Ok(Done::Skipped(reason, "Pre-Checks"));
         }
         let version = &migration.version;
         let (verb, participle) = match up {
@@ -153,8 +159,18 @@ impl Migrator<'_> {
         };
         let header = format!("++ {verb} {version}{description}");
         log(self.output, Level::Info, &header)?;
-        let steps = migration.steps(up);
-        let mut statements = steps.statements(self.migrations).await?;
+        let schema = self.schema.clone();
+        let (mut statements, schema) = match migration.statements(self.migrations, up, schema).await
+        {
+            Err(error) if is_skip(&error) => {
+                let reason = error.message.to_string_lossy().into_owned();
+                return Ok(Done::Skipped(reason, "Execution"));
+            }
+            statements => statements?,
+        };
+        if self.options.mode == Mode::DryRun {
+            self.schema = schema;
+        }
         if statements.is_empty() {
             let message = format!(
                 "Migration {version} was executed but did not result in any SQL statements."
@@ -163,7 +179,7 @@ impl Migrator<'_> {
         }
         self.run(&statements).await?;
         if self.options.mode != Mode::DryRun {
-            self.run_after(&steps.after).await?;
+            self.run_after(&migration.steps(up).after).await?;
         }
         let time = milliseconds(start);
         let message = format!("Migration {version} {participle} (took {time}ms)");
@@ -206,7 +222,7 @@ impl Migrator<'_> {
         if migration.transactional {
             ended(match result {
                 Ok(Done::Ran(_)) => connection.commit().await,
-                Ok(Done::Skipped(_)) | Err(_) => connection.roll_back().await,
+                Ok(Done::Skipped(..)) | Err(_) => connection.roll_back().await,
             })?;
         }
         if let Err(error) = &result {
@@ -223,9 +239,9 @@ impl Migrator<'_> {
                 self.dispatch(event::VERSION_EXECUTED, migration, up, false)?;
                 Ok(statements)
             }
-            Done::Skipped(reason) => {
+            Done::Skipped(reason, state) => {
                 let message = format!(
-                    "Migration {} skipped during Pre-Checks. Reason: \"{reason}\"",
+                    "Migration {} skipped during {state}. Reason: \"{reason}\"",
                     migration.version
                 );
                 log(self.output, Level::Notice, &message)?;
@@ -307,6 +323,7 @@ pub async fn migrate(
         storage: migrations.storage(),
         options,
         output,
+        schema: None,
     };
     let statements = if options.mode == Mode::AllOrNothing {
         if let Some(migration) = plan.migrations.iter().find(|each| !each.transactional) {

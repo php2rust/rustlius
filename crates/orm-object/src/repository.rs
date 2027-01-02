@@ -5,6 +5,7 @@
 use php_class::prelude::*;
 use php2rs_doctrine_orm::run_now::run_now;
 
+use crate::criteria::criteria_of;
 use crate::manager::{find_by, manager_of};
 use crate::{metadata, query_builder};
 
@@ -37,6 +38,7 @@ pub(crate) fn declare() {
             find_one_by,
         )
         .method("count(array $criteria = []): int", count)
+        .method("matching(Criteria $criteria)", matching)
         .method("__call(string $method, array $arguments)", magic_call)
         .getter("protected getEntityName(): string", "entityName")
         .getter("getClassName(): string", "entityName")
@@ -95,6 +97,11 @@ fn find_one_by(this: &Value, args: &[Value]) -> Outcome {
 fn count(this: &Value, args: &[Value]) -> Outcome {
     let repository = manager(this)?.get_repository(&entity_name(this)?)?;
     Ok(run_now(repository.count(&crate::arguments::array(args, 0)))?.into())
+}
+
+fn matching(this: &Value, args: &[Value]) -> Outcome {
+    let repository = manager(this)?.get_repository(&entity_name(this)?)?;
+    Ok(repository.matching(&criteria_of(&args[0])?)?.value())
 }
 
 /// `findByCode('x')`, `findOneByCode('x')` and `countByCode('x')`.

@@ -18,6 +18,7 @@ use php2rs_doctrine_orm::query_builder::{QueryBuilder, Sort};
 
 use crate::arguments::{array, optional_int, optional_text, parameter_type, text, value};
 use crate::connection::texts;
+use crate::criteria::{copy, criteria_of};
 use crate::query::{object_of as query_object, parameter_name, parameter_objects, parameters_of};
 use crate::{add_methods, expr, manager, query};
 
@@ -189,6 +190,7 @@ fn apply(builder: &mut QueryBuilder, name: &str, arguments: &[Value]) -> Outcome
             let (sort, order) = sort(arguments)?;
             builder.add_order_by(sort, order)?
         }
+        "addcriteria" => builder.add_criteria(&criteria_of(&value(arguments, 0))?)?,
         "setparameter" => builder.set_parameter(
             parameter_name(&value(arguments, 0))?,
             value(arguments, 1),
@@ -285,6 +287,12 @@ pub(crate) fn declare() {
             "resetDQLPart" => "resetdqlpart",
             "add" => "add",
         },
+    );
+    add_methods(
+        CLASS,
+        &[("addCriteria", |this, arguments| {
+            step(this, "addcriteria", &[copy(&value(arguments, 0))?])
+        })],
     );
     php::register_cloner(CLASS, |value| {
         let builder = value.as_object()?.downcast_ref::<BuilderObject>()?;

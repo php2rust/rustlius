@@ -58,6 +58,12 @@ pub trait Php {
     fn int(&self) -> i64;
 }
 
+/// The error for a property that the class does not have. PHP only warns, and
+/// adds the property to the object.
+fn no_property(class: &str, name: &str) -> Thrown {
+    error(format!("Cannot create dynamic property {class}::${name}"))
+}
+
 /// The byte of `$text[$key]`; `None` when it is not there. A negative key
 /// counts from the end.
 fn string_offset<'t>(text: &'t [u8], key: &Value) -> Option<&'t [u8]> {
@@ -107,16 +113,14 @@ impl Php for Value {
         match object.downcast_ref::<EntityObject>() {
             Some(entity) => {
                 let value = property_types::check(object.class(), name, value.into())?;
-                entity.assign(name, value).map(drop)
+                if entity.assign(name, value)? {
+                    return Ok(());
+                }
+                Err(no_property(object.class(), name))
             }
             None => object
                 .set_property(name.as_bytes(), value.into())
-                .unwrap_or_else(|| {
-                    Err(error(format!(
-                        "Cannot create dynamic property {}::${name}",
-                        object.class()
-                    )))
-                }),
+                .unwrap_or_else(|| Err(no_property(object.class(), name))),
         }
     }
 
@@ -296,7 +300,7 @@ mod tests {
     use php2rs_compatibility_tools::value::Value;
     use rstest::rstest;
 
-    use crate::{Php, php};
+    use crate::{Class, Php, construct, php};
 
     #[rstest]
     fn a_text_has_elements_as_in_php(#[values(0, 1, 2, 3, 4, 5, 6, 7)] case: i64) {
@@ -312,5 +316,23 @@ mod tests {
         );
 
         assert_eq!(found, (part(2), part(3)));
+    }
+
+    /// PHP adds the property and warns. Here the value would be lost, so the
+    /// code must declare the property.
+    #[test]
+    fn an_unknown_property_is_an_error() {
+        Class::new("App\\WithOneProperty")
+            .property("public $known")
+            .register();
+        let object = construct("App\\WithOneProperty", &[]).unwrap();
+
+        object.set("known", 1).unwrap();
+        let error = object.set("unknown", 1).unwrap_err();
+
+        assert_eq!(
+            error.message,
+            "Cannot create dynamic property App\\WithOneProperty::$unknown"
+        );
     }
 }

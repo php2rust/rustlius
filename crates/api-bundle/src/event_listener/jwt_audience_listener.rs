@@ -52,7 +52,7 @@ fn on_jwt_created(this: &Value, args: &[Value]) -> Outcome {
         event.call(
             "setData",
             &[&php::array_merge(&[
-                &php::to_array(&event.call("getData", &[])?)?,
+                &php::unpacked(&event.call("getData", &[])?)?,
                 &Value::from(php_array!["aud" => expectation.item(&Value::from("audience"))?]),
                 &Value::from(
                     php_array!["principal_type" => expectation.item(&Value::from("principal"))?],

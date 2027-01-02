@@ -24,6 +24,8 @@ pub fn declare() {
         .property("private Config $config")
         .property("private PathNormalizer $pathNormalizer")
         .property("private FilesystemAdapter $adapter")
+        .property("private ?PublicUrlGenerator $publicUrlGenerator")
+        .property("private ?TemporaryUrlGenerator $temporaryUrlGenerator")
         .method(
             "__construct(\
                  FilesystemAdapter $adapter, array $config = [], ?PathNormalizer \

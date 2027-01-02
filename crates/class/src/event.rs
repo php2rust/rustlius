@@ -103,7 +103,10 @@ impl PhpObject for ArgumentsObject {
         } else {
             MANAGER
         };
+        // `OnClearEventArgs` of the ORM extends that of the persistence package.
+        let base = self.class.replace("\\ORM\\", "\\Persistence\\");
         class.eq_ignore_ascii_case(self.class)
+            || class.eq_ignore_ascii_case(&base)
             || class.eq_ignore_ascii_case(parent)
             || class.eq_ignore_ascii_case("Doctrine\\Common\\EventArgs")
     }

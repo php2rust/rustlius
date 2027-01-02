@@ -27,15 +27,22 @@
 //! Port of `AbstractMigration.php`, `FilesystemMigrationsRepository.php` and
 //! `Finder/GlobFinder.php`.
 
+#![expect(
+    clippy::future_not_send,
+    reason = "the schema manager and the platforms of DBAL are not `Send`"
+)]
+
 use std::io::ErrorKind;
 use std::{fs, io, mem};
 
 use php2rs_compatibility_tools::embedded_files;
+use php2rs_doctrine_dbal::schema::Schema;
 
+use crate::code::{self, Change, Shared};
 use crate::condition::{Condition, Platform};
 use crate::exception::runtime;
 use crate::plan::Direction;
-use crate::{Configuration, Result};
+use crate::{Configuration, Migrations, Result};
 
 /// One version of the database.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -52,6 +59,8 @@ pub struct Migration {
     pub up: Steps,
     /// `down()` and `postDown()`.
     pub down: Steps,
+    /// The Rust code that runs in the place of the steps.
+    pub code: Option<Shared>,
 }
 
 /// What a migration does in one direction.
@@ -127,6 +136,7 @@ impl Migration {
             platform: None,
             up: Steps::default(),
             down: Steps::default(),
+            code: None,
         };
         let (mut up, mut down) = (Reader::default(), Reader::default());
         let mut direction = None;
@@ -144,6 +154,40 @@ impl Migration {
         migration.up = up.end();
         migration.down = down.end();
         Ok(migration)
+    }
+
+    /// The migration of a version that has code.
+    pub(crate) fn of_code(version: &str, code: &Shared) -> Self {
+        Self {
+            version: version.to_owned(),
+            description: code.0.description(),
+            transactional: code.0.is_transactional(),
+            platform: None,
+            up: Steps::default(),
+            down: Steps::default(),
+            code: Some(code.clone()),
+        }
+    }
+
+    /// The statements of a direction, and the tables after them when code
+    /// looked at the tables. Code does its changes of data here. `schema` is
+    /// what the migrations before did in a dry run.
+    pub(crate) async fn statements(
+        &self,
+        migrations: &Migrations,
+        direction: Direction,
+        schema: Option<Schema>,
+    ) -> Result<(Vec<String>, Option<Schema>)> {
+        let Some(Shared(code)) = &self.code else {
+            let statements = self.steps(direction).statements(migrations).await?;
+            return Ok((statements, schema));
+        };
+        let mut change = Change::new(migrations, &self.version, schema);
+        match direction {
+            Direction::Up => code.up(&mut change).await?,
+            Direction::Down => code.down(&mut change).await?,
+        }
+        change.into_statements().await
     }
 
     /// A comment before the statements.
@@ -211,8 +255,9 @@ fn statements(sql: &str) -> Vec<String> {
     found.filter(|statement| !statement.is_empty()).collect()
 }
 
-/// All migrations of the folders, in the order of their versions. A folder
-/// can be one of those inside the program (`vendor://`).
+/// All migrations of the folders, and those with code in the namespaces of the
+/// folders, in the order of their versions. A folder can be one of those inside
+/// the program (`vendor://`).
 pub fn all(configuration: &Configuration) -> Result<Vec<Migration>> {
     let mut migrations = Vec::new();
     for (namespace, folder) in &configuration.folders {
@@ -224,6 +269,7 @@ pub fn all(configuration: &Configuration) -> Result<Vec<Migration>> {
         for (name, text) in found {
             migrations.push(Migration::parse(format!("{namespace}\\{name}"), &text)?);
         }
+        migrations.extend(code::of_namespace(namespace));
     }
     migrations.sort_by(|a, b| configuration.comparator.compare(&a.version, &b.version));
     Ok(migrations)
@@ -328,6 +374,7 @@ mod tests {
                 blocks: vec![steps(&[], &["F"])],
                 after: Vec::new(),
             },
+            code: None,
         };
         let found = Migration::parse("X\\Version1", text).expect("a migration");
         assert_eq!(found, expected);

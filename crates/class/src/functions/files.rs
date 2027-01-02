@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use std::time::UNIX_EPOCH;
 use std::{env, fs, process};
 
-use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, path, random};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value, path, random};
 
 use super::argument;
 use crate::{Outcome, Php};
@@ -80,7 +80,20 @@ pub fn tempnam(arguments: &[&Value]) -> Outcome {
 
 /// `dirname()` of one level.
 pub fn dirname(arguments: &[&Value]) -> Outcome {
-    Ok(path::dirname_str(&argument(arguments, 0).text()?).into())
+    let levels = arguments.get(1).map_or(1, |levels| levels.int());
+    if levels < 1 {
+        let message = "dirname(): Argument #2 ($levels) must be greater than or equal to 1";
+        return Err(Thrown::new("ValueError", message, 0));
+    }
+    let mut path = argument(arguments, 0).text()?;
+    for _ in 0..levels {
+        let parent = path::dirname_str(&path);
+        if parent == path {
+            break;
+        }
+        path = parent;
+    }
+    Ok(path.into())
 }
 
 /// `basename()`, with the end that it removes.
