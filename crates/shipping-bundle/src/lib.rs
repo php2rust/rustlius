@@ -3,6 +3,7 @@
 //! Upstream: sylius/shipping-bundle
 
 pub mod assigner;
+mod constants;
 pub mod doctrine;
 pub mod form;
 mod resources;
@@ -40,6 +41,7 @@ impl Package for SyliusShippingBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        constants::declare();
         form::declare();
         validator::declare();
         assigner::declare();

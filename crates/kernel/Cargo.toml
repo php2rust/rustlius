@@ -20,7 +20,10 @@ workspace = true
 
 [dependencies]
 symfony-console.workspace = true
-tokio = { workspace = true, features = ["macros"] }
+axum.workspace = true
+tower-http.workspace = true
+symfony-runtime.workspace = true
+tokio = { workspace = true, features = ["macros", "net"] }
 php_class.workspace = true
 shop_core.workspace = true
 orm_object.workspace = true

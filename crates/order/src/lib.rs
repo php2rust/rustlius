@@ -3,6 +3,7 @@
 //! Upstream: sylius/sylius src/Sylius/Component/Order
 
 pub mod aggregator;
+mod constants;
 pub mod context;
 pub mod factory;
 pub mod model;
@@ -15,6 +16,7 @@ use std::sync::Once;
 pub fn declare() {
     static DECLARED: Once = Once::new();
     DECLARED.call_once(|| {
+        constants::declare();
         resource::declare();
         model::declare();
         aggregator::declare();

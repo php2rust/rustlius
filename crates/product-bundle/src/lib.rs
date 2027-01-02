@@ -2,6 +2,7 @@
 //!
 //! Upstream: sylius/product-bundle
 
+mod constants;
 pub mod doctrine;
 pub mod event_listener;
 pub mod form;
@@ -38,6 +39,7 @@ impl Package for SyliusProductBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        constants::declare();
         form::declare();
         validator::declare();
         event_listener::declare();

@@ -3,6 +3,7 @@
 //! Upstream: sylius/twig-hooks/src/Hookable/Merger/HookableMerger.php
 
 use php_class::prelude::*;
+use php_class::service::construct_named;
 
 /// The name of the class.
 pub const CLASS: &str = r"Sylius\TwigHooks\Hookable\Merger\HookableMerger";
@@ -48,10 +49,7 @@ fn merge(this: &Value, args: &[Value]) -> Outcome {
             .collect::<Vec<_>>(),
     )?;
     let arguments = this.call("createConstructorArguments", &[&class, &inputs])?;
-    construct(
-        &class.text()?,
-        &php::values(&arguments)?.iter().collect::<Vec<_>>(),
-    )
+    construct_named(&class.text()?, &arguments)
 }
 
 /// `createConstructorArguments()`.

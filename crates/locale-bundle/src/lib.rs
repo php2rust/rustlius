@@ -3,6 +3,7 @@
 //! Upstream: sylius/locale-bundle
 
 pub mod checker;
+mod constants;
 pub mod context;
 pub mod doctrine;
 pub mod form;
@@ -42,6 +43,7 @@ impl Package for SyliusLocaleBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        constants::declare();
         form::declare();
         twig::declare();
         listener::declare();

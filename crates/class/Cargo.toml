@@ -23,6 +23,7 @@ symfony-config.workspace = true
 symfony-dependency-injection.workspace = true
 symfony-deprecation-contracts.workspace = true
 symfony-doctrine-bridge.workspace = true
+symfony-expression-language.workspace = true
 symfony-form.workspace = true
 symfony-intl.workspace = true
 symfony-options-resolver.workspace = true

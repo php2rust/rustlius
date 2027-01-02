@@ -4,6 +4,7 @@
 
 pub mod command;
 pub mod command_handler;
+mod constants;
 pub mod context;
 pub mod controller;
 pub mod doctrine;
@@ -39,6 +40,7 @@ impl Package for SyliusAdminBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        constants::declare();
         controller::declare();
         twig::declare();
         section_resolver::declare();

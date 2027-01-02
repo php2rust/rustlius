@@ -5,6 +5,7 @@
 pub mod calculator;
 pub mod cart;
 pub mod checker;
+mod constants;
 pub mod context;
 pub mod currency;
 pub mod customer;
@@ -54,6 +55,7 @@ pub fn declare() {
         ::taxation::declare();
         ::taxonomy::declare();
         ::user::declare();
+        constants::declare();
         model::declare();
         checker::declare();
         provider::declare();

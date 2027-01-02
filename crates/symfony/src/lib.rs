@@ -16,6 +16,7 @@ mod http_exceptions;
 mod number_formatter;
 mod parameter_bag;
 mod security;
+mod security_handlers;
 pub mod serializer;
 pub mod session;
 pub mod slug;
@@ -28,12 +29,16 @@ use std::sync::{Arc, Once};
 
 use php_class::service::register_constructor;
 use php_class::{Outcome, register_static_method};
-use php2rs_compatibility_tools::value::{Value, ops};
+use php2rs_compatibility_tools::value::{PhpArray, Value, ops};
+use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_dependency_injection::exception::to_thrown;
+use symfony_error_handler::FlattenException;
 use symfony_finder::Finder;
 use symfony_finder::object::FinderObject;
 use symfony_http_foundation::cookie_object::{self, CookieObject};
 use symfony_http_foundation::response_object::ResponseObject;
 use symfony_http_foundation::{json_response, redirect_response, response};
+use symfony_http_kernel::flatten_exception_object::FlattenExceptionObject;
 use symfony_messenger::stamp::{DelayStamp, DispatchAfterCurrentBusStamp};
 use symfony_mime::address;
 use symfony_mime::objects::{AddressObject, EMAIL, EmailObject};
@@ -59,6 +64,7 @@ pub fn declare() {
         number_formatter::declare();
         parameter_bag::declare();
         security::declare();
+        security_handlers::declare();
         session::declare();
         slug::declare();
         twig::declare();
@@ -98,6 +104,14 @@ pub fn declare() {
             let arguments: Vec<Value> = arguments.iter().copied().cloned().collect();
             AddressObject::create(&arguments)
         });
+        register_static_method(
+            FlattenException::CLASS,
+            "createFromThrowable",
+            |arguments| {
+                let arguments: Vec<Value> = arguments.iter().copied().cloned().collect();
+                FlattenExceptionObject::create_from_throwable(&arguments)
+            },
+        );
         register_static_method(PROPERTY_ACCESS, "createPropertyAccessor", |_| {
             let accessor = Arc::new(PropertyAccess::create_property_accessor());
             Ok(Value::new_object(PropertyAccessorObject(accessor)))
@@ -114,4 +128,15 @@ fn new_response(class: &str, arguments: &[Value]) -> Outcome {
 /// `new Finder()`.
 fn finder() -> Value {
     Value::new_object(FinderObject::from(Finder::new()))
+}
+
+/// `new $class(...$arguments)` of a class in the registry of the port.
+fn port_object(registry: &ClassRegistry, class: &str, arguments: &[Value]) -> Outcome {
+    let constructor = registry
+        .class(class)
+        .and_then(|class| class.constructor.clone());
+    let arguments = PhpArray::list(arguments.iter().cloned());
+    constructor.map_or(Ok(Value::Null), |constructor| {
+        constructor.call(&arguments).map_err(to_thrown)
+    })
 }

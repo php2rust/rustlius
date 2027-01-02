@@ -3,6 +3,7 @@
 //! Upstream: sylius/order-bundle
 
 pub mod adder;
+mod constants;
 pub mod context;
 pub mod controller;
 pub mod doctrine;
@@ -47,6 +48,7 @@ impl Package for SyliusOrderBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        constants::declare();
         form::declare();
         controller::declare();
         twig::declare();

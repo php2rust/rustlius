@@ -2,6 +2,7 @@
 //!
 //! Upstream: sylius/sylius src/Sylius/Component/Currency
 
+mod constants;
 pub mod context;
 pub mod converter;
 pub mod model;
@@ -12,6 +13,7 @@ use std::sync::Once;
 pub fn declare() {
     static DECLARED: Once = Once::new();
     DECLARED.call_once(|| {
+        constants::declare();
         resource::declare();
         model::declare();
         context::declare();

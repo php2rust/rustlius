@@ -2,6 +2,7 @@
 //!
 //! Upstream: sylius/currency-bundle
 
+mod constants;
 pub mod doctrine;
 pub mod form;
 mod resources;
@@ -41,6 +42,7 @@ impl Package for SyliusCurrencyBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        constants::declare();
         form::declare();
         twig::declare();
         validator::declare();

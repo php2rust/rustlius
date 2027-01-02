@@ -2,6 +2,7 @@
 //!
 //! Upstream: sylius/channel-bundle
 
+mod constants;
 pub mod doctrine;
 pub mod form;
 mod resources;
@@ -38,6 +39,7 @@ impl Package for SyliusChannelBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        constants::declare();
         form::declare();
         doctrine::declare();
     }

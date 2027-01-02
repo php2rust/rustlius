@@ -2,6 +2,7 @@
 //!
 //! Upstream: sylius/resource src/Component
 
+mod constants;
 pub mod context;
 pub mod doctrine;
 pub mod exception;
@@ -24,6 +25,7 @@ use std::sync::Once;
 pub fn declare() {
     static DECLARED: Once = Once::new();
     DECLARED.call_once(|| {
+        constants::declare();
         doctrine_extensions::declare();
         exception::declare();
         model::declare();

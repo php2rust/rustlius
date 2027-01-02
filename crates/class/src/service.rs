@@ -135,6 +135,20 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     registry.adopt_implementations(&made);
 }
 
+/// `new $class(...$arguments)` with an array whose texts as keys are the
+/// names of the parameters; the class declares its constructor itself.
+pub fn construct_named(class: &str, arguments: &Value) -> Outcome {
+    let empty = PhpArray::new();
+    let given = arguments.as_array().unwrap_or(&empty);
+    let parameters = classes()
+        .iter()
+        .find(|known| known.name == class)
+        .map(|known| known.constructor.clone())
+        .unwrap_or_default();
+    let arguments = self::arguments(&parameters, given);
+    crate::construct(class, &arguments.iter().collect::<Vec<_>>())
+}
+
 /// The arguments of a definition, by position or by name, as the
 /// constructor gets them.
 fn arguments(parameters: &[Parameter], given: &PhpArray) -> Vec<Value> {

@@ -2,6 +2,7 @@
 //!
 //! Upstream: sylius/sylius src/Sylius/Component/Payment
 
+mod constants;
 pub mod encryption;
 pub mod exception;
 pub mod factory;
@@ -14,6 +15,7 @@ use std::sync::Once;
 pub fn declare() {
     static DECLARED: Once = Once::new();
     DECLARED.call_once(|| {
+        constants::declare();
         resource::declare();
         model::declare();
         encryption::declare();

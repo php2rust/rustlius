@@ -3,6 +3,7 @@
 //! Upstream: sylius/sylius src/Sylius/Component/Product
 
 pub mod checker;
+mod constants;
 pub mod exception;
 pub mod factory;
 pub mod generator;
@@ -15,6 +16,7 @@ use std::sync::Once;
 pub fn declare() {
     static DECLARED: Once = Once::new();
     DECLARED.call_once(|| {
+        constants::declare();
         attribute::declare();
         resource::declare();
         model::declare();

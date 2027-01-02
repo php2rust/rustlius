@@ -13,7 +13,8 @@ use symfony_dependency_injection::exception::to_thrown;
 use symfony_doctrine_bridge::form::data_transformer::CollectionToArrayTransformer;
 use symfony_form::data_transformer_interface::DataTransformerRef;
 use symfony_form::dependency_injection::services::register_classes;
-use symfony_form::objects::transformer::transformer_value;
+use symfony_form::objects::transformer::{transformer_of, transformer_value};
+use symfony_form::reversed_transformer::ReversedTransformer;
 
 const TYPE: &str = r"Symfony\Component\Form\AbstractType";
 const EXTENSION: &str = r"Symfony\Component\Form\AbstractTypeExtension";
@@ -25,6 +26,7 @@ const PERCENT: &str =
     r"Symfony\Component\Form\Extension\Core\DataTransformer\PercentToLocalizedStringTransformer";
 const COLLECTION: &str =
     r"Symfony\Bridge\Doctrine\Form\DataTransformer\CollectionToArrayTransformer";
+const REVERSED: &str = r"Symfony\Component\Form\ReversedTransformer";
 const UNEXPECTED_TYPE: &str = r"Symfony\Component\Form\Exception\UnexpectedTypeException";
 
 /// The classes of the form component that its port can make.
@@ -71,6 +73,7 @@ pub fn declare() {
         let transformer: DataTransformerRef = Arc::new(CollectionToArrayTransformer);
         Ok(transformer_value(COLLECTION, &transformer))
     });
+    register_constructor(REVERSED, reversed_transformer);
     register_constructor(UNEXPECTED_TYPE, unexpected_type);
 }
 
@@ -120,4 +123,19 @@ fn unexpected_type(arguments: &[Value]) -> Outcome {
     let given = arguments[0].debug_type();
     let message = format!("Expected argument of type \"{expected}\", \"{given}\" given");
     Ok(php::caught(Thrown::new(UNEXPECTED_TYPE, message, 0)))
+}
+
+/// `new ReversedTransformer($reversedTransformer)`.
+fn reversed_transformer(arguments: &[Value]) -> Outcome {
+    let given = arguments.first().unwrap_or(&Value::Null);
+    let Some(transformer) = transformer_of(given) else {
+        let message = format!(
+            "{REVERSED}::__construct(): Argument #1 ($reversedTransformer) must be of type \
+             {TRANSFORMER}, {} given",
+            given.debug_type()
+        );
+        return Err(Thrown::new("TypeError", message, 0));
+    };
+    let reversed: DataTransformerRef = Arc::new(ReversedTransformer::new(transformer));
+    Ok(transformer_value(REVERSED, &reversed))
 }

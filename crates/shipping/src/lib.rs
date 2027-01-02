@@ -4,6 +4,7 @@
 
 pub mod calculator;
 pub mod checker;
+mod constants;
 pub mod exception;
 pub mod model;
 pub mod resolver;
@@ -14,6 +15,7 @@ use std::sync::Once;
 pub fn declare() {
     static DECLARED: Once = Once::new();
     DECLARED.call_once(|| {
+        constants::declare();
         resource::declare();
         model::declare();
         calculator::declare();

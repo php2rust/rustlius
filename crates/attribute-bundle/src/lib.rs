@@ -3,6 +3,7 @@
 //! Upstream: sylius/attribute-bundle
 
 mod configuration;
+mod constants;
 pub mod doctrine;
 pub mod form;
 mod resources;
@@ -42,6 +43,7 @@ impl Package for SyliusAttributeBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        constants::declare();
         form::declare();
         validator::declare();
         doctrine::declare();

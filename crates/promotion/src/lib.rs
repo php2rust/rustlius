@@ -4,6 +4,7 @@
 
 pub mod action;
 pub mod checker;
+mod constants;
 pub mod event;
 pub mod exception;
 pub mod factory;
@@ -18,6 +19,7 @@ use std::sync::Once;
 pub fn declare() {
     static DECLARED: Once = Once::new();
     DECLARED.call_once(|| {
+        constants::declare();
         resource::declare();
         model::declare();
         action::declare();

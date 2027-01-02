@@ -15,6 +15,7 @@ pub mod command_dispatcher;
 pub mod command_handler;
 mod compiler;
 mod configuration;
+mod constants;
 pub mod context;
 pub mod controller;
 pub mod doctrine;
@@ -85,6 +86,7 @@ impl Package for SyliusCoreBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        constants::declare();
         controller::declare();
         grid::declare();
         form::declare();

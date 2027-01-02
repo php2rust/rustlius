@@ -8,10 +8,11 @@ use std::sync::LazyLock;
 use php_class::prelude::*;
 use php_class::service::register_constructor;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_dependency_injection::exception::to_thrown;
 use symfony_http_kernel::expression_services::{
-    CONTAINER_EXPRESSION_LANGUAGE, EXPRESSION_LANGUAGE, register_classes,
+    CONTAINER_EXPRESSION_LANGUAGE, EXPRESSION_LANGUAGE, ExpressionLanguageObject, register_classes,
 };
+
+use crate::port_object;
 
 const FUNCTION: &str = r"Symfony\Component\ExpressionLanguage\ExpressionFunction";
 
@@ -26,7 +27,12 @@ static PORT: LazyLock<ClassRegistry> = LazyLock::new(|| {
 /// makes the port's own object, and only a subclass is an object of this
 /// class.
 pub fn declare() {
-    register_constructor(FUNCTION, |arguments| port_object(FUNCTION, arguments));
+    for class in [EXPRESSION_LANGUAGE, CONTAINER_EXPRESSION_LANGUAGE] {
+        php::register_cloner(class, ExpressionLanguageObject::cloned);
+    }
+    register_constructor(FUNCTION, |arguments| {
+        port_object(&PORT, FUNCTION, arguments)
+    });
     Class::new(CONTAINER_EXPRESSION_LANGUAGE)
         .abstract_class()
         .extends(EXPRESSION_LANGUAGE)
@@ -35,7 +41,7 @@ pub fn declare() {
             "__construct($cache = null, iterable $providers = [], ?callable $serviceCompiler \
              = null, ?Closure $getEnv = null)",
             |this, arguments| {
-                let language = port_object(CONTAINER_EXPRESSION_LANGUAGE, arguments)?;
+                let language = port_object(&PORT, CONTAINER_EXPRESSION_LANGUAGE, arguments)?;
                 this.set("language", language)?;
                 Ok(Value::Null)
             },
@@ -61,15 +67,4 @@ pub fn declare() {
 fn call(this: &Value, method: &str, arguments: &[Value]) -> Outcome {
     let arguments: Vec<&Value> = arguments.iter().collect();
     this.get("language")?.call(method, &arguments)
-}
-
-/// `new $class(...$arguments)` of the port.
-fn port_object(class: &str, arguments: &[Value]) -> Outcome {
-    let constructor = PORT
-        .class(class)
-        .and_then(|class| class.constructor.clone());
-    let arguments = PhpArray::list(arguments.iter().cloned());
-    constructor.map_or(Ok(Value::Null), |constructor| {
-        constructor.call(&arguments).map_err(to_thrown)
-    })
 }

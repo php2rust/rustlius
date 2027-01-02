@@ -7,6 +7,7 @@ pub mod builder;
 mod compiler;
 pub mod config;
 mod configuration;
+mod constants;
 pub mod doctrine;
 pub mod field_types;
 pub mod form;
@@ -56,6 +57,7 @@ impl Package for SyliusGridBundle {
 
     fn declare() {
         ::grid::declare();
+        constants::declare();
         templating::declare();
         storage::declare();
         renderer::declare();

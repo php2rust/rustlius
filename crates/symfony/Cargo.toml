@@ -32,10 +32,12 @@ symfony-finder.workspace = true
 # The services of the forms by class name.
 symfony-form = { workspace = true, features = ["dependency-injection"] }
 symfony-http-foundation.workspace = true
+symfony-error-handler.workspace = true
 symfony-http-kernel.workspace = true
 symfony-messenger.workspace = true
 symfony-mime.workspace = true
 symfony-property-access.workspace = true
+symfony-security-bundle.workspace = true
 symfony-security-core.workspace = true
 symfony-twig-bridge.workspace = true
 symfony-validator.workspace = true

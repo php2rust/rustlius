@@ -12,6 +12,7 @@ pub mod assert;
 pub mod attributes;
 mod class;
 pub mod collection;
+pub mod constants;
 mod constructors;
 pub mod event;
 mod exception;
@@ -26,6 +27,7 @@ pub mod service;
 mod signature;
 mod validation;
 mod value;
+mod weak_map;
 
 pub use class::{Body, Class, body, interface};
 pub use constructors::register_constructor;

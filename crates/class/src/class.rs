@@ -19,7 +19,9 @@ use symfony_validator::exception::Error as ValidatorError;
 use crate::attributes::{self, Attribute};
 use crate::signature::{Names, Property, Signature};
 use crate::value::{Php, call_static, construct_object};
-use crate::{Outcome, collection, event, exception, property_types, service, validation};
+use crate::{
+    Outcome, collection, constants, event, exception, property_types, service, validation,
+};
 
 /// The body of a method. It gets `$this`, and a value for each parameter.
 pub type Body = Arc<dyn Fn(&Value, &[Value]) -> Outcome + Send + Sync>;
@@ -336,6 +338,12 @@ impl Class {
             signatures.filter(|signature| signature.0.is_static()),
         );
         class_table::declare_class(self.class_info());
+        let parents = self.parent.iter().chain(&self.interfaces);
+        constants::declare(
+            &self.name,
+            &parents.map(String::as_str).collect::<Vec<_>>(),
+            &[],
+        );
         if self.parent.as_deref() == Some(symfony_validator::constraint::CLASS) {
             validation::register(&self.name, constructor.map(|(signature, _)| signature));
         }

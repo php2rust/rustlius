@@ -1,0 +1,18 @@
+[package]
+name = "php2rs-shop-dynamic-forms"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+# Not published before the owner's decision.
+publish = false
+description = "Port of symfonycasts/dynamic-forms: form fields that depend on other fields"
+
+[lib]
+name = "dynamic_forms"
+
+[lints]
+workspace = true
+
+[dependencies]
+php_class.workspace = true
+symfony-form.workspace = true

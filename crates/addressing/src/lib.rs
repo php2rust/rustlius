@@ -4,6 +4,7 @@
 
 pub mod checker;
 pub mod comparator;
+mod constants;
 pub mod converter;
 pub mod factory;
 pub mod matcher;
@@ -16,6 +17,7 @@ use std::sync::Once;
 pub fn declare() {
     static DECLARED: Once = Once::new();
     DECLARED.call_once(|| {
+        constants::declare();
         resource::declare();
         model::declare();
         checker::declare();

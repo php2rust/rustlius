@@ -10,6 +10,7 @@ pub mod command;
 pub mod command_handler;
 pub mod command_provider;
 mod configuration;
+mod constants;
 pub mod doctrine;
 pub mod event_listener;
 pub mod exception;
@@ -59,6 +60,7 @@ impl Package for SyliusPaymentBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        constants::declare();
         action::declare();
         form::declare();
         validator::declare();

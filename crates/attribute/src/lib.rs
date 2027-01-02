@@ -3,6 +3,7 @@
 //! Upstream: sylius/sylius src/Sylius/Component/Attribute
 
 pub mod attribute_type;
+mod constants;
 pub mod factory;
 pub mod model;
 
@@ -12,6 +13,7 @@ use std::sync::Once;
 pub fn declare() {
     static DECLARED: Once = Once::new();
     DECLARED.call_once(|| {
+        constants::declare();
         resource::declare();
         model::declare();
         attribute_type::declare();

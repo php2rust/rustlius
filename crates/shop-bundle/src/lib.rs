@@ -4,6 +4,7 @@
 
 mod checkout;
 mod configuration;
+mod constants;
 pub mod controller;
 pub mod event_listener;
 pub mod form;
@@ -41,6 +42,8 @@ impl Package for SyliusShopBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        constants::declare();
+        dynamic_forms::declare();
         grid::declare();
         form::declare();
         controller::declare();
