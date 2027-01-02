@@ -93,6 +93,11 @@ fn property_of(info: &PropertyInfo) -> Value {
     Value::new_object(ReflectedProperty { info: info.clone() })
 }
 
+/// Whether the class has the property; a private one of a parent does not count.
+pub(crate) fn has_property(class: &str, name: &str) -> bool {
+    class_of(&class.into()).is_ok_and(|entry| entry.info.get_property(name).is_some())
+}
+
 /// The property of the class or of one of its parents, a private one too, as
 /// Doctrine finds the property of a field.
 ///
@@ -362,8 +367,7 @@ impl ReflectedAttribute {
     fn new_instance(&self) -> Outcome {
         let class = self.0.name.as_str();
         let parameters = class_table::method(class, "__construct")
-            .map(|constructor| constructor.parameters)
-            .unwrap_or_default();
+            .map_or_default(|constructor| constructor.parameters);
         let given: Vec<Option<&Value>> = parameters
             .iter()
             .enumerate()

@@ -79,3 +79,16 @@ What the port does not do in the same way, on purpose.
 
 - The pages do not have the logo of Sylius.
 - The port does not send telemetry.
+
+## Payment
+
+- Payum has no storage for Propel, Laminas and Zend, no bridge for Guzzle, no
+  encryption with Defuse and no tokens of plain PHP. The gateways, actions,
+  extensions, tokens and the storages for files and Doctrine are ported.
+- PHP looks for an installed HTTP package. The port always uses the HTTP client
+  and the PSR-17 factory of Symfony's recipes. A gateway can give its own
+  `payum.http_client`.
+- A model that is kept with `FilesystemStorage` must declare the property of
+  its identifier. PHP adds the property to the object and says that this is
+  deprecated.
+- The deprecation notices of the controllers of PayumBundle are not given.

@@ -10,7 +10,9 @@ use php2rs_compatibility_tools::value::PhpArray;
 use serde_json::Value as Json;
 use symfony_config::composer;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_dependency_injection::{env_var_classes, recorded_classes, service_locator};
+use symfony_dependency_injection::{
+    env_var_classes, logger_object, recorded_classes, service_locator,
+};
 use symfony_framework_bundle::dependency_injection::configuration::Platform;
 
 /// The recorded install: its classes, packages and PHP extensions.
@@ -106,6 +108,7 @@ impl Install {
         let mut registry = recorded_classes::registry(&self.data["classes"], &self.root);
         env_var_classes::register_classes(&mut registry);
         service_locator::register_classes(&mut registry);
+        logger_object::register_classes(&mut registry);
         registry.adopt_implementations(&symfony_framework_bundle::run_time_classes());
         registry.adopt_implementations(&symfony_security_bundle::run_time_classes());
         registry.adopt_implementations(&doctrine_bundle::services::run_time_classes());

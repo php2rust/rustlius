@@ -207,7 +207,15 @@ impl Php for Value {
 
     fn has_item(&self, key: &Value) -> Outcome<bool> {
         match self {
-            Self::Object(object) => object.offset_exists(key).unwrap_or(Ok(false)),
+            Self::Object(object) => {
+                let exists = object.offset_exists(key).unwrap_or(Ok(false))?;
+                // PHP calls only an own `offsetExists()` of a child class of `ArrayObject`:
+                // without it, an element that is null is not set.
+                if exists && crate::array_object::has_own_offset_exists(&**object) == Some(false) {
+                    return self.item(key).map(|value| !value.is_null());
+                }
+                Ok(exists)
+            }
             Self::String(text) => Ok(string_offset(text.as_bytes(), key).is_some()),
             _ => self.item(key).map(|value| !value.is_null()),
         }
@@ -261,7 +269,7 @@ pub fn construct(class: &str, arguments: &[&Value]) -> Outcome {
     if let Some(made) = crate::constructors::construct(class, arguments) {
         return made;
     }
-    if let Some(date) = crate::php::date(class, arguments) {
+    if let Some(date) = crate::php::construct_date(class, arguments) {
         return date;
     }
     if exception::is_native(class) {

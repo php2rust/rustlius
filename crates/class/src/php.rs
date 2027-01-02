@@ -177,7 +177,7 @@ pub fn exception(class: &str, arguments: &[&Value]) -> Outcome<Thrown> {
 
 /// `new DateTime($text, $zone)`, `new DateTimeZone($name)` or `new DateInterval($text)`; `None` for
 /// a class that is not one of the dates.
-pub(crate) fn date(class: &str, arguments: &[&Value]) -> Option<Outcome> {
+pub(crate) fn construct_date(class: &str, arguments: &[&Value]) -> Option<Outcome> {
     if class == "DateInterval" {
         let text = match ops::to_string(argument(arguments, 0)) {
             Ok(text) => text,
@@ -221,6 +221,25 @@ pub(crate) fn date(class: &str, arguments: &[&Value]) -> Option<Outcome> {
         Ok(Err(message)) => Err(Thrown::new("DateMalformedStringException", message, 0)),
         Err(unsupported) => Err(Thrown::new("Error", format!("{unsupported:?}"), 0)),
     })
+}
+
+/// `date($format, $timestamp)`.
+pub fn date(arguments: &[&Value]) -> Outcome {
+    let format = ops::to_string(argument(arguments, 0))?;
+    let text = match arguments.get(1) {
+        Some(time) if !time.is_null() => format!("@{}", time.int()),
+        _ => "now".to_owned(),
+    };
+    let zone = date_default_timezone_get();
+    match date_create::date_create(text.as_bytes(), Some(zone.clone())) {
+        // The zone of `@` is UTC.
+        Ok(Ok(date)) => Ok(date
+            .set_timezone(zone)
+            .format(&format.to_string_lossy())
+            .into()),
+        Ok(Err(message)) => Err(Thrown::new("DateMalformedStringException", message, 0)),
+        Err(unsupported) => Err(Thrown::new("Error", format!("{unsupported:?}"), 0)),
+    }
 }
 
 /// Gives the clone of an object that is not declared with [`crate::Class`].

@@ -2,8 +2,9 @@
 
 use std::collections::HashSet;
 use std::sync::LazyLock;
+use std::time::{SystemTime, UNIX_EPOCH};
 
-use php2rs_compatibility_tools::value::{Key, Thrown, Value, numeric, ops};
+use php2rs_compatibility_tools::value::{Key, Thrown, Value, numeric, object_id, ops};
 use symfony_type_info::class_table;
 
 use super::argument;
@@ -87,6 +88,27 @@ pub fn is_callable(arguments: &[&Value]) -> Outcome {
         _ => false,
     };
     Ok(is_callable.into())
+}
+
+/// `function_exists($name)`.
+pub fn function_exists(arguments: &[&Value]) -> Outcome {
+    let name = argument(arguments, 0).text()?.to_ascii_lowercase();
+    let name = name.strip_prefix('\\').unwrap_or(&name);
+    Ok(FUNCTIONS.contains(name).into())
+}
+
+/// `spl_object_hash($object)`: a text for the object, as long as it exists.
+pub fn spl_object_hash(arguments: &[&Value]) -> Outcome {
+    let object = argument(arguments, 0).as_object();
+    let id = object.map_or(0, object_id::spl_object_id);
+    Ok(format!("{id:032x}").into())
+}
+
+/// `uniqid()`: the time in microseconds.
+pub fn uniqid(_: &[&Value]) -> Outcome {
+    let now = SystemTime::now().duration_since(UNIX_EPOCH);
+    let now = now.unwrap_or_default();
+    Ok(format!("{:08x}{:05x}", now.as_secs(), now.subsec_micros()).into())
 }
 
 /// `is_countable($value)`.

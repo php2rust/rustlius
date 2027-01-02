@@ -1,0 +1,981 @@
+{
+    "gateway": [
+        [
+            "nothing",
+            "nothing",
+            false,
+            [
+                null
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute nothing",
+                "post 0 action - -"
+            ]
+        ],
+        [
+            "nothing",
+            "nothing",
+            true,
+            [
+                null
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute nothing",
+                "post 0 action - -"
+            ]
+        ],
+        [
+            "nothing",
+            "throw",
+            false,
+            [
+                [
+                    "RuntimeException",
+                    "from the extension",
+                    4
+                ],
+                [
+                    "RuntimeException",
+                    "from the extension",
+                    4
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute nothing",
+                "post 0 action - -",
+                "post 0 action - from the extension"
+            ]
+        ],
+        [
+            "nothing",
+            "throw",
+            true,
+            [
+                [
+                    "RuntimeException",
+                    "from the extension",
+                    4
+                ],
+                [
+                    "RuntimeException",
+                    "from the extension",
+                    4
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute nothing",
+                "post 0 action - -",
+                "post 0 action - from the extension"
+            ]
+        ],
+        [
+            "nothing",
+            "wrap",
+            false,
+            [
+                [
+                    "RuntimeException",
+                    "wrapped",
+                    5
+                ],
+                [
+                    "RuntimeException",
+                    "wrapped",
+                    5
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute nothing",
+                "post 0 action - -",
+                "post 0 action - wrapped"
+            ]
+        ],
+        [
+            "nothing",
+            "wrap",
+            true,
+            [
+                [
+                    "RuntimeException",
+                    "wrapped",
+                    5
+                ],
+                [
+                    "RuntimeException",
+                    "wrapped",
+                    5
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute nothing",
+                "post 0 action - -",
+                "post 0 action - wrapped"
+            ]
+        ],
+        [
+            "nothing",
+            "chain",
+            false,
+            [
+                [
+                    "RuntimeException",
+                    "outer",
+                    6
+                ],
+                [
+                    "LogicException",
+                    "inner",
+                    7
+                ],
+                [
+                    "RuntimeException",
+                    "outer",
+                    6
+                ],
+                [
+                    "LogicException",
+                    "inner",
+                    7
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute nothing",
+                "post 0 action - -",
+                "post 0 action - outer"
+            ]
+        ],
+        [
+            "nothing",
+            "chain",
+            true,
+            [
+                [
+                    "RuntimeException",
+                    "outer",
+                    6
+                ],
+                [
+                    "LogicException",
+                    "inner",
+                    7
+                ],
+                [
+                    "RuntimeException",
+                    "outer",
+                    6
+                ],
+                [
+                    "LogicException",
+                    "inner",
+                    7
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute nothing",
+                "post 0 action - -",
+                "post 0 action - outer"
+            ]
+        ],
+        [
+            "nothing",
+            "forgive",
+            false,
+            [
+                null
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute nothing",
+                "post 0 action - -"
+            ]
+        ],
+        [
+            "nothing",
+            "forgive",
+            true,
+            [
+                null
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute nothing",
+                "post 0 action - -"
+            ]
+        ],
+        [
+            "throw",
+            "nothing",
+            false,
+            [
+                [
+                    "LogicException",
+                    "from the action",
+                    3
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute throw",
+                "post 0 action - from the action"
+            ]
+        ],
+        [
+            "throw",
+            "nothing",
+            true,
+            [
+                [
+                    "LogicException",
+                    "from the action",
+                    3
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute throw",
+                "post 0 action - from the action"
+            ]
+        ],
+        [
+            "throw",
+            "throw",
+            false,
+            [
+                [
+                    "RuntimeException",
+                    "from the extension",
+                    4
+                ],
+                [
+                    "LogicException",
+                    "from the action",
+                    3
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute throw",
+                "post 0 action - from the action"
+            ]
+        ],
+        [
+            "throw",
+            "throw",
+            true,
+            [
+                [
+                    "RuntimeException",
+                    "from the extension",
+                    4
+                ],
+                [
+                    "LogicException",
+                    "from the action",
+                    3
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute throw",
+                "post 0 action - from the action"
+            ]
+        ],
+        [
+            "throw",
+            "wrap",
+            false,
+            [
+                [
+                    "RuntimeException",
+                    "wrapped",
+                    5
+                ],
+                [
+                    "LogicException",
+                    "from the action",
+                    3
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute throw",
+                "post 0 action - from the action"
+            ]
+        ],
+        [
+            "throw",
+            "wrap",
+            true,
+            [
+                [
+                    "RuntimeException",
+                    "wrapped",
+                    5
+                ],
+                [
+                    "LogicException",
+                    "from the action",
+                    3
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute throw",
+                "post 0 action - from the action"
+            ]
+        ],
+        [
+            "throw",
+            "chain",
+            false,
+            [
+                [
+                    "RuntimeException",
+                    "outer",
+                    6
+                ],
+                [
+                    "LogicException",
+                    "inner",
+                    7
+                ],
+                [
+                    "LogicException",
+                    "from the action",
+                    3
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute throw",
+                "post 0 action - from the action"
+            ]
+        ],
+        [
+            "throw",
+            "chain",
+            true,
+            [
+                [
+                    "RuntimeException",
+                    "outer",
+                    6
+                ],
+                [
+                    "LogicException",
+                    "inner",
+                    7
+                ],
+                [
+                    "LogicException",
+                    "from the action",
+                    3
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute throw",
+                "post 0 action - from the action"
+            ]
+        ],
+        [
+            "throw",
+            "forgive",
+            false,
+            [
+                null
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute throw",
+                "post 0 action - from the action"
+            ]
+        ],
+        [
+            "throw",
+            "forgive",
+            true,
+            [
+                null
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute throw",
+                "post 0 action - from the action"
+            ]
+        ],
+        [
+            "reply",
+            "nothing",
+            false,
+            [
+                [
+                    "Payum\\Core\\Reply\\HttpRedirect",
+                    "/there",
+                    0
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute reply",
+                "post 0 action Payum\\Core\\Reply\\HttpRedirect -"
+            ]
+        ],
+        [
+            "reply",
+            "nothing",
+            true,
+            [
+                "Payum\\Core\\Reply\\HttpRedirect"
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute reply",
+                "post 0 action Payum\\Core\\Reply\\HttpRedirect -"
+            ]
+        ],
+        [
+            "reply",
+            "throw",
+            false,
+            [
+                [
+                    "RuntimeException",
+                    "from the extension",
+                    4
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute reply",
+                "post 0 action Payum\\Core\\Reply\\HttpRedirect -"
+            ]
+        ],
+        [
+            "reply",
+            "throw",
+            true,
+            [
+                [
+                    "RuntimeException",
+                    "from the extension",
+                    4
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute reply",
+                "post 0 action Payum\\Core\\Reply\\HttpRedirect -"
+            ]
+        ],
+        [
+            "reply",
+            "wrap",
+            false,
+            [
+                [
+                    "RuntimeException",
+                    "wrapped",
+                    5
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute reply",
+                "post 0 action Payum\\Core\\Reply\\HttpRedirect -"
+            ]
+        ],
+        [
+            "reply",
+            "wrap",
+            true,
+            [
+                [
+                    "RuntimeException",
+                    "wrapped",
+                    5
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute reply",
+                "post 0 action Payum\\Core\\Reply\\HttpRedirect -"
+            ]
+        ],
+        [
+            "reply",
+            "chain",
+            false,
+            [
+                [
+                    "RuntimeException",
+                    "outer",
+                    6
+                ],
+                [
+                    "LogicException",
+                    "inner",
+                    7
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute reply",
+                "post 0 action Payum\\Core\\Reply\\HttpRedirect -"
+            ]
+        ],
+        [
+            "reply",
+            "chain",
+            true,
+            [
+                [
+                    "RuntimeException",
+                    "outer",
+                    6
+                ],
+                [
+                    "LogicException",
+                    "inner",
+                    7
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute reply",
+                "post 0 action Payum\\Core\\Reply\\HttpRedirect -"
+            ]
+        ],
+        [
+            "reply",
+            "forgive",
+            false,
+            [
+                [
+                    "Payum\\Core\\Reply\\HttpRedirect",
+                    "/there",
+                    0
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute reply",
+                "post 0 action Payum\\Core\\Reply\\HttpRedirect -"
+            ]
+        ],
+        [
+            "reply",
+            "forgive",
+            true,
+            [
+                "Payum\\Core\\Reply\\HttpRedirect"
+            ],
+            [
+                "pre 0 - - -",
+                "on 0 action - -",
+                "execute reply",
+                "post 0 action Payum\\Core\\Reply\\HttpRedirect -"
+            ]
+        ],
+        [
+            "none",
+            "nothing",
+            false,
+            [
+                [
+                    "Payum\\Core\\Exception\\RequestNotSupportedException",
+                    "Request Capture{model: string} is not supported. Make sure the gateway supports the requests and there is an action which supports this request (The method returns true). There may be a bug, so look for a related issue on the issue tracker.",
+                    0
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "post 0 - - Request Capture{model: string} is not supported. Make sure the gateway supports the requests and there is an action which supports this request (The method returns true). There may be a bug, so look for a related issue on the issue tracker."
+            ]
+        ],
+        [
+            "none",
+            "nothing",
+            true,
+            [
+                [
+                    "Payum\\Core\\Exception\\RequestNotSupportedException",
+                    "Request Capture{model: string} is not supported. Make sure the gateway supports the requests and there is an action which supports this request (The method returns true). There may be a bug, so look for a related issue on the issue tracker.",
+                    0
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "post 0 - - Request Capture{model: string} is not supported. Make sure the gateway supports the requests and there is an action which supports this request (The method returns true). There may be a bug, so look for a related issue on the issue tracker."
+            ]
+        ],
+        [
+            "none",
+            "throw",
+            false,
+            [
+                [
+                    "RuntimeException",
+                    "from the extension",
+                    4
+                ],
+                [
+                    "Payum\\Core\\Exception\\RequestNotSupportedException",
+                    "Request Capture{model: string} is not supported. Make sure the gateway supports the requests and there is an action which supports this request (The method returns true). There may be a bug, so look for a related issue on the issue tracker.",
+                    0
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "post 0 - - Request Capture{model: string} is not supported. Make sure the gateway supports the requests and there is an action which supports this request (The method returns true). There may be a bug, so look for a related issue on the issue tracker."
+            ]
+        ],
+        [
+            "none",
+            "throw",
+            true,
+            [
+                [
+                    "RuntimeException",
+                    "from the extension",
+                    4
+                ],
+                [
+                    "Payum\\Core\\Exception\\RequestNotSupportedException",
+                    "Request Capture{model: string} is not supported. Make sure the gateway supports the requests and there is an action which supports this request (The method returns true). There may be a bug, so look for a related issue on the issue tracker.",
+                    0
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "post 0 - - Request Capture{model: string} is not supported. Make sure the gateway supports the requests and there is an action which supports this request (The method returns true). There may be a bug, so look for a related issue on the issue tracker."
+            ]
+        ],
+        [
+            "none",
+            "wrap",
+            false,
+            [
+                [
+                    "RuntimeException",
+                    "wrapped",
+                    5
+                ],
+                [
+                    "Payum\\Core\\Exception\\RequestNotSupportedException",
+                    "Request Capture{model: string} is not supported. Make sure the gateway supports the requests and there is an action which supports this request (The method returns true). There may be a bug, so look for a related issue on the issue tracker.",
+                    0
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "post 0 - - Request Capture{model: string} is not supported. Make sure the gateway supports the requests and there is an action which supports this request (The method returns true). There may be a bug, so look for a related issue on the issue tracker."
+            ]
+        ],
+        [
+            "none",
+            "wrap",
+            true,
+            [
+                [
+                    "RuntimeException",
+                    "wrapped",
+                    5
+                ],
+                [
+                    "Payum\\Core\\Exception\\RequestNotSupportedException",
+                    "Request Capture{model: string} is not supported. Make sure the gateway supports the requests and there is an action which supports this request (The method returns true). There may be a bug, so look for a related issue on the issue tracker.",
+                    0
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "post 0 - - Request Capture{model: string} is not supported. Make sure the gateway supports the requests and there is an action which supports this request (The method returns true). There may be a bug, so look for a related issue on the issue tracker."
+            ]
+        ],
+        [
+            "none",
+            "chain",
+            false,
+            [
+                [
+                    "RuntimeException",
+                    "outer",
+                    6
+                ],
+                [
+                    "LogicException",
+                    "inner",
+                    7
+                ],
+                [
+                    "Payum\\Core\\Exception\\RequestNotSupportedException",
+                    "Request Capture{model: string} is not supported. Make sure the gateway supports the requests and there is an action which supports this request (The method returns true). There may be a bug, so look for a related issue on the issue tracker.",
+                    0
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "post 0 - - Request Capture{model: string} is not supported. Make sure the gateway supports the requests and there is an action which supports this request (The method returns true). There may be a bug, so look for a related issue on the issue tracker."
+            ]
+        ],
+        [
+            "none",
+            "chain",
+            true,
+            [
+                [
+                    "RuntimeException",
+                    "outer",
+                    6
+                ],
+                [
+                    "LogicException",
+                    "inner",
+                    7
+                ],
+                [
+                    "Payum\\Core\\Exception\\RequestNotSupportedException",
+                    "Request Capture{model: string} is not supported. Make sure the gateway supports the requests and there is an action which supports this request (The method returns true). There may be a bug, so look for a related issue on the issue tracker.",
+                    0
+                ]
+            ],
+            [
+                "pre 0 - - -",
+                "post 0 - - Request Capture{model: string} is not supported. Make sure the gateway supports the requests and there is an action which supports this request (The method returns true). There may be a bug, so look for a related issue on the issue tracker."
+            ]
+        ],
+        [
+            "none",
+            "forgive",
+            false,
+            [
+                null
+            ],
+            [
+                "pre 0 - - -",
+                "post 0 - - Request Capture{model: string} is not supported. Make sure the gateway supports the requests and there is an action which supports this request (The method returns true). There may be a bug, so look for a related issue on the issue tracker."
+            ]
+        ],
+        [
+            "none",
+            "forgive",
+            true,
+            [
+                null
+            ],
+            [
+                "pre 0 - - -",
+                "post 0 - - Request Capture{model: string} is not supported. Make sure the gateway supports the requests and there is an action which supports this request (The method returns true). There may be a bug, so look for a related issue on the issue tracker."
+            ]
+        ]
+    ],
+    "mask": [
+        [
+            [
+                "4111111111111111"
+            ],
+            "4XXXXXXXXXXX1111"
+        ],
+        [
+            [
+                "4111 1111 1111 1111"
+            ],
+            "4XXX XXXX XXXX 1111"
+        ],
+        [
+            [
+                "abc"
+            ],
+            "aXX"
+        ],
+        [
+            [
+                ""
+            ],
+            ""
+        ],
+        [
+            [
+                "John-Doe Smith"
+            ],
+            "JXXX-XXX Xmith"
+        ],
+        [
+            [
+                "123456789",
+                "*"
+            ],
+            "1****6789"
+        ],
+        [
+            [
+                "123456789",
+                "*",
+                6
+            ],
+            "1********"
+        ],
+        [
+            [
+                "123456789",
+                "",
+                0
+            ],
+            "1XXXXXXXX"
+        ],
+        [
+            [
+                "é1234567890",
+                "X",
+                3
+            ],
+            "éXXXXXX7890"
+        ]
+    ],
+    "humanify": [
+        "Capture{model: string}",
+        "Capture{model: ArrayObject}",
+        "Capture{model: ArrayObject}",
+        "Sync{model: NULL}",
+        "GetHumanStatus{model: integer}",
+        "integer",
+        "integer",
+        "double",
+        "double",
+        "boolean",
+        "boolean",
+        "string",
+        "string",
+        "NULL",
+        "NULL",
+        "array",
+        "array",
+        "ArrayObject",
+        "Payum\\Core\\Model\\ArrayObject"
+    ],
+    "status": [
+        [
+            "New",
+            "new",
+            true,
+            false
+        ],
+        [
+            "Captured",
+            "captured",
+            true,
+            true
+        ],
+        [
+            "Authorized",
+            "authorized",
+            true,
+            false
+        ],
+        [
+            "Payedout",
+            "payedout",
+            true,
+            false
+        ],
+        [
+            "Refunded",
+            "refunded",
+            true,
+            false
+        ],
+        [
+            "Suspended",
+            "suspended",
+            true,
+            false
+        ],
+        [
+            "Expired",
+            "expired",
+            true,
+            false
+        ],
+        [
+            "Canceled",
+            "canceled",
+            true,
+            false
+        ],
+        [
+            "Pending",
+            "pending",
+            true,
+            false
+        ],
+        [
+            "Failed",
+            "failed",
+            true,
+            false
+        ],
+        [
+            "Unknown",
+            "unknown",
+            true,
+            false
+        ]
+    ],
+    "post": [
+        "<!DOCTYPE html>\n<html>\n    <head>\n        <title>Redirecting...</title>\n    </head>\n    <body onload=\"document.forms[0].submit();\">\n        <form action=\"http://shop.test/?a=&quot;b&quot;&amp;c\" method=\"post\">\n            <p>Redirecting to payment page...</p>\n            <p><input type=\"hidden\" name=\"name\" value=\"&lt;v&gt;\" />\n<input type=\"hidden\" name=\"o\" value=\"1\" />\n</p>\n        </form>\n    </body>\n</html>",
+        200,
+        []
+    ],
+    "sensitive": [
+        "",
+        "null",
+        "secret",
+        "O:28:\"Payum\\Core\\Model\\ArrayObject\":1:{s:10:\"\u0000*\u0000details\";a:0:{}}"
+    ],
+    "storage": [
+        true,
+        "TestModel",
+        true,
+        "b",
+        null,
+        0
+    ]
+}
