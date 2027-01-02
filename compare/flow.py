@@ -236,6 +236,8 @@ class Shop:
         )
         t = re.sub(r"(_csrf_token=)[\w.~%-]+", r"\1TOKEN", t)
         t = re.sub(RANDOM, r"\1\2TOKEN", t)
+        # The minute of an order can change between the two shops.
+        t = re.sub(r"(\w+ \d+, \d{4} \d\d):\d\d", r"\1:MINUTE", t)
         t = re.sub(r"(_token&quot;:&quot;)[^&]*", r"\1TOKEN", t)
         t = re.sub(r"(checksum&quot;:&quot;)[^&]*", r"\1SUM", t)
         if s.token:
