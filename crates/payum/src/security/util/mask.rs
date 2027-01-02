@@ -22,22 +22,20 @@ fn mask(_: &Value, args: &[Value]) -> Outcome {
     let value = &args[0];
     let mut mask_symbol = args[1].clone();
     let mut show_last = args[2].clone();
-    let show_reg_exp_part: Value;
     mask_symbol = match mask_symbol.clone() {
         value if value.is_truthy() => value,
         _ => "X".into(),
     };
     show_last = php::max(&[&Value::from(0), &show_last])?;
-    if !ops::less(
+    let show_reg_exp_part: Value = if !ops::less(
         &ops::mul(&ops::add(&show_last, &Value::from(1))?, &Value::from(2))?,
         &php::mb_strlen(&[value])?,
     ) || loose(&Value::from(false), &show_last)
     {
-        show_reg_exp_part = "".into();
+        "".into()
     } else {
-        show_reg_exp_part =
-            php::concat(&[&Value::from("(?!(.){0,"), &show_last, &Value::from("}$)")])?;
-    }
+        php::concat(&[&Value::from("(?!(.){0,"), &show_last, &Value::from("}$)")])?
+    };
     php::preg_replace(&[
         &php::concat(&[
             &Value::from(r"/(?!^.?)[^-_\s]"),

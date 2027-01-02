@@ -125,7 +125,7 @@ pub fn thrown(exception: &Value) -> Thrown {
 
 /// Whether the two values are the same exception. An exception of a class that
 /// has no object in Rust is compared by its contents.
-pub fn is_same(one: &Value, other: &Value) -> bool {
+pub fn is_same_exception(one: &Value, other: &Value) -> bool {
     fn contents(exception: &Value) -> Option<&Thrown> {
         let caught = exception.as_object()?.downcast_ref::<Caught>()?;
         Some(&caught.0)
@@ -143,10 +143,10 @@ pub fn is_same(one: &Value, other: &Value) -> bool {
 
 /// `exception` with `first` as the exception before all the others. PHP
 /// libraries do it with a reflection of the private property.
-pub fn with_first(exception: &Value, first: &Value) -> Result<Value, Thrown> {
+pub fn with_first_exception(exception: &Value, first: &Value) -> Result<Value, Thrown> {
     let previous = match exception.call("getPrevious", &[])? {
         Value::Null => first.clone(),
-        previous => with_first(&previous, first)?,
+        previous => with_first_exception(&previous, first)?,
     };
     let caught_one = exception
         .as_object()

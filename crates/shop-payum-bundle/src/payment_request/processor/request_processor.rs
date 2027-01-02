@@ -66,7 +66,7 @@ fn process(this: &Value, args: &[Value]) -> Outcome {
             &Value::from("complete"),
         ],
     )?;
-    if false == request.is_a(r"Payum\Core\Security\TokenAggregateInterface") {
+    if !request.is_a(r"Payum\Core\Security\TokenAggregateInterface") {
         return Ok(Value::Null);
     }
     let token = request.call("getToken", &[])?;

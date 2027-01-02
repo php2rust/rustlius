@@ -28,7 +28,6 @@ pub fn declare() {
 /// `verify()`.
 fn verify(this: &Value, args: &[Value]) -> Outcome {
     let http_request = &args[0];
-    let mut token = Value::Null;
     if !http_request.is_a(r"Symfony\Component\HttpFoundation\Request") {
         return Err(php::exception(
             r"Payum\Core\Exception\InvalidArgumentException",
@@ -60,8 +59,9 @@ fn verify(this: &Value, args: &[Value]) -> Outcome {
             &[&Value::from("Token parameter not set in request")],
         )?);
     }
+    let token;
     if hash.is_a(r"Payum\Core\Security\TokenInterface") {
-        token = hash.clone();
+        token = hash;
     } else {
         token = this.get("tokenStorage")?.call("find", &[&hash])?;
         if !token.is_truthy() {

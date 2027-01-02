@@ -17,10 +17,6 @@ pub mod gateway_aware;
 pub mod gateway_factory;
 pub mod iso4217;
 pub mod model;
-#[expect(
-    clippy::module_inception,
-    reason = "the class has the name of its package"
-)]
 pub mod payum;
 pub mod payum_builder;
 pub mod random;

@@ -50,22 +50,21 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
 /// `execute()`.
 fn execute(this: &Value, args: &[Value]) -> Outcome {
     let request = &args[0];
-    let currency;
     call_static(
         r"Payum\Core\Exception\RequestNotSupportedException",
         "assertSupports",
         &[this, request],
     )?;
-    if this.get("usePayumIso4217")?.is_truthy() {
-        currency = if php::is_numeric(&[&request.get("code")?])?.is_truthy() {
+    let currency = if this.get("usePayumIso4217")?.is_truthy() {
+        if php::is_numeric(&[&request.get("code")?])?.is_truthy() {
             this.get("iso4217")?
                 .call("findByNumeric", &[&request.get("code")?])?
         } else {
             this.get("iso4217")?
                 .call("findByAlpha3", &[&request.get("code")?])?
-        };
+        }
     } else {
-        currency = if php::is_numeric(&[&request.get("code")?])?.is_truthy() {
+        if php::is_numeric(&[&request.get("code")?])?.is_truthy() {
             call_static(
                 r"Payum\Core\ISO4217\Currency",
                 "createFromIso4217Numeric",
@@ -77,8 +76,8 @@ fn execute(this: &Value, args: &[Value]) -> Outcome {
                 "createFromIso4217Alpha3",
                 &[&request.get("code")?],
             )?
-        };
-    }
+        }
+    };
     request.set("alpha3", currency.call("getAlpha3", &[])?)?;
     request.set("country", currency.call("getCountry", &[])?)?;
     request.set("exp", currency.call("getExp", &[])?)?;

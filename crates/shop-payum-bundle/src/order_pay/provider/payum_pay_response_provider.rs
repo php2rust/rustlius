@@ -110,7 +110,7 @@ fn provide_token_based_on_payment(this: &Value, args: &[Value]) -> Outcome {
     let config = gateway_config.call("getConfig", &[])?;
     let token_factory = this.get("payum")?.call("getTokenFactory", &[])?;
     if config.has_item(&Value::from("use_authorize"))?
-        && true == config.item(&Value::from("use_authorize"))?.is_truthy()
+        && config.item(&Value::from("use_authorize"))?.is_truthy()
     {
         return token_factory.call(
             "createAuthorizeToken",

@@ -17,6 +17,8 @@ pub fn declare() {
         .property("$clientIp")
         .property("$userAgent")
         .property("$content")
+        // PHP adds it to the object when the request comes from Symfony.
+        .property("$headers")
         .method("__construct()", constructor)
         .register();
 }

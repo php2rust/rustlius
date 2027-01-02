@@ -16,7 +16,7 @@ pub mod collection;
 pub mod constants;
 mod constructors;
 pub mod event;
-pub mod exception;
+mod exception;
 mod functions;
 pub mod intl;
 mod mode;
@@ -34,6 +34,7 @@ mod weak_map;
 
 pub use class::{Body, Class, body, interface};
 pub use constructors::register_constructor;
+pub use exception::{is_same_exception, with_first_exception};
 pub use native::register_static_method;
 pub use php::Flow;
 use php2rs_compatibility_tools::value::{Thrown, Value};

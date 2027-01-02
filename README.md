@@ -21,8 +21,9 @@ its logo.
 
 The port is not ready for a shop. The Kernel starts with all bundles, and the
 database, the entities, the repositories and the logic of the shop are there.
-The pages for products, the cart and the account of a customer work. There is no
-checkout, no administration and no API yet. [PLAN.md](PLAN.md) has the phases and
+The pages for products, the cart, the checkout and the account of a customer
+work, with payment by Payum and with the mails of an order. There is no
+administration and no API yet. [PLAN.md](PLAN.md) has the phases and
 what is ready. [DIFFERENCES.md](DIFFERENCES.md) has what is not
 the same as in PHP on purpose.
 

@@ -2,6 +2,8 @@
 //!
 //! Upstream: none
 
+#![expect(clippy::unwrap_used, reason = "a wrong record stops the test")]
+
 mod core;
 mod currencies;
 mod uris;

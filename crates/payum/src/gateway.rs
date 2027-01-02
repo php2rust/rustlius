@@ -2,8 +2,8 @@
 //!
 //! Upstream: payum/core/Payum/Core/Gateway.php
 
-use php_class::exception;
 use php_class::prelude::*;
+use php_class::{is_same_exception, with_first_exception};
 
 /// The name of the class.
 pub const CLASS: &str = r"Payum\Core\Gateway";
@@ -192,11 +192,11 @@ fn on_post_execute_with_exception(this: &Value, args: &[Value]) -> Outcome {
                     break;
                 }
                 wrapper = previous;
-                if exception::is_same(&exception, &wrapper) {
+                if is_same_exception(&exception, &wrapper) {
                     return Err(php::to_thrown(&e));
                 }
             }
-            return Err(php::to_thrown(&exception::with_first(&e, &exception)?));
+            return Err(php::to_thrown(&with_first_exception(&e, &exception)?));
         }
         Err(thrown) => return Err(thrown),
     }

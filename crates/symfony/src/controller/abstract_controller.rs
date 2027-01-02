@@ -8,6 +8,7 @@ use php_class::prelude::*;
 pub const CLASS: &str = r"Symfony\Bundle\FrameworkBundle\Controller\AbstractController";
 
 /// Registers the class.
+#[expect(clippy::too_many_lines, reason = "one line for each method of PHP")]
 pub fn declare() {
     Class::new(CLASS)
         .abstract_class()

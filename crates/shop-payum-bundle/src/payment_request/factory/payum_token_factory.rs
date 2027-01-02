@@ -56,10 +56,7 @@ fn create_new(this: &Value, args: &[Value]) -> Outcome {
             )],
         )?);
     }
-    let target_path = match payload.item(&Value::from("target_path"))? {
-        Value::Null => Value::Null,
-        value => value,
-    };
+    let target_path = payload.item(&Value::from("target_path"))?;
     if target_path.is_null() {
         return Err(php::exception(
             r"Sylius\Component\Payment\Exception\InvalidPaymentRequestPayloadException",
@@ -72,10 +69,7 @@ fn create_new(this: &Value, args: &[Value]) -> Outcome {
         Value::Null => Value::from(PhpArray::new()),
         value => value,
     };
-    let after_path = match payload.item(&Value::from("after_path"))? {
-        Value::Null => Value::Null,
-        value => value,
-    };
+    let after_path = payload.item(&Value::from("after_path"))?;
     if after_path.is_null() {
         return Err(php::exception(
             r"Sylius\Component\Payment\Exception\InvalidPaymentRequestPayloadException",

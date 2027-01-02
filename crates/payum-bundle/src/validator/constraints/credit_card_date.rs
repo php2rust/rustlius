@@ -30,13 +30,10 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
     let mut invalid_message = args[2].clone();
     let groups = &args[3];
     let payload = &args[4];
-    let mut min_value = Value::Null;
+    let min_value;
     if php::is_array(&[min])?.is_truthy() {
         let options = min.clone();
-        min_value = match options.item(&Value::from("min"))? {
-            Value::Null => Value::Null,
-            value => value,
-        };
+        min_value = options.item(&Value::from("min"))?;
         min_message = match options.item(&Value::from("minMessage"))? {
             Value::Null => min_message.clone(),
             value => value,

@@ -33,18 +33,17 @@ pub fn declare() {
 fn factory(_: &Value, args: &[Value]) -> Outcome {
     let request = &args[0];
     let response = &args[1];
-    let label: Value;
-    if !ops::less(&response.call("getStatusCode", &[])?, &Value::from(400))
+    let label: Value = if !ops::less(&response.call("getStatusCode", &[])?, &Value::from(400))
         && ops::less(&response.call("getStatusCode", &[])?, &Value::from(500))
     {
-        label = "Client error response".into();
+        "Client error response".into()
     } else if !ops::less(&response.call("getStatusCode", &[])?, &Value::from(500))
         && ops::less(&response.call("getStatusCode", &[])?, &Value::from(600))
     {
-        label = "Server error response".into();
+        "Server error response".into()
     } else {
-        label = "Unsuccessful response".into();
-    }
+        "Unsuccessful response".into()
+    };
     let message = php::implode(&[
         &Value::from("\n"),
         &Value::from(php_array![
