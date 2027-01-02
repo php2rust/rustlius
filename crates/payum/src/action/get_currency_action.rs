@@ -50,7 +50,7 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
 /// `execute()`.
 fn execute(this: &Value, args: &[Value]) -> Outcome {
     let request = &args[0];
-    let mut currency = Value::Null;
+    let currency;
     call_static(
         r"Payum\Core\Exception\RequestNotSupportedException",
         "assertSupports",

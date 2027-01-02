@@ -44,15 +44,14 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
 fn get_gateway_factory(this: &Value, args: &[Value]) -> Outcome {
     let name = &args[0];
     match php::attempt(|| this.get("registry")?.call("getGatewayFactory", &[name])) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(&thrown, &[r"Payum\Core\Exception\InvalidArgumentException"]) =>
         {
-            return this
-                .get("fallbackRegistry")?
-                .call("getGatewayFactory", &[name]);
+            this.get("fallbackRegistry")?
+                .call("getGatewayFactory", &[name])
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }
 
@@ -70,13 +69,13 @@ fn get_gateway_factories(this: &Value, _: &[Value]) -> Outcome {
 fn get_gateway(this: &Value, args: &[Value]) -> Outcome {
     let name = &args[0];
     match php::attempt(|| this.get("registry")?.call("getGateway", &[name])) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(&thrown, &[r"Payum\Core\Exception\InvalidArgumentException"]) =>
         {
-            return this.get("fallbackRegistry")?.call("getGateway", &[name]);
+            this.get("fallbackRegistry")?.call("getGateway", &[name])
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }
 
@@ -92,13 +91,13 @@ fn get_gateways(this: &Value, _: &[Value]) -> Outcome {
 fn get_storage(this: &Value, args: &[Value]) -> Outcome {
     let class = &args[0];
     match php::attempt(|| this.get("registry")?.call("getStorage", &[class])) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(&thrown, &[r"Payum\Core\Exception\InvalidArgumentException"]) =>
         {
-            return this.get("fallbackRegistry")?.call("getStorage", &[class]);
+            this.get("fallbackRegistry")?.call("getStorage", &[class])
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }
 

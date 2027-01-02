@@ -62,11 +62,7 @@ fn prepare_content(_: &Value, args: &[Value]) -> Outcome {
             &Value::from("\n"),
         ])?;
     }
-    let content = "<!DOCTYPE html>\n<html>\n    <head>\n        <title>Redirecting...</title>\n  \
-                   </head>\n    <body onload=\"document.forms[0].submit();\">\n        <form \
-                 action=\"%1$s\" method=\"post\">\n            <p>Redirecting to payment \
-                 page...</p>\n            <p>%2$s</p>\n        </form>\n    </body>\n</html>"
-        .into();
+    let content = include_str!("post_redirect.html").trim_end().into();
     php::sprintf(&[
         &content,
         &php::htmlspecialchars(&[url, &Value::from(3), &Value::from("UTF-8")])?,

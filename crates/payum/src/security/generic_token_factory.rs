@@ -133,6 +133,7 @@ fn create_authorize_token(this: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `createRefundToken()`.
+#[expect(clippy::useless_let_if_seq, reason = "the same steps as in PHP")]
 fn create_refund_token(this: &Value, args: &[Value]) -> Outcome {
     let gateway_name = &args[0];
     let model = &args[1];
@@ -161,6 +162,7 @@ fn create_refund_token(this: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `createCancelToken()`.
+#[expect(clippy::useless_let_if_seq, reason = "the same steps as in PHP")]
 fn create_cancel_token(this: &Value, args: &[Value]) -> Outcome {
     let gateway_name = &args[0];
     let model = &args[1];

@@ -8,6 +8,7 @@ use php_class::prelude::*;
 pub const CLASS: &str = r"Payum\Core\PayumBuilder";
 
 /// Registers the class.
+#[expect(clippy::too_many_lines, reason = "one method of PHP")]
 pub fn declare() {
     Class::new(CLASS)
         .import(&[

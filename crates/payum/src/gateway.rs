@@ -2,6 +2,7 @@
 //!
 //! Upstream: payum/core/Payum/Core/Gateway.php
 
+use php_class::exception;
 use php_class::prelude::*;
 
 /// The name of the class.
@@ -139,12 +140,7 @@ fn execute(this: &Value, args: &[Value]) -> Outcome {
             .call("getAction", &[])?
             .call("execute", &[request])?;
         this.get("extensions")?.call("onPostExecute", &[&context])?;
-        {
-            let mut list = this.get("stack")?;
-            let result = php::array_pop(&mut list, &[])?;
-            this.set("stack", list)?;
-            result
-        };
+        pop_context(this)?;
         Ok(())
     }) {
         Ok(()) => {}
@@ -152,12 +148,7 @@ fn execute(this: &Value, args: &[Value]) -> Outcome {
             let reply = php::caught(thrown);
             context.call("setReply", &[&reply])?;
             this.get("extensions")?.call("onPostExecute", &[&context])?;
-            {
-                let mut list = this.get("stack")?;
-                let result = php::array_pop(&mut list, &[])?;
-                this.set("stack", list)?;
-                result
-            };
+            pop_context(this)?;
             if catch_reply.is_truthy() && context.call("getReply", &[])?.is_truthy() {
                 return context.call("getReply", &[]);
             }
@@ -175,16 +166,17 @@ fn execute(this: &Value, args: &[Value]) -> Outcome {
     Ok(Value::Null)
 }
 
+/// `array_pop($this->stack)`.
+fn pop_context(this: &Value) -> Outcome<()> {
+    let mut stack = this.get("stack")?;
+    php::array_pop(&mut stack, &[])?;
+    this.set("stack", stack)
+}
+
 /// `onPostExecuteWithException()`.
 fn on_post_execute_with_exception(this: &Value, args: &[Value]) -> Outcome {
     let context = &args[0];
-    let mut prev = Value::Null;
-    {
-        let mut list = this.get("stack")?;
-        let result = php::array_pop(&mut list, &[])?;
-        this.set("stack", list)?;
-        result
-    };
+    pop_context(this)?;
     let exception = context.call("getException", &[])?;
     match php::attempt(|| {
         this.get("extensions")?.call("onPostExecute", &[context])?;
@@ -194,24 +186,17 @@ fn on_post_execute_with_exception(this: &Value, args: &[Value]) -> Outcome {
         Err(thrown) if php::is_thrown(&thrown, &["Exception"]) => {
             let e = php::caught(thrown);
             let mut wrapper = e.clone();
-            while ({
-                prev = wrapper.call("getPrevious", &[])?;
-                prev.clone()
-            })
-            .is_truthy()
-            {
-                wrapper = prev.clone();
-                if same(&exception, &wrapper) {
+            loop {
+                let previous = wrapper.call("getPrevious", &[])?;
+                if previous.is_null() {
+                    break;
+                }
+                wrapper = previous;
+                if exception::is_same(&exception, &wrapper) {
                     return Err(php::to_thrown(&e));
                 }
             }
-            prev = construct(
-                "ReflectionProperty",
-                &[&Value::from("Exception"), &Value::from("previous")],
-            )?;
-            prev.call("setAccessible", &[&Value::from(true)])?;
-            prev.call("setValue", &[&wrapper, &exception])?;
-            return Err(php::to_thrown(&e));
+            return Err(php::to_thrown(&exception::with_first(&e, &exception)?));
         }
         Err(thrown) => return Err(thrown),
     }

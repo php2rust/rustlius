@@ -123,6 +123,43 @@ pub fn thrown(exception: &Value) -> Thrown {
     }
 }
 
+/// Whether the two values are the same exception. An exception of a class that
+/// has no object in Rust is compared by its contents.
+pub fn is_same(one: &Value, other: &Value) -> bool {
+    fn contents(exception: &Value) -> Option<&Thrown> {
+        let caught = exception.as_object()?.downcast_ref::<Caught>()?;
+        Some(&caught.0)
+    }
+    match (contents(one), contents(other)) {
+        (Some(one), Some(other)) => {
+            one.class == other.class
+                && one.message == other.message
+                && one.get_code() == other.get_code()
+                && one.previous.is_some() == other.previous.is_some()
+        }
+        _ => crate::same(one, other),
+    }
+}
+
+/// `exception` with `first` as the exception before all the others. PHP
+/// libraries do it with a reflection of the private property.
+pub fn with_first(exception: &Value, first: &Value) -> Result<Value, Thrown> {
+    let previous = match exception.call("getPrevious", &[])? {
+        Value::Null => first.clone(),
+        previous => with_first(&previous, first)?,
+    };
+    let caught_one = exception
+        .as_object()
+        .and_then(|object| object.downcast_ref::<Caught>());
+    if let Some(Caught(contents)) = caught_one {
+        let mut contents = contents.clone();
+        contents.previous = Some(Box::new(thrown(&previous)));
+        return Ok(caught(contents));
+    }
+    exception.set("previous", previous)?;
+    Ok(exception.clone())
+}
+
 /// `$thrown instanceof $class`.
 pub fn is_a(thrown: &Thrown, class: &str) -> bool {
     if thrown.class.eq_ignore_ascii_case(class) || class == "Throwable" {

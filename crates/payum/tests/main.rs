@@ -2,5 +2,6 @@
 //!
 //! Upstream: none
 
+mod core;
 mod currencies;
 mod uris;

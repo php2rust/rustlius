@@ -33,7 +33,7 @@ pub fn declare() {
 fn factory(_: &Value, args: &[Value]) -> Outcome {
     let request = &args[0];
     let response = &args[1];
-    let mut label = Value::Null;
+    let label: Value;
     if !ops::less(&response.call("getStatusCode", &[])?, &Value::from(400))
         && ops::less(&response.call("getStatusCode", &[])?, &Value::from(500))
     {

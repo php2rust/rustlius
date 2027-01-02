@@ -16,7 +16,7 @@ pub mod collection;
 pub mod constants;
 mod constructors;
 pub mod event;
-mod exception;
+pub mod exception;
 mod functions;
 pub mod intl;
 mod mode;

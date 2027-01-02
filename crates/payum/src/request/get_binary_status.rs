@@ -64,13 +64,13 @@ fn is_authorized(this: &Value, _: &[Value]) -> Outcome {
 
 /// `markPayedout()`.
 fn mark_payedout(this: &Value, _: &[Value]) -> Outcome {
-    this.set("status", Value::from(4194304))?;
+    this.set("status", Value::from(4_194_304))?;
     Ok(Value::Null)
 }
 
 /// `isPayedout()`.
 fn is_payedout(this: &Value, _: &[Value]) -> Outcome {
-    this.call("isCurrentStatusEqualTo", &[&Value::from(4194304)])
+    this.call("isCurrentStatusEqualTo", &[&Value::from(4_194_304)])
 }
 
 /// `markRefunded()`.
@@ -86,24 +86,24 @@ fn is_refunded(this: &Value, _: &[Value]) -> Outcome {
 
 /// `markSuspended()`.
 fn mark_suspended(this: &Value, _: &[Value]) -> Outcome {
-    this.set("status", Value::from(524288))?;
+    this.set("status", Value::from(524_288))?;
     Ok(Value::Null)
 }
 
 /// `isSuspended()`.
 fn is_suspended(this: &Value, _: &[Value]) -> Outcome {
-    this.call("isCurrentStatusEqualTo", &[&Value::from(524288)])
+    this.call("isCurrentStatusEqualTo", &[&Value::from(524_288)])
 }
 
 /// `markExpired()`.
 fn mark_expired(this: &Value, _: &[Value]) -> Outcome {
-    this.set("status", Value::from(262144))?;
+    this.set("status", Value::from(262_144))?;
     Ok(Value::Null)
 }
 
 /// `isExpired()`.
 fn is_expired(this: &Value, _: &[Value]) -> Outcome {
-    this.call("isCurrentStatusEqualTo", &[&Value::from(262144)])
+    this.call("isCurrentStatusEqualTo", &[&Value::from(262_144)])
 }
 
 /// `markCanceled()`.
@@ -130,13 +130,13 @@ fn is_pending(this: &Value, _: &[Value]) -> Outcome {
 
 /// `markFailed()`.
 fn mark_failed(this: &Value, _: &[Value]) -> Outcome {
-    this.set("status", Value::from(1048576))?;
+    this.set("status", Value::from(1_048_576))?;
     Ok(Value::Null)
 }
 
 /// `isFailed()`.
 fn is_failed(this: &Value, _: &[Value]) -> Outcome {
-    this.call("isCurrentStatusEqualTo", &[&Value::from(1048576)])
+    this.call("isCurrentStatusEqualTo", &[&Value::from(1_048_576)])
 }
 
 /// `markNew()`.
@@ -152,13 +152,13 @@ fn is_new(this: &Value, _: &[Value]) -> Outcome {
 
 /// `markUnknown()`.
 fn mark_unknown(this: &Value, _: &[Value]) -> Outcome {
-    this.set("status", Value::from(2097152))?;
+    this.set("status", Value::from(2_097_152))?;
     Ok(Value::Null)
 }
 
 /// `isUnknown()`.
 fn is_unknown(this: &Value, _: &[Value]) -> Outcome {
-    this.call("isCurrentStatusEqualTo", &[&Value::from(2097152)])
+    this.call("isCurrentStatusEqualTo", &[&Value::from(2_097_152)])
 }
 
 /// `isCurrentStatusEqualTo()`.

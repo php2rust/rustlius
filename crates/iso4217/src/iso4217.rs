@@ -11,7 +11,7 @@ pub const CLASS: &str = r"Alcohol\ISO4217";
 
 /// `$currencies`.
 static CURRENCIES: LazyLock<Value> = LazyLock::new(|| {
-    let text = Value::from(include_str!("../../data/currencies.json"));
+    let text = Value::from(include_str!("../data/currencies.json"));
     php::json_decode(&[&text, &Value::from(true)]).unwrap_or_default()
 });
 

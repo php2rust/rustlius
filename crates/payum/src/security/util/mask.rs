@@ -22,7 +22,7 @@ fn mask(_: &Value, args: &[Value]) -> Outcome {
     let value = &args[0];
     let mut mask_symbol = args[1].clone();
     let mut show_last = args[2].clone();
-    let mut show_reg_exp_part = Value::Null;
+    let show_reg_exp_part: Value;
     mask_symbol = match mask_symbol.clone() {
         value if value.is_truthy() => value,
         _ => "X".into(),
