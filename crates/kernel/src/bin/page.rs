@@ -11,7 +11,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::{env, fs, process};
 
-use shop_kernel::start::{read_templates, start};
+use shop_kernel::start::start;
 use symfony_dotenv::Globals;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -28,7 +28,6 @@ fn run() -> Result<(), Box<dyn Error>> {
     let root = path("SHOP_ROOT")?.display().to_string();
     let host = env::var("SHOP_HOST").unwrap_or_else(|_| "127.0.0.1:8060".to_owned());
     let kernel = start(&root, &path("SHOP_RECORD")?, Globals::from_process(true))?;
-    read_templates(&kernel)?;
     for (index, path) in arguments.enumerate() {
         let request = Request::create(format!("http://{host}{path}"))?;
         let request = RequestHandle::new(request);

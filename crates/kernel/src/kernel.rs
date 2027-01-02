@@ -9,6 +9,7 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::compiler::PassType;
 use symfony_dependency_injection::container_builder::ContainerBuilder;
+use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::definition::Definition;
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::kernel::{
@@ -18,6 +19,8 @@ use symfony_dependency_injection::loader::{ConfigCallable, IgnoreErrors, PhpFile
 use symfony_framework_bundle::FrameworkBundle;
 use symfony_framework_bundle::dependency_injection::configuration::Platform;
 use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernelSubclass};
+use symfony_http_kernel::kernel::KernelMethods as _;
+use symfony_twig_bridge::service::EnvironmentObject;
 
 use crate::bundles::{StandIn, ported};
 use crate::classes::{Install, RecordedBundle};
@@ -194,6 +197,16 @@ impl ShopKernel {
 impl MicroKernelSubclass for ShopKernel {
     fn class(&self) -> &'static str {
         "App\\Kernel"
+    }
+
+    /// Boots, and reads the templates when the program runs, as PHP does.
+    fn boot(&self, kernel: &MicroAppKernel<Self>) -> Result<()> {
+        kernel.parent_kernel_boot()?;
+        let twig = kernel.container()?.get("twig", InvalidBehavior::Null)?;
+        if let Some(twig) = twig.and_then(|twig| EnvironmentObject::of(&twig)) {
+            twig.configure(|environment| environment.interpret_templates(true));
+        }
+        Ok(())
     }
 
     fn file_name(&self) -> Option<String> {

@@ -8,12 +8,10 @@ use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::value::PhpArray;
 use php2rs_compatibility_tools::value::value::Value;
-use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::kernel::{AbstractKernel, KernelInterface as _};
 use symfony_dotenv::{Dotenv, Globals};
 use symfony_framework_bundle::kernel::{MicroAppKernel, MicroKernel};
 use symfony_http_kernel::kernel::Kernel;
-use symfony_twig_bridge::service::EnvironmentObject;
 use ux_components::register_components;
 
 use crate::classes::Install;
@@ -64,20 +62,4 @@ pub fn start(
     .map_err(|error| error.to_string())?;
     kernel.boot().map_err(|error| error.to_string())?;
     Ok(kernel)
-}
-
-/// Reads the templates when the program runs, as PHP does.
-///
-/// # Errors
-///
-/// When the container cannot make the service `twig`.
-pub fn read_templates(kernel: &MicroAppKernel<ShopKernel>) -> Result<(), Box<dyn Error>> {
-    let container = kernel.get_container().map_err(|error| error.to_string())?;
-    let twig = container
-        .get("twig", InvalidBehavior::Exception)
-        .map_err(|error| error.to_string())?
-        .and_then(|twig| EnvironmentObject::of(&twig))
-        .ok_or("The service \"twig\" is no environment.")?;
-    twig.configure(|environment| environment.interpret_templates(true));
-    Ok(())
 }

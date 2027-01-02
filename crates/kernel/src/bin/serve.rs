@@ -14,7 +14,7 @@ use std::sync::Arc;
 use std::{env, fs};
 
 use axum::Router;
-use shop_kernel::start::{read_templates, start};
+use shop_kernel::start::start;
 use symfony_dotenv::Globals;
 use symfony_http_foundation::sapi::Ini;
 use symfony_runtime::error_handler::SymfonyErrorHandler;
@@ -43,7 +43,6 @@ async fn run() -> Result<(), Box<dyn Error>> {
         &path("SHOP_RECORD")?,
         Globals::from_process(true),
     )?;
-    read_templates(&kernel)?;
     let config = ServerConfig {
         server_addr: address,
         server_name: address.ip().to_string().into(),
@@ -59,9 +58,17 @@ async fn run() -> Result<(), Box<dyn Error>> {
         ..Ini::default()
     };
     let kernel: Arc<dyn RunnableKernel> = kernel;
+    let after = Arc::clone(&kernel);
     let front = FrontController::new(config, ini, Arc::new(move || Ok(Arc::clone(&kernel))))
         .with_bootstrap(Arc::new(|| {
             SymfonyErrorHandler::register(false);
+        }))
+        // Each request gets its own services, as with PHP-FPM: many of them
+        // keep the cart, the channel or the customer of a visitor.
+        .with_shutdown(Arc::new(move || {
+            if let Err(error) = after.shutdown_kernel() {
+                eprintln!("{error:?}");
+            }
         }));
     let files = ServeDir::new(public)
         .append_index_html_on_directories(false)
