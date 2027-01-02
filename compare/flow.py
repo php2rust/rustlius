@@ -8,6 +8,7 @@ A flow is a file in compare/flows with a list STEPS of
 """
 
 import difflib, html, http.client, json, os, pathlib, re, sys
+import urllib.parse as U
 from html.parser import HTMLParser
 
 
