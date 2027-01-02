@@ -53,12 +53,10 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
 fn get_addresses(this: &Value, _: &[Value]) -> Outcome {
     let customer = this.get("customerContext")?.call("getCustomer", &[])?;
     Ok(
-        match (match customer.clone() {
+        match match customer.clone() {
             Value::Null => Value::Null,
-            object => object.call("getAddresses", &[])?,
-        })
-        .call("toArray", &[])?
-        {
+            object => object.call("getAddresses", &[])?.call("toArray", &[])?,
+        } {
             Value::Null => Value::from(PhpArray::new()),
             value => value,
         },

@@ -5,6 +5,7 @@
 
 mod asset;
 mod cache;
+pub mod controller;
 mod date_period;
 mod email_validator;
 mod event;
@@ -117,6 +118,7 @@ pub fn declare() {
             Ok(Value::new_object(PropertyAccessorObject(accessor)))
         });
         register_static_method(FinderObject::CLASS, "create", |_| Ok(finder()));
+        controller::declare();
     });
 }
 

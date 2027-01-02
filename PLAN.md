@@ -32,6 +32,13 @@ memory. The pages use the interpreter of Twig. Compiled templates, which are
 faster, come in phase 8. The cart pages were a part of phase 5 before. Left for
 phase 6: the forms, grids, menus and components of the administration.
 
+Phase 5 is complete: a guest and a signed-in customer can order and pay. The
+checkout, the offline payment with Payum, the payment requests (gateways with
+`use_payum = 0`), the contact form and the mails give the same pages, database
+rows and mails as PHP (`compare/flows`). Payum itself is a crate of its own,
+with the gateways, tokens, storages and actions that an other payment plugin
+needs. Left for phase 8: the four console commands of Payum.
+
 ## Goal
 
 1. Find defects in the php2rust ports. This is the first

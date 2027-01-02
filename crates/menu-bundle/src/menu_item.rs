@@ -380,10 +380,7 @@ fn add_child(this: &Value, args: &[Value]) -> Outcome {
 /// `getChild()`.
 fn get_child(this: &Value, args: &[Value]) -> Outcome {
     let name = &args[0];
-    Ok(match this.get("children")?.item(name)? {
-        Value::Null => Value::Null,
-        value => value,
-    })
+    this.get("children")?.item(name)
 }
 
 /// `reorderChildren()`.

@@ -501,6 +501,161 @@
         "h\u00c9\u00c9"
     ],
     [
+        "strcasecmp",
+        "abc",
+        "ABC",
+        0
+    ],
+    [
+        "strcasecmp",
+        "abc",
+        "Abz",
+        -23
+    ],
+    [
+        "strcasecmp",
+        "abz",
+        "ABC",
+        23
+    ],
+    [
+        "strcasecmp",
+        "a",
+        "ABC",
+        -1
+    ],
+    [
+        "strcasecmp",
+        "abc",
+        "",
+        1
+    ],
+    [
+        "strcasecmp",
+        "\u00e9",
+        "\u00c9",
+        32
+    ],
+    [
+        "strcasecmp",
+        1,
+        "1",
+        0
+    ],
+    [
+        "function_exists",
+        "strlen",
+        true
+    ],
+    [
+        "function_exists",
+        "StrLen",
+        true
+    ],
+    [
+        "function_exists",
+        "no_such_function",
+        false
+    ],
+    [
+        "function_exists",
+        "",
+        false
+    ],
+    [
+        "date",
+        "Y-m-d H:i:s",
+        0,
+        "1970-01-01 00:00:00"
+    ],
+    [
+        "date",
+        "D, d M Y",
+        1700000000,
+        "Tue, 14 Nov 2023"
+    ],
+    [
+        "date",
+        "U",
+        -5,
+        "-5"
+    ],
+    [
+        "date",
+        "L N jS z",
+        951782400,
+        "1 2 29th 59"
+    ],
+    [
+        "date",
+        "",
+        0,
+        ""
+    ],
+    [
+        "array_push",
+        [
+            1,
+            2
+        ],
+        3,
+        [
+            3,
+            [
+                1,
+                2,
+                3
+            ]
+        ]
+    ],
+    [
+        "array_push",
+        [],
+        "a",
+        "b",
+        [
+            2,
+            [
+                "a",
+                "b"
+            ]
+        ]
+    ],
+    [
+        "array_push",
+        {
+            "a": 1,
+            "5": 2
+        },
+        null,
+        [
+            1
+        ],
+        [
+            4,
+            {
+                "a": 1,
+                "5": 2,
+                "6": null,
+                "7": [
+                    1
+                ]
+            }
+        ]
+    ],
+    [
+        "array_push",
+        [
+            1
+        ],
+        [
+            1,
+            [
+                1
+            ]
+        ]
+    ],
+    [
         "ksort",
         {
             "b": 1,

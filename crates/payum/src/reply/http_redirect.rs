@@ -46,12 +46,7 @@ fn prepare_content(_: &Value, args: &[Value]) -> Outcome {
         )?);
     }
     php::sprintf(&[
-        &Value::from(
-            "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n     \
-                    <meta http-equiv=\"refresh\" content=\"1;url=%1$s\" />\n\n        \
-                 <title>Redirecting to %1$s</title>\n    </head>\n    <body>\n        \
-                 Redirecting to %1$s.\n    </body>\n</html>",
-        ),
+        &Value::from(include_str!("redirect.html").trim_end()),
         &php::htmlspecialchars(&[url, &Value::from(3), &Value::from("UTF-8")])?,
     ])
 }

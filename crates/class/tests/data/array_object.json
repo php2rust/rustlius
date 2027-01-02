@@ -1,0 +1,1216 @@
+[
+    {
+        "class": "ArrayObject",
+        "step": [
+            "get",
+            "a"
+        ],
+        "result": 1,
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ]
+        ]
+    },
+    {
+        "class": "ArrayObject",
+        "step": [
+            "get",
+            "n"
+        ],
+        "result": null,
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ]
+        ]
+    },
+    {
+        "class": "ArrayObject",
+        "step": [
+            "isset",
+            "a"
+        ],
+        "result": true,
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ]
+        ]
+    },
+    {
+        "class": "ArrayObject",
+        "step": [
+            "isset",
+            "n"
+        ],
+        "result": false,
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ]
+        ]
+    },
+    {
+        "class": "ArrayObject",
+        "step": [
+            "isset",
+            "x"
+        ],
+        "result": false,
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ]
+        ]
+    },
+    {
+        "class": "ArrayObject",
+        "step": [
+            "exists",
+            "n"
+        ],
+        "result": true,
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ]
+        ]
+    },
+    {
+        "class": "ArrayObject",
+        "step": [
+            "exists",
+            "x"
+        ],
+        "result": false,
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ]
+        ]
+    },
+    {
+        "class": "ArrayObject",
+        "step": [
+            "set",
+            "b",
+            "text"
+        ],
+        "result": "text",
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "text"
+            ]
+        ]
+    },
+    {
+        "class": "ArrayObject",
+        "step": [
+            "push",
+            "next"
+        ],
+        "result": "next",
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "text"
+            ],
+            [
+                0,
+                "next"
+            ]
+        ]
+    },
+    {
+        "class": "ArrayObject",
+        "step": [
+            "append",
+            "last"
+        ],
+        "result": null,
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "text"
+            ],
+            [
+                0,
+                "next"
+            ],
+            [
+                1,
+                "last"
+            ]
+        ]
+    },
+    {
+        "class": "ArrayObject",
+        "step": [
+            "set",
+            7,
+            "seven"
+        ],
+        "result": "seven",
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "text"
+            ],
+            [
+                0,
+                "next"
+            ],
+            [
+                1,
+                "last"
+            ],
+            [
+                7,
+                "seven"
+            ]
+        ]
+    },
+    {
+        "class": "ArrayObject",
+        "step": [
+            "push",
+            "eight"
+        ],
+        "result": "eight",
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "text"
+            ],
+            [
+                0,
+                "next"
+            ],
+            [
+                1,
+                "last"
+            ],
+            [
+                7,
+                "seven"
+            ],
+            [
+                8,
+                "eight"
+            ]
+        ]
+    },
+    {
+        "class": "ArrayObject",
+        "step": [
+            "set",
+            "9",
+            "nine"
+        ],
+        "result": "nine",
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "text"
+            ],
+            [
+                0,
+                "next"
+            ],
+            [
+                1,
+                "last"
+            ],
+            [
+                7,
+                "seven"
+            ],
+            [
+                8,
+                "eight"
+            ],
+            [
+                9,
+                "nine"
+            ]
+        ]
+    },
+    {
+        "class": "ArrayObject",
+        "step": [
+            "unset",
+            "a"
+        ],
+        "result": null,
+        "elements": [
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "text"
+            ],
+            [
+                0,
+                "next"
+            ],
+            [
+                1,
+                "last"
+            ],
+            [
+                7,
+                "seven"
+            ],
+            [
+                8,
+                "eight"
+            ],
+            [
+                9,
+                "nine"
+            ]
+        ]
+    },
+    {
+        "class": "ArrayObject",
+        "step": [
+            "unset",
+            "x"
+        ],
+        "result": null,
+        "elements": [
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "text"
+            ],
+            [
+                0,
+                "next"
+            ],
+            [
+                1,
+                "last"
+            ],
+            [
+                7,
+                "seven"
+            ],
+            [
+                8,
+                "eight"
+            ],
+            [
+                9,
+                "nine"
+            ]
+        ]
+    },
+    {
+        "class": "ArrayObject",
+        "step": [
+            "count"
+        ],
+        "result": 7,
+        "elements": [
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "text"
+            ],
+            [
+                0,
+                "next"
+            ],
+            [
+                1,
+                "last"
+            ],
+            [
+                7,
+                "seven"
+            ],
+            [
+                8,
+                "eight"
+            ],
+            [
+                9,
+                "nine"
+            ]
+        ]
+    },
+    {
+        "class": "ArrayObject",
+        "step": [
+            "empty",
+            "n"
+        ],
+        "result": true,
+        "elements": [
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "text"
+            ],
+            [
+                0,
+                "next"
+            ],
+            [
+                1,
+                "last"
+            ],
+            [
+                7,
+                "seven"
+            ],
+            [
+                8,
+                "eight"
+            ],
+            [
+                9,
+                "nine"
+            ]
+        ]
+    },
+    {
+        "class": "ArrayObject",
+        "step": [
+            "empty",
+            "b"
+        ],
+        "result": false,
+        "elements": [
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "text"
+            ],
+            [
+                0,
+                "next"
+            ],
+            [
+                1,
+                "last"
+            ],
+            [
+                7,
+                "seven"
+            ],
+            [
+                8,
+                "eight"
+            ],
+            [
+                9,
+                "nine"
+            ]
+        ]
+    },
+    {
+        "class": "ArrayObject",
+        "step": [
+            "copy"
+        ],
+        "result": {
+            "n": null,
+            "b": "text",
+            "0": "next",
+            "1": "last",
+            "7": "seven",
+            "8": "eight",
+            "9": "nine"
+        },
+        "elements": [
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "text"
+            ],
+            [
+                0,
+                "next"
+            ],
+            [
+                1,
+                "last"
+            ],
+            [
+                7,
+                "seven"
+            ],
+            [
+                8,
+                "eight"
+            ],
+            [
+                9,
+                "nine"
+            ]
+        ]
+    },
+    {
+        "class": "ArrayObject",
+        "step": [
+            "exchange",
+            {
+                "z": 1
+            }
+        ],
+        "result": {
+            "n": null,
+            "b": "text",
+            "0": "next",
+            "1": "last",
+            "7": "seven",
+            "8": "eight",
+            "9": "nine"
+        },
+        "elements": [
+            [
+                "z",
+                1
+            ]
+        ]
+    },
+    {
+        "class": "ArrayObject",
+        "step": [
+            "copy"
+        ],
+        "result": {
+            "z": 1
+        },
+        "elements": [
+            [
+                "z",
+                1
+            ]
+        ]
+    },
+    {
+        "class": "ArrayObject",
+        "step": [
+            "count"
+        ],
+        "result": 1,
+        "elements": [
+            [
+                "z",
+                1
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "get",
+            "a"
+        ],
+        "result": 1,
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "get",
+            "n"
+        ],
+        "result": null,
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "isset",
+            "a"
+        ],
+        "result": true,
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "isset",
+            "n"
+        ],
+        "result": false,
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "isset",
+            "x"
+        ],
+        "result": false,
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "exists",
+            "n"
+        ],
+        "result": true,
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "exists",
+            "x"
+        ],
+        "result": false,
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "set",
+            "b",
+            "text"
+        ],
+        "result": "text",
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "TEXT"
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "push",
+            "next"
+        ],
+        "result": "next",
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "TEXT"
+            ],
+            [
+                0,
+                "NEXT"
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "append",
+            "last"
+        ],
+        "result": null,
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "TEXT"
+            ],
+            [
+                0,
+                "NEXT"
+            ],
+            [
+                1,
+                "LAST"
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "set",
+            7,
+            "seven"
+        ],
+        "result": "seven",
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "TEXT"
+            ],
+            [
+                0,
+                "NEXT"
+            ],
+            [
+                1,
+                "LAST"
+            ],
+            [
+                7,
+                "SEVEN"
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "push",
+            "eight"
+        ],
+        "result": "eight",
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "TEXT"
+            ],
+            [
+                0,
+                "NEXT"
+            ],
+            [
+                1,
+                "LAST"
+            ],
+            [
+                7,
+                "SEVEN"
+            ],
+            [
+                8,
+                "EIGHT"
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "set",
+            "9",
+            "nine"
+        ],
+        "result": "nine",
+        "elements": [
+            [
+                "a",
+                1
+            ],
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "TEXT"
+            ],
+            [
+                0,
+                "NEXT"
+            ],
+            [
+                1,
+                "LAST"
+            ],
+            [
+                7,
+                "SEVEN"
+            ],
+            [
+                8,
+                "EIGHT"
+            ],
+            [
+                9,
+                "NINE"
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "unset",
+            "a"
+        ],
+        "result": null,
+        "elements": [
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "TEXT"
+            ],
+            [
+                0,
+                "NEXT"
+            ],
+            [
+                1,
+                "LAST"
+            ],
+            [
+                7,
+                "SEVEN"
+            ],
+            [
+                8,
+                "EIGHT"
+            ],
+            [
+                9,
+                "NINE"
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "unset",
+            "x"
+        ],
+        "result": null,
+        "elements": [
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "TEXT"
+            ],
+            [
+                0,
+                "NEXT"
+            ],
+            [
+                1,
+                "LAST"
+            ],
+            [
+                7,
+                "SEVEN"
+            ],
+            [
+                8,
+                "EIGHT"
+            ],
+            [
+                9,
+                "NINE"
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "count"
+        ],
+        "result": 7,
+        "elements": [
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "TEXT"
+            ],
+            [
+                0,
+                "NEXT"
+            ],
+            [
+                1,
+                "LAST"
+            ],
+            [
+                7,
+                "SEVEN"
+            ],
+            [
+                8,
+                "EIGHT"
+            ],
+            [
+                9,
+                "NINE"
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "empty",
+            "n"
+        ],
+        "result": true,
+        "elements": [
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "TEXT"
+            ],
+            [
+                0,
+                "NEXT"
+            ],
+            [
+                1,
+                "LAST"
+            ],
+            [
+                7,
+                "SEVEN"
+            ],
+            [
+                8,
+                "EIGHT"
+            ],
+            [
+                9,
+                "NINE"
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "empty",
+            "b"
+        ],
+        "result": false,
+        "elements": [
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "TEXT"
+            ],
+            [
+                0,
+                "NEXT"
+            ],
+            [
+                1,
+                "LAST"
+            ],
+            [
+                7,
+                "SEVEN"
+            ],
+            [
+                8,
+                "EIGHT"
+            ],
+            [
+                9,
+                "NINE"
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "copy"
+        ],
+        "result": {
+            "n": null,
+            "b": "TEXT",
+            "0": "NEXT",
+            "1": "LAST",
+            "7": "SEVEN",
+            "8": "EIGHT",
+            "9": "NINE"
+        },
+        "elements": [
+            [
+                "n",
+                null
+            ],
+            [
+                "b",
+                "TEXT"
+            ],
+            [
+                0,
+                "NEXT"
+            ],
+            [
+                1,
+                "LAST"
+            ],
+            [
+                7,
+                "SEVEN"
+            ],
+            [
+                8,
+                "EIGHT"
+            ],
+            [
+                9,
+                "NINE"
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "exchange",
+            {
+                "z": 1
+            }
+        ],
+        "result": {
+            "n": null,
+            "b": "TEXT",
+            "0": "NEXT",
+            "1": "LAST",
+            "7": "SEVEN",
+            "8": "EIGHT",
+            "9": "NINE"
+        },
+        "elements": [
+            [
+                "z",
+                1
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "copy"
+        ],
+        "result": {
+            "z": 1
+        },
+        "elements": [
+            [
+                "z",
+                1
+            ]
+        ]
+    },
+    {
+        "class": "Loud",
+        "step": [
+            "count"
+        ],
+        "result": 1,
+        "elements": [
+            [
+                "z",
+                1
+            ]
+        ]
+    }
+]

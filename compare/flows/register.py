@@ -39,15 +39,15 @@ STEPS = [
     ("get", "/en_US/contact/"),
     (
         "submit",
-        "sylius_shop_contact",
-        {"sylius_shop_contact[email]": "x", "sylius_shop_contact[message]": ""},
+        "sylius_contact",
+        {"sylius_contact[email]": "x", "sylius_shop_contact[message]": ""},
     ),
     (
         "submit",
-        "sylius_shop_contact",
+        "sylius_contact",
         {
-            "sylius_shop_contact[email]": "a@example.com",
-            "sylius_shop_contact[message]": "Hello <b>",
+            "sylius_contact[email]": "a@example.com",
+            "sylius_contact[message]": "Hello <b>",
         },
     ),
     ("follow",),

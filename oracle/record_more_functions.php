@@ -22,6 +22,10 @@ $calls = [
     ['substr_replace', 'abcdef', 'X', 1], ['substr_replace', 'abcdef', 'X', 1, 2], ['substr_replace', 'abcdef', 'X', -2], ['substr_replace', 'abcdef', 'X', 1, -1], ['substr_replace', 'abcdef', 'X', 9], ['substr_replace', 'abcdef', 'X', 2, 0], ['substr_replace', 'abcdef', 'X', -9, 2],
     ['mb_strlen', 'héllo'], ['mb_strlen', ''], ['mb_strlen', 'héllo', 'UTF-8'],
     ['preg_replace_callback', '/[a-c]/', '@upper', 'abcabc'], ['preg_replace_callback', '/[a-c]/', '@upper', 'abcabc', 2], ['preg_replace_callback', '/(x)?(c)/', '@json', 'abc'], ['preg_replace_callback', '/é/u', '@upper', 'héé'],
+    ['strcasecmp', 'abc', 'ABC'], ['strcasecmp', 'abc', 'Abz'], ['strcasecmp', 'abz', 'ABC'], ['strcasecmp', 'a', 'ABC'], ['strcasecmp', 'abc', ''], ['strcasecmp', 'é', 'É'], ['strcasecmp', 1, '1'],
+    ['function_exists', 'strlen'], ['function_exists', 'StrLen'], ['function_exists', 'no_such_function'], ['function_exists', ''],
+    ['date', 'Y-m-d H:i:s', 0], ['date', 'D, d M Y', 1700000000], ['date', 'U', -5], ['date', 'L N jS z', 951782400], ['date', '', 0],
+    ['array_push', [1, 2], 3], ['array_push', [], 'a', 'b'], ['array_push', ['a' => 1, 5 => 2], null, [1]], ['array_push', [1]],
     ['ksort', $list], ['ksort', []], ['ksort', [3 => 'a', 1 => 'b', 2 => 'c']], ['ksort', ['b' => 1, 'a' => 2, 'C' => 3]],
     ['krsort', $list], ['krsort', [3 => 'a', 1 => 'b', 2 => 'c']], ['krsort', ['b' => 1, 'a' => 2, 'C' => 3]],
     ['array_splice', [1, 2, 3, 4], 1], ['array_splice', [1, 2, 3, 4], 1, 2], ['array_splice', [1, 2, 3, 4], -2, 1], ['array_splice', [1, 2, 3, 4], 1, -1], ['array_splice', [1, 2, 3, 4], 1, 0, ['a', 'b']], ['array_splice', [1, 2, 3, 4], 9, 1, 'x'], ['array_splice', ['a' => 1, 5 => 2, 'b' => 3], 1, 1, ['k' => 'n']], ['array_splice', [1, 2, 3], 0, null, [9]], ['array_splice', [1, 2, 3], -9, 1],
@@ -42,7 +46,7 @@ $recorded = [];
 foreach ($calls as $call) {
     $arguments = array_map(static fn ($value) => is_string($value) ? $callbacks[$value] ?? $value : $value, array_slice($call, 1));
     try {
-        $changes = in_array($call[0], ['ksort', 'krsort', 'array_splice'], true);
+        $changes = in_array($call[0], ['ksort', 'krsort', 'array_splice', 'array_push'], true);
         $result = $call[0](...$arguments);
         $recorded[] = [...$call, $changes ? [$result, $arguments[0]] : $result];
     } catch (Throwable $e) {

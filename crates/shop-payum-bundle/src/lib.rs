@@ -2,12 +2,23 @@
 //!
 //! Upstream: sylius/payum-bundle
 
+pub mod action;
 pub mod checker;
+pub mod client;
 mod compiler;
+pub mod exception;
+pub mod extension;
+pub mod factory;
 pub mod form;
+pub mod http_client;
 pub mod model;
+pub mod order_pay;
+pub mod payment_request;
+pub mod provider;
+pub mod request;
 mod resources;
 mod routing;
+pub mod storage;
 
 use std::sync::Once;
 
@@ -30,10 +41,23 @@ pub fn declare() {
     static DECLARED: Once = Once::new();
     DECLARED.call_once(|| {
         payment::declare();
+        payum::declare();
+        payum_offline::declare();
         model::declare();
         checker::declare();
         routing::declare();
         form::declare();
+        action::declare();
+        client::declare();
+        exception::declare();
+        extension::declare();
+        factory::declare();
+        http_client::declare();
+        order_pay::declare();
+        payment_request::declare();
+        provider::declare();
+        request::declare();
+        storage::declare();
     });
 }
 

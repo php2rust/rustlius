@@ -6,6 +6,10 @@ affiliated with, or endorsed by, the makers of Sylius.
 
 It also has ports of parts of these packages:
 
+  alcohol/iso4217 4.5.1 (https://github.com/alcohol/iso4217),
+  in crates/iso4217
+    Copyright (C) 2014 Rob Bast <rob.bast@gmail.com>.
+    MIT licence: licenses/alcohol-iso4217.txt.
   api-platform/hydra 5.1.1 (https://github.com/api-platform/hydra),
   in crates/api-platform-bundle
     Copyright (c) 2015-present Kévin Dunglas.
@@ -102,6 +106,14 @@ It also has ports of parts of these packages:
   in crates/payum
     Copyright (C) 2012-2015 Maksim Kotlyar.
     MIT licence: licenses/payum-core.txt.
+  payum/iso4217 1.0.2 (https://github.com/Payum/iso4217),
+  in crates/payum-iso4217
+    Copyright (C) 2015 Maksim Kotlyar.
+    MIT licence: licenses/payum-iso4217.txt.
+  payum/offline 1.7.7 (https://github.com/Payum/Offline),
+  in crates/payum-offline
+    Author: Kotlyar Maksim, Payum project, Community contributions. MIT
+    licence, as its composer.json says; the package has no licence file.
   payum/payum-bundle 2.7.2 (https://github.com/Payum/PayumBundle),
   in crates/payum-bundle
     Copyright (C) 2012-2018 Maksim Kotlyar.
@@ -174,6 +186,10 @@ It also has ports of parts of these packages:
   in crates/symfony
     Copyright (c) 2004-present Fabien Potencier.
     MIT licence: licenses/symfony-form.txt.
+  symfony/framework-bundle 8.2.2 (https://github.com/symfony/framework-bundle),
+  in crates/symfony
+    Copyright (c) 2004-present Fabien Potencier.
+    MIT licence: licenses/symfony-framework-bundle.txt.
   symfony/http-foundation 8.2.2 (https://github.com/symfony/http-foundation),
   in crates/symfony
     Copyright (c) 2004-present Fabien Potencier.

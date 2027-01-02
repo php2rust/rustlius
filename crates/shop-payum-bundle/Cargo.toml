@@ -15,7 +15,9 @@ workspace = true
 
 [dependencies]
 payment.workspace = true
+payment_bundle.workspace = true
 payum.workspace = true
+payum_offline.workspace = true
 php_class.workspace = true
 include_dir.workspace = true
 package_bundle.workspace = true
