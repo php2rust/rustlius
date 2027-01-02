@@ -52,6 +52,95 @@ fn create(this: &Value, args: &[Value]) -> Outcome {
     Ok(gateway)
 }
 
+/// The factory for `httplug.message_factory` and `httplug.stream_factory`. PHP looks for the
+/// packages that are installed; a Rust program has only this one, which is Nyholm's.
+fn http_factory(_: &[Value]) -> Outcome {
+    construct(r"Http\Discovery\Psr17Factory", &[])
+}
+
+/// Symfony's client for `httplug.client`, the one that a Rust program has.
+fn http_client(_: &[Value]) -> Outcome {
+    construct(r"Symfony\Component\HttpClient\HttplugClient", &[])
+}
+
+/// `twig.env`.
+fn twig_environment(_: &[Value]) -> Outcome {
+    let loader = construct(r"Twig\Loader\ChainLoader", &[])?;
+    construct(r"Twig\Environment", &[&loader])
+}
+
+/// `twig.register_paths`.
+fn register_twig_paths(args: &[Value]) -> Outcome {
+    let config = &args[0];
+    let twig = option(config, "twig.env")?;
+    if !twig.is_a(r"Twig\Environment") {
+        let message = format!(
+            r"The `twig.env config option must contains instance of Twig\Environment but got {}`",
+            twig.debug_type()
+        );
+        return Err(php::exception("LogicException", &[&message.into()])?);
+    }
+    call_static(
+        r"Payum\Core\Bridge\Twig\TwigUtil",
+        "registerPaths",
+        &[&twig, &option(config, "payum.paths")?],
+    )?;
+    Ok(Value::Null)
+}
+
+fn option(config: &Value, name: &str) -> Outcome {
+    config.item(&Value::from(name))
+}
+
+/// The options that are functions of the other options: PHP calls them in `buildClosures()`.
+fn closures() -> PhpArray {
+    php_array![
+        "httplug.message_factory" => php::closure(http_factory),
+        "httplug.stream_factory" => php::closure(http_factory),
+        "httplug.client" => php::closure(http_client),
+        "payum.http_client" => php::closure(|args| {
+            construct(
+                r"Payum\Core\Bridge\Httplug\HttplugClient",
+                &[&option(&args[0], "httplug.client")?],
+            )
+        }),
+        "twig.env" => php::closure(twig_environment),
+        "twig.register_paths" => php::closure(register_twig_paths),
+    ]
+}
+
+/// The options of the actions, the extensions and the APIs.
+fn members() -> Outcome<PhpArray> {
+    Ok(php_array![
+        "payum.template.layout" => "@PayumCore/layout.html.twig",
+        "payum.action.get_http_request" => construct(r"Payum\Core\Bridge\PlainPhp\Action\GetHttpRequestAction", &[])?,
+        "payum.action.capture_payment" => construct(r"Payum\Core\Action\CapturePaymentAction", &[])?,
+        "payum.action.authorize_payment" => construct(r"Payum\Core\Action\AuthorizePaymentAction", &[])?,
+        "payum.action.payout_payout" => construct(r"Payum\Core\Action\PayoutPayoutAction", &[])?,
+        "payum.action.execute_same_request_with_model_details" => construct(r"Payum\Core\Action\ExecuteSameRequestWithModelDetailsAction", &[])?,
+        "payum.action.render_template" => php::closure(|args| {
+            construct(
+                r"Payum\Core\Bridge\Twig\Action\RenderTemplateAction",
+                &[&option(&args[0], "twig.env")?, &option(&args[0], "payum.template.layout")?],
+            )
+        }),
+        "payum.extension.endless_cycle_detector" => construct(r"Payum\Core\Extension\EndlessCycleDetectorExtension", &[])?,
+        "payum.action.get_currency" => php::closure(|args| {
+            construct(
+                r"Payum\Core\Action\GetCurrencyAction",
+                &[&option(&args[0], "payum.iso4217")?],
+            )
+        }),
+        "payum.prepend_actions" => PhpArray::new(),
+        "payum.prepend_extensions" => PhpArray::new(),
+        "payum.prepend_apis" => PhpArray::new(),
+        "payum.default_options" => PhpArray::new(),
+        "payum.required_options" => PhpArray::new(),
+        "payum.api.http_client" => php::closure(|args| option(&args[0], "payum.http_client")),
+        "payum.security.token_storage" => Value::Null,
+    ])
+}
+
 /// `createConfig()`.
 fn create_config(this: &Value, args: &[Value]) -> Outcome {
     let mut config = args[0].clone();
@@ -61,81 +150,8 @@ fn create_config(this: &Value, args: &[Value]) -> Outcome {
         &[&config],
     )?;
     config.call("defaults", &[&this.get("defaultConfig")?])?;
-    config.call("defaults", &[&Value::from(php_array!["httplug.message_factory" => php::closure(move |_| { if php::class_exists(&[&Value::from(r"Http\Discovery\MessageFactoryDiscovery")])?.is_truthy() {
-return call_static(r"Http\Discovery\MessageFactoryDiscovery", "find", &[]);
-}
-if php::class_exists(&[&Value::from(r"GuzzleHttp\Psr7\Request")])?.is_truthy() {
-return construct(r"Http\Message\MessageFactory\GuzzleMessageFactory", &[]);
-}
-if php::class_exists(&[&Value::from(r"Laminas\Diactoros\Request")])?.is_truthy() || php::class_exists(&[&Value::from(r"Zend\Diactoros\Request")])?.is_truthy() {
-return construct(r"Http\Message\MessageFactory\DiactorosMessageFactory", &[]);
-}
-if php::class_exists(&[&Value::from(r"Nyholm\Psr7\Request")])?.is_truthy() {
-return construct(r"Nyholm\Psr7\Factory\HttplugFactory", &[]);
-}
-Err(php::exception("LogicException", &[&Value::from("The httplug.message_factory could not be guessed. Install one of the \
-                 following packages: php-http/guzzle6-adapter, zendframework/zend-diactoros. \
-                 You can also overwrite the config option with your implementation.")])?)
- }), "httplug.stream_factory" => php::closure(move |_| { if php::class_exists(&[&Value::from(r"Http\Discovery\StreamFactoryDiscovery")])?.is_truthy() {
-return call_static(r"Http\Discovery\StreamFactoryDiscovery", "find", &[]);
-}
-if php::class_exists(&[&Value::from(r"GuzzleHttp\Psr7\Request")])?.is_truthy() {
-return construct(r"Http\Message\StreamFactory\GuzzleStreamFactory", &[]);
-}
-if php::class_exists(&[&Value::from(r"Zend\Diactoros\Request")])?.is_truthy() {
-return construct(r"Http\Message\StreamFactory\DiactorosStreamFactory", &[]);
-}
-if php::class_exists(&[&Value::from(r"Nyholm\Psr7\Request")])?.is_truthy() {
-return construct(r"Nyholm\Psr7\Factory\HttplugFactory", &[]);
-}
-Err(php::exception("LogicException", &[&Value::from("The httplug.stream_factory could not be guessed. Install one of the following \
-                 packages: php-http/guzzle6-adapter, zendframework/zend-diactoros. You can also \
-                 overwrite the config option with your implementation.")])?)
- }), "httplug.client" => php::closure(move |args| { let config = &args[0];
-if php::class_exists(&[&Value::from(r"Http\Discovery\HttpClientDiscovery")])?.is_truthy() {
-return call_static(r"Http\Discovery\HttpClientDiscovery", "find", &[]);
-}
-if php::class_exists(&[&Value::from(r"Http\Adapter\Guzzle7\Client")])?.is_truthy() {
-return construct(r"Http\Adapter\Guzzle7\Client", &[]);
-}
-if php::class_exists(&[&Value::from(r"Http\Adapter\Guzzle6\Client")])?.is_truthy() {
-return construct(r"Http\Adapter\Guzzle6\Client", &[]);
-}
-if php::class_exists(&[&Value::from(r"Http\Adapter\Guzzle5\Client")])?.is_truthy() {
-return construct(r"Http\Adapter\Guzzle5\Client", &[]);
-}
-if php::class_exists(&[&Value::from(r"Symfony\Component\HttpClient\HttplugClient")])?.is_truthy() {
-return construct(r"Symfony\Component\HttpClient\HttplugClient", &[]);
-}
-if php::class_exists(&[&Value::from(r"Http\Client\Socket\Client")])?.is_truthy() {
-return construct(r"Http\Client\Socket\Client", &[]);
-}
-if php::class_exists(&[&Value::from(r"Http\Client\Curl\Client")])?.is_truthy() {
-return construct(r"Http\Client\Curl\Client", &[&config.item(&Value::from("httplug.message_factory"))?, &config.item(&Value::from("httplug.stream_factory"))?]);
-}
-if php::class_exists(&[&Value::from(r"Http\Adapter\Buzz\Client")])?.is_truthy() {
-return construct(r"Http\Adapter\Buzz\Client", &[]);
-}
-Err(php::exception("LogicException", &[&Value::from("The httplug.client could not be guessed. Install one of the following \
-                 packages: php-http/guzzle7-adapter, php-http/guzzle6-adapter. You can also \
-                 overwrite the config option with your implementation.")])?)
- }), "payum.http_client" => php::closure(move |args| { let config = &args[0];
-construct(r"Payum\Core\Bridge\Httplug\HttplugClient", &[&config.item(&Value::from("httplug.client"))?])
- }), "payum.template.layout" => "@PayumCore/layout.html.twig", "twig.env" => php::closure(move |_| { construct(r"Twig\Environment", &[&construct(r"Twig\Loader\ChainLoader", &[])?])
- }), "twig.register_paths" => php::closure(move |args| { let config = &args[0];
-let twig = config.item(&Value::from("twig.env"))?;
-if loose(&Value::from(false), &Value::from(twig.is_a(r"Twig\Environment"))) {
-return Err(php::exception("LogicException", &[&php::sprintf(&[&Value::from(r"The `twig.env config option must contains instance of Twig\Environment but got %s`"), &if php::is_object(&[&twig])?.is_truthy() { php::get_class(&[&twig])? } else { php::gettype(&[&twig])? }])?])?);
-}
-call_static(r"Payum\Core\Bridge\Twig\TwigUtil", "registerPaths", &[&twig, &config.item(&Value::from("payum.paths"))?])?;
-Ok(Value::Null)
- }), "payum.action.get_http_request" => construct(r"Payum\Core\Bridge\PlainPhp\Action\GetHttpRequestAction", &[])?, "payum.action.capture_payment" => construct(r"Payum\Core\Action\CapturePaymentAction", &[])?, "payum.action.authorize_payment" => construct(r"Payum\Core\Action\AuthorizePaymentAction", &[])?, "payum.action.payout_payout" => construct(r"Payum\Core\Action\PayoutPayoutAction", &[])?, "payum.action.execute_same_request_with_model_details" => construct(r"Payum\Core\Action\ExecuteSameRequestWithModelDetailsAction", &[])?, "payum.action.render_template" => php::closure(move |args| { let config = &args[0];
-construct(r"Payum\Core\Bridge\Twig\Action\RenderTemplateAction", &[&config.item(&Value::from("twig.env"))?, &config.item(&Value::from("payum.template.layout"))?])
- }), "payum.extension.endless_cycle_detector" => construct(r"Payum\Core\Extension\EndlessCycleDetectorExtension", &[])?, "payum.action.get_currency" => php::closure(move |args| { let config = &args[0];
-construct(r"Payum\Core\Action\GetCurrencyAction", &[&config.item(&Value::from("payum.iso4217"))?])
- }), "payum.prepend_actions" => Value::from(PhpArray::new()), "payum.prepend_extensions" => Value::from(PhpArray::new()), "payum.prepend_apis" => Value::from(PhpArray::new()), "payum.default_options" => Value::from(PhpArray::new()), "payum.required_options" => Value::from(PhpArray::new()), "payum.api.http_client" => php::closure(move |args| { let config = &args[0];
-config.item(&Value::from("payum.http_client"))
- }), "payum.security.token_storage" => Value::Null])])?;
+    config.call("defaults", &[&closures().into()])?;
+    config.call("defaults", &[&members()?.into()])?;
     if config
         .item(&Value::from("payum.security.token_storage"))?
         .is_truthy()

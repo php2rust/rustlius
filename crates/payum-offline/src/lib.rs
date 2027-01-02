@@ -3,6 +3,8 @@
 //! Upstream: payum/offline
 
 pub mod action;
+pub mod constants;
+pub mod offline_gateway_factory;
 
 use std::sync::Once;
 
@@ -12,6 +14,8 @@ static DECLARED: Once = Once::new();
 pub fn declare() {
     DECLARED.call_once(|| {
         payum::declare();
+        constants::declare();
         action::declare();
+        offline_gateway_factory::declare();
     });
 }

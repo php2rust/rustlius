@@ -7,16 +7,17 @@ use php_class::prelude::*;
 /// The name of the class.
 pub const CLASS: &str = r"Payum\Core\Bridge\Httplug\HttplugClient";
 
-/// Registers the class.
+/// Registers the class. PHP wants a `Http\Client\HttpClient`, a deprecated name of
+/// `ClientInterface` that Symfony's client does not have.
 pub fn declare() {
     Class::new(CLASS)
         .implements(&[r"Payum\Core\HttpClientInterface"])
         .import(&[
-            r"Http\Client\HttpClient",
+            r"Psr\Http\Client\ClientInterface",
             r"Psr\Http\Message\RequestInterface",
         ])
         .property("private $client")
-        .setter("__construct(HttpClient $client)", "client")
+        .setter("__construct(ClientInterface $client)", "client")
         .method("send(RequestInterface $request)", send)
         .register();
 }

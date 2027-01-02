@@ -6,6 +6,7 @@ pub mod abstract_token_factory;
 pub mod generic_token_factory;
 pub mod generic_token_factory_aware;
 pub mod sensitive_value;
+pub mod uri;
 pub mod util;
 
 /// Registers the classes, each after its parent.

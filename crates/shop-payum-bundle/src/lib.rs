@@ -42,6 +42,7 @@ pub fn declare() {
     DECLARED.call_once(|| {
         payment::declare();
         payum::declare();
+        payum_offline::declare();
         model::declare();
         checker::declare();
         routing::declare();

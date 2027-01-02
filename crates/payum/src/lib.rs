@@ -38,6 +38,13 @@ static DECLARED: Once = Once::new();
 pub fn declare() {
     DECLARED.call_once(|| {
         php_class::array_object::declare();
+        // The registry asks if a model is a proxy.
+        php_class::interface(
+            r"Doctrine\Persistence\Proxy",
+            &["__load", "__isInitialized"],
+        );
+        ::iso4217::declare();
+        payum_iso4217::declare();
         exception::declare();
         model::declare();
         request::declare();

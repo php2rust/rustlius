@@ -4,6 +4,8 @@
 
 use php_class::prelude::*;
 
+use crate::security::uri;
+
 /// The name of the class.
 pub const CLASS: &str = r"Payum\Core\Security\AbstractTokenFactory";
 
@@ -13,7 +15,6 @@ pub fn declare() {
         .abstract_class()
         .implements(&[r"Payum\Core\Security\TokenFactoryInterface"])
         .import(&[
-            r"League\Uri\Http",
             r"Payum\Core\Registry\StorageRegistryInterface",
             r"Payum\Core\Storage\StorageInterface",
         ])
@@ -31,7 +32,7 @@ pub fn declare() {
             create_token,
         )
         .method(
-            "protected addQueryToUri(Http $uri, array $query)",
+            "protected addQueryToUri(string $uri, array $query)",
             add_query_to_uri,
         )
         .method(
@@ -91,16 +92,8 @@ fn create_token(this: &Value, args: &[Value]) -> Outcome {
         &Value::from(0),
         &php::strpos(&[target_path, &Value::from("http")])?,
     ) {
-        let mut target_uri =
-            if php::method_exists(&[&Value::from(r"League\Uri\Http"), &Value::from("new")])?
-                .is_truthy()
-            {
-                call_static(r"League\Uri\Http", "new", &[target_path])?
-            } else {
-                call_static(r"League\Uri\Http", "createFromString", &[target_path])?
-            };
-        target_uri = this.call("addQueryToUri", &[&target_uri, &target_parameters])?;
-        token.call("setTargetUrl", &[&php::strval(&target_uri)?])?;
+        let target_uri = this.call("addQueryToUri", &[target_path, &target_parameters])?;
+        token.call("setTargetUrl", &[&target_uri])?;
     } else {
         token.call(
             "setTargetUrl",
@@ -113,16 +106,8 @@ fn create_token(this: &Value, args: &[Value]) -> Outcome {
             &php::strpos(&[after_path, &Value::from("http")])?,
         )
     {
-        let mut after_uri =
-            if php::method_exists(&[&Value::from(r"League\Uri\Http"), &Value::from("new")])?
-                .is_truthy()
-            {
-                call_static(r"League\Uri\Http", "new", &[after_path])?
-            } else {
-                call_static(r"League\Uri\Http", "createFromString", &[after_path])?
-            };
-        after_uri = this.call("addQueryToUri", &[&after_uri, after_parameters])?;
-        token.call("setAfterUrl", &[&php::strval(&after_uri)?])?;
+        let after_uri = this.call("addQueryToUri", &[after_path, after_parameters])?;
+        token.call("setAfterUrl", &[&after_uri])?;
     } else if after_path.is_truthy() {
         token.call(
             "setAfterUrl",
@@ -133,47 +118,8 @@ fn create_token(this: &Value, args: &[Value]) -> Outcome {
     Ok(token)
 }
 
-/// `addQueryToUri()`.
+/// `addQueryToUri()`, with a text in the place of the URI object.
 fn add_query_to_uri(_: &Value, args: &[Value]) -> Outcome {
-    let uri = &args[0];
-    let mut query = args[1].clone();
-    let mut params = Value::Null;
-    let uri_query = (if php::method_exists(&[
-        &Value::from(r"League\Uri\Components\Query"),
-        &Value::from("fromUri"),
-    ])?
-    .is_truthy()
-    {
-        call_static(r"League\Uri\Components\Query", "fromUri", &[uri])?
-    } else {
-        call_static(r"League\Uri\Components\Query", "createFromUri", &[uri])?
-    })
-    .call("withoutEmptyPairs", &[])?;
-    query = php::array_replace(&[
-        &if php::method_exists(&[&uri_query, &Value::from("parameters")])?.is_truthy() {
-            uri_query.call("parameters", &[])?
-        } else {
-            uri_query.call("params", &[])?
-        },
-        &query,
-    ])?;
-    if php::method_exists(&[
-        &Value::from(r"League\Uri\Components\Query"),
-        &Value::from("fromVariable"),
-    ])?
-    .is_truthy()
-    {
-        params = php::strval(&call_static(
-            r"League\Uri\Components\Query",
-            "fromVariable",
-            &[&query],
-        )?)?;
-    } else {
-        params = php::strval(&call_static(
-            r"League\Uri\Components\Query",
-            "createFromParams",
-            &[&query],
-        )?)?;
-    }
-    uri.call("withQuery", &[&params])
+    let query = args[1].as_array().cloned().unwrap_or_default();
+    uri::with_query(&args[0].text()?, &query)
 }

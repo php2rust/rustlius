@@ -25,6 +25,7 @@ payment = { package = "php2rs-shop-payment", path = "crates/payment" }
 payum = { package = "php2rs-shop-payum", path = "crates/payum" }
 payum_offline = { package = "php2rs-shop-payum-offline", path = "crates/payum-offline" }
 iso4217 = { package = "php2rs-shop-iso4217", path = "crates/iso4217" }
+payum_iso4217 = { package = "php2rs-shop-payum-iso4217", path = "crates/payum-iso4217" }
 product = { package = "php2rs-shop-product", path = "crates/product" }
 promotion = { package = "php2rs-shop-promotion", path = "crates/promotion" }
 mailer = { package = "php2rs-shop-mailer", path = "crates/mailer" }
