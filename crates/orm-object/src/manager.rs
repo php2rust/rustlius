@@ -12,7 +12,9 @@ use php2rs_doctrine_orm::run_now::run_now;
 use symfony_doctrine_bridge::form::values::{ENTITY_MANAGER, ObjectManagerObject};
 
 use crate::arguments::{array, object, optional_int, text, value};
-use crate::{add_methods, connection, expr, metadata, query, query_builder, unit_of_work};
+use crate::{
+    add_methods, configuration, connection, expr, metadata, query, query_builder, unit_of_work,
+};
 
 /// `LockMode::OPTIMISTIC`.
 pub const OPTIMISTIC: i64 = 1;
@@ -109,6 +111,12 @@ pub(crate) fn declare() {
             }),
             ("getConnection", |this, _| {
                 Ok(connection::object_of(manager_of(this)?))
+            }),
+            ("getConfiguration", |this, _| {
+                Ok(configuration::configuration(manager_of(this)?))
+            }),
+            ("getMetadataFactory", |this, _| {
+                Ok(configuration::factory(manager_of(this)?))
             }),
             ("getExpressionBuilder", |_, _| Ok(expr::object())),
             ("getClassMetadata", |this, arguments| {

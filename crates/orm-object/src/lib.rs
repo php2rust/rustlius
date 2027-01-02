@@ -10,14 +10,20 @@
 //! Upstream: none
 
 mod arguments;
+mod configuration;
 mod connection;
 mod expr;
+mod load_metadata;
 pub mod manager;
+mod mapping;
 pub mod metadata;
+mod metadata_builder;
 pub mod paginator;
+mod platform;
 mod query;
 pub mod query_builder;
 mod repository;
+mod schema;
 mod unit_of_work;
 
 use php_class::Outcome;
@@ -31,6 +37,10 @@ pub fn declare() {
     unit_of_work::declare();
     query_builder::declare();
     repository::declare();
+    metadata::declare();
+    metadata_builder::declare();
+    load_metadata::declare();
+    schema::declare();
 }
 
 /// The body of a method: `$this` and the arguments.
