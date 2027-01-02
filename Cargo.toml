@@ -4,7 +4,7 @@ resolver = "3"
 
 [workspace.dependencies]
 axum = "0.8.9"
-php2rs-compatibility-tools = { git = "https://github.com/php2rust/compatibility-tools", branch = "main", features = ["date", "intl-format", "regex", "value"] }
+php2rs-compatibility-tools = { git = "https://github.com/php2rust/compatibility-tools", branch = "main", features = ["date", "embedded-files", "intl-format", "regex", "value"] }
 doctrine_bundle = { package = "php2rs-doctrine-doctrinebundle", git = "https://github.com/php2rust/doctrine--DoctrineBundle-rs", branch = "main", features = ["messenger", "security-bundle", "serializer"] }
 include_dir = "0.7.4"
 package_bundle = { package = "php2rs-shop-package-bundle", path = "crates/package-bundle" }

@@ -271,11 +271,7 @@ pub fn unserialize(arguments: &[&Value]) -> Outcome {
     let mut classes = Classes::new();
     if let Value::Array(names) = &allowed {
         for name in names.values() {
-            let name = name.text()?;
-            match unserialize::maker_of(&name) {
-                Some(maker) => classes.allow_with_try(&name, maker),
-                None => classes.allow(&name),
-            };
+            unserialize::allow(&mut classes, &name.text()?);
         }
     }
     let takes_all = matches!(allowed, Value::Null | Value::Bool(true));
