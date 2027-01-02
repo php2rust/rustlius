@@ -21,5 +21,6 @@ pub fn declare() {
     DECLARED.call_once(|| {
         loggable::declare();
         tree::repository::declare();
+        tree::hydrator::register(tree::hydrator::CLASS);
     });
 }

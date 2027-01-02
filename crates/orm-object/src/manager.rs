@@ -49,9 +49,12 @@ fn lock_mode(value: &Value) -> Outcome<Option<LockMode>> {
 }
 
 /// `$repositoryFactory->getRepository()`: an object of the repository class
-/// of the entity.
+/// of the entity, or the service that the repository is.
 fn get_repository(this: &Object, arguments: &[Value]) -> Outcome {
     let repository = manager_of(this)?.get_repository(&text(arguments, 0)?)?;
+    if let Some(object) = repository.get_object() {
+        return Ok(object.clone());
+    }
     let class = metadata::object_of(Arc::clone(repository.get_class_metadata()));
     let this = Value::Object(Arc::clone(this));
     construct(repository.get_repository_class(), &[&this, &class])

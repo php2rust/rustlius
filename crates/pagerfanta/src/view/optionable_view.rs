@@ -67,8 +67,8 @@ fn render(this: &Value, args: &[Value]) -> Outcome {
             pagerfanta,
             &route_generator,
             &php::array_merge(&[
-                &php::to_array(&this.get("defaultOptions")?)?,
-                &php::to_array(options)?,
+                &php::unpacked(&this.get("defaultOptions")?)?,
+                &php::unpacked(options)?,
             ])?,
         ],
     )

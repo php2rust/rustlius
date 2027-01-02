@@ -1,0 +1,22 @@
+{
+    "properties": [
+        "TzoxNzoiU2VyaWFsaXplZFxQYXJjZWwiOjM6e3M6NDoibmFtZSI7czo1OiJvdXRlciI7czo4OiIAKgBwYXJ0cyI7YToyOntzOjE6ImEiO2k6MTtpOjI7YjoxO31zOjI0OiIAU2VyaWFsaXplZFxQYXJjZWwAaW5uZXIiO086MTc6IlNlcmlhbGl6ZWRcUGFyY2VsIjozOntzOjQ6Im5hbWUiO3M6NToiaW5uZXIiO3M6ODoiACoAcGFydHMiO2E6MTp7aTowO047fXM6MjQ6IgBTZXJpYWxpemVkXFBhcmNlbABpbm5lciI7Tjt9fQ==",
+        "TzoxNzoiU2VyaWFsaXplZFxQYXJjZWwiOjM6e3M6NDoibmFtZSI7czo1OiJvdXRlciI7czo4OiIAKgBwYXJ0cyI7YToyOntzOjE6ImEiO2k6MTtpOjI7YjoxO31zOjI0OiIAU2VyaWFsaXplZFxQYXJjZWwAaW5uZXIiO086MTc6IlNlcmlhbGl6ZWRcUGFyY2VsIjozOntzOjQ6Im5hbWUiO3M6NToiaW5uZXIiO3M6ODoiACoAcGFydHMiO2E6MTp7aTowO047fXM6MjQ6IgBTZXJpYWxpemVkXFBhcmNlbABpbm5lciI7Tjt9fQ=="
+    ],
+    "same_object_twice": [
+        "YToyOntpOjA7TzoxNzoiU2VyaWFsaXplZFxQYXJjZWwiOjM6e3M6NDoibmFtZSI7czo1OiJvdXRlciI7czo4OiIAKgBwYXJ0cyI7YToyOntzOjE6ImEiO2k6MTtpOjI7YjoxO31zOjI0OiIAU2VyaWFsaXplZFxQYXJjZWwAaW5uZXIiO086MTc6IlNlcmlhbGl6ZWRcUGFyY2VsIjozOntzOjQ6Im5hbWUiO3M6NToiaW5uZXIiO3M6ODoiACoAcGFydHMiO2E6MTp7aTowO047fXM6MjQ6IgBTZXJpYWxpemVkXFBhcmNlbABpbm5lciI7Tjt9fWk6MTtyOjI7fQ==",
+        "YToyOntpOjA7TzoxNzoiU2VyaWFsaXplZFxQYXJjZWwiOjM6e3M6NDoibmFtZSI7czo1OiJvdXRlciI7czo4OiIAKgBwYXJ0cyI7YToyOntzOjE6ImEiO2k6MTtpOjI7YjoxO31zOjI0OiIAU2VyaWFsaXplZFxQYXJjZWwAaW5uZXIiO086MTc6IlNlcmlhbGl6ZWRcUGFyY2VsIjozOntzOjQ6Im5hbWUiO3M6NToiaW5uZXIiO3M6ODoiACoAcGFydHMiO2E6MTp7aTowO047fXM6MjQ6IgBTZXJpYWxpemVkXFBhcmNlbABpbm5lciI7Tjt9fWk6MTtyOjI7fQ=="
+    ],
+    "wakeup": [
+        "TzoxNzoiU2VyaWFsaXplZFxXYWtpbmciOjE6e3M6MjQ6IgBTZXJpYWxpemVkXFdha2luZwBzdGF0ZSI7czo2OiJhc2xlZXAiO30=",
+        "TzoxNzoiU2VyaWFsaXplZFxXYWtpbmciOjE6e3M6MjQ6IgBTZXJpYWxpemVkXFdha2luZwBzdGF0ZSI7czoxMzoiYXNsZWVwLCBhd2FrZSI7fQ=="
+    ],
+    "own_methods": [
+        "TzoxNDoiU2VyaWFsaXplZFxPd24iOjE6e3M6MToidiI7aToxO30=",
+        "TzoxNDoiU2VyaWFsaXplZFxPd24iOjE6e3M6MToidiI7aToyO30="
+    ],
+    "one_class_allowed": [
+        "YToyOntpOjA7TzoxNzoiU2VyaWFsaXplZFxXYWtpbmciOjE6e3M6MjQ6IgBTZXJpYWxpemVkXFdha2luZwBzdGF0ZSI7czo2OiJhc2xlZXAiO31pOjE7TzoxNDoiU2VyaWFsaXplZFxPd24iOjE6e3M6MToidiI7aToxO319",
+        "YToyOntpOjA7TzoxNzoiU2VyaWFsaXplZFxXYWtpbmciOjE6e3M6MjQ6IgBTZXJpYWxpemVkXFdha2luZwBzdGF0ZSI7czoxMzoiYXNsZWVwLCBhd2FrZSI7fWk6MTtPOjE0OiJTZXJpYWxpemVkXE93biI6MTp7czoxOiJ2IjtpOjE7fX0="
+    ]
+}

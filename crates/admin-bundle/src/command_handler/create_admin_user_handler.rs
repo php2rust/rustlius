@@ -69,7 +69,7 @@ fn invoke(this: &Value, args: &[Value]) -> Outcome {
             r"Sylius\Bundle\AdminBundle\Exception\CreateAdminUserFailedException",
             &[&php::implode(&[
                 &Value::from("\n"),
-                &php::array_merge(&[&php::to_array(&violation_messages)?])?,
+                &php::array_merge(&[&php::unpacked(&violation_messages)?])?,
             ])?],
         )?);
     }

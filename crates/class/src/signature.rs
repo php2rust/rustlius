@@ -3,7 +3,7 @@
 //! of the class that has the declaration, and `\Foo\Bar` is a full name.
 
 use php2rs_compatibility_tools::value::reflection::{MethodInfo, ParameterInfo, Visibility};
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 /// A declared method, such as `getTranslation(?string $locale = null): Foo`.
 #[derive(Clone, Debug)]
@@ -54,7 +54,7 @@ fn modifiers(mut text: &str) -> Modifiers<'_> {
 }
 
 /// The value of a PHP literal: a number, a text in single quotes, `true`,
-/// `false`, `null` or a list of them.
+/// `false`, `null` or an array of them.
 fn literal(text: &str) -> Value {
     let text = text.trim();
     match text {
@@ -62,9 +62,7 @@ fn literal(text: &str) -> Value {
         "false" => false.into(),
         "null" => Value::Null,
         "[]" => PhpArray::new().into(),
-        _ if text.starts_with('[') && text.ends_with(']') => {
-            PhpArray::list(text[1..text.len() - 1].split(',').map(literal)).into()
-        }
+        _ if text.starts_with('[') && text.ends_with(']') => list(&text[1..text.len() - 1]),
         _ => {
             if let Some(text) = text
                 .strip_prefix('\'')
@@ -79,6 +77,45 @@ fn literal(text: &str) -> Value {
             }
         }
     }
+}
+
+/// The elements of an array literal, each with its key when it has one.
+fn list(text: &str) -> Value {
+    let mut array = PhpArray::new();
+    for element in split(text, ",") {
+        match split(element, "=>").as_slice() {
+            [key, value] => {
+                let key = Key::from_value(&literal(key)).unwrap_or(Key::Int(0));
+                array.insert(key, literal(value));
+            }
+            _ if element.trim().is_empty() => {}
+            _ => {
+                array.push(literal(element)).ok();
+            }
+        }
+    }
+    array.into()
+}
+
+/// The parts of `text` between the separators that are not in a text or in
+/// brackets.
+fn split<'t>(text: &'t str, separator: &str) -> Vec<&'t str> {
+    let mut parts = Vec::new();
+    let (mut start, mut depth, mut is_quoted) = (0, 0_usize, false);
+    for (index, character) in text.char_indices() {
+        match character {
+            '\'' => is_quoted = !is_quoted,
+            '[' if !is_quoted => depth += 1,
+            ']' if !is_quoted => depth = depth.saturating_sub(1),
+            _ if !is_quoted && depth == 0 && text[index..].starts_with(separator) => {
+                parts.push(&text[start..index]);
+                start = index + separator.len();
+            }
+            _ => {}
+        }
+    }
+    parts.push(&text[start..]);
+    parts
 }
 
 /// The namespace of a class and the classes that it imports.
@@ -174,7 +211,10 @@ impl Signature {
         if modifiers.is_static {
             info = info.static_();
         }
-        for text in parameters.split(',').filter(|text| !text.trim().is_empty()) {
+        for text in split(parameters, ",")
+            .into_iter()
+            .filter(|text| !text.trim().is_empty())
+        {
             info = info.parameter(parameter(text, names));
         }
         let result = result.trim_start_matches([':', ' ']);
@@ -199,5 +239,30 @@ impl Property {
             visibility: modifiers.visibility,
             is_readonly: modifiers.is_readonly,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use rstest::rstest;
+
+    use super::{list, literal};
+    use crate::php;
+
+    #[rstest]
+    #[case::list("[1, 'a,b', null]", r#"[1,"a,b",null]"#)]
+    #[case::keys("['id' => 'asc', 3 => true, 'x']", r#"{"id":"asc","3":true,"4":"x"}"#)]
+    #[case::nested(
+        "['a' => ['b' => 1, 'c' => []], 'd' => '=>']",
+        r#"{"a":{"b":1,"c":[]},"d":"=>"}"#
+    )]
+    #[case::comma_at_the_end("[1, 2, ]", "[1,2]")]
+    fn an_array_literal_has_its_keys(#[case] text: &str, #[case] json: &str) {
+        assert_eq!(php::json_encode(&[&literal(text)]).unwrap(), json.into());
+    }
+
+    #[rstest]
+    fn no_element_gives_an_empty_array() {
+        assert_eq!(php::json_encode(&[&list("")]).unwrap(), "[]".into());
     }
 }

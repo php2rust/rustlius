@@ -18,12 +18,12 @@ pub fn declare() {
 /// `getDefaultOptions()`.
 fn get_default_options(this: &Value, _: &[Value]) -> Outcome {
     php::array_merge(&[
-        &php::to_array(&this.call_of(
+        &php::unpacked(&this.call_of(
             r"Pagerfanta\View\Template\TwitterBootstrap4Template",
             "getDefaultOptions",
             &[],
         )?)?,
-        &php::to_array(&Value::from(
+        &php::unpacked(&Value::from(
             php_array!["active_suffix" => "<span class=\"visually-hidden\">(current)</span>"],
         ))?,
     ])

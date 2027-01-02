@@ -4,15 +4,16 @@
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 use php_class::{Outcome, Php as _, same};
-use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 use php2rs_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rs_doctrine_orm::internal::object_id;
 use php2rs_doctrine_orm::object::find_method;
 use php2rs_doctrine_orm::query::context::HYDRATE_OBJECT;
 use php2rs_doctrine_orm::run_now::run_now;
+use php2rs_doctrine_persistence::php_reflection::ReflectionProperty;
 
 use super::mapping::{CONFIGURATIONS, Nested};
 use crate::entity::{Entity, change};
@@ -38,6 +39,9 @@ struct State {
     positions: HashMap<usize, Position>,
     /// The entities that wait for their parent, by its identity.
     delayed: HashMap<usize, Vec<(Object, Position)>>,
+    /// The sibling of each entity whose class has no property for it. PHP
+    /// writes it to a new property of the entity.
+    siblings: HashMap<usize, (Weak<dyn PhpObject>, Object)>,
 }
 
 /// `Nested`.
@@ -66,6 +70,11 @@ struct Target {
     root: Value,
 }
 
+/// Whether the class of the entity has the property `sibling`.
+pub(super) fn has_sibling(entity: &Object) -> bool {
+    ReflectionProperty::new(entity.class(), "sibling").is_ok()
+}
+
 impl Strategy {
     fn state(&self) -> MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
@@ -74,6 +83,36 @@ impl Strategy {
     /// `setNodePosition()`: the place that the entity gets in the next flush.
     pub fn set_node_position(&self, entity: &Object, position: Position) {
         self.state().positions.insert(object_id(entity), position);
+    }
+
+    /// `$node->sibling = $sibling`, for a class without that property.
+    pub(super) fn set_sibling(&self, entity: &Object, sibling: &Object) {
+        let mut state = self.state();
+        state
+            .siblings
+            .retain(|_, (entity, _)| entity.strong_count() > 0);
+        let known = (Arc::downgrade(entity), Arc::clone(sibling));
+        state.siblings.insert(object_id(entity), known);
+    }
+
+    /// `$node->getSibling()` or `$node->sibling`.
+    fn sibling_of<'a>(&self, entity: &Entity<'a>) -> Outcome<Option<Entity<'a>>> {
+        let node = Value::Object(Arc::clone(&entity.object));
+        let sibling = if find_method(entity.object.class(), "getSibling").is_some() {
+            node.call("getSibling", &[])?
+        } else if has_sibling(&entity.object) {
+            node.get("sibling")?
+        } else {
+            let state = self.state();
+            let known = state.siblings.get(&object_id(&entity.object));
+            known.map_or(Value::Null, |(_, sibling)| {
+                Value::Object(Arc::clone(sibling))
+            })
+        };
+        match sibling {
+            Value::Object(sibling) => Entity::new(entity.manager, &sibling).map(Some),
+            _ => Ok(None),
+        }
     }
 
     /// `onFlushEnd()`.
@@ -179,7 +218,7 @@ impl Strategy {
     }
 
     /// `updateNode()`: moves the entity with its branch to `parent`.
-    fn update_node(
+    pub(super) fn update_node(
         &self,
         entity: &Entity<'_>,
         config: &Config,
@@ -260,7 +299,7 @@ impl Strategy {
         if let Some(level) = &mapping.level {
             step.level = parent.get(level)?.int();
         }
-        let sibling = sibling_of(entity)?;
+        let sibling = self.sibling_of(entity)?;
         let start = match (step.position, &sibling) {
             (Position::PrevSibling, Some(sibling)) => {
                 step.level += 1;
@@ -314,7 +353,7 @@ impl Strategy {
             None => max(entity.manager, config, &Value::Null)? + 1,
         };
         self.state().edges.insert(class, edge + 2);
-        let sibling = sibling_of(entity)?;
+        let sibling = self.sibling_of(entity)?;
         let start = match (step.position, &sibling) {
             (Position::PrevSibling, Some(sibling)) => sibling.get(&mapping.left)?.int(),
             (Position::NextSibling, Some(sibling)) => sibling.get(&mapping.right)?.int() + 1,
@@ -390,9 +429,6 @@ impl Move<'_> {
         if let Some(root) = &mapping.root {
             values.push((root, target.root.clone()));
         }
-        if let Some(level) = &mapping.level {
-            values.push((level, self.level.into()));
-        }
         if let Some(parent) = &self.new_parent {
             values.push((&mapping.parent, parent.clone()));
         }
@@ -403,6 +439,9 @@ impl Move<'_> {
         let mut sets: Vec<String> = (values.iter().enumerate())
             .map(|(index, (field, _))| format!("node.{field} = :value{index}"))
             .collect();
+        if let Some(level) = &mapping.level {
+            sets.push(format!("node.{level} = {}", self.level));
+        }
         sets.extend(numbers.map(|(field, number)| format!("node.{field} = {number}")));
         let query = entity.manager.create_query(&format!(
             "UPDATE {} node SET {} WHERE node.{identifier} = :id",
@@ -419,6 +458,9 @@ impl Move<'_> {
         }
         for (field, number) in numbers {
             entity.set_stored(field, number.into())?;
+        }
+        if let Some(level) = &mapping.level {
+            entity.set_stored(level, self.level.into())?;
         }
         Ok(())
     }
@@ -441,22 +483,6 @@ impl Move<'_> {
     }
 }
 
-/// `$node->getSibling()` or `$node->sibling`.
-fn sibling_of<'a>(entity: &Entity<'a>) -> Outcome<Option<Entity<'a>>> {
-    let node = Value::Object(Arc::clone(&entity.object));
-    let sibling = if find_method(entity.object.class(), "getSibling").is_some() {
-        node.call("getSibling", &[])?
-    } else if entity.object.properties().get(&"sibling".into()).is_some() {
-        node.get("sibling")?
-    } else {
-        Value::Null
-    };
-    match sibling {
-        Value::Object(sibling) => Entity::new(entity.manager, &sibling).map(Some),
-        _ => Ok(None),
-    }
-}
-
 fn root_of(entity: &Entity<'_>, config: &Config) -> Outcome {
     let root = config.mapping.root.as_ref();
     root.map_or(Ok(Value::Null), |root| entity.get(root))
@@ -472,7 +498,7 @@ fn in_root(dql: &mut String, config: &Config) {
 }
 
 /// `max()`: the last number of a tree, or of the table.
-fn max(manager: &Manager, config: &Config, root: &Value) -> Outcome<i64> {
+pub(super) fn max(manager: &Manager, config: &Config, root: &Value) -> Outcome<i64> {
     let mapping = &config.mapping;
     let mut dql = format!(
         "SELECT MAX(node.{}) FROM {} node",
@@ -501,7 +527,13 @@ fn added(delta: i64) -> String {
 
 /// `shiftRL()`: adds `delta` to the numbers of a tree from `first`, in the
 /// database and in memory.
-fn shift(manager: &Manager, config: &Config, first: i64, delta: i64, root: &Value) -> Outcome<()> {
+pub(super) fn shift(
+    manager: &Manager,
+    config: &Config,
+    first: i64,
+    delta: i64,
+    root: &Value,
+) -> Outcome<()> {
     let mapping = &config.mapping;
     for field in [&mapping.left, &mapping.right] {
         let mut dql = format!(
@@ -528,15 +560,15 @@ fn shift(manager: &Manager, config: &Config, first: i64, delta: i64, root: &Valu
 }
 
 /// A branch that moves by `delta` and gets other levels.
-struct Range {
-    first: i64,
-    last: i64,
-    delta: i64,
-    level: i64,
+pub(super) struct Range {
+    pub first: i64,
+    pub last: i64,
+    pub delta: i64,
+    pub level: i64,
 }
 
 /// `shiftRangeRL()`.
-fn shift_range(
+pub(super) fn shift_range(
     manager: &Manager,
     config: &Config,
     range: &Range,

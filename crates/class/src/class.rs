@@ -1,5 +1,6 @@
 //! The declaration of a class and the tables that it goes to.
 
+use std::cell::Cell;
 use std::mem;
 use std::sync::Arc;
 
@@ -20,7 +21,8 @@ use crate::attributes::{self, Attribute};
 use crate::signature::{Names, Property, Signature};
 use crate::value::{Php, call_static, construct_object};
 use crate::{
-    Outcome, collection, constants, event, exception, property_types, service, validation,
+    Outcome, collection, constants, event, exception, property_types, service, unserialize,
+    validation,
 };
 
 /// The body of a method. It gets `$this`, and a value for each parameter.
@@ -350,6 +352,9 @@ impl Class {
         if self.parent.as_deref() == Some(validation::VALIDATOR) {
             validation::register_validator(&self.name);
         }
+        if !self.is_abstract {
+            unserialize::declare(&self.name);
+        }
         // The forms clone and make objects with the ORM.
         entity_classes::declare(&self.name);
         let name = self.name.clone();
@@ -482,11 +487,25 @@ pub fn declared_closure(
     Value::Object(Arc::new(closure.with_reflection(function)))
 }
 
+thread_local! {
+    /// The next method is called by code with `declare(strict_types=1)`.
+    static IS_STRICT: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Calls a method as code with `declare(strict_types=1)` does.
+pub(crate) fn strictly<T>(call: impl FnOnce() -> T) -> T {
+    let before = IS_STRICT.replace(true);
+    let result = call();
+    IS_STRICT.set(before);
+    result
+}
+
 /// The body with what PHP does before it: it counts the arguments, looks at
 /// their types and adds the values of those that are not given.
 fn checked(class: &str, method: MethodInfo, body: Body) -> Body {
     let class = class.to_owned();
     Arc::new(move |this, arguments| {
+        let is_strict = IS_STRICT.take();
         let required = method.number_of_required_parameters();
         if arguments.len() < required {
             return Err(too_few(&class, &method, arguments.len()));
@@ -507,8 +526,12 @@ fn checked(class: &str, method: MethodInfo, body: Body) -> Body {
                 continue;
             };
             // Twig, Symfony and PHP's own functions call in the coercive mode.
-            // A strict caller gives a value that needs no conversion.
-            let value = types::coerce(kind, argument, scope).map_err(|refused| {
+            let value = if is_strict {
+                types::check_strict(kind, argument, scope).map_err(Err)
+            } else {
+                types::coerce(kind, argument, scope)
+            };
+            let value = value.map_err(|refused| {
                 refused.unwrap_or_else(|_| {
                     let name = parameter.map_or("", |parameter| &parameter.name);
                     Thrown::new(
@@ -570,4 +593,64 @@ fn too_few(class: &str, method: &MethodInfo, given: usize) -> Thrown {
         ),
         0,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::construct;
+
+    fn nested(class: Class) -> Class {
+        class.property("public $n1 = 1")
+    }
+
+    fn first(class: Class) -> Class {
+        class.uses(nested).property("public $a1 = 1")
+    }
+
+    fn second(class: Class) -> Class {
+        class.property("public $b1 = 1")
+    }
+
+    /// PHP 8.5 puts the properties of a class before those of its traits.
+    /// Code with `declare(strict_types=1)` converts nothing; Twig and the
+    /// component that calls a method by name does.
+    #[test]
+    fn the_caller_decides_if_a_scalar_is_converted() {
+        Class::new("TestStrict")
+            .method("echo(int $number): int", |_, arguments| {
+                Ok(arguments[0].clone())
+            })
+            .register();
+        let object = construct("TestStrict", &[]).expect("an object");
+        let text = Value::from("5");
+
+        let of_strict = object.call("echo", &[&text]).expect_err("a type error");
+        let object = object.as_object().expect("an object");
+        let of_component = object.call_method("echo", &[text]).expect("a method");
+
+        assert_eq!(
+            of_strict.message.to_string_lossy(),
+            "TestStrict::echo(): Argument #1 ($number) must be of type int, string given"
+        );
+        assert!(of_component.expect("a number").identical(&5.into()));
+    }
+
+    #[test]
+    fn own_properties_are_before_those_of_traits() {
+        Class::new("TestTraitOrder")
+            .uses(first)
+            .uses(second)
+            .property("public $c1 = 1")
+            .property("public $b1 = 1")
+            .property("public $c2 = 1")
+            .register();
+        let object = construct("TestTraitOrder", &[]).expect("an object");
+        let properties = object.as_object().expect("an object").properties();
+        let names: Vec<String> = properties
+            .iter()
+            .map(|(name, _)| name.to_value().text().expect("a name"))
+            .collect();
+        assert_eq!(names, ["c1", "b1", "c2", "a1", "n1"]);
+    }
 }

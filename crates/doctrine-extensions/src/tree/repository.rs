@@ -1,8 +1,8 @@
 //! The queries that read a tree: a branch, a path, the top entities, the
 //! leaves and the neighbours.
 //!
-//! The functions that change or repair a tree (`moveUp()`, `removeFromTree()`,
-//! `reorder()`, `verify()`, `recover()`) are not ported.
+//! The functions that change or repair a tree are in `changes` and `repair`,
+//! and those that give it as nested arrays in `hierarchy`.
 //!
 //! Upstream: gedmo/doctrine-extensions src/Tree/Entity/Repository/NestedTreeRepository.php
 
@@ -14,6 +14,7 @@ use php2rs_doctrine_orm::mapping::ClassMetadata;
 use symfony_doctrine_bridge::form::values::ObjectManagerObject;
 
 use super::mapping::{CONFIGURATIONS, Nested};
+use super::{changes, hierarchy, repair};
 use crate::entity::Entity;
 use crate::mapping::Configuration;
 
@@ -41,7 +42,7 @@ pub(crate) fn declare() {
         ("getNextSiblings", SIBLINGS, next_siblings),
         ("getPrevSiblings", SIBLINGS, previous_siblings),
     ];
-    queries
+    let class = queries
         .into_iter()
         .fold(class, |class, (name, parameters, build)| {
             class
@@ -58,19 +59,19 @@ pub(crate) fn declare() {
         .method(
             "getPathAsString(object $node, array $options = []): string",
             path_as_string,
-        )
-        .register();
+        );
+    repair::declare(changes::declare(hierarchy::declare(class))).register();
 }
 
 /// The entity class of a repository.
-struct Tree {
-    manager: Arc<dyn EntityManagerInterface>,
-    class: Arc<ClassMetadata>,
-    config: Arc<Configuration<Nested>>,
+pub(super) struct Tree {
+    pub manager: Arc<dyn EntityManagerInterface>,
+    pub class: Arc<ClassMetadata>,
+    pub config: Arc<Configuration<Nested>>,
 }
 
 impl Tree {
-    fn of(this: &Value) -> Outcome<Self> {
+    pub fn of(this: &Value) -> Outcome<Self> {
         let manager = ObjectManagerObject::entity_manager_of(&this.call("getEntityManager", &[])?)
             .ok_or_else(|| Thrown::new("Error", "The repository has no entity manager", 0))?;
         let class = manager.get_class_metadata(&this.call("getClassName", &[])?.text()?)?;
@@ -96,7 +97,7 @@ impl Tree {
     }
 
     /// The entity `node`, which must be one of this repository.
-    fn node(&self, node: &Value) -> Outcome<Entity<'_>> {
+    pub fn node(&self, node: &Value) -> Outcome<Entity<'_>> {
         let name = self.class.read().get_name().to_owned();
         match node.as_object().filter(|_| node.is_a(&name)) {
             Some(object) => Entity::new(&self.manager, object),
@@ -112,7 +113,7 @@ impl Tree {
 }
 
 /// The identifier of `node`.
-fn identifier(node: &Entity<'_>) -> Outcome {
+pub(super) fn identifier(node: &Entity<'_>) -> Outcome {
     let field = node.class.read().get_single_identifier_field_name()?;
     let identifier = node.get(&field)?;
     if identifier.is_null() {
@@ -121,7 +122,7 @@ fn identifier(node: &Entity<'_>) -> Outcome {
     Ok(identifier)
 }
 
-fn invalid(message: String) -> Thrown {
+pub(super) fn invalid(message: String) -> Thrown {
     Thrown::new(r"Gedmo\Exception\InvalidArgumentException", message, 0)
 }
 
@@ -238,7 +239,7 @@ fn path_as_string(this: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `children()`.
-fn children(this: &Value, args: &[Value]) -> Outcome {
+pub(super) fn children(this: &Value, args: &[Value]) -> Outcome {
     let (node, is_direct) = (&args[0], args[1].is_truthy());
     let tree = Tree::of(this)?;
     let config = &tree.config.mapping;
@@ -266,7 +267,10 @@ fn below(
     with_node: bool,
 ) -> Outcome<()> {
     let config = &tree.config.mapping;
-    let entity = tree.node(node)?;
+    // Here, PHP does not take the exception of the package.
+    let entity = tree
+        .node(node)
+        .map_err(|error| Thrown::new("InvalidArgumentException", error.message, 0))?;
     let identifier = identifier(&entity)?;
     let mut conditions = Vec::new();
     if is_direct {

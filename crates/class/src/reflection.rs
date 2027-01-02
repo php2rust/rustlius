@@ -31,9 +31,10 @@ pub(crate) fn construct(class: &str, arguments: &[&Value]) -> Option<Outcome> {
     let [subject, rest @ ..] = arguments else {
         return None;
     };
-    let name = rest
-        .first()
-        .map_or_else(|| Ok(String::new()), |name| name.text());
+    let name = || {
+        rest.first()
+            .map_or_else(|| Ok(String::new()), |name| name.text())
+    };
     match class {
         CLASS | OBJECT => Some(class_of(subject).map(|entry| {
             Value::new_object(ReflectedClass {
@@ -41,8 +42,8 @@ pub(crate) fn construct(class: &str, arguments: &[&Value]) -> Option<Outcome> {
                 entry,
             })
         })),
-        METHOD => Some(name.and_then(|name| method(&class_of(subject)?.info.name, &name))),
-        PROPERTY => Some(name.and_then(|name| property(&*class_of(subject)?, &name))),
+        METHOD => Some(name().and_then(|name| method(&class_of(subject)?.info.name, &name))),
+        PROPERTY => Some(name().and_then(|name| property(&*class_of(subject)?, &name))),
         _ => None,
     }
 }

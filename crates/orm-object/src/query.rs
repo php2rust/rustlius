@@ -3,13 +3,14 @@
 //! Upstream: doctrine/orm src/Query.php
 //! Upstream: doctrine/orm src/AbstractQuery.php
 
-use php_class::{Outcome, Php as _, collection, php};
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
+use php_class::{Outcome, Php as _, collection, php, register_constructor};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 use php2rs_doctrine_orm::query::context::Hint;
-use php2rs_doctrine_orm::query::{Parameter, ParameterName, Query};
+use php2rs_doctrine_orm::query::{Parameter, ParameterName, Query, hydration_mode};
 use php2rs_doctrine_orm::run_now::run_now;
 
-use crate::arguments::{array, optional_int, parameter_type, text, value};
+use crate::arguments::{array, optional_int, parameter_type, text, type_value, value};
+use crate::manager::manager_of;
 
 pub(crate) const CLASS: &str = "Doctrine\\ORM\\Query";
 
@@ -33,6 +34,15 @@ pub(crate) fn parameter_name(value: &Value) -> Outcome<ParameterName> {
     })
 }
 
+/// The hydration mode at `index`: a number or a name; `None` for `null`.
+fn optional_mode(arguments: &[Value], index: usize) -> Outcome<Option<i64>> {
+    Ok(match value(arguments, index) {
+        Value::Null => None,
+        Value::Int(mode) => Some(mode),
+        name => Some(hydration_mode(&name.text()?)),
+    })
+}
+
 /// `Doctrine\ORM\\Query\\Parameter`.
 #[derive(Debug)]
 struct ParameterObject(Parameter);
@@ -50,6 +60,8 @@ impl PhpObject for ParameterObject {
         Some(Ok(match name.to_ascii_lowercase().as_str() {
             "getname" => self.0.get_name().into(),
             "getvalue" => self.0.get_value().clone(),
+            "gettype" => type_value(self.0.get_type()),
+            "typewasspecified" => self.0.type_was_specified().into(),
             _ => return None,
         }))
     }
@@ -105,7 +117,7 @@ impl QueryObject {
                 query.set_dql(&text(arguments, 0)?);
             }
             "sethydrationmode" => {
-                query.set_hydration_mode(optional_int(arguments, 0).unwrap_or(1));
+                query.set_hydration_mode(optional_mode(arguments, 0)?.unwrap_or(1));
             }
             "usequerycache" => {
                 query.use_query_cache(value(arguments, 0).is_truthy());
@@ -117,18 +129,24 @@ impl QueryObject {
 
     fn call(&self, name: &str, arguments: &[Value]) -> Outcome<Option<Value>> {
         let query = &self.0;
-        let mode = optional_int(arguments, 0);
+        let mode = || optional_mode(arguments, 0);
         Ok(Some(match name {
-            "getresult" => run_now(query.get_result(mode.unwrap_or(1)))?,
+            "getresult" => run_now(query.get_result(mode()?.unwrap_or(1)))?,
             "getarrayresult" => run_now(query.get_array_result())?,
             "getscalarresult" => run_now(query.get_scalar_result())?,
             "getsinglecolumnresult" => run_now(query.get_single_column_result())?,
-            "getoneornullresult" => run_now(query.get_one_or_null_result(mode))?,
-            "getsingleresult" => run_now(query.get_single_result(mode))?,
+            "getoneornullresult" => run_now(query.get_one_or_null_result(mode()?))?,
+            "getsingleresult" => run_now(query.get_single_result(mode()?))?,
             "getsinglescalarresult" => run_now(query.get_single_scalar_result())?,
             "execute" => {
                 let parameters = array(arguments, 0);
-                run_now(query.execute(Some(&parameters), optional_int(arguments, 1)))?
+                run_now(query.execute(Some(&parameters), optional_mode(arguments, 1)?))?
+            }
+            // PHP gives a generator; here, all the rows are read at once.
+            "toiterable" => {
+                let parameters = array(arguments, 0);
+                let mode = optional_mode(arguments, 1)?.unwrap_or(1);
+                Value::Array(run_now(query.to_iterable_array(Some(&parameters), mode))?)
             }
             "getsql" => query.get_single_sql()?.as_str().into(),
             "getdql" => query
@@ -199,6 +217,13 @@ pub(crate) fn declare() {
             }),
         ],
     );
+    // `new Query($entityManager)`
+    register_constructor(CLASS, |arguments| {
+        let manager = arguments.first().and_then(|manager| manager.as_object());
+        let manager =
+            manager.ok_or_else(|| Thrown::new("TypeError", "A query needs its manager", 0))?;
+        Ok(object_of(manager_of(manager)?.create_query("")))
+    });
     php::register_cloner(CLASS, |value| {
         query_of(value).map(|query| object_of(query.clone_query()))
     });
