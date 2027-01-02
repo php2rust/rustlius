@@ -10,6 +10,7 @@
 mod arrays;
 mod callables;
 mod files;
+mod sorting;
 mod text;
 
 use std::collections::BTreeMap;
@@ -27,6 +28,7 @@ use php2rs_compatibility_tools::value::{
     Key, PhpArray, Thrown, Value, error_handler, functions, ops,
 };
 use php2rs_doctrine_persistence::php_reflection;
+pub use sorting::*;
 use symfony_type_info::class_table;
 pub use text::*;
 
@@ -319,11 +321,18 @@ pub fn interface_exists(arguments: &[&Value]) -> Outcome {
 
 /// `method_exists()` of an object.
 pub fn method_exists(arguments: &[&Value]) -> Outcome {
+    let method = argument(arguments, 1).text()?;
     let class = match argument(arguments, 0) {
-        Value::Object(object) => object.class().to_owned(),
+        Value::Object(object) => {
+            // An object of a port has its class as a Rust type.
+            let mut methods = object.methods().into_iter();
+            if methods.any(|known| known.eq_ignore_ascii_case(&method)) {
+                return Ok(true.into());
+            }
+            object.class().to_owned()
+        }
         value => value.text()?,
     };
-    let method = argument(arguments, 1).text()?;
     Ok(class_table::method(&class, &method).is_some().into())
 }
 
@@ -376,6 +385,7 @@ pub fn array_intersect_key(arguments: &[&Value]) -> Outcome {
 
 #[cfg(test)]
 mod tests {
+    use php2rs_compatibility_tools::value::ops::compare;
     use php2rs_compatibility_tools::value::{PhpArray, Value};
     use rstest::rstest;
 
@@ -409,8 +419,28 @@ mod tests {
                 php::closure(|arguments| php::mb_strtoupper(&[&arguments[0].item(&0.into())?]))
             }
             Some("@json") => php::closure(|arguments| php::json_encode(&[&arguments[0]])),
+            Some("@compare") => php::closure(|arguments| {
+                let order = compare(&arguments[0], &arguments[1]);
+                Ok((order as i64).into())
+            }),
+            Some("@length") => php::closure(|arguments| {
+                let (a, b) = lengths(arguments)?;
+                Ok((a.cmp(&b) as i64).into())
+            }),
+            Some("@longer") => php::closure(|arguments| {
+                let (a, b) = lengths(arguments)?;
+                Ok((a > b).into())
+            }),
+            Some("@contradiction") => php::closure(|arguments| {
+                let (a, b) = lengths(arguments)?;
+                Ok(if a > b { 1 } else { -1 }.into())
+            }),
             _ => value,
         }
+    }
+
+    fn lengths(arguments: &[Value]) -> Outcome<(usize, usize)> {
+        Ok((arguments[0].text()?.len(), arguments[1].text()?.len()))
     }
 
     fn result_of(outcome: Outcome) -> Value {
@@ -452,6 +482,7 @@ mod tests {
     #[case::substr_replace("substr_replace", php::substr_replace)]
     #[case::mb_strlen("mb_strlen", php::mb_strlen)]
     #[case::preg_replace_callback("preg_replace_callback", php::preg_replace_callback)]
+    #[case::preg_split("preg_split", php::preg_split)]
     #[case::rawurlencode("rawurlencode", php::rawurlencode)]
     #[case::addslashes("addslashes", php::addslashes)]
     #[case::htmlentities("htmlentities", php::htmlentities)]
@@ -466,6 +497,7 @@ mod tests {
     #[case::ksort("ksort", php::ksort)]
     #[case::krsort("krsort", php::krsort)]
     #[case::array_splice("array_splice", php::array_splice)]
+    #[case::usort("usort", php::usort)]
     fn a_function_changes_its_argument_as_in_php(#[case] name: &str, #[case] function: Changing) {
         let differences = differences(name, |arguments| {
             let mut list = arguments[0].clone();

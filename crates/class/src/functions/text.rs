@@ -236,25 +236,82 @@ pub fn preg_replace(arguments: &[&Value]) -> Outcome {
     Ok(result.map_or(Value::Null, text))
 }
 
-/// `preg_split()` without a limit and flags.
+/// `preg_split($pattern, $subject, $limit, $flags)`.
 pub fn preg_split(arguments: &[&Value]) -> Outcome {
+    let number = |index: usize, default: i64| {
+        let given = arguments.get(index).filter(|given| !given.is_null());
+        given.map_or(default, |given| ops::to_int(given))
+    };
+    let (limit, flags) = (number(2, -1), number(3, 0));
     let subject = bytes(arguments, 1)?;
     let subject = subject.as_bytes();
     let Ok(found) = pattern(arguments)?.captures_all(subject) else {
         return Ok(false.into());
     };
+    let mut parts = SplitParts {
+        subject,
+        flags,
+        parts: Vec::new(),
+    };
+    // 0 and less mean that there is no limit.
+    let mut left = if limit <= 0 { i64::MAX } else { limit };
     let mut start = 0;
-    let mut parts: Vec<Value> = Vec::new();
-    for (from, to) in found.iter().filter_map(|groups| *groups.first()?) {
-        // An empty match does not make an empty part.
-        if from == to && (from == start || from == subject.len()) {
-            continue;
+    for groups in &found {
+        if left <= 1 {
+            break;
         }
-        parts.push(text(&subject[start..from]));
+        let Some(&Some((from, to))) = groups.first() else {
+            continue;
+        };
+        if parts.add(start, from) {
+            left -= 1;
+        }
+        if flags & PREG_SPLIT_DELIM_CAPTURE != 0 {
+            let last = groups.iter().rposition(Option::is_some).unwrap_or_default();
+            for group in &groups[1..=last] {
+                match *group {
+                    Some((from, to)) => parts.add(from, to),
+                    None => parts.add_at(0, 0, -1),
+                };
+            }
+        }
         start = to;
     }
-    parts.push(text(&subject[start..]));
-    Ok(PhpArray::list(parts).into())
+    parts.add(start, subject.len());
+    Ok(PhpArray::list(parts.parts).into())
+}
+
+const PREG_SPLIT_NO_EMPTY: i64 = 1;
+const PREG_SPLIT_DELIM_CAPTURE: i64 = 2;
+const PREG_SPLIT_OFFSET_CAPTURE: i64 = 4;
+
+/// The parts that [`preg_split()`] finds.
+struct SplitParts<'a> {
+    subject: &'a [u8],
+    flags: i64,
+    parts: Vec<Value>,
+}
+
+impl SplitParts<'_> {
+    /// Adds a part, and says whether it was added.
+    fn add(&mut self, from: usize, to: usize) -> bool {
+        self.add_at(from, to, i64::try_from(from).unwrap_or(i64::MAX))
+    }
+
+    /// The same with the offset that the program gets.
+    fn add_at(&mut self, from: usize, to: usize, offset: i64) -> bool {
+        if from == to && self.flags & PREG_SPLIT_NO_EMPTY != 0 {
+            return false;
+        }
+        let part = text(&self.subject[from..to]);
+        self.parts
+            .push(if self.flags & PREG_SPLIT_OFFSET_CAPTURE == 0 {
+                part
+            } else {
+                PhpArray::list([part, offset.into()]).into()
+            });
+        true
+    }
 }
 
 /// `json_encode($value, $flags)`.
@@ -560,24 +617,6 @@ pub fn array_flip(arguments: &[&Value]) -> Outcome {
 /// `array_pop()`.
 pub fn array_pop(list: &mut Value, _: &[&Value]) -> Outcome {
     functions::array_pop(list)
-}
-
-/// `usort()`: equal elements keep their order.
-pub fn usort(list: &mut Value, arguments: &[&Value]) -> Outcome {
-    let mut failure = None;
-    let mut values: Vec<Value> = array(&[&*list], 0).values().cloned().collect();
-    values.sort_by(|a, b| match argument(arguments, 0).run(&[a, b]) {
-        Ok(order) => ops::to_int(&order).cmp(&0),
-        Err(thrown) => {
-            failure.get_or_insert(thrown);
-            Ordering::Equal
-        }
-    });
-    if let Some(thrown) = failure {
-        return Err(thrown);
-    }
-    *list = PhpArray::list(values).into();
-    Ok(true.into())
 }
 
 /// `array_replace_recursive()` of two arrays.

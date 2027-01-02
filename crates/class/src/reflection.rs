@@ -2,8 +2,9 @@
 //! `ReflectionProperty` and the objects that they give, for the classes that
 //! are declared.
 //!
-//! The declarations have no attributes, doc comments or files, so that the
-//! methods for these give what PHP gives when there are none.
+//! The declarations have no doc comments or files, so that the methods for
+//! these give what PHP gives when there are none. `getAttributes()` gives the
+//! attributes that the declaration names with their namespace.
 //!
 //! Upstream: none
 
@@ -12,10 +13,11 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::reflection::{
     MethodInfo, ParameterInfo, ParameterKind, PropertyInfo, PropertyKind, Type, Visibility,
 };
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value, ops};
 use php2rs_doctrine_orm::object::EntityObject;
 use symfony_type_info::class_table::{self, ClassEntry, ClassKind};
 
+use crate::attributes::{Attribute, attributes_of};
 use crate::value::{Php as _, call_static};
 use crate::{Outcome, construct as construct_value, php};
 
@@ -110,10 +112,10 @@ fn texts<'t>(texts: impl IntoIterator<Item = &'t String>) -> Value {
     PhpArray::list(texts.into_iter().map(|text| Value::from(text.as_str()))).into()
 }
 
-/// The methods that say that there are no attributes, comments and so on.
+/// The methods that say that there are no comments, files and so on.
 fn without_source(name: &str) -> Option<Value> {
     Some(match name {
-        "getattributes" | "gettraitnames" => PhpArray::new().into(),
+        "gettraitnames" => PhpArray::new().into(),
         "getdoccomment" | "getfilename" | "ispromoted" => false.into(),
         "setaccessible" => Value::Null,
         _ => return None,
@@ -198,6 +200,7 @@ impl ReflectedClass {
             "newinstanceargs" => {
                 self.new_instance(&php::values(arguments.first().unwrap_or(&Value::Null))?)?
             }
+            "getattributes" => attributes(&info.name, "", arguments)?,
             "newinstancewithoutconstructor" => EntityObject::object(&info.name)
                 .map(Value::Object)
                 .ok_or_else(|| exception(format!("Class \"{}\" does not exist", info.name), -1))?,
@@ -272,6 +275,7 @@ impl ReflectedMethod {
                 }))
                 .into()
             }
+            "getattributes" => attributes(&info.class, &info.name, arguments)?,
             "hasreturntype" => info.return_type.is_some().into(),
             "getreturntype" => type_of(info.return_type.as_ref()),
             "invoke" => self.invoke(arguments.first(), arguments.get(1..).unwrap_or_default())?,
@@ -321,6 +325,92 @@ impl PhpObject for ReflectedMethod {
     }
 }
 
+/// `getAttributes($name, $flags)` of a member.
+fn attributes(class: &str, member: &str, arguments: &[Value]) -> Outcome {
+    let filter = match arguments.first() {
+        None | Some(Value::Null) => None,
+        Some(name) => Some(name.text()?),
+    };
+    // ReflectionAttribute::IS_INSTANCEOF
+    let with_children = arguments
+        .get(1)
+        .is_some_and(|flags| ops::to_int(flags) == 2);
+    let mut attributes = attributes_of(class, member);
+    if let Some(filter) = filter {
+        attributes.retain(|attribute| {
+            attribute.name.eq_ignore_ascii_case(&filter)
+                || (with_children && class_table::is_a(&attribute.name, &filter))
+        });
+    }
+    let attributes = attributes.into_iter().map(ReflectedAttribute);
+    Ok(PhpArray::list(attributes.map(Value::new_object)).into())
+}
+
+#[derive(Debug)]
+struct ReflectedAttribute(Attribute);
+
+impl ReflectedAttribute {
+    /// `getArguments()`.
+    fn arguments(&self) -> PhpArray {
+        let mut arguments = PhpArray::new();
+        for (name, value) in &self.0.arguments {
+            arguments.insert(name.as_str(), value.clone());
+        }
+        arguments
+    }
+
+    fn new_instance(&self) -> Outcome {
+        let class = self.0.name.as_str();
+        let parameters = class_table::method(class, "__construct")
+            .map(|constructor| constructor.parameters)
+            .unwrap_or_default();
+        let given: Vec<Option<&Value>> = parameters
+            .iter()
+            .enumerate()
+            .map(|(position, parameter)| self.0.argument(&parameter.name, position))
+            .collect();
+        let count = given
+            .iter()
+            .rposition(Option::is_some)
+            .map_or(0, |last| last + 1);
+        // A named argument can come after one that is not given.
+        let defaults: Vec<Value> = parameters
+            .iter()
+            .map(|parameter| parameter.default.clone().unwrap_or_default())
+            .collect();
+        let given: Vec<&Value> = given
+            .into_iter()
+            .zip(&defaults)
+            .take(count)
+            .map(|(given, default)| given.unwrap_or(default))
+            .collect();
+        construct_value(class, &given)
+    }
+}
+
+impl PhpObject for ReflectedAttribute {
+    fn class(&self) -> &'static str {
+        "ReflectionAttribute"
+    }
+
+    fn properties(&self) -> PhpArray {
+        names(&self.0.name, None)
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        matches!(class, "ReflectionAttribute" | "Reflector")
+    }
+
+    fn call_method(&self, name: &str, _arguments: &[Value]) -> Option<Outcome> {
+        Some(match name.to_ascii_lowercase().as_str() {
+            "getname" => Ok(self.0.name.as_str().into()),
+            "getarguments" => Ok(self.arguments().into()),
+            "newinstance" => self.new_instance(),
+            _ => return None,
+        })
+    }
+}
+
 #[derive(Debug)]
 struct ReflectedParameter {
     position: usize,
@@ -341,6 +431,7 @@ impl ReflectedParameter {
             "isvariadic" => (info.kind == ParameterKind::Variadic).into(),
             "isdefaultvalueavailable" => (info.kind == ParameterKind::Optional).into(),
             "getdefaultvalue" => info.default.clone().unwrap_or_default(),
+            "getattributes" => PhpArray::new().into(),
             name => return without_source(name),
         })
     }
@@ -380,6 +471,7 @@ impl ReflectedProperty {
             "getdeclaringclass" => reflection_class(&info.class)?,
             "hastype" => info.ty.is_some().into(),
             "gettype" => type_of(info.ty.as_ref()),
+            "getattributes" => attributes(&info.class, &format!("${}", info.name), arguments)?,
             "hasdefaultvalue" => info.initial_value().is_some().into(),
             "getdefaultvalue" => info.initial_value().unwrap_or_default(),
             "getvalue" => object.get(&info.name)?,
@@ -474,7 +566,7 @@ impl PhpObject for ReflectedType {
 #[cfg(test)]
 mod tests {
     use php2rs_compatibility_tools::value::{Thrown, Value};
-    use rstest::rstest;
+    use rstest::{fixture, rstest};
 
     use crate::{Class, Php as _, construct};
 
@@ -499,5 +591,82 @@ mod tests {
                 .expect("the property")
                 .is_a("Test\\NoText")
         );
+    }
+
+    /// A class with an attribute on each kind of member, and its child.
+    #[fixture]
+    fn child() -> Value {
+        Class::new("Test\\Mark")
+            .implements(&["Test\\Marker"])
+            .property("public $first")
+            .property("public $second")
+            .method("__construct($first = 1, $second = 2)", |this, args| {
+                this.set("first", args[0].clone())?;
+                this.set("second", args[1].clone())?;
+                Ok(Value::Null)
+            })
+            .register();
+        let parent = Class::new("Test\\Marked")
+            .property("private $field")
+            .method("run()", |_, _| Ok(Value::Null))
+            .attribute("", "Test\\Mark", &[("0", "class".into())])
+            .attribute("", "Short", &[])
+            .attribute("run", "Test\\Mark", &[("second", "method".into())])
+            .attribute("$field", "Test\\Mark", &[]);
+        parent.register();
+        Class::new("Test\\MarkedChild")
+            .extends("Test\\Marked")
+            .register();
+        construct("ReflectionClass", &[&"Test\\MarkedChild".into()]).expect("a reflection")
+    }
+
+    fn marks(member: &Value, filter: &[&Value]) -> Vec<(Value, Value)> {
+        let attributes = member.call("getAttributes", filter).expect("the list");
+        let marks = attributes.pairs().expect("a list").into_iter();
+        let marks = marks.map(|(_, attribute)| {
+            let mark = attribute.call("newInstance", &[]).expect("an object");
+            (mark.get("first").unwrap(), mark.get("second").unwrap())
+        });
+        marks.collect()
+    }
+
+    /// PHP does not inherit the attributes of a class, but a method of the
+    /// parent keeps its own.
+    #[rstest]
+    #[case::of_the_class("getParentClass", &[], vec![("class".into(), 2.into())])]
+    #[case::of_the_child("getName", &[], vec![])]
+    #[case::of_a_method("getMethod", &["run"], vec![(1.into(), "method".into())])]
+    fn attributes_are_read_by_reflection(
+        child: Value,
+        #[case] member: &str,
+        #[case] name: &[&str],
+        #[case] expected: Vec<(Value, Value)>,
+    ) {
+        let name: Vec<Value> = name.iter().map(|name| (*name).into()).collect();
+        let member = match member {
+            "getName" => child,
+            method => child
+                .call(method, &name.iter().collect::<Vec<_>>())
+                .unwrap(),
+        };
+
+        assert_eq!(marks(&member, &[]), expected);
+    }
+
+    #[rstest]
+    #[case::the_class_itself("Test\\Mark", 0, 1)]
+    #[case::an_interface_without_the_flag("Test\\Marker", 0, 0)]
+    #[case::another_class("Test\\Marked", 2, 0)]
+    fn attributes_are_filtered(
+        child: Value,
+        #[case] filter: &str,
+        #[case] flags: i64,
+        #[case] count: usize,
+    ) {
+        let parent = child.call("getParentClass", &[]).unwrap();
+
+        let found = marks(&parent, &[&filter.into(), &flags.into()]);
+
+        assert_eq!(found.len(), count);
     }
 }
