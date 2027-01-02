@@ -38,7 +38,7 @@ fn constructor(this: &Value, args: &[Value]) -> Outcome {
 /// `configureOptions()`.
 fn configure_options(this: &Value, args: &[Value]) -> Outcome {
     let resolver = &args[0];
-    resolver.call("setDefaults", &[&Value::from(php_array!["choices" => { let this = this.clone(); php::closure(move |args| { let this = &this; let options = &args[0];
+    resolver.call("setDefaults", &[&Value::from(php_array!["choices" => { let this = this.clone(); php::lazy_option(move |args| { let this = &this; let options = &args[0];
 if options.item(&Value::from("customer"))?.is_null() {
 return this.get("addressRepository")?.call("findAll", &[]);
 }

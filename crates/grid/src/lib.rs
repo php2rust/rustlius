@@ -14,6 +14,7 @@ pub mod field_types;
 pub mod filter;
 pub mod filtering;
 pub mod mutator;
+pub mod parameters;
 pub mod provider;
 pub mod sorting;
 pub mod validation;
@@ -25,6 +26,7 @@ pub fn declare() {
     validation::declare();
     sorting::declare();
     provider::declare();
+    parameters::declare();
     mutator::declare();
     filtering::declare();
     filter::declare();

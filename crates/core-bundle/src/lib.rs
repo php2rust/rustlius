@@ -16,10 +16,12 @@ pub mod command_handler;
 mod compiler;
 mod configuration;
 pub mod context;
+pub mod controller;
 pub mod doctrine;
 pub mod event_listener;
 pub mod factory;
 pub mod form;
+pub mod grid;
 mod inflector;
 pub mod installer;
 pub mod mailer;
@@ -83,6 +85,8 @@ impl Package for SyliusCoreBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        controller::declare();
+        grid::declare();
         form::declare();
         inflector::declare();
         twig::declare();

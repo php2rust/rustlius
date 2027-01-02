@@ -5,6 +5,7 @@
 mod compiler;
 pub mod controller;
 pub mod form;
+pub mod menu;
 pub mod twig;
 
 use include_dir::{Dir, include_dir};
@@ -31,6 +32,7 @@ impl Package for SyliusUiBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        menu::declare();
         form::declare();
         controller::declare();
         twig::declare();

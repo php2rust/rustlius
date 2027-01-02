@@ -59,7 +59,7 @@ fn build_form(_: &Value, args: &[Value]) -> Outcome {
 /// `configureOptions()`.
 fn configure_options(this: &Value, args: &[Value]) -> Outcome {
     let resolver = &args[0];
-    resolver.call("setDefaults", &[&Value::from(php_array!["choice_filter" => Value::Null, "choices" => { let this = this.clone(); php::closure(move |args| { let this = &this; let options = &args[0];
+    resolver.call("setDefaults", &[&Value::from(php_array!["choice_filter" => Value::Null, "choices" => { let this = this.clone(); php::lazy_option(move |args| { let this = &this; let options = &args[0];
 if same(&options.item(&Value::from("enabled"))?, &Value::from(true)) {
 return this.get("countryRepository")?.call("findBy", &[&Value::from(php_array!["enabled" => options.item(&Value::from("enabled"))?])]);
 }

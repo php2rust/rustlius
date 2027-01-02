@@ -69,8 +69,15 @@ impl Members {
     /// Takes those of another trait.
     fn add(&mut self, other: Self) {
         for property in other.properties {
-            self.properties.retain(|known| known.name != property.name);
-            self.properties.push(property);
+            // A property of two traits keeps its first place.
+            let known = self
+                .properties
+                .iter_mut()
+                .find(|known| known.name == property.name);
+            match known {
+                Some(known) => *known = property,
+                None => self.properties.push(property),
+            }
         }
         for (signature, body) in other.methods {
             self.remove_method(&signature.0.name);
@@ -491,19 +498,23 @@ fn checked(class: &str, method: MethodInfo, body: Body) -> Body {
                 passed.push(argument.clone());
                 continue;
             };
-            let value = types::check_strict(kind, argument, scope).map_err(|_| {
-                let name = parameter.map_or("", |parameter| &parameter.name);
-                Thrown::new(
-                    "TypeError",
-                    format!(
-                        "{class}::{}(): Argument #{} (${name}) must be of type {}, {} given",
-                        method.name,
-                        index + 1,
-                        kind.for_messages(scope),
-                        argument.value_name(),
-                    ),
-                    0,
-                )
+            // Twig, Symfony and PHP's own functions call in the coercive mode.
+            // A strict caller gives a value that needs no conversion.
+            let value = types::coerce(kind, argument, scope).map_err(|refused| {
+                refused.unwrap_or_else(|_| {
+                    let name = parameter.map_or("", |parameter| &parameter.name);
+                    Thrown::new(
+                        "TypeError",
+                        format!(
+                            "{class}::{}(): Argument #{} (${name}) must be of type {}, {} given",
+                            method.name,
+                            index + 1,
+                            kind.for_messages(scope),
+                            argument.value_name(),
+                        ),
+                        0,
+                    )
+                })
             })?;
             passed.push(value);
         }

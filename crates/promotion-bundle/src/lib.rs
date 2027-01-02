@@ -3,6 +3,7 @@
 //! Upstream: sylius/promotion-bundle
 
 mod configuration;
+pub mod controller;
 pub mod criteria;
 pub mod doctrine;
 pub mod form;
@@ -39,6 +40,7 @@ impl Package for SyliusPromotionBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        controller::declare();
         form::declare();
         validator::declare();
         provider::declare();

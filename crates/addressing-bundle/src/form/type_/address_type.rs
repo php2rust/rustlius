@@ -143,7 +143,7 @@ fn configure_options(this: &Value, args: &[Value]) -> Outcome {
         "configureOptions",
         &[resolver],
     )?;
-    resolver.call("setDefaults", &[&Value::from(php_array!["validation_groups" => { let this = this.clone(); php::closure(move |args| { let this = &this; let options = &args[0];
+    resolver.call("setDefaults", &[&Value::from(php_array!["validation_groups" => { let this = this.clone(); php::lazy_option(move |args| { let this = &this; let options = &args[0];
 if options.item(&Value::from("shippable"))?.is_truthy() {
 return php::array_merge(&[&this.get("validationGroups")?, &Value::from(php_array!["shippable"])]);
 }

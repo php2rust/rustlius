@@ -7,6 +7,7 @@ pub mod attribute_repository;
 pub mod avatar_image_repository;
 pub mod channel_pricing_log_entry_repository;
 pub mod customer_repository;
+pub mod handler;
 pub mod inventory;
 pub mod order_item_repository;
 pub mod order_item_unit_repository;
@@ -33,6 +34,7 @@ pub(crate) fn declare() {
     avatar_image_repository::declare();
     channel_pricing_log_entry_repository::declare();
     customer_repository::declare();
+    handler::declare();
     inventory::declare();
     order_item_repository::declare();
     order_item_unit_repository::declare();

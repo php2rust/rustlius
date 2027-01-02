@@ -8,4 +8,6 @@ pub mod resource_live_prop;
 pub mod template_prop;
 
 /// Registers the classes, each after its parent.
-pub(crate) fn declare() {}
+pub(crate) fn declare() {
+    resource_form_component::declare();
+}

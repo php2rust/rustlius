@@ -55,6 +55,7 @@ impl Package for SyliusGridBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        ::grid::declare();
         templating::declare();
         storage::declare();
         renderer::declare();

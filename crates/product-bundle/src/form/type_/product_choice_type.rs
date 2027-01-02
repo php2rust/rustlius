@@ -59,7 +59,7 @@ fn build_form(_: &Value, args: &[Value]) -> Outcome {
 /// `configureOptions()`.
 fn configure_options(this: &Value, args: &[Value]) -> Outcome {
     let resolver = &args[0];
-    resolver.call("setDefaults", &[&Value::from(php_array!["choices" => { let this = this.clone(); php::closure(move |_| { let this = &this; this.get("productRepository")?.call("findAll", &[])
+    resolver.call("setDefaults", &[&Value::from(php_array!["choices" => { let this = this.clone(); php::lazy_option(move |_| { let this = &this; this.get("productRepository")?.call("findAll", &[])
  }) }, "choice_value" => "code", "choice_label" => "name", "choice_translation_domain" => false])])?;
     Ok(Value::Null)
 }

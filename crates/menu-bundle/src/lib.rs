@@ -7,6 +7,8 @@ pub mod factory;
 pub mod integration;
 pub mod loader;
 pub mod matcher;
+mod menu_factory;
+mod menu_item;
 pub mod provider;
 pub mod renderer;
 pub mod twig;
@@ -48,6 +50,8 @@ impl Package for KnpMenuBundle {
         renderer::declare();
         provider::declare();
         matcher::declare();
+        menu_factory::declare();
+        menu_item::declare();
         loader::declare();
         integration::declare();
         factory::declare();

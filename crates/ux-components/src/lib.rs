@@ -7,6 +7,7 @@ pub mod component_tools;
 pub mod component_with_form;
 pub mod default_action;
 pub mod live_collection;
+mod live_form_utility;
 mod register;
 pub mod validatable_component;
 

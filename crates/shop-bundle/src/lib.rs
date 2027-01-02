@@ -7,6 +7,7 @@ mod configuration;
 pub mod controller;
 pub mod event_listener;
 pub mod form;
+pub mod grid;
 pub mod locale;
 pub mod menu;
 pub mod modifier;
@@ -40,6 +41,7 @@ impl Package for SyliusShopBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        grid::declare();
         form::declare();
         controller::declare();
         menu::declare();

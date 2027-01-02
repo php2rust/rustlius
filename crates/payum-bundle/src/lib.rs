@@ -8,7 +8,10 @@
 //! Upstream: payum/payum-bundle
 
 mod configuration;
+pub mod event_listener;
 mod pass;
+pub mod reply;
+mod reply_to_symfony_response_converter;
 mod storage;
 
 use include_dir::{Dir, include_dir};
@@ -44,6 +47,12 @@ impl Package for PayumBundle {
         "Payum\\Bundle\\PayumBundle\\DependencyInjection\\PayumExtension";
     const PATH: &'static str = "payum/payum-bundle";
     const FILES: &'static Dir<'static> = &FILES;
+
+    fn declare() {
+        reply::declare();
+        event_listener::declare();
+        reply_to_symfony_response_converter::declare();
+    }
     const OTHER_FILES: &'static [(&'static str, &'static Dir<'static>)] = &[(CORE, &CORE_FILES)];
 
     fn build(container: &mut ContainerBuilder) -> Result<()> {

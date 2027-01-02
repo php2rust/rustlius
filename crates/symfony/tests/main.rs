@@ -2,6 +2,9 @@
 //!
 //! Upstream: none
 
+mod expression_language;
+mod parameter_bag;
+
 use std::collections::BTreeMap;
 
 use rstest::rstest;

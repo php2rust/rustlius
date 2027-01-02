@@ -5,6 +5,7 @@
 pub mod command;
 pub mod command_handler;
 pub mod context;
+pub mod controller;
 pub mod doctrine;
 pub mod event;
 pub mod event_listener;
@@ -38,6 +39,7 @@ impl Package for SyliusAdminBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        controller::declare();
         twig::declare();
         section_resolver::declare();
         provider::declare();

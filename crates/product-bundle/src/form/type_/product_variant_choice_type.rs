@@ -50,7 +50,7 @@ fn build_form(_: &Value, args: &[Value]) -> Outcome {
 /// `configureOptions()`.
 fn configure_options(_: &Value, args: &[Value]) -> Outcome {
     let resolver = &args[0];
-    resolver.call("setDefaults", &[&Value::from(php_array!["choices" => php::closure(move |args| { let options = &args[0];
+    resolver.call("setDefaults", &[&Value::from(php_array!["choices" => php::lazy_option(move |args| { let options = &args[0];
 options.item(&Value::from("product"))?.call("getVariants", &[])
  }), "choice_value" => "code", "choice_label" => php::closure(move |args| { let variant = &args[0];
 Ok(match variant.call("getName", &[])? { Value::Null => variant.call("getDescriptor", &[])?, value => value })

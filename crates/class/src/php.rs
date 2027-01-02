@@ -45,6 +45,16 @@ pub fn closure(body: impl Fn(&[Value]) -> Outcome + Send + Sync + 'static) -> Va
     Closure::throwing_object(body)
 }
 
+/// `function (Options $options)`: a closure that gives the value of an
+/// option. The options resolver knows it by the type of its parameter.
+pub fn lazy_option(body: impl Fn(&[Value]) -> Outcome + Send + Sync + 'static) -> Value {
+    declared_closure(
+        "",
+        "(Symfony\\Component\\OptionsResolver\\Options $options): mixed",
+        body,
+    )
+}
+
 /// `$object->$method(...)`.
 pub fn bound(object: &Value, method: &'static str) -> Value {
     let function = object

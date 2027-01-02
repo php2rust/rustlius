@@ -4,6 +4,7 @@
 
 pub mod authentication;
 mod configuration;
+pub mod controller;
 pub mod doctrine;
 pub mod event;
 pub mod event_listener;
@@ -40,6 +41,7 @@ impl Package for SyliusUserBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        controller::declare();
         reloader::declare();
         provider::declare();
         mailer::declare();

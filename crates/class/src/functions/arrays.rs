@@ -153,6 +153,19 @@ pub fn ksort(list: &mut Value, _: &[&Value]) -> Outcome {
     Ok(true.into())
 }
 
+/// `krsort()` with the flag `SORT_REGULAR`.
+pub fn krsort(list: &mut Value, _: &[&Value]) -> Outcome {
+    let mut sorted = array(&[&*list], 0);
+    sorted.ksort();
+    let mut entries: Vec<_> = sorted
+        .iter()
+        .map(|(key, value)| (key.clone(), value.clone()))
+        .collect();
+    entries.reverse();
+    *list = entries.into_iter().collect::<PhpArray>().into();
+    Ok(true.into())
+}
+
 /// `array_uintersect($a, $b, $compare)`.
 pub fn array_uintersect(arguments: &[&Value]) -> Outcome {
     let others = array(arguments, 1);

@@ -2,6 +2,7 @@
 //!
 //! Upstream: sylius/payment-bundle
 
+pub mod action;
 pub mod announcer;
 pub mod canceller;
 pub mod checker;
@@ -58,6 +59,7 @@ impl Package for SyliusPaymentBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        action::declare();
         form::declare();
         validator::declare();
         generator::declare();

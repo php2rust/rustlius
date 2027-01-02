@@ -50,7 +50,7 @@ fn build_form(this: &Value, args: &[Value]) -> Outcome {
 /// `configureOptions()`.
 fn configure_options(this: &Value, args: &[Value]) -> Outcome {
     let resolver = &args[0];
-    resolver.call("setDefaults", &[&Value::from(php_array!["choice_filter" => Value::Null, "choices" => { let this = this.clone(); php::closure(move |args| { let this = &this; let options = &args[0];
+    resolver.call("setDefaults", &[&Value::from(php_array!["choice_filter" => Value::Null, "choices" => { let this = this.clone(); php::lazy_option(move |args| { let this = &this; let options = &args[0];
 let mut zones = this.get("zoneRepository")?.call("findAll", &[])?;
 if options.item(&Value::from("choice_filter"))?.is_truthy() {
 zones = php::array_filter(&[&zones, &options.item(&Value::from("choice_filter"))?])?;

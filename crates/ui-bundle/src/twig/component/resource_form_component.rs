@@ -1,8 +1,25 @@
-//! `ResourceFormComponentTrait`.
+//! `ResourceFormComponent` and `ResourceFormComponentTrait`.
 //!
-//! Upstream: sylius/sylius src/Sylius/Bundle/UiBundle/Twig/Component/ResourceFormComponentTrait.php
+//! Upstream: sylius/sylius src/Sylius/Bundle/UiBundle/Twig/Component/ResourceFormComponent.php src/Sylius/Bundle/UiBundle/Twig/Component/ResourceFormComponentTrait.php
 
 use php_class::prelude::*;
+
+use super::live_collection::live_collection;
+use super::template_prop::template_prop;
+
+/// The name of the class.
+pub const CLASS: &str = r"Sylius\Bundle\UiBundle\Twig\Component\ResourceFormComponent";
+
+/// Registers the class.
+pub fn declare() {
+    Class::new(CLASS)
+        .uses(live_collection)
+        .uses(template_prop)
+        .uses(resource_form_component)
+        .alias("initialize", "__construct")
+        .attribute("", "AsLiveComponent", &[])
+        .register();
+}
 
 /// Adds the members of the trait.
 pub fn resource_form_component(class: Class) -> Class {

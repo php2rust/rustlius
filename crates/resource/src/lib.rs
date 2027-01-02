@@ -25,6 +25,7 @@ pub fn declare() {
     static DECLARED: Once = Once::new();
     DECLARED.call_once(|| {
         doctrine_extensions::declare();
+        exception::declare();
         model::declare();
         factory::declare();
         generator::declare();

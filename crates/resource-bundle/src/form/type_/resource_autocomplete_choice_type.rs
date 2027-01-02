@@ -88,7 +88,7 @@ fn build_view(_: &Value, args: &[Value]) -> Outcome {
 /// `configureOptions()`.
 fn configure_options(this: &Value, args: &[Value]) -> Outcome {
     let resolver = &args[0];
-    resolver.call("setRequired", &[&Value::from(php_array!["resource", "choice_name", "choice_value"])])?.call("setDefaults", &[&Value::from(php_array!["multiple" => false, "error_bubbling" => false, "placeholder" => "", "repository" => { let this = this.clone(); php::closure(move |args| { let this = &this; let options = &args[0];
+    resolver.call("setRequired", &[&Value::from(php_array!["resource", "choice_name", "choice_value"])])?.call("setDefaults", &[&Value::from(php_array!["multiple" => false, "error_bubbling" => false, "placeholder" => "", "repository" => { let this = this.clone(); php::lazy_option(move |args| { let this = &this; let options = &args[0];
 assert::string(&[&options.item(&Value::from("resource"))?])?;
 this.get("resourceRepositoryRegistry")?.call("get", &[&options.item(&Value::from("resource"))?])
  }) }])])?.call("setAllowedTypes", &[&Value::from("resource"), &Value::from(php_array!["string"])])?.call("setAllowedTypes", &[&Value::from("multiple"), &Value::from(php_array!["bool"])])?.call("setAllowedTypes", &[&Value::from("choice_name"), &Value::from(php_array!["string"])])?.call("setAllowedTypes", &[&Value::from("choice_value"), &Value::from(php_array!["string"])])?.call("setAllowedTypes", &[&Value::from("placeholder"), &Value::from(php_array!["string"])])?;

@@ -39,12 +39,12 @@ fn build_form(_: &Value, args: &[Value]) -> Outcome {
 /// `configureOptions()`.
 fn configure_options(_: &Value, args: &[Value]) -> Outcome {
     let resolver = &args[0];
-    resolver.call("setDefaults", &[&Value::from(php_array!["entries" => php::closure(move |args| { let options = &args[0];
+    resolver.call("setDefaults", &[&Value::from(php_array!["entries" => php::lazy_option(move |args| { let options = &args[0];
 let product = options.item(&Value::from("product"))?;
 product.call("getOptions", &[])
  }), "entry_type" => r"Sylius\Bundle\ProductBundle\Form\Type\ProductOptionValueChoiceType", "entry_name" => php::closure(move |args| { let product_option = &args[0];
 product_option.call("getCode", &[])
- }), "entry_options" => php::closure(move |args| { let options = &args[0];
+ }), "entry_options" => php::lazy_option(move |args| { let options = &args[0];
 Ok({ let options = options.clone(); php::closure(move |args| { let product_option = &args[0];
 Ok(Value::from(php_array!["label" => product_option.call("getName", &[])?, "option" => product_option.clone(), "only_available_values" => true, "product" => options.item(&Value::from("product"))?]))
  }) })

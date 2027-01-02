@@ -9,10 +9,12 @@ mod date_period;
 mod email_validator;
 mod event;
 mod exceptions;
+mod expression_language;
 mod form;
 mod generic_event;
 mod http_exceptions;
 mod number_formatter;
+mod parameter_bag;
 mod security;
 pub mod serializer;
 pub mod session;
@@ -26,19 +28,17 @@ use std::sync::{Arc, Once};
 
 use php_class::service::register_constructor;
 use php_class::{Outcome, register_static_method};
-use php2rs_compatibility_tools::value::{Handle, Value, ops};
+use php2rs_compatibility_tools::value::{Value, ops};
 use symfony_finder::Finder;
 use symfony_finder::object::FinderObject;
 use symfony_http_foundation::cookie_object::{self, CookieObject};
-use symfony_http_foundation::request::Request;
-use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::response_object::ResponseObject;
 use symfony_http_foundation::{json_response, redirect_response, response};
 use symfony_messenger::stamp::{DelayStamp, DispatchAfterCurrentBusStamp};
 use symfony_mime::address;
 use symfony_mime::objects::{AddressObject, EMAIL, EmailObject};
-use symfony_property_access::PropertyAccess;
 use symfony_property_access::dependency_injection::PropertyAccessorObject;
+use symfony_property_access::{PropertyAccess, PropertyPath};
 
 const PROPERTY_ACCESS: &str = r"Symfony\Component\PropertyAccess\PropertyAccess";
 
@@ -53,9 +53,11 @@ pub fn declare() {
         event::declare();
         generic_event::declare();
         exceptions::declare();
+        expression_language::declare();
         form::declare();
         http_exceptions::declare();
         number_formatter::declare();
+        parameter_bag::declare();
         security::declare();
         session::declare();
         slug::declare();
@@ -63,9 +65,6 @@ pub fn declare() {
         twig_error::declare();
         validator::declare();
         voter::declare();
-        register_constructor(r"Symfony\Component\HttpFoundation\ParameterBag", |_| {
-            Ok(parameter_bag())
-        });
         register_constructor(response::CLASS, |arguments| {
             new_response(response::CLASS, arguments)
         });
@@ -86,6 +85,15 @@ pub fn declare() {
         });
         register_constructor(EMAIL, |_| Ok(EmailObject::construct()));
         register_constructor(address::CLASS, AddressObject::construct);
+        register_constructor(PropertyPath::CLASS, |arguments| {
+            let path = arguments
+                .first()
+                .and_then(Value::to_php_string)
+                .unwrap_or_default();
+            PropertyPath::new(&path.to_string_lossy())
+                .map(PropertyPath::object)
+                .map_err(|error| error.to_thrown())
+        });
         register_static_method(address::CLASS, "create", |arguments| {
             let arguments: Vec<Value> = arguments.iter().copied().cloned().collect();
             AddressObject::create(&arguments)
@@ -101,15 +109,6 @@ pub fn declare() {
 /// `new $class(...$arguments)` of a class of responses.
 fn new_response(class: &str, arguments: &[Value]) -> Outcome {
     ResponseObject::construct(class, arguments).unwrap_or(Ok(Value::Null))
-}
-
-/// `new ParameterBag()`: the attributes of a request that nobody else has.
-fn parameter_bag() -> Value {
-    let request = RequestObject::value(Handle::new(Request::default()));
-    request
-        .as_object()
-        .and_then(|request| request.property(b"attributes"))
-        .unwrap_or_default()
 }
 
 /// `new Finder()`.

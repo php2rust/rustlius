@@ -1,0 +1,112 @@
+{
+    "get": {
+        "arguments": [
+            "page"
+        ],
+        "gives": "12"
+    },
+    "get_null": {
+        "arguments": [
+            "none",
+            "x"
+        ],
+        "gives": "x"
+    },
+    "get_missing": {
+        "arguments": [
+            "missing",
+            "y"
+        ],
+        "gives": "y"
+    },
+    "has": {
+        "arguments": [
+            "none"
+        ],
+        "gives": true
+    },
+    "has_missing": {
+        "arguments": [
+            "missing"
+        ],
+        "gives": false
+    },
+    "all": {
+        "arguments": [],
+        "gives": {
+            "page": "12",
+            "none": null,
+            "list": [
+                1,
+                2
+            ],
+            "yes": "on",
+            "word": "ab-1"
+        }
+    },
+    "all_key": {
+        "arguments": [
+            "list"
+        ],
+        "gives": [
+            1,
+            2
+        ]
+    },
+    "all_text": {
+        "arguments": [
+            "page"
+        ],
+        "gives": "Symfony\\Component\\HttpFoundation\\Exception\\BadRequestException: Unexpected value for parameter \"page\": expecting \"array\", got \"string\"."
+    },
+    "keys": {
+        "arguments": [],
+        "gives": [
+            "page",
+            "none",
+            "list",
+            "yes",
+            "word"
+        ]
+    },
+    "getInt": {
+        "arguments": [
+            "page"
+        ],
+        "gives": 12
+    },
+    "getInt_wrong": {
+        "arguments": [
+            "word"
+        ],
+        "gives": "Symfony\\Component\\HttpFoundation\\Exception\\UnexpectedValueException: Parameter value \"word\" cannot be converted to \"int\"."
+    },
+    "getString": {
+        "arguments": [
+            "page"
+        ],
+        "gives": "12"
+    },
+    "getBoolean": {
+        "arguments": [
+            "yes"
+        ],
+        "gives": true
+    },
+    "getAlpha": {
+        "arguments": [
+            "word"
+        ],
+        "gives": "ab"
+    },
+    "getDigits": {
+        "arguments": [
+            "word"
+        ],
+        "gives": "1"
+    },
+    "count": {
+        "arguments": [],
+        "gives": 5
+    }
+}

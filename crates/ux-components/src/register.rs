@@ -195,6 +195,7 @@ fn inherited(class: &AttributedClass, known: &HashMap<String, Vec<Attribute>>) -
 ///
 /// When a `#[LiveProp]` has arguments that do not fit together.
 pub fn register_components() -> Result<(), Thrown> {
+    crate::live_form_utility::register();
     let mut known = HashMap::new();
     for class in attributed_classes() {
         let Some(info) = class_table::get(&class.class).map(|entry| entry.info.clone()) else {

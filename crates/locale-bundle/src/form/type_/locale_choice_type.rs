@@ -72,7 +72,7 @@ fn configure_options(this: &Value, args: &[Value]) -> Outcome {
         "configureOptions",
         &[resolver],
     )?;
-    resolver.call("setDefaults", &[&Value::from(php_array!["choices" => { let this = this.clone(); php::closure(move |_| { let this = &this; this.get("localeRepository")?.call("findAll", &[])
+    resolver.call("setDefaults", &[&Value::from(php_array!["choices" => { let this = this.clone(); php::lazy_option(move |_| { let this = &this; this.get("localeRepository")?.call("findAll", &[])
  }) }, "choice_value" => "code", "choice_label" => "name", "choice_translation_domain" => false, "label" => "sylius.form.locale.locale", "placeholder" => "sylius.form.locale.select"])])?;
     Ok(Value::Null)
 }

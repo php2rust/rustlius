@@ -142,7 +142,15 @@ impl Php for Value {
                 self.debug_type()
             ))
         })?;
-        invoke(object, method, Call::with(&owned(arguments)))
+        let arguments = owned(arguments);
+        // An object of a port can have the name of a class that an
+        // application's class extends, and has its own methods.
+        if object.downcast_ref::<EntityObject>().is_none()
+            && let Some(given) = object.call_method(method, &arguments)
+        {
+            return given;
+        }
+        invoke(object, method, Call::with(&arguments))
     }
 
     fn call_of(&self, parent: &str, method: &str, arguments: &[&Value]) -> Outcome {

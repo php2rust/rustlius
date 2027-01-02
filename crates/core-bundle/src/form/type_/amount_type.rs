@@ -50,7 +50,7 @@ fn configure_options(_: &Value, args: &[Value]) -> Outcome {
         .call(
             "setDefaults",
             &[&Value::from(
-                php_array!["label" => php::closure(move |args| { let options = &args[0];
+                php_array!["label" => php::lazy_option(move |args| { let options = &args[0];
                 options.item(&Value::from("channel"))?.call("getName", &[])
                  })],
             )],
