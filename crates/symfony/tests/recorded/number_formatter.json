@@ -1,0 +1,91 @@
+{
+    "decimal": {
+        "constructor": [
+            "en_US",
+            1
+        ],
+        "method": "format",
+        "arguments": [
+            1234567.891
+        ],
+        "gives": "1,234,567.891"
+    },
+    "german": {
+        "constructor": [
+            "de_DE",
+            1
+        ],
+        "method": "format",
+        "arguments": [
+            1234567.891
+        ],
+        "gives": "1.234.567,891"
+    },
+    "whole": {
+        "constructor": [
+            "en_US",
+            1
+        ],
+        "method": "format",
+        "arguments": [
+            -42
+        ],
+        "gives": "-42"
+    },
+    "percent": {
+        "constructor": [
+            "en_US",
+            3
+        ],
+        "method": "format",
+        "arguments": [
+            0.256
+        ],
+        "gives": "26%"
+    },
+    "currency": {
+        "constructor": [
+            "en_US",
+            2
+        ],
+        "method": "formatCurrency",
+        "arguments": [
+            1234.5,
+            "USD"
+        ],
+        "gives": "$1,234.50"
+    },
+    "currency_german": {
+        "constructor": [
+            "de_DE",
+            2
+        ],
+        "method": "formatCurrency",
+        "arguments": [
+            1234.5,
+            "EUR"
+        ],
+        "gives": "1.234,50 €"
+    },
+    "currency_yen": {
+        "constructor": [
+            "ja_JP",
+            2
+        ],
+        "method": "formatCurrency",
+        "arguments": [
+            1234.5,
+            "JPY"
+        ],
+        "gives": "￥1,234"
+    },
+    "pattern": {
+        "constructor": [
+            "en_US",
+            2
+        ],
+        "method": "getPattern",
+        "arguments": [],
+        "gives": "¤#,##0.00"
+    }
+}

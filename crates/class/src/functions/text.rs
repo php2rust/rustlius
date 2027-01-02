@@ -87,26 +87,36 @@ pub fn mb_strpos(arguments: &[&Value]) -> Outcome {
     ))
 }
 
-/// `strpos()`.
-pub fn strpos(arguments: &[&Value]) -> Outcome {
-    let subject = ops::to_string(argument(arguments, 0))?;
-    let needle = ops::to_string(argument(arguments, 1))?;
-    let (subject, needle) = (subject.as_bytes(), needle.as_bytes());
-    let offset = argument(arguments, 2).int();
-    let start = if offset < 0 {
-        usize::try_from(-offset)
-            .ok()
-            .and_then(|back| subject.len().checked_sub(back))
+/// PHP's error for an offset outside of the text.
+fn outside(function: &str) -> Thrown {
+    let message =
+        format!("{function}(): Argument #3 ($offset) must be contained in argument #1 ($haystack)");
+    Thrown::new("ValueError", message, 0)
+}
+
+/// The position of an offset, which counts from the end when it is negative;
+/// `None` outside of a text of `size` bytes.
+fn offset_in(size: usize, offset: i64) -> Option<usize> {
+    let distance = usize::try_from(offset.unsigned_abs()).ok()?;
+    if offset < 0 {
+        size.checked_sub(distance)
     } else {
-        usize::try_from(offset).ok()
-    };
-    let Some(start) = start.filter(|start| *start <= subject.len()) else {
-        let message =
-            "strpos(): Argument #3 ($offset) must be contained in argument #1 ($haystack)";
-        return Err(Thrown::new("ValueError", message, 0));
-    };
+        Some(distance).filter(|start| *start <= size)
+    }
+}
+
+/// The first position of `needle` from the offset on.
+fn first_position(function: &str, subject: &[u8], needle: &[u8], offset: i64) -> Outcome {
+    let start = offset_in(subject.len(), offset).ok_or_else(|| outside(function))?;
     let position = (start..=subject.len()).find(|&at| subject[at..].starts_with(needle));
     Ok(position.map_or_else(|| false.into(), length))
+}
+
+/// `strpos()`.
+pub fn strpos(arguments: &[&Value]) -> Outcome {
+    let (subject, needle) = (bytes(arguments, 0)?, bytes(arguments, 1)?);
+    let offset = argument(arguments, 2).int();
+    first_position("strpos", subject.as_bytes(), needle.as_bytes(), offset)
 }
 
 /// `parse_url($url, PHP_URL_PATH)`.
@@ -273,15 +283,20 @@ pub fn json_decode(arguments: &[&Value]) -> Outcome {
     .map_err(json_exception)
 }
 
+/// The quotes that the flags `ENT_COMPAT` and `ENT_QUOTES` name.
+const fn quotes(flags: i64) -> Quotes {
+    match flags & 3 {
+        0 => Quotes::None,
+        2 => Quotes::Double,
+        _ => Quotes::Both,
+    }
+}
+
 /// `htmlspecialchars()` of UTF-8.
 pub fn htmlspecialchars(arguments: &[&Value]) -> Outcome {
     // ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401
     let flags = arguments.get(1).map_or(3 | 8, |flags| flags.int());
-    let quotes = match flags & 3 {
-        0 => Quotes::None,
-        2 => Quotes::Double,
-        _ => Quotes::Both,
-    };
+    let quotes = quotes(flags);
     let invalid = if flags & 4 != 0 {
         InvalidUtf8::Ignore
     } else if flags & 8 != 0 {
@@ -604,23 +619,50 @@ pub fn htmlentities(arguments: &[&Value]) -> Outcome {
         })
         .copied()
         .collect::<Vec<_>>();
-    Ok(text(htmlentities_once(&escaped, Quotes::Both)))
+    let flags = arguments.get(1).map_or(3, |flags| flags.int());
+    Ok(text(htmlentities_once(&escaped, quotes(flags))))
 }
 
 /// `strrpos($text, $needle)`.
 pub fn strrpos(arguments: &[&Value]) -> Outcome {
     let (subject, needle) = (bytes(arguments, 0)?, bytes(arguments, 1)?);
     let (subject, needle) = (subject.as_bytes(), needle.as_bytes());
-    let position = (0..=subject.len()).rfind(|&at| subject[at..].starts_with(needle));
+    let offset = argument(arguments, 2).int();
+    let start = offset_in(subject.len(), offset).ok_or_else(|| outside("strrpos"))?;
+    // With a negative offset the search goes from there to the start.
+    let mut range = if offset < 0 {
+        0..=start
+    } else {
+        start..=subject.len()
+    };
+    let position = range.rfind(|&at| subject[at..].starts_with(needle));
     Ok(position.map_or_else(|| false.into(), length))
 }
 
 /// `substr_count($text, $needle)`.
 pub fn substr_count(arguments: &[&Value]) -> Outcome {
     let (subject, needle) = (bytes(arguments, 0)?, bytes(arguments, 1)?);
-    let (mut rest, needle) = (subject.as_bytes(), needle.as_bytes());
+    let (subject, needle) = (subject.as_bytes(), needle.as_bytes());
+    if needle.is_empty() {
+        let message = "substr_count(): Argument #2 ($needle) must not be empty";
+        return Err(Thrown::new("ValueError", message, 0));
+    }
+    let offset = argument(arguments, 2).int();
+    let start = offset_in(subject.len(), offset).ok_or_else(|| outside("substr_count"))?;
+    let mut rest = &subject[start..];
+    if let Some(size) = arguments.get(3).filter(|size| !size.is_null()) {
+        let size = size.int();
+        let end = if size < 0 {
+            offset_in(rest.len(), size)
+        } else {
+            usize::try_from(size).ok().filter(|end| *end <= rest.len())
+        };
+        let message =
+            "substr_count(): Argument #4 ($length) must be contained in argument #1 ($haystack)";
+        rest = &rest[..end.ok_or_else(|| Thrown::new("ValueError", message, 0))?];
+    }
     let mut count = 0;
-    while !needle.is_empty() && rest.len() >= needle.len() {
+    while rest.len() >= needle.len() {
         if rest.starts_with(needle) {
             count += 1;
             rest = &rest[needle.len()..];
@@ -677,11 +719,9 @@ pub fn addslashes(arguments: &[&Value]) -> Outcome {
 
 /// `stripos()`.
 pub fn stripos(arguments: &[&Value]) -> Outcome {
-    let lower = |index| {
-        bytes(arguments, index)
-            .map(|text| Value::from(PhpString::from(text.as_bytes().to_ascii_lowercase())))
-    };
-    strpos(&[&lower(0)?, &lower(1)?, argument(arguments, 2)])
+    let lower = |index| bytes(arguments, index).map(|text| text.as_bytes().to_ascii_lowercase());
+    let offset = argument(arguments, 2).int();
+    first_position("stripos", &lower(0)?, &lower(1)?, offset)
 }
 
 /// `preg_replace_callback()` of one pattern in one text.
@@ -689,10 +729,17 @@ pub fn preg_replace_callback(arguments: &[&Value]) -> Outcome {
     let callback = argument(arguments, 1);
     let subject = bytes(arguments, 2)?;
     let mut thrown = None;
+    // -1 is no limit.
+    let limit = arguments.get(3).map_or(-1, |limit| limit.int());
+    let mut left = usize::try_from(limit).unwrap_or(usize::MAX);
     let result = pattern(arguments)?.replace_callback(subject.as_bytes(), |groups| {
         if thrown.is_some() {
             return Vec::new();
         }
+        if left == 0 {
+            return groups[0].unwrap_or_default().to_vec();
+        }
+        left -= 1;
         let last = groups
             .iter()
             .rposition(Option::is_some)

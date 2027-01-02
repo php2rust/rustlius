@@ -3,6 +3,7 @@
 //! Upstream: none
 
 mod expression_language;
+mod number_formatter;
 mod parameter_bag;
 
 use std::collections::BTreeMap;
