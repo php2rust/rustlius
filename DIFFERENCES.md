@@ -63,6 +63,8 @@ What the port does not do in the same way, on purpose.
   `supports()` stops with a `TypeError`.
 - `new Session()` needs a storage. The session of a request comes from the
   session factory of the kernel.
+- `getAccessDecision()` of `AbstractController` does not work, because there is
+  no object of `AccessDecision` for code in PHP style. Use `isGranted()`.
 
 ## PHP code as Rust
 
@@ -74,6 +76,11 @@ What the port does not do in the same way, on purpose.
   `getPattern()`, `getErrorCode()` and `getErrorMessage()`. It does not take a
   pattern (`PATTERN_DECIMAL`), and a formatter without an error gives the code
   0, where PHP can give a warning of ICU (-127).
+
+- `stream()` of `AbstractController` makes the full text of the page first and
+  sends it then. PHP sends each part when it is ready.
+- A query builder that did not come from `createQueryBuilder()` of a repository
+  or of an entity manager gives an error for `getEntityManager()`.
 
 ## Shop pages
 
