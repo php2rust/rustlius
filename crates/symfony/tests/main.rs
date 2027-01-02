@@ -2,6 +2,7 @@
 //!
 //! Upstream: none
 
+mod controller;
 mod expression_language;
 mod number_formatter;
 mod parameter_bag;
