@@ -4,8 +4,9 @@
 use std::collections::BTreeSet;
 use std::sync::{Arc, PoisonError, RwLock};
 
+use php2rs_compatibility_tools::date::{self, DateTimeZone};
 use php2rs_compatibility_tools::value::date_interval::DateInterval;
-use php2rs_compatibility_tools::value::datetime::{DateTime, date_default_timezone_get};
+use php2rs_compatibility_tools::value::datetime::{DateTime, TimeZone, date_default_timezone_get};
 use php2rs_compatibility_tools::value::object::Closure;
 use php2rs_compatibility_tools::value::{
     Key, PhpArray, PhpString, Thrown, Value, date_create, functions, ops,
@@ -186,7 +187,8 @@ pub fn exception(class: &str, arguments: &[&Value]) -> Outcome<Thrown> {
     exception::plain(class, arguments)
 }
 
-/// `new DateTime($text)` or `new DateInterval($text)`; `None` for a class that is not one of the dates.
+/// `new DateTime($text, $zone)`, `new DateTimeZone($name)` or `new DateInterval($text)`; `None` for
+/// a class that is not one of the dates.
 pub(crate) fn construct_date(class: &str, arguments: &[&Value]) -> Option<Outcome> {
     if class == "DateInterval" {
         let text = match ops::to_string(argument(arguments, 0)) {
@@ -203,6 +205,14 @@ pub(crate) fn construct_date(class: &str, arguments: &[&Value]) -> Option<Outcom
             Err(unsupported) => Err(Thrown::new("Error", format!("{unsupported:?}"), 0)),
         });
     }
+    if class == "DateTimeZone" {
+        let name = match argument(arguments, 0).text() {
+            Ok(name) => name,
+            Err(thrown) => return Some(Err(thrown)),
+        };
+        let zone = DateTimeZone::new(&name).map_err(|error| date::object::thrown(&error));
+        return Some(zone.map(Value::new_object));
+    }
     let is_mutable = match class {
         "DateTime" => true,
         "DateTimeImmutable" => false,
@@ -215,7 +225,8 @@ pub(crate) fn construct_date(class: &str, arguments: &[&Value]) -> Option<Outcom
         },
         None => PhpString::from("now"),
     };
-    let zone = Some(date_default_timezone_get());
+    let zone = date::object::zone_of(argument(arguments, 1));
+    let zone = Some(zone.map_or_else(date_default_timezone_get, TimeZone::from));
     Some(match date_create::date_create(text.as_bytes(), zone) {
         Ok(Ok(date)) if is_mutable => Ok(DateTime::object(date)),
         Ok(Ok(date)) => Ok(date.object()),
@@ -708,6 +719,35 @@ mod tests {
         };
 
         let found = unpacked(&elements).unwrap();
+
+        assert_eq!(found, part(2));
+    }
+
+    fn formatted(text: &Value, zone: &Value) -> Outcome {
+        let zone = match zone {
+            Value::Null => Value::Null,
+            name => construct("DateTimeZone", &[name])?,
+        };
+        construct("DateTimeImmutable", &[text, &zone])?.call("format", &[&"c e T".into()])
+    }
+
+    /// The cases of `oracle/record_new_dates.php`.
+    #[rstest]
+    fn a_new_date_has_the_zone_of_php(
+        #[values(
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+        )]
+        case: i64,
+    ) {
+        let recorded: Value = include_str!("../tests/data/new_dates.json").into();
+        let recorded = json_decode(&[&recorded, &true.into()]).unwrap();
+        let case = recorded.item(&case.into()).unwrap();
+        let part = |index: i64| case.item(&index.into()).unwrap();
+
+        let found = formatted(&part(0), &part(1)).unwrap_or_else(|thrown| {
+            let message = thrown.message.to_string_lossy();
+            PhpArray::list([thrown.class.as_str().into(), message.as_ref().into()]).into()
+        });
 
         assert_eq!(found, part(2));
     }

@@ -13,7 +13,8 @@ pub struct Attribute {
     /// `""` for the class, `$name` for a property, `name` for a method and
     /// `name($parameter)` for a parameter.
     pub member: String,
-    /// The short name of the class of the attribute.
+    /// The class of the attribute: its name with the namespace when the
+    /// program reads the attribute by reflection, else its short name.
     pub name: String,
     /// The arguments, by name or by position.
     pub arguments: BTreeMap<String, Value>,
@@ -58,4 +59,18 @@ pub fn attributed_classes() -> Vec<AttributedClass> {
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
         .clone()
+}
+
+/// The attributes of a member that the program reads by reflection.
+pub(crate) fn attributes_of(class: &str, member: &str) -> Vec<Attribute> {
+    let classes = CLASSES.lock().unwrap_or_else(PoisonError::into_inner);
+    let known = classes
+        .iter()
+        .find(|known| known.class.eq_ignore_ascii_case(class));
+    let attributes = known
+        .into_iter()
+        .flat_map(|class| &class.attributes)
+        .filter(|attribute| attribute.name.contains('\\'))
+        .filter(|attribute| attribute.member.eq_ignore_ascii_case(member));
+    attributes.cloned().collect()
 }

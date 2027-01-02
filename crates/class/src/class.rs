@@ -333,6 +333,12 @@ impl Class {
                     }
                 }),
             );
+            if signature.0.is_static() {
+                let (class, name) = (self.name.clone(), signature.0.name.clone());
+                class_table::declare_static_method(&self.name, &signature.0.name, move |given| {
+                    call_static(&class, &name, &given.iter().collect::<Vec<_>>())
+                });
+            }
             register_listener_method(
                 &self.name,
                 &signature.0.name,
