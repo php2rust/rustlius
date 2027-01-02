@@ -45,6 +45,8 @@ fn with_strategy<T>(
     body: impl FnOnce(&Strategy) -> Outcome<T>,
 ) -> Outcome<T> {
     for (_, listener) in manager.get_event_manager().get_listeners("onFlush") {
+        // A listener that is a service stands for the real one.
+        let listener = listener.target().unwrap_or(listener);
         let listener: &dyn Any = listener.as_ref();
         if let Some(listener) = listener.downcast_ref::<TreeListener>() {
             return body(listener.strategy());
