@@ -4,6 +4,7 @@
 
 use std::cmp::Ordering;
 
+use php2rs_compatibility_tools::value::array::compare_keys;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, numeric, ops, random};
 
 use super::{argument, array};
@@ -155,13 +156,12 @@ pub fn ksort(list: &mut Value, _: &[&Value]) -> Outcome {
 
 /// `krsort()` with the flag `SORT_REGULAR`.
 pub fn krsort(list: &mut Value, _: &[&Value]) -> Outcome {
-    let mut sorted = array(&[&*list], 0);
-    sorted.ksort();
-    let mut entries: Vec<_> = sorted
+    let mut entries: Vec<_> = array(&[&*list], 0)
         .iter()
         .map(|(key, value)| (key.clone(), value.clone()))
         .collect();
-    entries.reverse();
+    // Equal keys, such as 10 and '1e1', keep their order.
+    entries.sort_by(|(a, _), (b, _)| compare_keys(b, a));
     *list = entries.into_iter().collect::<PhpArray>().into();
     Ok(true.into())
 }

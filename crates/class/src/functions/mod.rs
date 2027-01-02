@@ -373,3 +373,106 @@ pub fn array_intersect_key(arguments: &[&Value]) -> Outcome {
     });
     Ok(kept?.into())
 }
+
+#[cfg(test)]
+mod tests {
+    use php2rs_compatibility_tools::value::{PhpArray, Value};
+    use rstest::rstest;
+
+    use crate::{Outcome, Php, php, same};
+
+    type Function = fn(&[&Value]) -> Outcome;
+    type Changing = fn(&mut Value, &[&Value]) -> Outcome;
+
+    /// The recorded calls of a function: the arguments and the result.
+    fn recorded(name: &str) -> Vec<(Vec<Value>, Value)> {
+        let recorded: Value = include_str!("../../tests/data/more_functions.json").into();
+        let recorded = php::json_decode(&[&recorded, &true.into()]).unwrap();
+        let calls = recorded
+            .pairs()
+            .unwrap()
+            .into_iter()
+            .filter_map(|(_, call)| {
+                let mut parts = call.pairs().unwrap().into_iter().map(|(_, part)| part);
+                let called = parts.next().unwrap();
+                let mut arguments: Vec<Value> = parts.map(closure_of).collect();
+                let result = arguments.pop().unwrap();
+                (called.text().unwrap() == name).then_some((arguments, result))
+            });
+        calls.collect()
+    }
+
+    /// A value of the recorded call, with the closure for its name.
+    fn closure_of(value: Value) -> Value {
+        match value.text().ok().as_deref() {
+            Some("@upper") => {
+                php::closure(|arguments| php::mb_strtoupper(&[&arguments[0].item(&0.into())?]))
+            }
+            Some("@json") => php::closure(|arguments| php::json_encode(&[&arguments[0]])),
+            _ => value,
+        }
+    }
+
+    fn result_of(outcome: Outcome) -> Value {
+        outcome.unwrap_or_else(|thrown| {
+            let message = thrown.message.to_string_lossy();
+            PhpArray::list([thrown.class.as_str().into(), message.as_ref().into()]).into()
+        })
+    }
+
+    /// The calls whose result differs from the one of PHP.
+    fn differences(
+        name: &str,
+        call: impl Fn(&[Value]) -> Value,
+    ) -> Vec<(Vec<Value>, Value, Value)> {
+        let calls = recorded(name);
+        assert!(!calls.is_empty(), "no call of {name} is recorded");
+        let results = calls.into_iter().map(|(arguments, expected)| {
+            let found = call(&arguments);
+            (arguments, expected, found)
+        });
+        results
+            .filter(|(_, expected, found)| !same(expected, found))
+            .collect()
+    }
+
+    /// The calls of `oracle/record_more_functions.php`.
+    #[rstest]
+    #[case::array_replace("array_replace", php::array_replace)]
+    #[case::array_intersect_key("array_intersect_key", php::array_intersect_key)]
+    #[case::hexdec("hexdec", php::hexdec)]
+    #[case::md5("md5", php::md5)]
+    #[case::is_object("is_object", php::is_object)]
+    #[case::is_iterable("is_iterable", php::is_iterable)]
+    #[case::is_numeric("is_numeric", php::is_numeric)]
+    #[case::str_repeat("str_repeat", php::str_repeat)]
+    #[case::strrpos("strrpos", php::strrpos)]
+    #[case::stripos("stripos", php::stripos)]
+    #[case::substr_count("substr_count", php::substr_count)]
+    #[case::substr_replace("substr_replace", php::substr_replace)]
+    #[case::mb_strlen("mb_strlen", php::mb_strlen)]
+    #[case::preg_replace_callback("preg_replace_callback", php::preg_replace_callback)]
+    #[case::rawurlencode("rawurlencode", php::rawurlencode)]
+    #[case::addslashes("addslashes", php::addslashes)]
+    #[case::htmlentities("htmlentities", php::htmlentities)]
+    fn a_function_gives_the_result_of_php(#[case] name: &str, #[case] function: Function) {
+        let differences = differences(name, |arguments| {
+            result_of(function(&arguments.iter().collect::<Vec<_>>()))
+        });
+        assert!(differences.is_empty(), "{differences:?}");
+    }
+
+    #[rstest]
+    #[case::ksort("ksort", php::ksort)]
+    #[case::krsort("krsort", php::krsort)]
+    #[case::array_splice("array_splice", php::array_splice)]
+    fn a_function_changes_its_argument_as_in_php(#[case] name: &str, #[case] function: Changing) {
+        let differences = differences(name, |arguments| {
+            let mut list = arguments[0].clone();
+            let others: Vec<&Value> = arguments[1..].iter().collect();
+            let result = result_of(function(&mut list, &others));
+            PhpArray::list([result, list]).into()
+        });
+        assert!(differences.is_empty(), "{differences:?}");
+    }
+}

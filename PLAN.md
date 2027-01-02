@@ -23,6 +23,15 @@ phase 7. Left for later phases: the listeners of kernel events and the Twig
 functions (phase 4 compares them with real HTTP requests), and the payment
 requests that need the gateways of Payum (phase 5).
 
+Phase 4 is complete: the shop pages give the same HTML, cookies and redirects as
+PHP. 151 requests in 8 flows cover the home page, categories, search, products,
+reviews, the cart with its live components, registration, sign-in, passwords,
+the address book and the error pages (`compare/flow.py`). The web server
+(`serve`) frees all objects of a request when it ends: more requests add no
+memory. The pages use the interpreter of Twig. Compiled templates, which are
+faster, come in phase 8. The cart pages were a part of phase 5 before. Left for
+phase 6: the forms, grids, menus and components of the administration.
+
 ## Goal
 
 1. Find defects in the php2rust ports. This is the first

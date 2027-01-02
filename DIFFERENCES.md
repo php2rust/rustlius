@@ -70,3 +70,12 @@ What the port does not do in the same way, on purpose.
   runs to its end at the call, and not step by step.
 - A listener gets the event and its name, but not the dispatcher as a third
   argument.
+- `new NumberFormatter()` has the methods `format()`, `formatCurrency()`,
+  `getPattern()`, `getErrorCode()` and `getErrorMessage()`. It does not take a
+  pattern (`PATTERN_DECIMAL`), and a formatter without an error gives the code
+  0, where PHP can give a warning of ICU (-127).
+
+## Shop pages
+
+- The pages do not have the logo of Sylius.
+- The port does not send telemetry.

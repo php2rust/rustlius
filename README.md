@@ -20,9 +20,10 @@ its logo.
 ## State
 
 The port is not ready for a shop. The Kernel starts with all bundles, and the
-database, the entities, the repositories and a large part of the logic are
-there. There are no pages, no API and no checkout yet. [PLAN.md](PLAN.md) has
-the phases and what is ready. [DIFFERENCES.md](DIFFERENCES.md) has what is not
+database, the entities, the repositories and the logic of the shop are there.
+The pages for products, the cart and the account of a customer work. There is no
+checkout, no administration and no API yet. [PLAN.md](PLAN.md) has the phases and
+what is ready. [DIFFERENCES.md](DIFFERENCES.md) has what is not
 the same as in PHP on purpose.
 
 The program never sends data of a shop to the makers of Sylius: the telemetry
@@ -38,6 +39,7 @@ of Sylius is not ported.
 | `crates/flysystem`, `crates/pagerfanta`, `crates/doctrine-extensions`, ... | Libraries that the shop needs and that had no Rust port |
 | `crates/class`, `crates/symfony`, `crates/orm-object` | How translated PHP classes work with the ported packages |
 | `oracle` | The programs that record the expected results with PHP |
+| `compare` | The program that sends the same requests to the PHP shop and to the port, and compares the answers |
 
 ## Tests
 

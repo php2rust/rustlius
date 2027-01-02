@@ -1,0 +1,18 @@
+STEPS = [
+    ("get", "/en_US/login"),
+    ("submit", "login-check", {"_username": "shop@example.com", "_password": "wrong"}),
+    ("follow",),
+    ("submit", "login-check", {"_username": "shop@example.com", "_password": "sylius"}),
+    ("follow",),
+    ("get", "/en_US/"),
+    ("get", "/en_US/login"),
+    ("get", "/en_US/account/dashboard"),
+    ("get", "/en_US/account/orders/"),
+    ("get", "/en_US/account/profile/edit"),
+    ("get", "/en_US/account/change-password"),
+    ("get", "/en_US/account/address-book/"),
+    ("get", "/en_US/account/address-book/add"),
+    ("get", "/en_US/logout"),
+    ("follow",),
+    ("get", "/en_US/account/dashboard"),
+]

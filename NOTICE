@@ -6,6 +6,10 @@ affiliated with, or endorsed by, the makers of Sylius.
 
 It also has ports of parts of these packages:
 
+  api-platform/hydra 5.1.1 (https://github.com/api-platform/hydra),
+  in crates/api-platform-bundle
+    Copyright (c) 2015-present Kévin Dunglas.
+    MIT licence: licenses/api-platform-hydra.txt.
   api-platform/metadata 5.1.1 (https://github.com/api-platform/metadata),
   in crates/api-platform-bundle
     Copyright (c) 2015-present Kévin Dunglas.
@@ -22,6 +26,10 @@ It also has ports of parts of these packages:
   in crates/pagerfanta-bundle
     Copyright (c) 2019 Michael Babker.
     MIT licence: licenses/babdev-pagerfanta-bundle.txt.
+  doctrine/collections 2.6.0 (https://github.com/doctrine/collections),
+  in crates/orm-object
+    Copyright (c) 2006-2013 Doctrine Project.
+    MIT licence: licenses/doctrine-collections.txt.
   doctrine/dbal 4.6.0 (https://github.com/doctrine/dbal),
   in crates/orm-object
     Copyright (c) 2006-2018 Doctrine Project.
@@ -115,7 +123,7 @@ It also has ports of parts of these packages:
     Copyright (c) 2011-present Sylius Sp. z o.o.
     MIT licence: licenses/sylius-fixtures-bundle.txt.
   sylius/grid-bundle 1.16.3 (https://github.com/Sylius/SyliusGridBundle),
-  in crates/grid-bundle
+  in crates/grid, crates/grid-bundle
     Copyright (c) 2011-present Sylius Sp. z o.o.
     MIT licence: licenses/sylius-grid-bundle.txt.
   sylius/mailer-bundle 2.2.1 (https://github.com/Sylius/SyliusMailerBundle),
@@ -142,6 +150,18 @@ It also has ports of parts of these packages:
   in crates/twig-hooks-bundle
     Copyright (c) 2024-present Sylius Sp. z o.o.
     MIT licence: licenses/sylius-twig-hooks.txt.
+  symfony/asset 8.2.2 (https://github.com/symfony/asset),
+  in crates/symfony
+    Copyright (c) 2004-present Fabien Potencier.
+    MIT licence: licenses/symfony-asset.txt.
+  symfony/cache 8.2.2 (https://github.com/symfony/cache),
+  in crates/symfony
+    Copyright (c) 2016-present Fabien Potencier.
+    MIT licence: licenses/symfony-cache.txt.
+  symfony/dependency-injection 8.2.2 (https://github.com/symfony/dependency-injection),
+  in crates/symfony
+    Copyright (c) 2004-present Fabien Potencier.
+    MIT licence: licenses/symfony-dependency-injection.txt.
   symfony/event-dispatcher 8.2.1 (https://github.com/symfony/event-dispatcher),
   in crates/symfony
     Copyright (c) 2004-present Fabien Potencier.
@@ -150,6 +170,10 @@ It also has ports of parts of these packages:
   in crates/symfony
     Copyright (c) 2018-present Fabien Potencier.
     MIT licence: licenses/symfony-event-dispatcher-contracts.txt.
+  symfony/form 8.2.2 (https://github.com/symfony/form),
+  in crates/symfony
+    Copyright (c) 2004-present Fabien Potencier.
+    MIT licence: licenses/symfony-form.txt.
   symfony/http-foundation 8.2.2 (https://github.com/symfony/http-foundation),
   in crates/symfony
     Copyright (c) 2004-present Fabien Potencier.
@@ -162,6 +186,18 @@ It also has ports of parts of these packages:
   in crates/symfony
     Copyright (c) 2004-present Fabien Potencier.
     MIT licence: licenses/symfony-security-core.txt.
+  symfony/security-http 8.2.2 (https://github.com/symfony/security-http),
+  in crates/symfony
+    Copyright (c) 2004-present Fabien Potencier.
+    MIT licence: licenses/symfony-security-http.txt.
+  symfony/serializer 8.2.2 (https://github.com/symfony/serializer),
+  in crates/symfony
+    Copyright (c) 2004-present Fabien Potencier.
+    MIT licence: licenses/symfony-serializer.txt.
+  symfony/ux-live-component 3.9.1 (https://github.com/symfony/ux-live-component),
+  in crates/ux-components
+    Copyright (c) 2021-present Fabien Potencier.
+    MIT licence: licenses/symfony-ux-live-component.txt.
   symfony/validator 8.2.2 (https://github.com/symfony/validator),
   in crates/symfony
     Copyright (c) 2004-present Fabien Potencier.
@@ -170,6 +206,10 @@ It also has ports of parts of these packages:
   in crates/encore-bundle
     Copyright (c) 2004-2018 Fabien Potencier.
     MIT licence: licenses/symfony-webpack-encore-bundle.txt.
+  symfonycasts/dynamic-forms 0.2.0 (https://github.com/SymfonyCasts/dynamic-forms),
+  in crates/dynamic-forms
+    Copyright (c) SymfonyCasts <https://symfonycasts.com/>.
+    MIT licence: licenses/symfonycasts-dynamic-forms.txt.
   twig/twig 3.32.1 (https://github.com/twigphp/Twig),
   in crates/symfony
     Copyright (c) 2009-present by the Twig Team.
