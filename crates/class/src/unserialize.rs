@@ -3,9 +3,9 @@
 //!
 //! Upstream: none
 
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError, RwLock};
 
-use php2rs_compatibility_tools::value::serialize::{TryConstructor, declare_class};
+use php2rs_compatibility_tools::value::serialize::{Classes, TryConstructor, declare_class};
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 use php2rs_doctrine_orm::object::{EntityObject, find_method};
 use symfony_type_info::class_table;
@@ -15,6 +15,28 @@ use crate::{Outcome, Php};
 /// Lets `unserialize()` make objects of a class, without its constructor.
 pub(crate) fn declare(class: &str) {
     declare_class(class, maker(class));
+}
+
+/// Adds classes to those that `unserialize()` knows.
+pub type AddClasses = fn(&mut Classes);
+
+static MORE_CLASSES: RwLock<Vec<AddClasses>> = RwLock::new(Vec::new());
+
+/// Lets `unserialize()` make objects of the classes that `add` adds, such as
+/// the tokens of the Security component.
+pub fn register_classes(add: AddClasses) {
+    let mut more = MORE_CLASSES.write().unwrap_or_else(PoisonError::into_inner);
+    if !more.iter().any(|known| std::ptr::fn_addr_eq(*known, add)) {
+        more.push(add);
+    }
+}
+
+/// Each class of [`register_classes`].
+pub(crate) fn add_registered(classes: &mut Classes) {
+    let more = MORE_CLASSES.read().unwrap_or_else(PoisonError::into_inner);
+    for add in more.clone() {
+        add(classes);
+    }
 }
 
 /// How `unserialize()` makes an object of `class`; `None` when the class is

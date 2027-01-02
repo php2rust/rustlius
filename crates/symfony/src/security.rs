@@ -24,6 +24,9 @@ const CUSTOM_MESSAGE: &str =
 
 /// Registers the constructor and the errors.
 pub fn declare() {
+    php_class::unserialize::register_classes(|classes| {
+        symfony_security_core::php::allow_classes(classes);
+    });
     register_constructor(TOKEN, token);
     Class::new(RUNTIME)
         .extends("RuntimeException")
