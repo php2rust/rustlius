@@ -2,8 +2,6 @@
 //!
 //! Upstream: none
 
-#![expect(clippy::unwrap_used, reason = "a panic is a test failure")]
-
 use php_class::prelude::*;
 
 /// `serialize(new UsernamePasswordToken(new InMemoryUser('ann', null), 'admin', ['ROLE_A']))`

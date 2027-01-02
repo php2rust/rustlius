@@ -34,6 +34,7 @@ pub fn declare() {
 }
 
 /// `configureOptions()`.
+#[expect(clippy::too_many_lines, reason = "one method of PHP")]
 fn configure_options(_: &Value, args: &[Value]) -> Outcome {
     let resolver = &args[0];
     resolver

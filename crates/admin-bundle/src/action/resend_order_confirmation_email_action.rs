@@ -99,17 +99,13 @@ fn invoke(this: &Value, args: &[Value]) -> Outcome {
 fn redirect(this: &Value, args: &[Value]) -> Outcome {
     let request = &args[0];
     let order = &args[1];
-    let redirect = match request
+    let redirect = request
         .get("attributes")?
         .call(
             "get",
             &[&Value::from("_sylius"), &Value::from(PhpArray::new())],
         )?
-        .item(&Value::from("redirect"))?
-    {
-        Value::Null => Value::Null,
-        value => value,
-    };
+        .item(&Value::from("redirect"))?;
     if redirect.is_null() || php::is_array(&[&redirect])?.is_truthy() {
         return construct(
             r"Symfony\Component\HttpFoundation\RedirectResponse",

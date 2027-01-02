@@ -54,17 +54,17 @@ fn invoke(this: &Value, args: &[Value]) -> Outcome {
                 .call("get", &[&Value::from("referer")])?],
         )
     }) {
-        Ok(value) => return Ok(value),
+        Ok(value) => Ok(value),
         Err(thrown)
             if php::is_thrown(
                 &thrown,
                 &[r"Sylius\Component\Promotion\Exception\CatalogPromotionNotFoundException"],
             ) =>
         {
-            return Err(php::exception(
+            Err(php::exception(
                 r"Symfony\Component\HttpKernel\Exception\NotFoundHttpException",
                 &[&Value::from("The catalog promotion has not been found")],
-            )?);
+            )?)
         }
         Err(thrown)
             if php::is_thrown(
@@ -73,11 +73,11 @@ fn invoke(this: &Value, args: &[Value]) -> Outcome {
             ) =>
         {
             let exception = php::caught(thrown);
-            return Err(php::exception(
+            Err(php::exception(
                 r"Symfony\Component\HttpFoundation\Exception\BadRequestException",
                 &[&exception.call("getMessage", &[])?],
-            )?);
+            )?)
         }
-        Err(thrown) => return Err(thrown),
+        Err(thrown) => Err(thrown),
     }
 }

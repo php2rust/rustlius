@@ -111,13 +111,13 @@ impl BuilderObject {
     fn call(&self, name: &str, arguments: &[Value]) -> Outcome<Option<Value>> {
         Ok(Some(match name {
             "expr" => expr::object(),
-            "getentitymanager" => match &self.manager {
-                Some(manager) => manager::object_of(manager),
-                None => {
+            "getentitymanager" => {
+                let Some(manager) = &self.manager else {
                     let message = "The manager of this query builder is not known.";
                     return Err(Thrown::new("LogicException", message, 0));
-                }
-            },
+                };
+                manager::object_of(manager)
+            }
             "getquery" => query_object(self.make()?.get_query()?),
             "getdql" | "__tostring" => self.make()?.get_dql()?.as_str().into(),
             "getrootalias" => self.make()?.get_root_alias()?.as_str().into(),

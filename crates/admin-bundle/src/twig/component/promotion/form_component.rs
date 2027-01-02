@@ -104,10 +104,7 @@ fn remove_collection_item(this: &Value, args: &[Value]) -> Outcome {
     let property_path = this.call("fieldNameToPropertyPath", &[name, &this.get("formName")?])?;
     let mut data =
         property_accessor.call("getValue", &[&this.get("formValues")?, &property_path])?;
-    let removed_item = match data.item(index)? {
-        Value::Null => Value::Null,
-        value => value,
-    };
+    let removed_item = data.item(index)?;
     if php::is_array(&[&removed_item])?.is_truthy()
         && removed_item.has_item(&Value::from("type"))?
         && php::is_string(&[&removed_item.item(&Value::from("type"))?])?.is_truthy()

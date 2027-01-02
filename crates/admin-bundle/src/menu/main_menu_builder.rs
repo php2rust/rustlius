@@ -301,6 +301,7 @@ fn add_configuration_sub_menu(_: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `addOfficialSupportSubMenu()`.
+#[expect(clippy::too_many_lines, reason = "one method of PHP")]
 fn add_official_support_sub_menu(_: &Value, args: &[Value]) -> Outcome {
     let menu = &args[0];
     let configuration = menu

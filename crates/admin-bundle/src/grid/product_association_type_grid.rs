@@ -17,6 +17,7 @@ pub fn declare() {
 }
 
 /// `__invoke()`.
+#[expect(clippy::too_many_lines, reason = "one method of PHP")]
 fn invoke(_: &Value, args: &[Value]) -> Outcome {
     let grid_builder = &args[0];
     grid_builder
