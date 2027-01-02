@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::sync::{Mutex, MutexGuard, PoisonError, RwLock};
 
 use php2rs_compatibility_tools::value::datetime::{DateTime, DateTimeImmutable};
-use php2rs_compatibility_tools::value::object::ArrayIterator;
+use php2rs_compatibility_tools::value::object::{ArrayIterator, ArrayObject};
 use php2rs_compatibility_tools::value::spl::SplObjectStorage;
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, ops};
 use symfony_options_resolver::OptionsResolver;
@@ -21,6 +21,11 @@ pub fn construct(class: &str, arguments: &[&Value]) -> Option<Value> {
             let flags = arguments.get(1).map_or(0, |flags| flags.int());
             let array = array.cloned().unwrap_or_default();
             Value::new_object(ArrayIterator::with_flags(array, flags))
+        }
+        // The declared class `ArrayObject` is the parent of other classes.
+        ArrayObject::CLASS if arguments.iter().all(|array| array.as_array().is_some()) => {
+            let array = arguments.first().and_then(|array| array.as_array());
+            Value::new_object(ArrayObject::new(array.cloned().unwrap_or_default()))
         }
         r"Doctrine\Common\Collections\ArrayCollection" => {
             let array = arguments.first().and_then(|array| array.as_array());

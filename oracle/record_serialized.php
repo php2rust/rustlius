@@ -46,8 +46,12 @@ class Own
 }
 
 $parcel = new Parcel('outer', ['a' => 1, 2 => true], new Parcel('inner', [null], null));
+// Its part and the part of that part know the parcel.
+$parts = new \ReflectionProperty(Parcel::class, 'parts');
+$ring = new Parcel('ring', [], new Parcel('part', [], null));
+$parts->setValue($ring, [$ring, new Parcel('other part', ['parent' => $ring], null)]);
 $recorded = [];
-foreach (['properties' => $parcel, 'same_object_twice' => [$parcel, $parcel], 'wakeup' => new Waking(), 'own_methods' => new Own()] as $name => $value) {
+foreach (['contains_itself' => $ring, 'properties' => $parcel, 'same_object_twice' => [$parcel, $parcel], 'wakeup' => new Waking(), 'own_methods' => new Own()] as $name => $value) {
     $data = serialize($value);
     $recorded[$name] = [base64_encode($data), base64_encode(serialize(unserialize($data)))];
 }

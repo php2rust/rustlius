@@ -1,12 +1,14 @@
 //! Functions of PHP for files. A failure gives `false` without the warning
-//! of PHP.
+//! of PHP. They find the files inside the program too, such as the
+//! configuration of a bundle.
 //!
 //! Upstream: none
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 use std::{env, fs, process};
 
+use php2rs_compatibility_tools::embedded_files;
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value, path, random};
 
 use super::argument;
@@ -18,23 +20,29 @@ fn file(arguments: &[&Value], index: usize) -> Outcome<PathBuf> {
 
 /// `file_exists()`.
 pub fn file_exists(arguments: &[&Value]) -> Outcome {
-    Ok(file(arguments, 0)?.exists().into())
+    let name = argument(arguments, 0).text()?;
+    let is_embedded =
+        || embedded_files::is_file(name.as_bytes()) || embedded_files::is_dir(name.as_bytes());
+    Ok((Path::new(&name).exists() || is_embedded()).into())
 }
 
 /// `is_file()`.
 pub fn is_file(arguments: &[&Value]) -> Outcome {
-    Ok(file(arguments, 0)?.is_file().into())
+    let name = argument(arguments, 0).text()?;
+    Ok((Path::new(&name).is_file() || embedded_files::is_file(name.as_bytes())).into())
 }
 
 /// `is_dir()`.
 pub fn is_dir(arguments: &[&Value]) -> Outcome {
-    Ok(file(arguments, 0)?.is_dir().into())
+    let name = argument(arguments, 0).text()?;
+    Ok((Path::new(&name).is_dir() || embedded_files::is_dir(name.as_bytes())).into())
 }
 
 /// `file_get_contents()` of a file.
 pub fn file_get_contents(arguments: &[&Value]) -> Outcome {
-    Ok(fs::read(file(arguments, 0)?)
-        .map_or_else(|_| false.into(), |bytes| PhpString::from(bytes).into()))
+    let name = argument(arguments, 0).text()?;
+    let bytes = embedded_files::read(name.as_bytes()).or_else(|| fs::read(&name).ok());
+    Ok(bytes.map_or_else(|| false.into(), |bytes| PhpString::from(bytes).into()))
 }
 
 /// `file_put_contents()` of a text.
@@ -153,4 +161,31 @@ pub fn is_writable(arguments: &[&Value]) -> Outcome {
         fs::OpenOptions::new().append(true).open(path).is_ok()
     }
     .into())
+}
+
+#[cfg(test)]
+mod tests {
+    use php2rs_compatibility_tools::embedded_files::embed;
+    use php2rs_compatibility_tools::value::Value;
+    use rstest::rstest;
+
+    /// The functions find a file that is inside the program.
+    #[rstest]
+    #[case::file("php-class-files/a.xml", [true, true, false])]
+    #[case::directory("php-class-files", [true, false, true])]
+    #[case::nothing("php-class-files/b.xml", [false, false, false])]
+    fn embedded_files_are_files(#[case] path: &str, #[case] expected: [bool; 3]) {
+        let file = embed("php-class-files/a.xml", b"<a/>");
+        let name: Value = file.replace("php-class-files/a.xml", path).into();
+        let found = [super::file_exists, super::is_file, super::is_dir]
+            .map(|function| function(&[&name]).unwrap());
+        assert_eq!(found, expected.map(Value::from));
+    }
+
+    #[test]
+    fn an_embedded_file_has_its_text() {
+        let name = embed("php-class-files/text.xml", b"<text/>").into();
+        let text = super::file_get_contents(&[&name]).unwrap();
+        assert_eq!(text, "<text/>".into());
+    }
 }

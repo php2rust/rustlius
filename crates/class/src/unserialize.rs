@@ -5,7 +5,9 @@
 
 use std::sync::{Arc, PoisonError, RwLock};
 
-use php2rs_compatibility_tools::value::serialize::{Classes, TryConstructor, declare_class};
+use php2rs_compatibility_tools::value::serialize::{
+    Classes, Instantiate, declare_class_in_two_steps,
+};
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 use php2rs_doctrine_orm::object::{EntityObject, find_method};
 use symfony_type_info::class_table;
@@ -14,7 +16,7 @@ use crate::{Outcome, Php};
 
 /// Lets `unserialize()` make objects of a class, without its constructor.
 pub(crate) fn declare(class: &str) {
-    declare_class(class, maker(class));
+    declare_class_in_two_steps(class, instantiator(class), Arc::new(fill));
 }
 
 /// Adds classes to those that `unserialize()` knows.
@@ -39,25 +41,32 @@ pub(crate) fn add_registered(classes: &mut Classes) {
     }
 }
 
-/// How `unserialize()` makes an object of `class`; `None` when the class is
-/// not declared.
-pub(crate) fn maker_of(class: &str) -> Option<TryConstructor> {
+/// Lets `unserialize()` with a list of classes make objects of `class`, when
+/// it is declared.
+pub(crate) fn allow(classes: &mut Classes, class: &str) {
     let class = class.trim_start_matches('\\');
-    class_table::exists(class).then(|| maker(class))
+    if class_table::exists(class) {
+        classes.allow_in_two_steps(class, instantiator(class), Arc::new(fill));
+    } else {
+        classes.allow(class);
+    }
 }
 
-fn maker(class: &str) -> TryConstructor {
+/// An object of `class` without its constructor.
+fn instantiator(class: &str) -> Instantiate {
     let class = class.to_owned();
-    Arc::new(move |properties| make(&class, properties))
+    Arc::new(move || {
+        let not_found = || Thrown::new("Error", format!("Class \"{class}\" not found"), 0);
+        EntityObject::object(&class).ok_or_else(not_found)
+    })
 }
 
-fn make(class: &str, properties: PhpArray) -> Outcome<Arc<dyn PhpObject>> {
-    let not_found = || Thrown::new("Error", format!("Class \"{class}\" not found"), 0);
-    let object = EntityObject::object(class).ok_or_else(not_found)?;
-    let value = Value::Object(Arc::clone(&object));
+/// Gives an unserialized object its properties.
+fn fill(object: &Arc<dyn PhpObject>, properties: PhpArray) -> Outcome<()> {
+    let (class, value) = (object.class(), Value::Object(Arc::clone(object)));
     if find_method(class, "__unserialize").is_some() {
         value.call("__unserialize", &[&properties.into()])?;
-        return Ok(object);
+        return Ok(());
     }
     if let Some(entity) = object.downcast_ref::<EntityObject>() {
         for (key, property) in properties.iter() {
@@ -67,7 +76,7 @@ fn make(class: &str, properties: PhpArray) -> Outcome<Arc<dyn PhpObject>> {
     if find_method(class, "__wakeup").is_some() {
         value.call("__wakeup", &[])?;
     }
-    Ok(object)
+    Ok(())
 }
 
 /// The name without the mark of a protected (`\0*\0`) or private
@@ -125,6 +134,7 @@ mod tests {
     #[case::same_object_twice("same_object_twice", None)]
     #[case::wakeup("wakeup", None)]
     #[case::own_methods("own_methods", None)]
+    #[case::contains_itself("contains_itself", None)]
     #[case::one_class_allowed("one_class_allowed", Some(r"Serialized\Waking"))]
     fn objects_are_read_as_in_php(
         #[from(classes)] (): (),
