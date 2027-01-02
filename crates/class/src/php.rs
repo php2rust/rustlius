@@ -238,11 +238,27 @@ pub fn assign(array: &mut Value, path: &[Option<Value>], value: Value) -> Outcom
     if array.is_null() {
         *array = PhpArray::new().into();
     }
-    if let Value::Object(object) = array
-        && rest.is_empty()
-        && let Some(done) = object.offset_set(first.as_ref(), value.clone())
-    {
-        return done;
+    if let Value::Object(object) = &*array {
+        let mut inner = match first {
+            Some(key) if !rest.is_empty() => array.item(key)?,
+            _ => Value::Null,
+        };
+        assign(&mut inner, rest, value)?;
+        // An object in the object has the new value already.
+        if !rest.is_empty() && matches!(inner, Value::Object(_)) {
+            return Ok(());
+        }
+        let refused = || {
+            let class = object.class();
+            Thrown::new(
+                "Error",
+                format!("Cannot use object of type {class} as array"),
+                0,
+            )
+        };
+        return object
+            .offset_set(first.as_ref(), inner)
+            .unwrap_or_else(|| Err(refused()));
     }
     let Value::Array(items) = array else {
         return Err(Thrown::new(
@@ -272,10 +288,14 @@ pub fn assign(array: &mut Value, path: &[Option<Value>], value: Value) -> Outcom
 
 /// `unset($array[$key])`.
 pub fn unset(array: &mut Value, name: &Value) -> Outcome<()> {
-    if let Value::Array(items) = array {
-        items.remove(&key(name)?);
+    match array {
+        Value::Array(items) => {
+            items.remove(&key(name)?);
+            Ok(())
+        }
+        Value::Object(object) => object.offset_unset(name).unwrap_or(Ok(())),
+        _ => Ok(()),
     }
-    Ok(())
 }
 
 /// The key that a value is in an array.
@@ -394,38 +414,72 @@ pub fn array_reduce(arguments: &[&Value]) -> Outcome {
     Ok(carry)
 }
 
-/// `array_map()` with one array.
+/// `array_map()`: the keys stay with one array; a shorter array gets nulls.
 pub fn array_map(arguments: &[&Value]) -> Outcome {
+    let callback = argument(arguments, 0);
+    if let [_, _, _, ..] = arguments {
+        let arrays = arguments[1..]
+            .iter()
+            .map(|value| array(value).map(|array| array.values().collect::<Vec<_>>()))
+            .collect::<Outcome<Vec<_>>>()?;
+        let count = arrays.iter().map(Vec::len).max().unwrap_or_default();
+        let rows = (0..count).map(|index| {
+            let row = arrays
+                .iter()
+                .map(|array| *array.get(index).unwrap_or(&&NULL));
+            if callback.is_null() {
+                Ok(PhpArray::list(row.cloned()).into())
+            } else {
+                callback.run(&row.collect::<Vec<_>>())
+            }
+        });
+        return Ok(PhpArray::list(rows.collect::<Outcome<Vec<_>>>()?).into());
+    }
     let mut result = PhpArray::new();
     for (key, value) in array(argument(arguments, 1))?.iter() {
-        result.insert(key.clone(), argument(arguments, 0).run(&[value])?);
+        let new = if callback.is_null() {
+            value.clone()
+        } else {
+            callback.run(&[value])?
+        };
+        result.insert(key.clone(), new);
     }
     Ok(result.into())
 }
 
-/// `array_filter()` without flags.
+/// `array_filter()`, with `ARRAY_FILTER_USE_BOTH` (1) and
+/// `ARRAY_FILTER_USE_KEY` (2).
 pub fn array_filter(arguments: &[&Value]) -> Outcome {
     let callback = argument(arguments, 1);
+    let mode = argument(arguments, 2).int();
     let mut result = PhpArray::new();
     for (key, value) in array(argument(arguments, 0))?.iter() {
-        let keeps = if callback.is_null() {
-            value.is_truthy()
-        } else {
-            callback.run(&[value])?.is_truthy()
+        let keeps = match mode {
+            _ if callback.is_null() => value.clone(),
+            1 => callback.run(&[value, &key.to_value()])?,
+            2 => callback.run(&[&key.to_value()])?,
+            _ => callback.run(&[value])?,
         };
-        if keeps {
+        if keeps.is_truthy() {
             result.insert(key.clone(), value.clone());
         }
     }
     Ok(result.into())
 }
 
-/// `array_unique()`: the first one of the elements with the same text.
+/// `array_unique()`: the first one of the elements with the same text, or of
+/// the equal elements with `SORT_REGULAR` (0).
 pub fn array_unique(arguments: &[&Value]) -> Outcome {
+    let is_regular = matches!(arguments.get(1), Some(Value::Int(0)));
     let mut texts = BTreeSet::new();
     let mut result = PhpArray::new();
     for (key, value) in array(argument(arguments, 0))?.iter() {
-        if texts.insert(ops::to_string(value)?.as_bytes().to_vec()) {
+        let is_new = if is_regular {
+            !result.values().any(|known| loose(known, value))
+        } else {
+            texts.insert(ops::to_string(value)?.as_bytes().to_vec())
+        };
+        if is_new {
             result.insert(key.clone(), value.clone());
         }
     }
@@ -486,6 +540,30 @@ pub fn iterator_to_array(arguments: &[&Value]) -> Outcome {
     Ok(array.into())
 }
 
+/// `[...$value]`: the elements of an array or of an iterator. Numbers in the
+/// keys start again at 0, texts stay.
+///
+/// # Errors
+///
+/// The `Error` of PHP for another value, or what the iterator throws.
+pub fn unpacked(value: &Value) -> Outcome {
+    if !matches!(value, Value::Array(_) | Value::Object(_)) {
+        return Err(Thrown::new(
+            "Error",
+            "Only arrays and Traversables can be unpacked",
+            0,
+        ));
+    }
+    let mut array = PhpArray::new();
+    for (name, value) in value.pairs()? {
+        match key(&name)? {
+            Key::Int(_) => drop(array.push(value)),
+            name @ Key::Str(_) => array.insert(name, value),
+        }
+    }
+    Ok(array.into())
+}
+
 /// `array_values()`.
 pub fn array_values(arguments: &[&Value]) -> Outcome {
     let values = array(argument(arguments, 0))?.values().cloned();
@@ -527,4 +605,39 @@ pub fn trigger_deprecation(arguments: &[&Value]) -> Outcome {
         ops::to_string(&message)?.as_bytes(),
     );
     Ok(Value::Null)
+}
+
+#[cfg(test)]
+mod tests {
+    use rstest::rstest;
+
+    use super::*;
+    use crate::construct;
+
+    #[rstest]
+    fn elements_are_unpacked_as_in_php(#[values(0, 1, 2, 3, 4, 5, 6, 7)] case: i64) {
+        let recorded: Value = include_str!("../tests/data/unpacked.json").into();
+        let recorded = json_decode(&[&recorded, &true.into()]).unwrap();
+        let case = recorded.item(&case.into()).unwrap();
+        let part = |index: i64| case.item(&index.into()).unwrap();
+        let elements = if part(1).is_truthy() {
+            construct("ArrayIterator", &[&part(0)]).unwrap()
+        } else {
+            part(0)
+        };
+
+        let found = unpacked(&elements).unwrap();
+
+        assert_eq!(found, part(2));
+    }
+
+    #[test]
+    fn a_text_is_not_unpacked() {
+        let error = unpacked(&"text".into()).unwrap_err();
+
+        assert_eq!(
+            error.message,
+            "Only arrays and Traversables can be unpacked"
+        );
+    }
 }

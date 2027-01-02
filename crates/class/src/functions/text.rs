@@ -7,7 +7,7 @@ use std::cmp::Ordering;
 use php2rs_compatibility_tools::hash::{self, Output};
 use php2rs_compatibility_tools::regex::Pcre;
 use php2rs_compatibility_tools::value::html::{
-    Doctype, InvalidUtf8, Quotes, htmlspecialchars_with,
+    Doctype, InvalidUtf8, Quotes, htmlspecialchars_once_with, htmlspecialchars_with,
 };
 use php2rs_compatibility_tools::value::json::{self, EncodeFailure, JsonError};
 use php2rs_compatibility_tools::value::numeric::{self, RoundingMode};
@@ -91,7 +91,20 @@ pub fn strpos(arguments: &[&Value]) -> Outcome {
     let subject = ops::to_string(argument(arguments, 0))?;
     let needle = ops::to_string(argument(arguments, 1))?;
     let (subject, needle) = (subject.as_bytes(), needle.as_bytes());
-    let position = (0..=subject.len()).find(|&at| subject[at..].starts_with(needle));
+    let offset = argument(arguments, 2).int();
+    let start = if offset < 0 {
+        usize::try_from(-offset)
+            .ok()
+            .and_then(|back| subject.len().checked_sub(back))
+    } else {
+        usize::try_from(offset).ok()
+    };
+    let Some(start) = start.filter(|start| *start <= subject.len()) else {
+        let message =
+            "strpos(): Argument #3 ($offset) must be contained in argument #1 ($haystack)";
+        return Err(Thrown::new("ValueError", message, 0));
+    };
+    let position = (start..=subject.len()).find(|&at| subject[at..].starts_with(needle));
     Ok(position.map_or_else(|| false.into(), length))
 }
 
@@ -235,15 +248,34 @@ pub fn json_decode(arguments: &[&Value]) -> Outcome {
     .map_err(json_exception)
 }
 
-/// `htmlspecialchars($text, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8')`.
+/// `htmlspecialchars()` of UTF-8.
 pub fn htmlspecialchars(arguments: &[&Value]) -> Outcome {
-    let html = htmlspecialchars_with(
-        bytes(arguments, 0)?.as_bytes(),
-        Quotes::Both,
-        InvalidUtf8::Substitute,
-        Doctype::Html401,
-    );
-    Ok(text(html))
+    // ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401
+    let flags = arguments.get(1).map_or(3 | 8, |flags| flags.int());
+    let quotes = match flags & 3 {
+        0 => Quotes::None,
+        2 => Quotes::Double,
+        _ => Quotes::Both,
+    };
+    let invalid = if flags & 4 != 0 {
+        InvalidUtf8::Ignore
+    } else if flags & 8 != 0 {
+        InvalidUtf8::Substitute
+    } else {
+        InvalidUtf8::Empty
+    };
+    let doctype = if flags & 0x30 == 0 {
+        Doctype::Html401
+    } else {
+        Doctype::Other
+    };
+    let encode = if arguments.get(3).is_none_or(|double| double.is_truthy()) {
+        htmlspecialchars_with
+    } else {
+        htmlspecialchars_once_with
+    };
+    let html = bytes(arguments, 0)?;
+    Ok(text(encode(html.as_bytes(), quotes, invalid, doctype)))
 }
 
 /// `strtr($text, $from, $to)` of single bytes.
@@ -533,10 +565,10 @@ pub fn call_user_func(arguments: &[&Value]) -> Outcome {
 
 #[cfg(test)]
 mod tests {
-    use php2rs_compatibility_tools::value::Value;
+    use php2rs_compatibility_tools::value::{PhpArray, Value};
     use rstest::rstest;
 
-    use crate::{Php, php};
+    use crate::{Outcome, Php, php, same};
 
     #[rstest]
     fn round_has_the_modes_of_php(
@@ -551,5 +583,57 @@ mod tests {
         let found = php::round(&[&part(0), &part(1), &part(2)]).unwrap();
 
         assert_eq!(found, part(3));
+    }
+
+    /// A value of the recorded call, with the closure for its name.
+    fn recorded_argument(value: &Value) -> Value {
+        match value.text().ok().as_deref() {
+            Some("@join") => php::closure(|arguments| {
+                let json = arguments.iter().map(|value| php::json_encode(&[value]));
+                let json = PhpArray::list(json.collect::<Outcome<Vec<_>>>()?);
+                php::implode(&[&"-".into(), &json.into()])
+            }),
+            Some("@without_a") => php::closure(|arguments| {
+                let arguments = PhpArray::list(arguments.iter().cloned());
+                let joined = php::implode(&[&"-".into(), &arguments.into()])?;
+                Ok((!joined.text()?.contains('a')).into())
+            }),
+            _ => value.clone(),
+        }
+    }
+
+    /// The calls of `oracle/record_optional_arguments.php`.
+    #[rstest]
+    #[case::dirname("dirname", php::dirname)]
+    #[case::array_filter("array_filter", php::array_filter)]
+    #[case::array_keys("array_keys", php::array_keys)]
+    #[case::array_map("array_map", php::array_map)]
+    #[case::strpos("strpos", php::strpos)]
+    #[case::array_unique("array_unique", php::array_unique)]
+    #[case::htmlspecialchars("htmlspecialchars", php::htmlspecialchars)]
+    fn optional_arguments_are_used(#[case] name: &str, #[case] function: fn(&[&Value]) -> Outcome) {
+        let recorded: Value = include_str!("../../tests/data/optional_arguments.json").into();
+        let recorded = php::json_decode(&[&recorded, &true.into()]).unwrap();
+        for (_, call) in recorded.pairs().unwrap() {
+            let parts: Vec<Value> = call
+                .pairs()
+                .unwrap()
+                .into_iter()
+                .map(|(_, part)| part)
+                .collect();
+            let [called, arguments @ .., expected] = parts.as_slice() else {
+                panic!("a call has a name and a result");
+            };
+            if called.text().unwrap() != name {
+                continue;
+            }
+            let arguments: Vec<Value> = arguments.iter().map(recorded_argument).collect();
+            let found = function(&arguments.iter().collect::<Vec<_>>()).unwrap_or_else(|thrown| {
+                let class = thrown.class.as_str().into();
+                let message = thrown.message.to_string_lossy().as_ref().into();
+                PhpArray::list([class, message]).into()
+            });
+            assert!(same(&found, expected), "{call:?}: {found:?}");
+        }
     }
 }

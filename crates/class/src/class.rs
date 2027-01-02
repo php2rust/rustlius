@@ -16,7 +16,9 @@ use symfony_validator::exception::Error as ValidatorError;
 
 use crate::signature::{Names, Property, Signature};
 use crate::value::{Php, call_static, construct_object};
-use crate::{Outcome, collection, event, exception, property_types, service, validation};
+use crate::{
+    Outcome, collection, event, exception, property_types, service, unserialize, validation,
+};
 
 /// The body of a method. It gets `$this`, and a value for each parameter.
 pub type Body = Arc<dyn Fn(&Value, &[Value]) -> Outcome + Send + Sync>;
@@ -47,7 +49,11 @@ pub struct Class {
     parent: Option<String>,
     interfaces: Vec<String>,
     is_abstract: bool,
+    /// Those of the class, then those of its traits.
     properties: Vec<Property>,
+    /// The place of the next property in the class, and in each trait that
+    /// is open.
+    places: Vec<usize>,
     methods: Vec<(Signature, Body)>,
 }
 
@@ -66,6 +72,7 @@ impl Class {
             interfaces: Vec::new(),
             is_abstract: false,
             properties: Vec::new(),
+            places: vec![0],
             methods: Vec::new(),
         }
     }
@@ -106,16 +113,31 @@ impl Class {
     /// `use $trait`: a function that adds the members of the trait. A member
     /// that the class declares after it replaces the one of the trait.
     #[must_use]
-    pub fn uses(self, members: impl FnOnce(Self) -> Self) -> Self {
-        members(self)
+    pub fn uses(mut self, members: impl FnOnce(Self) -> Self) -> Self {
+        self.places.push(self.properties.len());
+        let mut class = members(self);
+        class.places.pop();
+        class
     }
 
     /// A property, such as `protected ?string $code = null`.
     #[must_use]
     pub fn property(mut self, declaration: &str) -> Self {
         let property = Property::parse(declaration, &self.names);
-        self.properties.retain(|known| known.name != property.name);
-        self.properties.push(property);
+        let known = self
+            .properties
+            .iter()
+            .position(|known| known.name == property.name);
+        if let Some(known) = known {
+            self.properties.remove(known);
+            for place in self.places.iter_mut().filter(|place| **place > known) {
+                *place -= 1;
+            }
+        }
+        if let Some(place) = self.places.last_mut() {
+            self.properties.insert(*place, property);
+            *place += 1;
+        }
         self
     }
 
@@ -241,6 +263,9 @@ impl Class {
         }
         if self.parent.as_deref() == Some(validation::VALIDATOR) {
             validation::register_validator(&self.name);
+        }
+        if !self.is_abstract {
+            unserialize::declare(&self.name);
         }
         // The forms clone and make objects with the ORM.
         entity_classes::declare(&self.name);
@@ -439,4 +464,41 @@ fn too_few(class: &str, method: &MethodInfo, given: usize) -> Thrown {
         ),
         0,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::construct;
+
+    fn nested(class: Class) -> Class {
+        class.property("public $n1 = 1")
+    }
+
+    fn first(class: Class) -> Class {
+        class.uses(nested).property("public $a1 = 1")
+    }
+
+    fn second(class: Class) -> Class {
+        class.property("public $b1 = 1")
+    }
+
+    /// PHP 8.5 puts the properties of a class before those of its traits.
+    #[test]
+    fn own_properties_are_before_those_of_traits() {
+        Class::new("TestTraitOrder")
+            .uses(first)
+            .uses(second)
+            .property("public $c1 = 1")
+            .property("public $b1 = 1")
+            .property("public $c2 = 1")
+            .register();
+        let object = construct("TestTraitOrder", &[]).expect("an object");
+        let properties = object.as_object().expect("an object").properties();
+        let names: Vec<String> = properties
+            .iter()
+            .map(|(name, _)| name.to_value().text().expect("a name"))
+            .collect();
+        assert_eq!(names, ["c1", "b1", "c2", "a1", "n1"]);
+    }
 }

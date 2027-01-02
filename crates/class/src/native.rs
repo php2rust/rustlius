@@ -10,6 +10,7 @@ use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, ops}
 use symfony_options_resolver::OptionsResolver;
 use symfony_options_resolver::object::resolver_value;
 
+use crate::weak_map::{self, WeakMap};
 use crate::{Outcome, Php as _, construct as construct_value};
 
 /// `new $class(...$arguments)` of one of these classes.
@@ -23,6 +24,7 @@ pub fn construct(class: &str, arguments: &[&Value]) -> Option<Value> {
         }
         PriorityQueue::CLASS => Value::new_object(PriorityQueue::default()),
         SplObjectStorage::CLASS => Value::new_object(SplObjectStorage::new()),
+        weak_map::CLASS => Value::new_object(WeakMap::default()),
         OptionsResolver::CLASS => resolver_value(&OptionsResolver::new()),
         _ => return None,
     })

@@ -12,6 +12,7 @@
 mod arguments;
 mod configuration;
 mod connection;
+mod criteria;
 mod expr;
 mod load_metadata;
 pub mod manager;
@@ -34,8 +35,11 @@ use php2rs_doctrine_orm::object::{method, register_method};
 /// `Doctrine\ORM\EntityRepository`.
 pub fn declare() {
     manager::declare();
+    criteria::declare();
     unit_of_work::declare();
     query_builder::declare();
+    expr::declare();
+    paginator::declare();
     repository::declare();
     metadata::declare();
     metadata_builder::declare();

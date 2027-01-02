@@ -3,6 +3,7 @@
 //! Upstream: none
 
 use php_class::{Outcome, Php as _};
+use php2rs_compatibility_tools::value::object::EnumCase;
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value, ops};
 use php2rs_doctrine_dbal::{ArrayParameterType, ParameterType, WrapperParameterType};
 
@@ -74,6 +75,36 @@ pub(crate) fn parameter_type(value: &Value) -> Outcome<Option<WrapperParameterTy
         }
         value => Some(value.text()?.as_str().into()),
     })
+}
+
+/// The PHP value of a type: the case of an enum, or the name of a type.
+pub(crate) fn type_value(kind: &WrapperParameterType) -> Value {
+    let case = |class: &str, name: &str| Value::Object(EnumCase::new(class, name, None).object());
+    match kind {
+        WrapperParameterType::Parameter(kind) => {
+            let name = match kind {
+                ParameterType::Null => "NULL",
+                ParameterType::Integer => "INTEGER",
+                ParameterType::String => "STRING",
+                ParameterType::LargeObject => "LARGE_OBJECT",
+                ParameterType::Boolean => "BOOLEAN",
+                ParameterType::Binary => "BINARY",
+                ParameterType::Ascii => "ASCII",
+            };
+            case(r"Doctrine\DBAL\ParameterType", name)
+        }
+        WrapperParameterType::Array(kind) => {
+            let name = match kind {
+                ArrayParameterType::Integer => "INTEGER",
+                ArrayParameterType::String => "STRING",
+                ArrayParameterType::Ascii => "ASCII",
+                ArrayParameterType::Binary => "BINARY",
+            };
+            case(r"Doctrine\DBAL\ArrayParameterType", name)
+        }
+        WrapperParameterType::Name(name) => Value::String(name.clone()),
+        WrapperParameterType::Type(_) => Value::Null,
+    }
 }
 
 fn array_type(name: &str) -> ArrayParameterType {

@@ -21,6 +21,7 @@ workspace = true
 [dependencies]
 php2rs-compatibility-tools.workspace = true
 doctrine_bundle.workspace = true
+php2rs-doctrine-collections.workspace = true
 php2rs-doctrine-dbal.workspace = true
 php2rs-doctrine-event-manager.workspace = true
 php2rs-doctrine-orm.workspace = true

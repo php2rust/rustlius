@@ -1,0 +1,651 @@
+[
+    [
+        "dirname",
+        "/a/b/c",
+        1,
+        "/a/b"
+    ],
+    [
+        "dirname",
+        "/a/b/c",
+        2,
+        "/a"
+    ],
+    [
+        "dirname",
+        "/a/b/c",
+        9,
+        "/"
+    ],
+    [
+        "dirname",
+        "a/b//c/",
+        2,
+        "a"
+    ],
+    [
+        "dirname",
+        "vendor://a/b/c",
+        2,
+        "vendor://a"
+    ],
+    [
+        "dirname",
+        "a",
+        2,
+        "."
+    ],
+    [
+        "dirname",
+        "a",
+        0,
+        [
+            "ValueError",
+            "dirname(): Argument #2 ($levels) must be greater than or equal to 1"
+        ]
+    ],
+    [
+        "array_filter",
+        {
+            "a": "b",
+            "b": "a",
+            "c": "c",
+            "3": "d",
+            "4": "",
+            "5": "0"
+        },
+        {
+            "a": "b",
+            "b": "a",
+            "c": "c",
+            "3": "d"
+        }
+    ],
+    [
+        "array_filter",
+        {
+            "a": "b",
+            "b": "a",
+            "c": "c",
+            "3": "d",
+            "4": "",
+            "5": "0"
+        },
+        null,
+        2,
+        {
+            "a": "b",
+            "b": "a",
+            "c": "c",
+            "3": "d"
+        }
+    ],
+    [
+        "array_filter",
+        {
+            "a": "b",
+            "b": "a",
+            "c": "c",
+            "3": "d",
+            "4": "",
+            "5": "0"
+        },
+        "@without_a",
+        {
+            "a": "b",
+            "c": "c",
+            "3": "d",
+            "4": "",
+            "5": "0"
+        }
+    ],
+    [
+        "array_filter",
+        {
+            "a": "b",
+            "b": "a",
+            "c": "c",
+            "3": "d",
+            "4": "",
+            "5": "0"
+        },
+        "@without_a",
+        0,
+        {
+            "a": "b",
+            "c": "c",
+            "3": "d",
+            "4": "",
+            "5": "0"
+        }
+    ],
+    [
+        "array_filter",
+        {
+            "a": "b",
+            "b": "a",
+            "c": "c",
+            "3": "d",
+            "4": "",
+            "5": "0"
+        },
+        "@without_a",
+        1,
+        {
+            "c": "c",
+            "3": "d",
+            "4": "",
+            "5": "0"
+        }
+    ],
+    [
+        "array_filter",
+        {
+            "a": "b",
+            "b": "a",
+            "c": "c",
+            "3": "d",
+            "4": "",
+            "5": "0"
+        },
+        "@without_a",
+        2,
+        {
+            "b": "a",
+            "c": "c",
+            "3": "d",
+            "4": "",
+            "5": "0"
+        }
+    ],
+    [
+        "array_keys",
+        {
+            "a": "b",
+            "b": "a",
+            "c": "c",
+            "3": "d",
+            "4": "",
+            "5": "0"
+        },
+        "a",
+        [
+            "b"
+        ]
+    ],
+    [
+        "array_keys",
+        {
+            "a": "b",
+            "b": "a",
+            "c": "c",
+            "3": "d",
+            "4": "",
+            "5": "0"
+        },
+        0,
+        [
+            5
+        ]
+    ],
+    [
+        "array_keys",
+        {
+            "a": "b",
+            "b": "a",
+            "c": "c",
+            "3": "d",
+            "4": "",
+            "5": "0"
+        },
+        0,
+        true,
+        []
+    ],
+    [
+        "array_keys",
+        {
+            "a": "b",
+            "b": "a",
+            "c": "c",
+            "3": "d",
+            "4": "",
+            "5": "0"
+        },
+        "0",
+        true,
+        [
+            5
+        ]
+    ],
+    [
+        "array_keys",
+        [
+            1,
+            "1",
+            1.0,
+            true,
+            null
+        ],
+        1,
+        [
+            0,
+            1,
+            2,
+            3
+        ]
+    ],
+    [
+        "array_keys",
+        [
+            1,
+            "1",
+            1.0,
+            true,
+            null
+        ],
+        null,
+        [
+            4
+        ]
+    ],
+    [
+        "array_keys",
+        [
+            1,
+            "1",
+            1.0,
+            true,
+            null
+        ],
+        1,
+        true,
+        [
+            0
+        ]
+    ],
+    [
+        "array_map",
+        "@join",
+        {
+            "a": "b",
+            "b": "a",
+            "c": "c",
+            "3": "d",
+            "4": "",
+            "5": "0"
+        },
+        {
+            "a": "\"b\"",
+            "b": "\"a\"",
+            "c": "\"c\"",
+            "3": "\"d\"",
+            "4": "\"\"",
+            "5": "\"0\""
+        }
+    ],
+    [
+        "array_map",
+        "@join",
+        {
+            "a": "b",
+            "b": "a",
+            "c": "c",
+            "3": "d",
+            "4": "",
+            "5": "0"
+        },
+        [
+            1,
+            2
+        ],
+        [
+            "\"b\"-1",
+            "\"a\"-2",
+            "\"c\"-null",
+            "\"d\"-null",
+            "\"\"-null",
+            "\"0\"-null"
+        ]
+    ],
+    [
+        "array_map",
+        "@join",
+        [
+            1
+        ],
+        {
+            "a": "b",
+            "b": "a",
+            "c": "c",
+            "3": "d",
+            "4": "",
+            "5": "0"
+        },
+        [
+            true
+        ],
+        [
+            "1-\"b\"-true",
+            "null-\"a\"-null",
+            "null-\"c\"-null",
+            "null-\"d\"-null",
+            "null-\"\"-null",
+            "null-\"0\"-null"
+        ]
+    ],
+    [
+        "array_map",
+        null,
+        {
+            "a": "b",
+            "b": "a",
+            "c": "c",
+            "3": "d",
+            "4": "",
+            "5": "0"
+        },
+        {
+            "a": "b",
+            "b": "a",
+            "c": "c",
+            "3": "d",
+            "4": "",
+            "5": "0"
+        }
+    ],
+    [
+        "array_map",
+        null,
+        {
+            "a": "b",
+            "b": "a",
+            "c": "c",
+            "3": "d",
+            "4": "",
+            "5": "0"
+        },
+        [
+            1,
+            2
+        ],
+        [
+            [
+                "b",
+                1
+            ],
+            [
+                "a",
+                2
+            ],
+            [
+                "c",
+                null
+            ],
+            [
+                "d",
+                null
+            ],
+            [
+                "",
+                null
+            ],
+            [
+                "0",
+                null
+            ]
+        ]
+    ],
+    [
+        "strpos",
+        "abcabc",
+        "a",
+        1,
+        3
+    ],
+    [
+        "strpos",
+        "abcabc",
+        "c",
+        -1,
+        5
+    ],
+    [
+        "strpos",
+        "abcabc",
+        "a",
+        -2,
+        false
+    ],
+    [
+        "strpos",
+        "abcabc",
+        "a",
+        6,
+        false
+    ],
+    [
+        "strpos",
+        "abcabc",
+        "",
+        6,
+        6
+    ],
+    [
+        "strpos",
+        "abcabc",
+        "a",
+        7,
+        [
+            "ValueError",
+            "strpos(): Argument #3 ($offset) must be contained in argument #1 ($haystack)"
+        ]
+    ],
+    [
+        "strpos",
+        "abcabc",
+        "a",
+        -7,
+        [
+            "ValueError",
+            "strpos(): Argument #3 ($offset) must be contained in argument #1 ($haystack)"
+        ]
+    ],
+    [
+        "array_unique",
+        [
+            "1",
+            1,
+            "a",
+            "A",
+            null,
+            "",
+            false,
+            1.0
+        ],
+        {
+            "0": "1",
+            "2": "a",
+            "3": "A",
+            "4": null
+        }
+    ],
+    [
+        "array_unique",
+        [
+            "1",
+            1,
+            "a",
+            "A",
+            null,
+            "",
+            false,
+            1.0
+        ],
+        2,
+        {
+            "0": "1",
+            "2": "a",
+            "3": "A",
+            "4": null
+        }
+    ],
+    [
+        "array_unique",
+        [
+            "01",
+            1,
+            "x",
+            "1",
+            "x"
+        ],
+        0,
+        {
+            "0": "01",
+            "2": "x"
+        }
+    ],
+    [
+        "array_unique",
+        [
+            [
+                1
+            ],
+            [
+                1
+            ],
+            [
+                2
+            ]
+        ],
+        0,
+        {
+            "0": [
+                1
+            ],
+            "2": [
+                2
+            ]
+        }
+    ],
+    [
+        "htmlspecialchars",
+        "<a href=\"x\">'&amp; &#39; &#x27; &nbsp; &unknown; &1; &; & &lt;/a>",
+        0,
+        "UTF-8",
+        "&lt;a href=\"x\"&gt;'&amp;amp; &amp;#39; &amp;#x27; &amp;nbsp; &amp;unknown; &amp;1; &amp;; &amp; &amp;lt;/a&gt;"
+    ],
+    [
+        "htmlspecialchars",
+        "<a href=\"x\">'&amp; &#39; &#x27; &nbsp; &unknown; &1; &; & &lt;/a>",
+        0,
+        "UTF-8",
+        false,
+        "&lt;a href=\"x\"&gt;'&amp; &#39; &#x27; &nbsp; &amp;unknown; &amp;1; &amp;; &amp; &lt;/a&gt;"
+    ],
+    [
+        "htmlspecialchars",
+        "<a href=\"x\">'&amp; &#39; &#x27; &nbsp; &unknown; &1; &; & &lt;/a>",
+        2,
+        "UTF-8",
+        "&lt;a href=&quot;x&quot;&gt;'&amp;amp; &amp;#39; &amp;#x27; &amp;nbsp; &amp;unknown; &amp;1; &amp;; &amp; &amp;lt;/a&gt;"
+    ],
+    [
+        "htmlspecialchars",
+        "<a href=\"x\">'&amp; &#39; &#x27; &nbsp; &unknown; &1; &; & &lt;/a>",
+        2,
+        "UTF-8",
+        false,
+        "&lt;a href=&quot;x&quot;&gt;'&amp; &#39; &#x27; &nbsp; &amp;unknown; &amp;1; &amp;; &amp; &lt;/a&gt;"
+    ],
+    [
+        "htmlspecialchars",
+        "<a href=\"x\">'&amp; &#39; &#x27; &nbsp; &unknown; &1; &; & &lt;/a>",
+        3,
+        "UTF-8",
+        "&lt;a href=&quot;x&quot;&gt;&#039;&amp;amp; &amp;#39; &amp;#x27; &amp;nbsp; &amp;unknown; &amp;1; &amp;; &amp; &amp;lt;/a&gt;"
+    ],
+    [
+        "htmlspecialchars",
+        "<a href=\"x\">'&amp; &#39; &#x27; &nbsp; &unknown; &1; &; & &lt;/a>",
+        3,
+        "UTF-8",
+        false,
+        "&lt;a href=&quot;x&quot;&gt;&#039;&amp; &#39; &#x27; &nbsp; &amp;unknown; &amp;1; &amp;; &amp; &lt;/a&gt;"
+    ],
+    [
+        "htmlspecialchars",
+        "<a href=\"x\">'&amp; &#39; &#x27; &nbsp; &unknown; &1; &; & &lt;/a>",
+        8,
+        "UTF-8",
+        "&lt;a href=\"x\"&gt;'&amp;amp; &amp;#39; &amp;#x27; &amp;nbsp; &amp;unknown; &amp;1; &amp;; &amp; &amp;lt;/a&gt;"
+    ],
+    [
+        "htmlspecialchars",
+        "<a href=\"x\">'&amp; &#39; &#x27; &nbsp; &unknown; &1; &; & &lt;/a>",
+        8,
+        "UTF-8",
+        false,
+        "&lt;a href=\"x\"&gt;'&amp; &#39; &#x27; &nbsp; &amp;unknown; &amp;1; &amp;; &amp; &lt;/a&gt;"
+    ],
+    [
+        "htmlspecialchars",
+        "<a href=\"x\">'&amp; &#39; &#x27; &nbsp; &unknown; &1; &; & &lt;/a>",
+        11,
+        "UTF-8",
+        "&lt;a href=&quot;x&quot;&gt;&#039;&amp;amp; &amp;#39; &amp;#x27; &amp;nbsp; &amp;unknown; &amp;1; &amp;; &amp; &amp;lt;/a&gt;"
+    ],
+    [
+        "htmlspecialchars",
+        "<a href=\"x\">'&amp; &#39; &#x27; &nbsp; &unknown; &1; &; & &lt;/a>",
+        11,
+        "UTF-8",
+        false,
+        "&lt;a href=&quot;x&quot;&gt;&#039;&amp; &#39; &#x27; &nbsp; &amp;unknown; &amp;1; &amp;; &amp; &lt;/a&gt;"
+    ],
+    [
+        "htmlspecialchars",
+        "<a href=\"x\">'&amp; &#39; &#x27; &nbsp; &unknown; &1; &; & &lt;/a>",
+        48,
+        "UTF-8",
+        "&lt;a href=\"x\"&gt;'&amp;amp; &amp;#39; &amp;#x27; &amp;nbsp; &amp;unknown; &amp;1; &amp;; &amp; &amp;lt;/a&gt;"
+    ],
+    [
+        "htmlspecialchars",
+        "<a href=\"x\">'&amp; &#39; &#x27; &nbsp; &unknown; &1; &; & &lt;/a>",
+        48,
+        "UTF-8",
+        false,
+        "&lt;a href=\"x\"&gt;'&amp; &#39; &#x27; &nbsp; &amp;unknown; &amp;1; &amp;; &amp; &lt;/a&gt;"
+    ],
+    [
+        "htmlspecialchars",
+        "<a href=\"x\">'&amp; &#39; &#x27; &nbsp; &unknown; &1; &; & &lt;/a>",
+        51,
+        "UTF-8",
+        "&lt;a href=&quot;x&quot;&gt;&apos;&amp;amp; &amp;#39; &amp;#x27; &amp;nbsp; &amp;unknown; &amp;1; &amp;; &amp; &amp;lt;/a&gt;"
+    ],
+    [
+        "htmlspecialchars",
+        "<a href=\"x\">'&amp; &#39; &#x27; &nbsp; &unknown; &1; &; & &lt;/a>",
+        51,
+        "UTF-8",
+        false,
+        "&lt;a href=&quot;x&quot;&gt;&apos;&amp; &#39; &#x27; &nbsp; &amp;unknown; &amp;1; &amp;; &amp; &lt;/a&gt;"
+    ],
+    [
+        "htmlspecialchars",
+        "<a href=\"x\">'&amp; &#39; &#x27; &nbsp; &unknown; &1; &; & &lt;/a>",
+        59,
+        "UTF-8",
+        "&lt;a href=&quot;x&quot;&gt;&apos;&amp;amp; &amp;#39; &amp;#x27; &amp;nbsp; &amp;unknown; &amp;1; &amp;; &amp; &amp;lt;/a&gt;"
+    ],
+    [
+        "htmlspecialchars",
+        "<a href=\"x\">'&amp; &#39; &#x27; &nbsp; &unknown; &1; &; & &lt;/a>",
+        59,
+        "UTF-8",
+        false,
+        "&lt;a href=&quot;x&quot;&gt;&apos;&amp; &#39; &#x27; &nbsp; &amp;unknown; &amp;1; &amp;; &amp; &lt;/a&gt;"
+    ]
+]

@@ -94,7 +94,7 @@ fn get_result(_: &Value, args: &[Value]) -> Outcome {
     if is_recursive_step.is_truthy() {
         return php::array_merge(&[
             &Value::from(php_array![value_a.clone()]),
-            &php::to_array(value_b)?,
+            &php::unpacked(value_b)?,
         ]);
     }
     ops::add(

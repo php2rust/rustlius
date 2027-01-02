@@ -6,11 +6,20 @@
 //!
 //! Upstream: gedmo/doctrine-extensions src/Tree/TreeListener.php
 
+mod changes;
+mod hierarchy;
+pub mod hydrator;
 mod mapping;
 mod nested;
+mod repair;
 pub(crate) mod repository;
 
+use std::any::Any;
+use std::sync::Arc;
+
 use php_class::Outcome;
+use php2rs_compatibility_tools::value::Thrown;
+use php2rs_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rs_doctrine_orm::event::{
     LifecycleEventArgs, LoadClassMetadataEventArgs, ManagerEventArgs,
 };
@@ -27,6 +36,26 @@ pub const CLASS: &str = r"Gedmo\Tree\TreeListener";
 #[derive(Default)]
 pub struct TreeListener {
     strategy: Strategy,
+}
+
+/// Calls `body` with the strategy of the listener that the event manager of
+/// `manager` has.
+fn with_strategy<T>(
+    manager: &Arc<dyn EntityManagerInterface>,
+    body: impl FnOnce(&Strategy) -> Outcome<T>,
+) -> Outcome<T> {
+    for (_, listener) in manager.get_event_manager().get_listeners("onFlush") {
+        let listener: &dyn Any = listener.as_ref();
+        if let Some(listener) = listener.downcast_ref::<TreeListener>() {
+            return body(listener.strategy());
+        }
+    }
+    Err(Thrown::new(
+        r"Gedmo\Exception\InvalidMappingException",
+        "Tree listener was not found on your entity manager, it must be hooked into the event \
+         manager",
+        0,
+    ))
 }
 
 impl TreeListener {
