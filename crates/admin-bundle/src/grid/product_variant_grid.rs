@@ -1,0 +1,24 @@
+//! `ProductVariantGrid`.
+//!
+//! Upstream: sylius/sylius src/Sylius/Bundle/AdminBundle/Grid/ProductVariantGrid.php
+
+use php_class::prelude::*;
+
+/// The name of the class.
+pub const CLASS: &str = r"Sylius\Bundle\AdminBundle\Grid\ProductVariantGrid";
+
+/// Registers the class.
+pub fn declare() {
+    Class::new(CLASS)
+        .implements(&[r"Sylius\Bundle\AdminBundle\Grid\ProductVariantGridInterface"])
+        .import(&[r"Sylius\Component\Grid\Builder\GridBuilderInterface"])
+        .method("__invoke(GridBuilderInterface $gridBuilder): void", invoke)
+        .register();
+}
+
+/// `__invoke()`.
+fn invoke(_: &Value, args: &[Value]) -> Outcome {
+    let grid_builder = &args[0];
+    grid_builder.call("setLimits", &[&Value::from(php_array![10, 25, 50])])?.call("setRepositoryMethod", &[&Value::from("createQueryBuilderByProductId"), &Value::from(php_array!["expr:service('sylius.context.locale').getLocaleCode()", "$productId"])])?.call("addOrderBy", &[&Value::from("position"), &Value::from("asc")])?.call("withFields", &[&call_static(r"Sylius\Bundle\GridBundle\Builder\Field\TwigField", "create", &[&Value::from("name"), &Value::from("@SyliusAdmin/product_variant/grid/field/name.html.twig")])?.call("setLabel", &[&Value::from("sylius.ui.name")])?.call("setPath", &[&Value::from(".")])?, &call_static(r"Sylius\Bundle\GridBundle\Builder\Field\StringField", "create", &[&Value::from("code")])?.call("setLabel", &[&Value::from("sylius.ui.code")])?, &call_static(r"Sylius\Bundle\GridBundle\Builder\Field\TwigField", "create", &[&Value::from("enabled"), &Value::from("@SyliusAdmin/shared/grid/field/boolean.html.twig")])?.call("setLabel", &[&Value::from("sylius.ui.enabled")])?.call("withOptions", &[&Value::from(php_array!["vars" => Value::from(php_array!["th_class" => "text-center"])])])?, &call_static(r"Sylius\Bundle\GridBundle\Builder\Field\TwigField", "create", &[&Value::from("inventory"), &Value::from("@SyliusAdmin/product_variant/grid/field/inventory.html.twig")])?.call("setLabel", &[&Value::from("sylius.ui.inventory")])?.call("setPath", &[&Value::from(".")])?.call("withOptions", &[&Value::from(php_array!["vars" => Value::from(php_array!["th_class" => "text-center"])])])?, &call_static(r"Sylius\Bundle\GridBundle\Builder\Field\TwigField", "create", &[&Value::from("position"), &Value::from("@SyliusAdmin/product_variant/grid/field/position.html.twig")])?.call("setLabel", &[&Value::from("sylius.ui.position")])?.call("setPath", &[&Value::from(".")])?.call("setSortable", &[&Value::from(true), &Value::from("position")])?.call("withOptions", &[&Value::from(php_array!["vars" => Value::from(php_array!["th_class" => "text-center"])])])?])?.call("withFilters", &[&call_static(r"Sylius\Bundle\GridBundle\Builder\Filter\Filter", "create", &[&Value::from("code"), &Value::from("string")])?.call("setLabel", &[&Value::from("sylius.ui.code")])?, &call_static(r"Sylius\Bundle\GridBundle\Builder\Filter\Filter", "create", &[&Value::from("name"), &Value::from("string")])?.call("setLabel", &[&Value::from("sylius.ui.name")])?.call("setOptions", &[&Value::from(php_array!["fields" => Value::from(php_array!["translation.name"])])])?])?.call("withMainActions", &[&call_static(r"Sylius\Bundle\GridBundle\Builder\Action\Action", "create", &[&Value::from("generate"), &Value::from("generate_variants")])?.call("setOptions", &[&Value::from(php_array!["product" => "expr:service('sylius.repository.product').find($productId)"])])?, &call_static(r"Sylius\Bundle\GridBundle\Builder\Action\Action", "create", &[&Value::from("update_positions"), &Value::from("update_product_variant_positions")])?, &call_static(r"Sylius\Bundle\GridBundle\Builder\Action\CreateAction", "create", &[])?.call("setOptions", &[&Value::from(php_array!["link" => Value::from(php_array!["parameters" => Value::from(php_array!["productId" => "$productId"])])])])?])?.call("withItemActions", &[&call_static(r"Sylius\Bundle\GridBundle\Builder\Action\UpdateAction", "create", &[&Value::from(php_array!["link" => Value::from(php_array!["parameters" => Value::from(php_array!["id" => "resource.id", "productId" => "$productId"])])])])?, &call_static(r"Sylius\Bundle\GridBundle\Builder\Action\DeleteAction", "create", &[&Value::from(php_array!["link" => Value::from(php_array!["parameters" => Value::from(php_array!["id" => "resource.id", "productId" => "$productId"])])])])?])?.call("withBulkActions", &[&call_static(r"Sylius\Bundle\GridBundle\Builder\Action\DeleteAction", "create", &[&Value::from(php_array!["link" => Value::from(php_array!["parameters" => Value::from(php_array!["productId" => "$productId"])])])])?])?.call("addActionGroup", &[&call_static(r"Sylius\Component\Grid\Builder\ActionGroup\ActionGroup", "create", &[&Value::from("subitem"), &call_static(r"Sylius\Bundle\GridBundle\Builder\Action\Action", "create", &[&Value::from("price_history"), &Value::from("price_history")])?.call("setLabel", &[&Value::from("sylius.ui.price_history")])?])?])?;
+    Ok(Value::Null)
+}

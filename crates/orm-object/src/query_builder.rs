@@ -15,6 +15,8 @@ use php2rs_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rs_doctrine_orm::query::context::Hint;
 use php2rs_doctrine_orm::query::expr::{Order, OrderBy};
 use php2rs_doctrine_orm::query_builder::{QueryBuilder, Sort};
+use symfony_doctrine_bridge::form::choice_list::MakeQueryBuilder;
+use symfony_doctrine_bridge::form::values::{make_query_builders_with, register_query_builder};
 
 use crate::arguments::{array, optional_int, optional_text, parameter_type, text, value};
 use crate::connection::texts;
@@ -28,7 +30,10 @@ const CLASS: &str = "Doctrine\\ORM\\QueryBuilder";
 type Step = (&'static str, Vec<Value>);
 
 struct BuilderObject {
-    manager: Arc<dyn EntityManagerInterface>,
+    /// Makes the builder that gets the calls.
+    base: MakeQueryBuilder,
+    /// The manager; not known for a builder of a library.
+    manager: Option<Arc<dyn EntityManagerInterface>>,
     steps: Mutex<Vec<Step>>,
 }
 
@@ -41,8 +46,19 @@ impl fmt::Debug for BuilderObject {
 }
 
 pub(crate) fn object_of(manager: &Arc<dyn EntityManagerInterface>) -> Value {
+    let base = Arc::clone(manager);
     Value::new_object(BuilderObject {
-        manager: Arc::clone(manager),
+        base: Arc::new(move || Ok(base.create_query_builder())),
+        manager: Some(Arc::clone(manager)),
+        steps: Mutex::default(),
+    })
+}
+
+/// The object for a builder of a library.
+fn value_of(base: MakeQueryBuilder) -> Value {
+    Value::new_object(BuilderObject {
+        base,
+        manager: None,
         steps: Mutex::default(),
     })
 }
@@ -51,6 +67,27 @@ pub(crate) fn object_of(manager: &Arc<dyn EntityManagerInterface>) -> Value {
 pub fn builder_of(value: &Value) -> Option<Outcome<QueryBuilder>> {
     let object = value.as_object()?.downcast_ref::<BuilderObject>()?;
     Some(object.make())
+}
+
+/// What makes the builder of a PHP value, for the `query_builder` option of a
+/// form type.
+fn maker_of(value: &Value) -> Option<MakeQueryBuilder> {
+    let object = value.as_object()?;
+    object.downcast_ref::<BuilderObject>()?;
+    let object = Arc::clone(object);
+    Some(Arc::new(move || {
+        match object.downcast_ref::<BuilderObject>() {
+            Some(builder) => builder.make(),
+            None => Err(not_a_builder(&object)),
+        }
+    }))
+}
+
+/// The error for a builder that another crate made: a call on it would be
+/// lost.
+fn not_a_builder(object: &Object) -> Thrown {
+    let message = format!("{} is no query builder of the application", object.class());
+    Thrown::new("LogicException", message, 0)
 }
 
 fn list(values: impl IntoIterator<Item = String>) -> Value {
@@ -63,7 +100,7 @@ impl BuilderObject {
     }
 
     fn make(&self) -> Outcome<QueryBuilder> {
-        let mut builder = self.manager.create_query_builder();
+        let mut builder = (self.base)()?;
         let steps = self.steps().clone();
         for (name, arguments) in &steps {
             apply(&mut builder, name, arguments)?;
@@ -74,7 +111,13 @@ impl BuilderObject {
     fn call(&self, name: &str, arguments: &[Value]) -> Outcome<Option<Value>> {
         Ok(Some(match name {
             "expr" => expr::object(),
-            "getentitymanager" => manager::object_of(&self.manager),
+            "getentitymanager" => {
+                let Some(manager) = &self.manager else {
+                    let message = "The manager of this query builder is not known.";
+                    return Err(Thrown::new("LogicException", message, 0));
+                };
+                manager::object_of(manager)
+            }
             "getquery" => query_object(self.make()?.get_query()?),
             "getdql" | "__tostring" => self.make()?.get_dql()?.as_str().into(),
             "getrootalias" => self.make()?.get_root_alias()?.as_str().into(),
@@ -240,9 +283,10 @@ fn join<'a>(
     }
 }
 fn step(this: &Object, name: &'static str, arguments: &[Value]) -> Outcome {
-    if let Some(builder) = this.downcast_ref::<BuilderObject>() {
-        builder.steps().push((name, arguments.to_vec()));
-    }
+    let builder = this
+        .downcast_ref::<BuilderObject>()
+        .ok_or_else(|| not_a_builder(this))?;
+    builder.steps().push((name, arguments.to_vec()));
     Ok(Value::Object(Arc::clone(this)))
 }
 
@@ -255,6 +299,8 @@ macro_rules! steps {
 
 pub(crate) fn declare() {
     query::declare();
+    register_query_builder(maker_of);
+    make_query_builders_with(value_of);
     add_methods(
         CLASS,
         steps! {
@@ -297,7 +343,8 @@ pub(crate) fn declare() {
     php::register_cloner(CLASS, |value| {
         let builder = value.as_object()?.downcast_ref::<BuilderObject>()?;
         Some(Value::new_object(BuilderObject {
-            manager: Arc::clone(&builder.manager),
+            base: Arc::clone(&builder.base),
+            manager: builder.manager.clone(),
             steps: Mutex::new(builder.steps().clone()),
         }))
     });

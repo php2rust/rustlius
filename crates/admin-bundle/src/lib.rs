@@ -2,6 +2,7 @@
 //!
 //! Upstream: sylius/admin-bundle
 
+pub mod action;
 pub mod command;
 pub mod command_handler;
 mod constants;
@@ -13,6 +14,8 @@ pub mod event_listener;
 pub mod exception;
 pub mod form;
 pub mod generator;
+pub mod grid;
+pub mod menu;
 pub mod notification;
 pub mod pending_action;
 pub mod provider;
@@ -40,6 +43,9 @@ impl Package for SyliusAdminBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        menu::declare();
+        grid::declare();
+        action::declare();
         constants::declare();
         controller::declare();
         twig::declare();

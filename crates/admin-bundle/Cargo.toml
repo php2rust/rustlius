@@ -14,6 +14,9 @@ name = "admin_bundle"
 workspace = true
 
 [dependencies]
+twig_hooks_bundle.workspace = true
+ui_bundle.workspace = true
+ux_components.workspace = true
 php_class.workspace = true
 include_dir.workspace = true
 package_bundle.workspace = true

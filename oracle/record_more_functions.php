@@ -27,6 +27,7 @@ $calls = [
     ['strcasecmp', 'abc', 'ABC'], ['strcasecmp', 'abc', 'Abz'], ['strcasecmp', 'abz', 'ABC'], ['strcasecmp', 'a', 'ABC'], ['strcasecmp', 'abc', ''], ['strcasecmp', 'é', 'É'], ['strcasecmp', 1, '1'],
     ['function_exists', 'strlen'], ['function_exists', 'StrLen'], ['function_exists', 'no_such_function'], ['function_exists', ''],
     ['date', 'Y-m-d H:i:s', 0], ['date', 'D, d M Y', 1700000000], ['date', 'U', -5], ['date', 'L N jS z', 951782400], ['date', '', 0],
+    ['number_format', 1234.5], ['number_format', 1234567.891, 2], ['number_format', 1234567.891, 2, '.', ''], ['number_format', -0.4], ['number_format', -1234.567, 2, ',', ' '], ['number_format', 0.125, 2], ['number_format', 1.005, 2], ['number_format', 12], ['number_format', 999.999, 2, '.', ''],
     ['array_push', [1, 2], 3], ['array_push', [], 'a', 'b'], ['array_push', ['a' => 1, 5 => 2], null, [1]], ['array_push', [1]],
     ['ksort', $list], ['ksort', []], ['ksort', [3 => 'a', 1 => 'b', 2 => 'c']], ['ksort', ['b' => 1, 'a' => 2, 'C' => 3]],
     ['krsort', $list], ['krsort', [3 => 'a', 1 => 'b', 2 => 'c']], ['krsort', ['b' => 1, 'a' => 2, 'C' => 3]],

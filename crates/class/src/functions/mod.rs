@@ -60,7 +60,8 @@ pub fn is_array(arguments: &[&Value]) -> Outcome {
 /// `class_exists()`.
 pub fn class_exists(arguments: &[&Value]) -> Outcome {
     let class = argument(arguments, 0).text()?;
-    Ok((php_reflection::class_info(&class).is_some() || class_table::exists(&class)).into())
+    let class = class.trim_start_matches('\\');
+    Ok((php_reflection::class_info(class).is_some() || class_table::exists(class)).into())
 }
 
 /// `get_class()`.
@@ -277,9 +278,13 @@ pub fn unserialize(arguments: &[&Value]) -> Outcome {
             };
         }
     }
+    let takes_all = matches!(allowed, Value::Null | Value::Bool(true));
+    if takes_all {
+        unserialize::add_registered(&mut classes);
+    }
     let constants = Registry::default();
     let mut reader = Unserializer::new(&classes, &constants);
-    if matches!(allowed, Value::Null | Value::Bool(true)) {
+    if takes_all {
         reader = reader.allow_all();
     }
     let value = reader.unserialize(data.as_bytes())?;
@@ -499,12 +504,26 @@ mod tests {
     #[case::rawurlencode("rawurlencode", php::rawurlencode)]
     #[case::addslashes("addslashes", php::addslashes)]
     #[case::htmlentities("htmlentities", php::htmlentities)]
+    #[case::number_format("number_format", php::number_format)]
     #[case::strcasecmp("strcasecmp", php::strcasecmp)]
     #[case::function_exists("function_exists", php::function_exists)]
     #[case::date("date", php::date)]
     fn a_function_gives_the_result_of_php(#[case] name: &str, #[case] function: Function) {
         let differences = differences(name, |arguments| {
             result_of(function(&arguments.iter().collect::<Vec<_>>()))
+        });
+        assert!(differences.is_empty(), "{differences:?}");
+    }
+
+    #[rstest]
+    fn a_function_is_called_by_its_name(
+        #[values("is_numeric", "is_object", "mb_strlen", "md5")] name: &str,
+    ) {
+        let differences = differences(name, |arguments| {
+            result_of(php::call_by_name(
+                name,
+                &arguments.iter().collect::<Vec<_>>(),
+            ))
         });
         assert!(differences.is_empty(), "{differences:?}");
     }
@@ -523,5 +542,21 @@ mod tests {
             PhpArray::list([result, list]).into()
         });
         assert!(differences.is_empty(), "{differences:?}");
+    }
+
+    #[rstest]
+    #[case::without("App\\Known", true)]
+    #[case::with("\\App\\Known", true)]
+    #[case::unknown("\\App\\Unknown", false)]
+    fn a_class_exists_with_and_without_the_first_backslash(
+        #[case] class: &str,
+        #[case] expected: bool,
+    ) {
+        crate::Class::new("App\\Known").register();
+
+        assert_eq!(
+            super::class_exists(&[&class.into()]).unwrap(),
+            expected.into()
+        );
     }
 }

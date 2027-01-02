@@ -27,6 +27,8 @@ const PERCENT: &str =
 const COLLECTION: &str =
     r"Symfony\Bridge\Doctrine\Form\DataTransformer\CollectionToArrayTransformer";
 const REVERSED: &str = r"Symfony\Component\Form\ReversedTransformer";
+const CALLBACK: &str = r"Symfony\Component\Form\CallbackTransformer";
+const ERROR: &str = r"Symfony\Component\Form\FormError";
 const UNEXPECTED_TYPE: &str = r"Symfony\Component\Form\Exception\UnexpectedTypeException";
 
 /// The classes of the form component that its port can make.
@@ -73,6 +75,8 @@ pub fn declare() {
         let transformer: DataTransformerRef = Arc::new(CollectionToArrayTransformer);
         Ok(transformer_value(COLLECTION, &transformer))
     });
+    register_constructor(CALLBACK, |arguments| port_object(CALLBACK, arguments));
+    register_constructor(ERROR, |arguments| port_object(ERROR, arguments));
     register_constructor(REVERSED, reversed_transformer);
     register_constructor(UNEXPECTED_TYPE, unexpected_type);
 }

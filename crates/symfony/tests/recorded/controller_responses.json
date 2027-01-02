@@ -1,0 +1,26 @@
+{
+    "file": [
+        "Symfony\\Component\\HttpFoundation\\BinaryFileResponse",
+        200,
+        "attachment; filename=r_pond.txt; filename*=utf-8''r%C3%A9pond.txt",
+        "the content"
+    ],
+    "file_with_a_name": [
+        "Symfony\\Component\\HttpFoundation\\BinaryFileResponse",
+        200,
+        "inline; filename=other.txt",
+        "the content"
+    ],
+    "stream": [
+        "Symfony\\Component\\HttpFoundation\\StreamedResponse",
+        200,
+        null,
+        "Hello Ann"
+    ],
+    "stream_of_a_response": [
+        "Symfony\\Component\\HttpFoundation\\StreamedResponse",
+        202,
+        null,
+        "Hello Bob"
+    ]
+}

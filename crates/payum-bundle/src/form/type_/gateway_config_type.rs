@@ -67,7 +67,7 @@ fn build_form(this: &Value, args: &[Value]) -> Outcome {
 /// `buildCredentials()`.
 fn build_credentials(this: &Value, args: &[Value]) -> Outcome {
     let event = &args[0];
-    let data = event.call("getData", &[])?;
+    let mut data = event.call("getData", &[])?;
     if data.is_null() {
         return Ok(Value::Null);
     }
@@ -122,12 +122,12 @@ fn build_credentials(this: &Value, args: &[Value]) -> Outcome {
             php::concat(&[&Value::from("config["), &name, &Value::from("]")])?
         };
         if first_time.is_truthy() {
-            call_static(
+            let accessor = call_static(
                 r"Symfony\Component\PropertyAccess\PropertyAccess",
                 "createPropertyAccessor",
                 &[],
-            )?
-            .call("setValue", &[&data, &property_path, &value])?;
+            )?;
+            data = php::set_at_path(&accessor, &[&data, &property_path, &value])?;
         }
         let type_ = if php::is_bool(&[&value])?.is_truthy() {
             r"Symfony\Component\Form\Extension\Core\Type\CheckboxType".into()

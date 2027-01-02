@@ -1,14 +1,16 @@
-//! `new UsernamePasswordToken(...)`, and the errors of the sign-in that the
-//! code of the shop makes.
+//! The tokens and the errors of the sign-in that the code of the shop makes.
 //!
 //! Upstream: symfony/security-core Authentication/Token/UsernamePasswordToken.php Exception
 
 use php_class::prelude::*;
 use php_class::service::register_constructor;
 use php2rs_compatibility_tools::value::PhpArray;
-use symfony_security_core::authentication::token::UsernamePasswordToken;
+use symfony_security_core::authentication::token::null_token::NULL_TOKEN;
 use symfony_security_core::authentication::token::token_interface::{TOKEN_INTERFACE, token_value};
+use symfony_security_core::authentication::token::{NullToken, UsernamePasswordToken};
 use symfony_security_core::user::user_interface::{USER_INTERFACE, user_of};
+use symfony_security_csrf::CsrfToken;
+use symfony_security_csrf::values::{self, CSRF_TOKEN};
 
 /// The name of the class.
 const TOKEN: &str = r"Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken";
@@ -24,7 +26,12 @@ const CUSTOM_MESSAGE: &str =
 
 /// Registers the constructor and the errors.
 pub fn declare() {
+    php_class::unserialize::register_classes(|classes| {
+        symfony_security_core::php::allow_classes(classes);
+    });
     register_constructor(TOKEN, token);
+    register_constructor(CSRF_TOKEN, csrf_token);
+    register_constructor(NULL_TOKEN, |_| Ok(token_value(&NullToken::new_ref())));
     Class::new(RUNTIME)
         .extends("RuntimeException")
         .implements(&[ERROR])
@@ -84,6 +91,18 @@ fn declare_custom_message() {
 }
 
 /// `__construct($user, $firewallName, $roles)`.
+/// `new CsrfToken($id, $value)`: PHP makes an empty text of `null`.
+fn csrf_token(arguments: &[Value]) -> Outcome {
+    let text = |index: usize| match arguments.get(index) {
+        None | Some(Value::Null) => Ok(String::new()),
+        Some(value) => value.text(),
+    };
+    Ok(values::token_value(CsrfToken::new(
+        text(0)?,
+        Some(&text(1)?),
+    )))
+}
+
 fn token(arguments: &[Value]) -> Outcome {
     let none = Value::Null;
     let user = arguments.first().unwrap_or(&none);

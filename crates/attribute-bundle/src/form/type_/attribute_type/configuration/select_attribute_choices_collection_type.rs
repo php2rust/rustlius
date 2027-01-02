@@ -3,6 +3,7 @@
 //! Upstream: sylius/sylius src/Sylius/Bundle/AttributeBundle/Form/Type/AttributeType/Configuration/SelectAttributeChoicesCollectionType.php
 
 use php_class::prelude::*;
+use symfony_uid::{AbstractUid, Uuid};
 
 /// The name of the class.
 pub const CLASS: &str = r"Sylius\Bundle\AttributeBundle\Form\Type\AttributeType\Configuration\SelectAttributeChoicesCollectionType";
@@ -93,7 +94,7 @@ fn get_block_prefix(_: &Value, _: &[Value]) -> Outcome {
 
 /// `getUniqueKey()`.
 fn get_unique_key(_: &Value, _: &[Value]) -> Outcome {
-    call_static(r"Ramsey\Uuid\Uuid", "uuid1", &[])?.call("toString", &[])
+    Ok(Uuid::v1().to_rfc4122().into())
 }
 
 /// `resolveValues()`.

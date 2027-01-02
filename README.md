@@ -22,9 +22,9 @@ its logo.
 The port is not ready for a shop. The Kernel starts with all bundles, and the
 database, the entities, the repositories and the logic of the shop are there.
 The pages for products, the cart, the checkout and the account of a customer
-work, with payment by Payum and with the mails of an order. There is no
-administration and no API yet. [PLAN.md](PLAN.md) has the phases and
-what is ready. [DIFFERENCES.md](DIFFERENCES.md) has what is not
+work, with payment by Payum and with the mails of an order. The administration
+works too. There is no API yet, and no console commands for example data.
+[PLAN.md](PLAN.md) has the phases and what is ready. [DIFFERENCES.md](DIFFERENCES.md) has what is not
 the same as in PHP on purpose.
 
 The program never sends data of a shop to the makers of Sylius: the telemetry

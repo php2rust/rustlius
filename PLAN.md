@@ -39,6 +39,12 @@ rows and mails as PHP (`compare/flows`). Payum itself is a crate of its own,
 with the gateways, tokens, storages and actions that an other payment plugin
 needs. Left for phase 8: the four console commands of Payum.
 
+Phase 6 is complete: an administrator can sign in, read each list and page,
+and make, change and delete data. The pages, the live parts of the forms, the
+search fields, the mails and the database rows are the same as in PHP
+(`compare/flows/admin_*.py`). Left for phase 8: pictures in other sizes, and the
+console commands for administrators.
+
 ## Goal
 
 1. Find defects in the php2rust ports. This is the first

@@ -37,8 +37,11 @@ use symfony_error_handler::FlattenException;
 use symfony_finder::Finder;
 use symfony_finder::object::FinderObject;
 use symfony_http_foundation::cookie_object::{self, CookieObject};
+use symfony_http_foundation::request::Request;
 use symfony_http_foundation::response_object::ResponseObject;
-use symfony_http_foundation::{json_response, redirect_response, response};
+use symfony_http_foundation::{
+    binary_file_response, json_response, redirect_response, response, streamed_response,
+};
 use symfony_http_kernel::flatten_exception_object::FlattenExceptionObject;
 use symfony_messenger::stamp::{DelayStamp, DispatchAfterCurrentBusStamp};
 use symfony_mime::address;
@@ -77,6 +80,12 @@ pub fn declare() {
         });
         register_constructor(redirect_response::CLASS, |arguments| {
             new_response(redirect_response::CLASS, arguments)
+        });
+        register_constructor(streamed_response::CLASS, |arguments| {
+            new_response(streamed_response::CLASS, arguments)
+        });
+        register_constructor(binary_file_response::CLASS, |arguments| {
+            new_response(binary_file_response::CLASS, arguments)
         });
         register_constructor(json_response::CLASS, |arguments| {
             new_response(json_response::CLASS, arguments)
@@ -117,6 +126,15 @@ pub fn declare() {
             let accessor = Arc::new(PropertyAccess::create_property_accessor());
             Ok(Value::new_object(PropertyAccessorObject(accessor)))
         });
+        php_class::intl::declare();
+        register_static_method(
+            r"Symfony\Component\HttpFoundation\Request",
+            "getTrustedHosts",
+            |_| {
+                let hosts = Request::get_trusted_hosts().into_iter();
+                Ok(PhpArray::list(hosts.map(Value::from)).into())
+            },
+        );
         register_static_method(FinderObject::CLASS, "create", |_| Ok(finder()));
         controller::declare();
     });

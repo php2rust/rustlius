@@ -39,6 +39,7 @@ symfony-mime.workspace = true
 symfony-property-access.workspace = true
 symfony-security-bundle.workspace = true
 symfony-security-core.workspace = true
+symfony-security-csrf.workspace = true
 symfony-twig-bridge.workspace = true
 symfony-validator.workspace = true
 

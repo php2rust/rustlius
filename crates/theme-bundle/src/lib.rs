@@ -10,6 +10,7 @@ pub mod context;
 mod extension_configuration;
 pub mod factory;
 pub mod filesystem;
+pub mod form;
 pub mod hierarchy_provider;
 pub mod loader;
 pub mod locator;
@@ -64,6 +65,7 @@ impl Package for SyliusThemeBundle {
         loader::declare();
         hierarchy_provider::declare();
         filesystem::declare();
+        form::declare();
         factory::declare();
         configuration::declare();
         context::declare();

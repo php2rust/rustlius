@@ -57,6 +57,18 @@ pub fn lazy_option(body: impl Fn(&[Value]) -> Outcome + Send + Sync + 'static) -
     )
 }
 
+/// `function (Options $options, $previous)`: as [`lazy_option`], with the
+/// value that the parent type gives.
+pub fn lazy_option_with_previous(
+    body: impl Fn(&[Value]) -> Outcome + Send + Sync + 'static,
+) -> Value {
+    declared_closure(
+        "",
+        "(Symfony\\Component\\OptionsResolver\\Options $options, mixed $previous): mixed",
+        body,
+    )
+}
+
 /// `$object->$method(...)`.
 pub fn bound(object: &Value, method: &'static str) -> Value {
     let function = object

@@ -84,6 +84,20 @@ fn behind_lazy(value: &Value) -> Outcome<Option<Value>> {
     initialize_lazy_object(value).map(Some).map_err(to_thrown)
 }
 
+/// `$this->$name` before PHP puts an item in it: a typed property without a
+/// value is `null` then, and becomes an array.
+fn property_to_change(value: &Value, name: &str) -> Outcome {
+    if let Some(instance) = behind_lazy(value)? {
+        return property_to_change(&instance, name);
+    }
+    if let Some(object) = value.as_object()
+        && let Some(entity) = object.downcast_ref::<EntityObject>()
+    {
+        return Ok(entity.read(name)?.unwrap_or(Value::Null));
+    }
+    value.get(name)
+}
+
 impl Php for Value {
     fn get(&self, name: &str) -> Outcome {
         if let Some(instance) = behind_lazy(self)? {
@@ -125,7 +139,7 @@ impl Php for Value {
     }
 
     fn assign_item(&self, name: &str, path: &[Option<Self>], value: Self) -> Outcome<()> {
-        let mut items = self.get(name)?;
+        let mut items = property_to_change(self, name)?;
         crate::php::assign(&mut items, path, value)?;
         self.set(name, items)
     }
@@ -322,6 +336,7 @@ pub fn loose(a: &Value, b: &Value) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use php2rs_compatibility_tools::php_array;
     use php2rs_compatibility_tools::value::Value;
     use rstest::rstest;
 
@@ -343,6 +358,15 @@ mod tests {
         assert_eq!(found, (part(2), part(3)));
     }
 
+    #[test]
+    fn a_collection_is_made_by_its_class_name() {
+        let elements = Value::from(php_array!["a", "b"]);
+
+        let made = construct(r"Doctrine\Common\Collections\ArrayCollection", &[&elements]).unwrap();
+
+        assert_eq!(made.call("toArray", &[]).unwrap(), elements);
+    }
+
     /// PHP adds the property and warns. Here the value would be lost, so the
     /// code must declare the property.
     #[test]
@@ -359,5 +383,29 @@ mod tests {
             error.message,
             "Cannot create dynamic property App\\WithOneProperty::$unknown"
         );
+    }
+
+    /// PHP makes an array of a typed property that has no value yet.
+    #[rstest]
+    #[case::typed("list", &[Some("x"), Some("y")], r#"{"x":{"y":1}}"#)]
+    #[case::nullable("maybe", &[None], "[1]")]
+    #[case::union("either", &[Some("k")], r#"{"k":1}"#)]
+    fn an_item_goes_into_a_property_without_a_value(
+        #[case] property: &str,
+        #[case] path: &[Option<&str>],
+        #[case] expected: &str,
+    ) {
+        Class::new("App\\WithoutValues")
+            .property("public array $list")
+            .property("public ?array $maybe")
+            .property("public array|string $either")
+            .register();
+        let object = construct("App\\WithoutValues", &[]).unwrap();
+        let path: Vec<Option<Value>> = path.iter().map(|key| key.map(Value::from)).collect();
+
+        object.assign_item(property, &path, 1.into()).unwrap();
+
+        let found = php::json_encode(&[&object.get(property).unwrap()]).unwrap();
+        assert_eq!(found, expected.into());
     }
 }

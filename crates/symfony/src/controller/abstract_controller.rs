@@ -3,6 +3,7 @@
 //! Upstream: symfony/framework-bundle/Controller/AbstractController.php
 
 use php_class::prelude::*;
+use symfony_http_foundation::streamed_response::echo;
 
 /// The name of the class.
 pub const CLASS: &str = r"Symfony\Bundle\FrameworkBundle\Controller\AbstractController";
@@ -552,7 +553,9 @@ fn stream(this: &Value, args: &[Value]) -> Outcome {
         let view = view.clone();
         let parameters = parameters.clone();
         php::closure(move |_| {
-            twig.call("display", &[&view, &parameters])?;
+            // `display()`: the text goes to the output of the response
+            let text = twig.call("render", &[&view, &parameters])?;
+            echo(text.to_php_string().unwrap_or_default());
             Ok(Value::Null)
         })
     };

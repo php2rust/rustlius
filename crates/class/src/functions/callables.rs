@@ -23,20 +23,30 @@ pub fn call_by_name(name: &str, arguments: &[&Value]) -> Outcome {
     if let Some((class, method)) = name.split_once("::") {
         return call_static(class, method, arguments);
     }
-    match name.trim_start_matches('\\').to_ascii_lowercase().as_str() {
-        "array_sum" => php::array_sum(arguments),
-        "get_class" => php::get_class(arguments),
-        "hexdec" => php::hexdec(arguments),
-        "intval" => Ok(php::intval(argument(arguments, 0))),
-        "rawurlencode" => php::rawurlencode(arguments),
-        "strtolower" => php::strtolower(arguments),
-        "trim" => php::trim(arguments),
-        _ => Err(Thrown::new(
-            "Error",
-            format!("Call to undefined function {name}()"),
-            0,
-        )),
+    let name = name.trim_start_matches('\\').to_ascii_lowercase();
+    if name == "intval" {
+        return Ok(php::intval(argument(arguments, 0)));
     }
+    let Some(function) = function(&name) else {
+        let message = format!("Call to undefined function {name}()");
+        return Err(Thrown::new("Error", message, 0));
+    };
+    function(arguments)
+}
+
+/// The functions of [`php`] with these names.
+macro_rules! functions {
+    ($name:expr; $($function:ident)*) => {
+        match $name {
+            $(stringify!($function) => Some(php::$function),)*
+            _ => None,
+        }
+    };
+}
+
+/// A function that gives a value of its arguments, by its name.
+fn function(name: &str) -> Option<fn(&[&Value]) -> Outcome> {
+    functions! { name; abs array_flip array_keys array_sum array_values basename bin2hex ceil count floor get_class get_debug_type gettype hexdec is_array is_int is_iterable is_numeric is_object is_scalar is_string ltrim mb_strlen mb_strtolower mb_strtoupper md5 rawurldecode rawurlencode rtrim strlen strtolower strtoupper trim ucfirst }
 }
 
 /// `hexdec($text)`.
@@ -95,6 +105,13 @@ pub fn function_exists(arguments: &[&Value]) -> Outcome {
     let name = argument(arguments, 0).text()?.to_ascii_lowercase();
     let name = name.strip_prefix('\\').unwrap_or(&name);
     Ok(FUNCTIONS.contains(name).into())
+}
+
+/// `spl_object_id($object)`: a number for the object, as long as it exists.
+pub fn spl_object_id(arguments: &[&Value]) -> Outcome {
+    let object = argument(arguments, 0).as_object();
+    let id = object.map_or(0, object_id::spl_object_id);
+    Ok(id.into())
 }
 
 /// `spl_object_hash($object)`: a text for the object, as long as it exists.

@@ -19,8 +19,8 @@ pub fn declare() {
 /// `createFromArray()`.
 fn create_from_array(_: &Value, args: &[Value]) -> Outcome {
     let data = &args[0];
-    construct(
+    php_class::service::construct_named(
         r"Sylius\Component\Promotion\Generator\PromotionCouponGeneratorInstruction",
-        &php::values(data)?.iter().collect::<Vec<_>>(),
+        data,
     )
 }

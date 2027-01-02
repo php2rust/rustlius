@@ -18,5 +18,6 @@ php_class.workspace = true
 php2rs-compatibility-tools.workspace = true
 symfony-form.workspace = true
 symfony-type-info.workspace = true
+symfony-ux-autocomplete.workspace = true
 symfony-ux-live-component.workspace = true
 symfony-ux-twig-component.workspace = true
