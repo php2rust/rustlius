@@ -5,7 +5,7 @@ edition = "2024"
 license = "MIT"
 # Not published before the owner's decision.
 publish = false
-description = "Port of payum/core: what the shop needs of the payment library"
+description = "Port of payum/core: the payment library"
 
 [lib]
 name = "payum"
@@ -15,4 +15,5 @@ workspace = true
 
 [dependencies]
 php_class.workspace = true
+package_bundle.workspace = true
 php2rs-compatibility-tools.workspace = true

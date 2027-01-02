@@ -327,6 +327,19 @@ pub fn method_exists(arguments: &[&Value]) -> Outcome {
     Ok(class_table::method(&class, &method).is_some().into())
 }
 
+/// `property_exists()`, for a property of the class and for one that only the object has.
+pub fn property_exists(arguments: &[&Value]) -> Outcome {
+    let name = argument(arguments, 1).text()?;
+    let class = match argument(arguments, 0) {
+        Value::Object(object) if object.properties().contains_key(&name.as_str().into()) => {
+            return Ok(true.into());
+        }
+        Value::Object(object) => object.class().to_owned(),
+        value => value.text()?,
+    };
+    Ok(crate::reflection::has_property(&class, &name).into())
+}
+
 /// `md5()`.
 pub fn md5(arguments: &[&Value]) -> Outcome {
     let text = ops::to_string(argument(arguments, 0))?;

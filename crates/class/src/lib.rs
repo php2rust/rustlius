@@ -8,6 +8,7 @@
 //!
 //! Upstream: none
 
+pub mod array_object;
 pub mod assert;
 pub mod attributes;
 mod class;

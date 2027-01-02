@@ -111,11 +111,12 @@ fn get_user_from_session(this: &Value, _: &[Value]) -> Outcome {
 /// `getSerializedTokenFromSession()`.
 fn get_serialized_token_from_session(this: &Value, _: &[Value]) -> Outcome {
     match php::attempt(|| {
-        let serialized_token = (match this.get("requestStack")?.call("getMainRequest", &[])? {
+        let serialized_token = match this.get("requestStack")?.call("getMainRequest", &[])? {
             Value::Null => Value::Null,
-            object => object.call("getSession", &[])?,
-        })
-        .call("get", &[&Value::from("_security_admin")])?;
+            object => object
+                .call("getSession", &[])?
+                .call("get", &[&Value::from("_security_admin")])?,
+        };
         if !serialized_token.is_null() {
             return Ok(serialized_token);
         }

@@ -37,6 +37,19 @@ pub fn strnatcasecmp(arguments: &[&Value]) -> Outcome {
     Ok((order as i64).into())
 }
 
+/// `strcasecmp()`: the difference of the first bytes that are not the same, else -1, 0 or 1 for the
+/// length.
+pub fn strcasecmp(arguments: &[&Value]) -> Outcome {
+    let [first, second] = [bytes(arguments, 0)?, bytes(arguments, 1)?]
+        .map(|text| text.as_bytes().to_ascii_lowercase());
+    let different = first.iter().zip(&second).find(|(a, b)| a != b);
+    let order = different.map_or_else(
+        || first.len().cmp(&second.len()) as i64,
+        |(a, b)| i64::from(*a) - i64::from(*b),
+    );
+    Ok(order.into())
+}
+
 /// `parse_url($url, \PHP_URL_PATH)`, the only component that the shop reads:
 /// the path, null when there is none, or false for a wrong address.
 pub fn parse_url(arguments: &[&Value]) -> Outcome {
@@ -555,6 +568,14 @@ pub fn array_flip(arguments: &[&Value]) -> Outcome {
         flipped.insert(php::key(value)?, key.to_value());
     }
     Ok(flipped.into())
+}
+
+/// `array_push()`: the number of elements after it.
+pub fn array_push(list: &mut Value, arguments: &[&Value]) -> Outcome {
+    for value in arguments {
+        php::assign(list, &[None], (*value).clone())?;
+    }
+    php::count(&[&*list])
 }
 
 /// `array_pop()`.

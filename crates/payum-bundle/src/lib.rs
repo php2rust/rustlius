@@ -7,12 +7,24 @@
 //!
 //! Upstream: payum/payum-bundle
 
+pub mod action;
+pub mod builder;
 mod configuration;
+pub mod container_aware_core_gateway_factory;
+pub mod container_aware_registry;
+pub mod controller;
+pub mod event;
 pub mod event_listener;
+pub mod extension;
+pub mod form;
 mod pass;
+pub mod payum_events;
 pub mod reply;
 mod reply_to_symfony_response_converter;
+pub mod security;
 mod storage;
+pub mod traits;
+pub mod validator;
 
 use include_dir::{Dir, include_dir};
 use package_bundle::pass::add_passes;
@@ -49,6 +61,20 @@ impl Package for PayumBundle {
     const FILES: &'static Dir<'static> = &FILES;
 
     fn declare() {
+        payum::declare();
+        symfony_objects::declare();
+        payum_events::declare();
+        container_aware_core_gateway_factory::declare();
+        container_aware_registry::declare();
+        event::declare();
+        validator::declare();
+        traits::declare();
+        security::declare();
+        form::declare();
+        extension::declare();
+        controller::declare();
+        builder::declare();
+        action::declare();
         reply::declare();
         event_listener::declare();
         reply_to_symfony_response_converter::declare();

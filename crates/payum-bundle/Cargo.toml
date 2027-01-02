@@ -14,9 +14,11 @@ name = "payum_bundle"
 workspace = true
 
 [dependencies]
+payum.workspace = true
 php_class.workspace = true
 include_dir.workspace = true
 package_bundle.workspace = true
 php2rs-compatibility-tools.workspace = true
 symfony-config.workspace = true
 symfony-dependency-injection.workspace = true
+symfony_objects.workspace = true

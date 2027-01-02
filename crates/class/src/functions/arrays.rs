@@ -8,7 +8,7 @@ use php2rs_compatibility_tools::value::array::compare_keys;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value, numeric, ops, random};
 
 use super::{argument, array};
-use crate::{Outcome, Php};
+use crate::{Outcome, Php, array_object};
 
 /// The flag `SORT_NUMERIC`.
 const SORT_NUMERIC: i64 = 1;
@@ -39,6 +39,7 @@ pub fn to_array(value: &Value) -> Outcome {
     Ok(match value {
         Value::Null => PhpArray::new().into(),
         Value::Array(_) => value.clone(),
+        Value::Object(_) if value.is_a(array_object::CLASS) => value.call("getArrayCopy", &[])?,
         Value::Object(object) => object.properties().into(),
         value => PhpArray::list([value.clone()]).into(),
     })
