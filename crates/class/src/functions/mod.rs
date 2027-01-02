@@ -468,6 +468,7 @@ mod tests {
     #[case::rawurlencode("rawurlencode", php::rawurlencode)]
     #[case::addslashes("addslashes", php::addslashes)]
     #[case::htmlentities("htmlentities", php::htmlentities)]
+    #[case::number_format("number_format", php::number_format)]
     #[case::strcasecmp("strcasecmp", php::strcasecmp)]
     #[case::function_exists("function_exists", php::function_exists)]
     #[case::date("date", php::date)]

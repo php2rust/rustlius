@@ -97,6 +97,13 @@ pub fn function_exists(arguments: &[&Value]) -> Outcome {
     Ok(FUNCTIONS.contains(name).into())
 }
 
+/// `spl_object_id($object)`: a number for the object, as long as it exists.
+pub fn spl_object_id(arguments: &[&Value]) -> Outcome {
+    let object = argument(arguments, 0).as_object();
+    let id = object.map_or(0, object_id::spl_object_id);
+    Ok(i64::try_from(id).unwrap_or(i64::MAX).into())
+}
+
 /// `spl_object_hash($object)`: a text for the object, as long as it exists.
 pub fn spl_object_hash(arguments: &[&Value]) -> Outcome {
     let object = argument(arguments, 0).as_object();

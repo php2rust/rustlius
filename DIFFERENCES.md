@@ -92,3 +92,9 @@ What the port does not do in the same way, on purpose.
   its identifier. PHP adds the property to the object and says that this is
   deprecated.
 - The deprecation notices of the controllers of PayumBundle are not given.
+
+## Administration
+
+- The notifications do not say that a new version of Sylius is available. To
+  know it, PHP sends the host name of the shop, the locale and the browser of
+  the administrator to the makers of Sylius. The port never sends them.

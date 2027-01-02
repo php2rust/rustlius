@@ -481,6 +481,18 @@ pub fn ceil(arguments: &[&Value]) -> Outcome {
     Ok(ops::to_float(argument(arguments, 0)).ceil().into())
 }
 
+/// `number_format()`.
+pub fn number_format(arguments: &[&Value]) -> Outcome {
+    let separator = |index: usize, default: &str| match argument(arguments, index) {
+        Value::Null => Ok(default.to_owned()),
+        separator => separator.text(),
+    };
+    let decimals = usize::try_from(ops::to_int(argument(arguments, 1))).unwrap_or(0);
+    let number = ops::to_float(argument(arguments, 0));
+    let [point, thousands] = [separator(2, ".")?, separator(3, ",")?];
+    Ok(form::number_format(number, decimals, &point, &thousands).into())
+}
+
 /// `round()`.
 pub fn round(arguments: &[&Value]) -> Outcome {
     let number = argument(arguments, 0);

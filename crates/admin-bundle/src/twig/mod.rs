@@ -5,6 +5,7 @@
 pub mod attribute_extension;
 pub mod channel_name_extension;
 pub mod channels_currencies_extension;
+pub mod component;
 pub mod error_template_finder;
 pub mod order_unit_taxes_extension;
 pub mod payment_gateway_methods_extension;
@@ -18,6 +19,7 @@ pub(crate) fn declare() {
     attribute_extension::declare();
     channel_name_extension::declare();
     channels_currencies_extension::declare();
+    component::declare();
     error_template_finder::declare();
     order_unit_taxes_extension::declare();
     payment_gateway_methods_extension::declare();

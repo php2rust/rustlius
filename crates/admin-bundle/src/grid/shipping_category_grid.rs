@@ -1,0 +1,24 @@
+//! `ShippingCategoryGrid`.
+//!
+//! Upstream: sylius/sylius src/Sylius/Bundle/AdminBundle/Grid/ShippingCategoryGrid.php
+
+use php_class::prelude::*;
+
+/// The name of the class.
+pub const CLASS: &str = r"Sylius\Bundle\AdminBundle\Grid\ShippingCategoryGrid";
+
+/// Registers the class.
+pub fn declare() {
+    Class::new(CLASS)
+        .implements(&[r"Sylius\Bundle\AdminBundle\Grid\ShippingCategoryGridInterface"])
+        .import(&[r"Sylius\Component\Grid\Builder\GridBuilderInterface"])
+        .method("__invoke(GridBuilderInterface $gridBuilder): void", invoke)
+        .register();
+}
+
+/// `__invoke()`.
+fn invoke(_: &Value, args: &[Value]) -> Outcome {
+    let grid_builder = &args[0];
+    grid_builder.call("setLimits", &[&Value::from(php_array![10, 25, 50])])?.call("setRepositoryMethod", &[&Value::from("createListQueryBuilder")])?.call("withFields", &[&call_static(r"Sylius\Bundle\GridBundle\Builder\Field\TwigField", "create", &[&Value::from("name"), &Value::from("@SyliusAdmin/shared/grid/field/name.html.twig")])?.call("setLabel", &[&Value::from("sylius.ui.name")])?, &call_static(r"Sylius\Bundle\GridBundle\Builder\Field\TwigField", "create", &[&Value::from("code"), &Value::from("@SyliusAdmin/shared/grid/field/code.html.twig")])?.call("setLabel", &[&Value::from("sylius.ui.code")])?, &call_static(r"Sylius\Bundle\GridBundle\Builder\Field\TwigField", "create", &[&Value::from("createdAt"), &Value::from("@SyliusAdmin/shared/grid/field/date.html.twig")])?.call("setLabel", &[&Value::from("sylius.ui.creation_date")])?.call("withOptions", &[&Value::from(php_array!["vars" => Value::from(php_array!["th_class" => "w-1 text-center"])])])?, &call_static(r"Sylius\Bundle\GridBundle\Builder\Field\TwigField", "create", &[&Value::from("updatedAt"), &Value::from("@SyliusAdmin/shared/grid/field/date.html.twig")])?.call("setLabel", &[&Value::from("sylius.ui.updating_date")])?.call("withOptions", &[&Value::from(php_array!["vars" => Value::from(php_array!["th_class" => "w-1 text-center"])])])?])?.call("withFilters", &[&call_static(r"Sylius\Bundle\GridBundle\Builder\Filter\Filter", "create", &[&Value::from("search"), &Value::from("string")])?.call("setLabel", &[&Value::from("sylius.ui.search")])?.call("setOptions", &[&Value::from(php_array!["fields" => Value::from(php_array!["code", "name"])])])?])?.call("withMainActions", &[&call_static(r"Sylius\Bundle\GridBundle\Builder\Action\CreateAction", "create", &[])?])?.call("withItemActions", &[&call_static(r"Sylius\Bundle\GridBundle\Builder\Action\UpdateAction", "create", &[])?, &call_static(r"Sylius\Bundle\GridBundle\Builder\Action\DeleteAction", "create", &[])?])?.call("withBulkActions", &[&call_static(r"Sylius\Bundle\GridBundle\Builder\Action\DeleteAction", "create", &[])?])?;
+    Ok(Value::Null)
+}

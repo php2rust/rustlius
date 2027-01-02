@@ -89,53 +89,9 @@ fn get_notifications(this: &Value, _: &[Value]) -> Outcome {
     ))
 }
 
-/// `getLatestVersion()`.
-fn get_latest_version(this: &Value, _: &[Value]) -> Outcome {
-    let mut hub_response = Value::Null;
-    let request = this.get("requestStack")?.call("getCurrentRequest", &[])?;
-    if request.is_null() {
-        return Ok(Value::Null);
-    }
-    let content = php::json_encode(&[&Value::from(
-        php_array!["version" => "2.3.6", "hostname" => request.call("getHost", &[])?, "locale" => request.call("getLocale", &[])?, "user_agent" => request.get("headers")?.call("get", &[&Value::from("User-Agent")])?, "environment" => this.get("environment")?],
-    )])?;
-    let hub_request = this
-        .get("requestFactory")?
-        .call(
-            "createRequest",
-            &[&Value::from("GET"), &this.get("hubUri")?],
-        )?
-        .call(
-            "withHeader",
-            &[
-                &Value::from("Content-Type"),
-                &Value::from("application/json"),
-            ],
-        )?
-        .call(
-            "withBody",
-            &[&this
-                .get("streamFactory")?
-                .call("createStream", &[&content])?],
-        )?;
-    match php::attempt(|| {
-        hub_response = this.get("client")?.call("sendRequest", &[&hub_request])?;
-        Ok(())
-    }) {
-        Ok(()) => {}
-        Err(thrown) if php::is_thrown(&thrown, &[r"Psr\Http\Client\ClientExceptionInterface"]) => {
-            return Ok(Value::Null);
-        }
-        Err(thrown) => return Err(thrown),
-    }
-    let response_content = php::json_decode(&[
-        &hub_response
-            .call("getBody", &[])?
-            .call("getContents", &[])?,
-        &Value::from(true),
-    ])?;
-    if !response_content.has_item(&Value::from("version"))? {
-        return Ok(Value::Null);
-    }
-    php::strtoupper(&[&response_content.item(&Value::from("version"))?])
+/// `getLatestVersion()`. The port does not ask for it: PHP sends the host name
+/// of the shop, the locale and the browser to the makers of Sylius.
+#[expect(clippy::unnecessary_wraps, reason = "the form of a method of PHP")]
+const fn get_latest_version(_: &Value, _: &[Value]) -> Outcome {
+    Ok(Value::Null)
 }
