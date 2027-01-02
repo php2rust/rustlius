@@ -14,6 +14,7 @@ use std::sync::Arc;
 use std::{env, fs};
 
 use axum::Router;
+use php2rs_compatibility_tools::value::request_objects;
 use shop_kernel::start::start;
 use symfony_dotenv::Globals;
 use symfony_http_foundation::sapi::Ini;
@@ -61,6 +62,7 @@ async fn run() -> Result<(), Box<dyn Error>> {
     let after = Arc::clone(&kernel);
     let front = FrontController::new(config, ini, Arc::new(move || Ok(Arc::clone(&kernel))))
         .with_bootstrap(Arc::new(|| {
+            request_objects::start();
             SymfonyErrorHandler::register(false);
         }))
         // Each request gets its own services, as with PHP-FPM: many of them
@@ -69,6 +71,7 @@ async fn run() -> Result<(), Box<dyn Error>> {
             if let Err(error) = after.shutdown_kernel() {
                 eprintln!("{error:?}");
             }
+            request_objects::free();
         }));
     let files = ServeDir::new(public)
         .append_index_html_on_directories(false)

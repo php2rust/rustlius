@@ -17,8 +17,10 @@ pub mod service;
 pub mod validation;
 pub mod value;
 
+use std::any::TypeId;
+use std::collections::BTreeSet;
 use std::marker::PhantomData;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use include_dir::Dir;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
@@ -87,6 +89,17 @@ pub trait Package: Send + Sync + 'static {
     }
 }
 
+/// The packages whose classes and files the program has.
+static DECLARED: Mutex<BTreeSet<TypeId>> = Mutex::new(BTreeSet::new());
+
+/// Whether the program makes the bundle of `P` for the first time.
+fn is_first<P: Package>() -> bool {
+    DECLARED
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(TypeId::of::<P>())
+}
+
 /// The bundle of the package `P`.
 #[derive(Debug)]
 pub struct PackageBundle<P>(PhantomData<fn() -> P>);
@@ -94,10 +107,13 @@ pub struct PackageBundle<P>(PhantomData<fn() -> P>);
 impl<P: Package> PackageBundle<P> {
     /// The bundle; its files are embedded in the program now.
     pub fn new() -> Bundle<Self> {
-        P::declare();
-        files::embed(P::ROOT, P::FILES);
-        for (path, files) in P::OTHER_FILES {
-            files::embed(path, files);
+        // A kernel makes its bundles at each boot; PHP loads a class once.
+        if is_first::<P>() {
+            P::declare();
+            files::embed(P::ROOT, P::FILES);
+            for (path, files) in P::OTHER_FILES {
+                files::embed(path, files);
+            }
         }
         Bundle::new(P::CLASS, Self(PhantomData)).with_path(files::url(P::PATH))
     }
