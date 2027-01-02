@@ -214,20 +214,21 @@ pub(crate) fn construct_date(class: &str, arguments: &[&Value]) -> Option<Outcom
 
 /// `date($format, $timestamp)`.
 pub fn date(arguments: &[&Value]) -> Outcome {
-    let time = match arguments.get(1) {
-        Some(time) if !time.is_null() => concat(&[&Value::from("@"), time])?,
-        _ => Value::from("now"),
+    let format = ops::to_string(argument(arguments, 0))?;
+    let text = match arguments.get(1) {
+        Some(time) if !time.is_null() => format!("@{}", time.int()),
+        _ => "now".to_owned(),
     };
-    let date = construct("DateTime", &[&time])?;
-    if arguments.len() > 1 {
+    let zone = date_default_timezone_get();
+    match date_create::date_create(text.as_bytes(), Some(zone.clone())) {
         // The zone of `@` is UTC.
-        let zone = construct(
-            "DateTimeZone",
-            &[&date_default_timezone_get().name().into()],
-        )?;
-        date.call("setTimezone", &[&zone])?;
+        Ok(Ok(date)) => Ok(date
+            .set_timezone(zone)
+            .format(&format.to_string_lossy())
+            .into()),
+        Ok(Err(message)) => Err(Thrown::new("DateMalformedStringException", message, 0)),
+        Err(unsupported) => Err(Thrown::new("Error", format!("{unsupported:?}"), 0)),
     }
-    date.call("format", &[argument(arguments, 0)])
 }
 
 /// Gives the clone of an object that is not declared with [`crate::Class`].

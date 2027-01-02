@@ -468,6 +468,9 @@ mod tests {
     #[case::rawurlencode("rawurlencode", php::rawurlencode)]
     #[case::addslashes("addslashes", php::addslashes)]
     #[case::htmlentities("htmlentities", php::htmlentities)]
+    #[case::strcasecmp("strcasecmp", php::strcasecmp)]
+    #[case::function_exists("function_exists", php::function_exists)]
+    #[case::date("date", php::date)]
     fn a_function_gives_the_result_of_php(#[case] name: &str, #[case] function: Function) {
         let differences = differences(name, |arguments| {
             result_of(function(&arguments.iter().collect::<Vec<_>>()))
@@ -479,6 +482,7 @@ mod tests {
     #[case::ksort("ksort", php::ksort)]
     #[case::krsort("krsort", php::krsort)]
     #[case::array_splice("array_splice", php::array_splice)]
+    #[case::array_push("array_push", php::array_push)]
     fn a_function_changes_its_argument_as_in_php(#[case] name: &str, #[case] function: Changing) {
         let differences = differences(name, |arguments| {
             let mut list = arguments[0].clone();
