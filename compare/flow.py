@@ -235,13 +235,13 @@ class Shop:
             t,
         )
         t = re.sub(r"(_csrf_token=)[\w.~%-]+", r"\1TOKEN", t)
-        t = re.sub(RANDOM, r"\1TOKEN", t)
+        t = re.sub(RANDOM, r"\1\2TOKEN", t)
         t = re.sub(r"(_token&quot;:&quot;)[^&]*", r"\1TOKEN", t)
         t = re.sub(r"(checksum&quot;:&quot;)[^&]*", r"\1SUM", t)
         if s.token:
             t = t.replace(s.token, "ORDER")
         t = re.sub(r">\s*<", ">\n<", t)
-        l = re.sub(RANDOM, r"\1TOKEN", s.loc or "").replace(s.token or "\0", "ORDER")
+        l = re.sub(RANDOM, r"\1\2TOKEN", s.loc or "").replace(s.token or "\0", "ORDER")
         return (
             [f"status {s.status}", f"location {l}", f'type {getattr(s,"type",None)}']
             + [
@@ -255,7 +255,7 @@ class Shop:
 
 
 # The random values in the addresses of a payment and of an account
-RANDOM = r"(payum_token=|/payment/(?:capture|authorize|notify|after-pay)/|/(?:forgotten-password|verify)/)[\w~-]{43,}"
+RANDOM = r"(payum_token=|/payment/(?:capture|authorize|notify|after-pay)/|/(?:forgotten-password|verify)/)[\w~-]{43,}|(/(?:pay|after-pay)/)[0-9a-f-]{36}"
 FLOWS = pathlib.Path(__file__).parent / "flows"
 OUT = pathlib.Path(os.environ.get("FLOW_OUT", "/tmp/flow"))
 OUT.mkdir(parents=True, exist_ok=True)

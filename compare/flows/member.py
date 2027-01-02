@@ -82,5 +82,11 @@ STEPS = [
     ("get", "/payment/notify/nothing"),
     ("get", "/payment/notify/unsafe/offline"),
     ("get", "/payment/authorize/nothing"),
+    ("get", "/en_US/payment-request/pay/nothing"),
+    ("get", "/en_US/payment-request/pay/1f2068be-a1b6-6604-a1cf-7b10026e081f"),
+    ("get", "/en_US/order/after-pay/1f2068be-a1b6-6604-a1cf-7b10026e081f"),
+    ("post", "/payment-methods/cash_on_delivery", {"a": "b"}),
+    ("post", "/payment-methods/nothing", {"a": "b"}),
+    ("post", "/payment-requests/1f2068be-a1b6-6604-a1cf-7b10026e081f", {"a": "b"}),
     ("get", "/en_US/checkout/complete"),
 ]
