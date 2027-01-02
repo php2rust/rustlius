@@ -143,8 +143,7 @@ pub fn construct_named(class: &str, arguments: &Value) -> Outcome {
     let parameters = classes()
         .iter()
         .find(|known| known.name == class)
-        .map(|known| known.constructor.clone())
-        .unwrap_or_default();
+        .map_or_default(|known| known.constructor.clone());
     let arguments = self::arguments(&parameters, given);
     crate::construct(class, &arguments.iter().collect::<Vec<_>>())
 }

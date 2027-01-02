@@ -36,7 +36,9 @@ struct State {
     /// The last number of each class, while one flush adds trees.
     edges: HashMap<String, i64>,
     /// The places that the application chose, by the identity of the entity.
-    positions: HashMap<usize, Position>,
+    /// The weak reference keeps the identity from a later entity: else that
+    /// one goes to the place of an entity whose move failed.
+    positions: HashMap<usize, (Weak<dyn PhpObject>, Position)>,
     /// The entities that wait for their parent, by its identity.
     delayed: HashMap<usize, Vec<(Object, Position)>>,
     /// The sibling of each entity whose class has no property for it. PHP
@@ -82,7 +84,12 @@ impl Strategy {
 
     /// `setNodePosition()`: the place that the entity gets in the next flush.
     pub fn set_node_position(&self, entity: &Object, position: Position) {
-        self.state().positions.insert(object_id(entity), position);
+        let mut state = self.state();
+        state
+            .positions
+            .retain(|_, (entity, _)| entity.strong_count() > 0);
+        let known = (Arc::downgrade(entity), position);
+        state.positions.insert(object_id(entity), known);
     }
 
     /// `$node->sibling = $sibling`, for a class without that property.
@@ -117,7 +124,10 @@ impl Strategy {
 
     /// `onFlushEnd()`.
     pub(super) fn end_flush(&self) {
-        self.state().edges.clear();
+        let mut state = self.state();
+        state.edges.clear();
+        // All parents have their place now.
+        state.delayed.clear();
     }
 
     /// `processScheduledInsertion()`.
@@ -230,7 +240,7 @@ impl Strategy {
         let right = entity.get(&mapping.right)?.int();
         let is_new = left == 0 && right == 0;
         let id = object_id(&entity.object);
-        let chosen = self.state().positions.get(&id).copied();
+        let chosen = self.state().positions.get(&id).map(|(_, place)| *place);
         let mut step = Move {
             entity,
             config,
@@ -273,7 +283,7 @@ impl Strategy {
         } else {
             step.shift(&target)?;
         }
-        let waiting = self.state().delayed.get(&id).cloned().unwrap_or_default();
+        let waiting = self.state().delayed.remove(&id).unwrap_or_default();
         let parent = Value::Object(Arc::clone(&entity.object));
         for (object, position) in waiting {
             let child = Entity::new(entity.manager, &object)?;

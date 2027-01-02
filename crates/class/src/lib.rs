@@ -18,6 +18,7 @@ pub mod event;
 mod exception;
 mod functions;
 pub mod intl;
+mod mode;
 mod native;
 pub mod php;
 pub mod prelude;

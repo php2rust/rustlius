@@ -1,6 +1,5 @@
 //! The declaration of a class and the tables that it goes to.
 
-use std::cell::Cell;
 use std::mem;
 use std::sync::Arc;
 
@@ -21,7 +20,7 @@ use crate::attributes::{self, Attribute};
 use crate::signature::{Names, Property, Signature};
 use crate::value::{Php, call_static, construct_object};
 use crate::{
-    Outcome, collection, constants, event, exception, property_types, service, unserialize,
+    Outcome, collection, constants, event, exception, mode, property_types, service, unserialize,
     validation,
 };
 
@@ -48,6 +47,7 @@ pub fn interface(name: &str, methods: &[&str]) {
 
 /// A PHP class that is not registered yet.
 #[derive(Clone)]
+#[expect(clippy::struct_excessive_bools, reason = "one for each word of PHP")]
 pub struct Class {
     name: String,
     names: Names,
@@ -59,6 +59,8 @@ pub struct Class {
     attributes: Vec<Attribute>,
     /// The members of its traits, which PHP lists after its own ones.
     of_traits: Members,
+    /// The mode of the file with the next methods.
+    is_strict: bool,
 }
 
 /// The members that traits give to a class.
@@ -114,7 +116,16 @@ impl Class {
             methods: Vec::new(),
             attributes: Vec::new(),
             of_traits: Members::default(),
+            is_strict: true,
         }
+    }
+
+    /// `declare(strict_types=...)` of the file, for the methods that follow.
+    /// Without this a file is strict, also that of a trait.
+    #[must_use]
+    pub const fn strict_types(mut self, is_strict: bool) -> Self {
+        self.is_strict = is_strict;
+        self
     }
 
     /// `use ...$classes`: the types can have the short names of these classes.
@@ -156,13 +167,14 @@ impl Class {
     pub fn uses(mut self, members: impl FnOnce(Self) -> Self) -> Self {
         let own = self.take_members();
         let mut of_traits = mem::take(&mut self.of_traits);
-        let mut class = members(self).with_members_of_traits();
+        let is_strict = self.is_strict;
+        let mut class = members(self.strict_types(true)).with_members_of_traits();
         of_traits.add(class.take_members());
         class.properties = own.properties;
         class.methods = own.methods;
         class.attributes = own.attributes;
         class.of_traits = of_traits;
-        class
+        class.strict_types(is_strict)
     }
 
     fn take_members(&mut self) -> Members {
@@ -215,6 +227,11 @@ impl Class {
         self.methods
             .retain(|(known, _)| !known.0.name.eq_ignore_ascii_case(&signature.0.name));
         self.of_traits.remove_method(&signature.0.name);
+        let body = if self.is_strict {
+            body
+        } else {
+            coercive(&self.name, signature.0.return_type.clone(), body)
+        };
         self.methods.push((signature, body));
         self
     }
@@ -476,28 +493,37 @@ pub fn declared_closure(
     declaration: &str,
     body: impl Fn(&[Value]) -> Outcome + Send + Sync + 'static,
 ) -> Value {
+    let is_strict = mode::is_strict();
     let text = format!("{{closure}}{declaration}");
     let Signature(function) = Signature::parse(&text, &Names::default());
     let body = checked(
         class,
         function.clone(),
-        Arc::new(move |_, arguments| body(arguments)),
+        Arc::new(move |_, arguments| mode::run(is_strict, || body(arguments))),
     );
     let closure = Closure::throwing(move |arguments| body(&Value::Null, arguments));
     Value::Object(Arc::new(closure.with_reflection(function)))
 }
 
-thread_local! {
-    /// The next method is called by code with `declare(strict_types=1)`.
-    static IS_STRICT: Cell<bool> = const { Cell::new(false) };
-}
-
-/// Calls a method as code with `declare(strict_types=1)` does.
-pub(crate) fn strictly<T>(call: impl FnOnce() -> T) -> T {
-    let before = IS_STRICT.replace(true);
-    let result = call();
-    IS_STRICT.set(before);
-    result
+/// The body of a method in a file without strict types. PHP converts the
+/// scalar that it returns; a value that stays wrong is for [`checked`].
+fn coercive(class: &str, kind: Option<Type>, body: Body) -> Body {
+    let class = class.to_owned();
+    Arc::new(move |this, arguments| {
+        let result = mode::run(false, || body(this, arguments))?;
+        let Some(kind) = &kind else {
+            return Ok(result);
+        };
+        let scope = Scope {
+            declaring_class: &class,
+            parent_class: None,
+            called_class: this.as_object().map_or(&class, |this| this.class()),
+        };
+        match mode::pass(false, kind, &result, scope) {
+            Err(Ok(thrown)) => Err(thrown),
+            converted => Ok(converted.unwrap_or(result)),
+        }
+    })
 }
 
 /// The body with what PHP does before it: it counts the arguments, looks at
@@ -505,7 +531,7 @@ pub(crate) fn strictly<T>(call: impl FnOnce() -> T) -> T {
 fn checked(class: &str, method: MethodInfo, body: Body) -> Body {
     let class = class.to_owned();
     Arc::new(move |this, arguments| {
-        let is_strict = IS_STRICT.take();
+        let is_strict = mode::of_caller();
         let required = method.number_of_required_parameters();
         if arguments.len() < required {
             return Err(too_few(&class, &method, arguments.len()));
@@ -525,13 +551,7 @@ fn checked(class: &str, method: MethodInfo, body: Body) -> Body {
                 passed.push(argument.clone());
                 continue;
             };
-            // Twig, Symfony and PHP's own functions call in the coercive mode.
-            let value = if is_strict {
-                types::check_strict(kind, argument, scope).map_err(Err)
-            } else {
-                types::coerce(kind, argument, scope)
-            };
-            let value = value.map_err(|refused| {
+            let value = mode::pass(is_strict, kind, argument, scope).map_err(|refused| {
                 refused.unwrap_or_else(|_| {
                     let name = parameter.map_or("", |parameter| &parameter.name);
                     Thrown::new(
@@ -554,7 +574,7 @@ fn checked(class: &str, method: MethodInfo, body: Body) -> Body {
                 passed.push(parameter.default.clone().unwrap_or(Value::Null));
             }
         }
-        let result = body(this, &passed)?;
+        let result = mode::run(true, || body(this, &passed))?;
         match &method.return_type {
             Some(Type::Named(name)) if name == "void" => Ok(Value::Null),
             // A generator is given as the list of its values.
