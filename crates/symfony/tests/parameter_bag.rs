@@ -3,6 +3,8 @@
 //!
 //! Upstream: none
 
+#![expect(clippy::unwrap_used, reason = "a panic is a test failure")]
+
 use php_class::prelude::*;
 use rstest::rstest;
 use serde_json::Value as Json;

@@ -10,11 +10,12 @@ pub mod reply;
 
 use std::sync::Once;
 
+static DECLARED: Once = Once::new();
+
 /// Registers the classes of the package.
 pub fn declare() {
     reply::declare();
     exception::declare();
     bridge::declare();
-    static DECLARED: Once = Once::new();
     DECLARED.call_once(model::declare);
 }

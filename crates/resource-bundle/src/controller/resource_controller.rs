@@ -282,6 +282,7 @@ fn create_action(this: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `updateAction()`.
+#[expect(clippy::too_many_lines, reason = "one method of PHP")]
 fn update_action(this: &Value, args: &[Value]) -> Outcome {
     let request = &args[0];
     let mut response_code = Value::Null;
@@ -431,6 +432,7 @@ fn update_action(this: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `deleteAction()`.
+#[expect(clippy::too_many_lines, reason = "one method of PHP")]
 fn delete_action(this: &Value, args: &[Value]) -> Outcome {
     let request = &args[0];
     let configuration = this
@@ -544,6 +546,7 @@ fn delete_action(this: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `bulkDeleteAction()`.
+#[expect(clippy::too_many_lines, reason = "one method of PHP")]
 fn bulk_delete_action(this: &Value, args: &[Value]) -> Outcome {
     let request = &args[0];
     let mut post_event = Value::Null;
@@ -669,6 +672,7 @@ fn bulk_delete_action(this: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `applyStateMachineTransitionAction()`.
+#[expect(clippy::too_many_lines, reason = "one method of PHP")]
 fn apply_state_machine_transition_action(this: &Value, args: &[Value]) -> Outcome {
     let request = &args[0];
     let state_machine = this.call("getStateMachine", &[])?;

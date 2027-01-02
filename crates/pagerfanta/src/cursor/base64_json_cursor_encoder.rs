@@ -98,11 +98,12 @@ fn decode(_: &Value, args: &[Value]) -> Outcome {
         }
         Err(thrown) => return Err(thrown),
     }
-    if !php::is_array(&[&payload])?.is_truthy()
-        || !same(&Value::from(2), &php::count(&[&payload])?)
-        || !(payload.has_item(&Value::from("f"))? && payload.has_item(&Value::from("d"))?)
-        || !php::is_array(&[&payload.item(&Value::from("f"))?])?.is_truthy()
-    {
+    let is_valid = php::is_array(&[&payload])?.is_truthy()
+        && same(&Value::from(2), &php::count(&[&payload])?)
+        && payload.has_item(&Value::from("f"))?
+        && payload.has_item(&Value::from("d"))?
+        && php::is_array(&[&payload.item(&Value::from("f"))?])?.is_truthy();
+    if !is_valid {
         return Err(php::exception(
             r"Pagerfanta\Exception\InvalidCursorException",
             &[&Value::from("The cursor payload is malformed.")],

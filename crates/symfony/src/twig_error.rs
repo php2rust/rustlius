@@ -62,12 +62,12 @@ fn update_message(this: &Value) -> Outcome {
     if !source.is_null() {
         let name = source.call("getName", &[])?.text()?;
         if !name.is_empty() {
-            message.push_str(&format!(" in \"{name}\""));
+            message.extend([" in \"", &name, "\""]);
         }
     }
     let line = this.get("lineno")?.int();
     if line > 0 {
-        message.push_str(&format!(" at line {line}"));
+        message.extend([" at line ", &line.to_string()]);
     }
     message.push_str(end);
     this.set("message", message.as_str())?;

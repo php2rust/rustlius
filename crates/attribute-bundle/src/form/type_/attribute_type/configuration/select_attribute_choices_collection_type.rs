@@ -29,7 +29,6 @@ pub fn declare() {
 /// `buildForm()`.
 fn build_form(this: &Value, args: &[Value]) -> Outcome {
     let builder = &args[0];
-    let options = &args[1];
     builder.call(
         "addEventListener",
         &[&Value::from("form.submit"), &{

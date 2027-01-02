@@ -4,6 +4,10 @@
 
 pub mod bc_layer_request;
 pub mod container_aware;
+#[expect(
+    clippy::module_inception,
+    reason = "the class has the name of its namespace"
+)]
 pub mod controller;
 pub mod disabled_authorization_checker;
 pub mod event_dispatcher;

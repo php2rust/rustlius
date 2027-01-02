@@ -29,10 +29,9 @@ pub fn declare() {
 /// `onKernelException()`.
 fn on_kernel_exception(this: &Value, args: &[Value]) -> Outcome {
     let event = &args[0];
-    if false
-        == event
-            .call("getThrowable", &[])?
-            .is_a(r"Payum\Core\Reply\ReplyInterface")
+    if !event
+        .call("getThrowable", &[])?
+        .is_a(r"Payum\Core\Reply\ReplyInterface")
     {
         return Ok(Value::Null);
     }

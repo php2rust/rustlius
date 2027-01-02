@@ -77,14 +77,14 @@ fn get_extensions(this: &Value, _: &[Value]) -> Outcome {
         };
         this.set(
             "sorted",
-            if !this.get("extensions")?.is_truthy() {
-                Value::from(PhpArray::new())
-            } else {
+            if this.get("extensions")?.is_truthy() {
                 php::array_merge(
                     &php::values(&this.get("extensions")?)?
                         .iter()
                         .collect::<Vec<_>>(),
                 )?
+            } else {
+                Value::from(PhpArray::new())
             },
         )?;
     }

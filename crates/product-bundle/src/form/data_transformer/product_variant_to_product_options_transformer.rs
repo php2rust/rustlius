@@ -100,10 +100,10 @@ fn matches(this: &Value, args: &[Value]) -> Outcome {
         r"Symfony\Component\Form\Exception\TransformationFailedException",
         &[&php::sprintf(&[
             &Value::from("Variant \"%s\" not found for product %s"),
-            &if !option_values.item(&Value::from(0))?.is_truthy() {
-                "".into()
-            } else {
+            &if option_values.item(&Value::from(0))?.is_truthy() {
                 option_values.item(&Value::from(0))?.call("getCode", &[])?
+            } else {
+                "".into()
             },
             &this.get("product")?.call("getCode", &[])?,
         ])?],

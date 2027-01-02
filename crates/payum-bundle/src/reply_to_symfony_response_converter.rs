@@ -41,8 +41,7 @@ fn convert(_: &Value, args: &[Value]) -> Outcome {
     }
     let class = reply
         .as_object()
-        .map(|reply| reply.class().to_owned())
-        .unwrap_or_default();
+        .map_or_else(String::new, |reply| reply.class().to_owned());
     let short_name = class.rsplit('\\').next().unwrap_or_default();
     Err(php::exception(
         r"Payum\Core\Exception\LogicException",

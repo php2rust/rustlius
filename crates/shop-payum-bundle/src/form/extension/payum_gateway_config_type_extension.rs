@@ -43,7 +43,7 @@ if !support_payum.is_truthy() {
 gateway_config.call("setUsePayum", &[&Value::from(false)])?;
 }
 let support_payment_request = Value::from(!this.get("gatewayFactoryCommandProvider")?.call("getCommandProvider", &[&factory_name])?.is_null());
-event.call("getForm", &[])?.call("add", &[&Value::from("usePayum"), &Value::from(r"Symfony\Component\Form\Extension\Core\Type\CheckboxType"), &Value::from(php_array!["required" => false, "label" => "sylius.form.gateway_config.use_payum", "disabled" => !(support_payum.is_truthy() && support_payment_request.is_truthy()) || !gateway_config.call("getId", &[])?.is_null()])])?;
+event.call("getForm", &[])?.call("add", &[&Value::from("usePayum"), &Value::from(r"Symfony\Component\Form\Extension\Core\Type\CheckboxType"), &Value::from(php_array!["required" => false, "label" => "sylius.form.gateway_config.use_payum", "disabled" => !support_payum.is_truthy() || !support_payment_request.is_truthy() || !gateway_config.call("getId", &[])?.is_null()])])?;
 event.call("setData", &[&gateway_config])?;
 Ok(Value::Null) }) }])?;
     Ok(Value::Null)

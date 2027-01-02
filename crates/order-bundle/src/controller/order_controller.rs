@@ -86,6 +86,7 @@ fn summary_action(this: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `saveAction()`.
+#[expect(clippy::too_many_lines, reason = "one method of PHP")]
 fn save_action(this: &Value, args: &[Value]) -> Outcome {
     let request = &args[0];
     let configuration = this

@@ -7,11 +7,11 @@
 //! Upstream: gedmo/doctrine-extensions src/Loggable/LoggableListener.php
 
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 use php_class::{Outcome, Php as _};
 use php2rs_compatibility_tools::php_array;
-use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 use php2rs_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rs_doctrine_orm::event::{
     LifecycleEventArgs, LoadClassMetadataEventArgs, ManagerEventArgs,
@@ -113,14 +113,37 @@ struct Related {
     field: String,
 }
 
+/// The entries that wait for the identifier of a new entity.
+struct Waiting {
+    /// The weak reference keeps the identity from a later entity: else that
+    /// one gets the entries of an entity that a failed flush did not store.
+    entity: Weak<dyn PhpObject>,
+    /// The entry about the entity.
+    entry: Option<Object>,
+    /// The entries that name the entity.
+    related: Vec<Related>,
+}
+
 #[derive(Default)]
 struct State {
     actor_provider: Option<Value>,
     username: Option<String>,
-    /// The entries of new entities, by the identity of the entity.
-    entries: HashMap<usize, Object>,
-    /// The entries that name a new entity.
-    related: HashMap<usize, Vec<Related>>,
+    /// The new entities, by their identity.
+    waiting: HashMap<usize, Waiting>,
+}
+
+impl State {
+    /// The entries that wait for `entity`.
+    fn waiting_for(&mut self, entity: &Object) -> &mut Waiting {
+        self.waiting
+            .retain(|_, known| known.entity.strong_count() > 0);
+        let id = object_id(entity);
+        self.waiting.entry(id).or_insert_with(|| Waiting {
+            entity: Arc::downgrade(entity),
+            entry: None,
+            related: Vec::new(),
+        })
+    }
 }
 
 /// `LoggableListener`.
@@ -222,20 +245,16 @@ impl LoggableListener {
     pub fn post_persist(&self, args: &LifecycleEventArgs) -> Outcome<()> {
         let manager = args.get_object_manager();
         let id = object_id(args.get_object());
-        let (entry, related) = {
-            let mut state = self.state();
-            (state.entries.remove(&id), state.related.remove(&id))
-        };
-        if entry.is_none() && related.is_none() {
+        let Some(waiting) = self.state().waiting.remove(&id) else {
             return Ok(());
-        }
+        };
         let entity = Entity::new(manager, args.get_object())?;
-        if let Some(entry) = entry {
+        if let Some(entry) = waiting.entry {
             let entry = Entity::new(manager, &entry)?;
             let id = entity.flat_identifier()?;
             add_update(&entry, "objectId", Value::Null, id)?;
         }
-        for Related { entry, field } in related.unwrap_or_default() {
+        for Related { entry, field } in waiting.related {
             let entry = Entity::new(manager, &entry)?;
             let old = entry.get("data")?;
             let Value::Array(mut data) = old.clone() else {
@@ -263,8 +282,7 @@ impl LoggableListener {
         value.call("setObjectClass", &[&name.into()])?;
         value.call("setLoggedAt", &[])?;
         if action == Action::Create && has_late_identifier(&entity) {
-            let id = object_id(object);
-            self.state().entries.insert(id, Arc::clone(&entry));
+            self.state().waiting_for(object).entry = Some(Arc::clone(&entry));
         } else {
             value.call("setObjectId", &[&entity.flat_identifier()?])?;
         }
@@ -305,14 +323,13 @@ impl LoggableListener {
             };
             let is_entity = entity.class.read().is_single_valued_association(&field);
             if is_entity && let Value::Object(object) = &value {
-                let id = object_id(object);
                 let identifiers = Entity::new(entity.manager, object)?.identifiers()?;
                 if identifiers.is_empty() {
                     let related = Related {
                         entry: Arc::clone(entry),
                         field: field.clone(),
                     };
-                    self.state().related.entry(id).or_default().push(related);
+                    self.state().waiting_for(object).related.push(related);
                     value = Value::Null;
                 } else {
                     value = identifiers.into();

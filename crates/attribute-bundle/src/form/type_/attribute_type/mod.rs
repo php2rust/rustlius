@@ -2,6 +2,10 @@
 //!
 //! Upstream: sylius/sylius src/Sylius/Bundle/AttributeBundle/Form/Type
 
+#[expect(
+    clippy::module_inception,
+    reason = "the class has the name of its namespace"
+)]
 pub mod attribute_type;
 pub mod checkbox_attribute_type;
 pub mod configuration;

@@ -440,6 +440,7 @@ fn request_verification_token_action(this: &Value, args: &[Value]) -> Outcome {
 }
 
 /// `prepareResetPasswordRequest()`.
+#[expect(clippy::too_many_lines, reason = "one method of PHP")]
 fn prepare_reset_password_request(this: &Value, args: &[Value]) -> Outcome {
     let request = &args[0];
     let generator = &args[1];

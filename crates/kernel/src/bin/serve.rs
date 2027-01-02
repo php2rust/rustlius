@@ -1,6 +1,6 @@
 //! The web server of the shop: `serve ADDRESS`. The files of `public/` go
 //! out as they are, and the kernel answers all other requests, one at a
-//! time, as a worker of FrankenPHP does.
+//! time, as a worker of `FrankenPHP` does.
 //!
 //! Upstream: none
 

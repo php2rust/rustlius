@@ -7,6 +7,7 @@ use php_class::constants::declare as constants;
 use php_class::prelude::Value;
 
 /// Declares the constants.
+#[expect(clippy::too_many_lines, reason = "one method of PHP")]
 pub fn declare() {
     constants(
         r"Sylius\Bundle\CoreBundle\Attribute\AsCatalogPromotionApplicatorCriteria",

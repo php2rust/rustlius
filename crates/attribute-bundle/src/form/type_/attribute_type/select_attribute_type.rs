@@ -143,7 +143,7 @@ fn configure_options(this: &Value, args: &[Value]) -> Outcome {
                                 )?;
                                 continue;
                             }
-                            if false == choice.has_item(&this.get("defaultLocaleCode")?)?
+                            if !choice.has_item(&this.get("defaultLocaleCode")?)?
                                 || same(
                                     &Value::from(""),
                                     &choice.item(&this.get("defaultLocaleCode")?)?,
