@@ -19,7 +19,7 @@ use symfony_type_info::class_table;
 pub use crate::class::declared_closure;
 pub use crate::functions::*;
 use crate::value::{owned, same};
-use crate::{Outcome, Php, construct, exception, loose};
+use crate::{Outcome, Php, construct, exception, loose, mode};
 
 static NULL: Value = Value::Null;
 
@@ -42,7 +42,8 @@ fn array(value: &Value) -> Outcome<&PhpArray> {
 
 /// A PHP closure.
 pub fn closure(body: impl Fn(&[Value]) -> Outcome + Send + Sync + 'static) -> Value {
-    Closure::throwing_object(body)
+    let is_strict = mode::is_strict();
+    Closure::throwing_object(move |arguments| mode::run(is_strict, || body(arguments)))
 }
 
 /// `function (Options $options)`: a closure that gives the value of an

@@ -3,10 +3,10 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
-use php2rs_compatibility_tools::value::reflection::types::{self, Scope, Type};
+use php2rs_compatibility_tools::value::reflection::types::{Scope, Type};
 use php2rs_compatibility_tools::value::{Thrown, Value};
 
-use crate::{Outcome, Property};
+use crate::{Outcome, Property, mode};
 
 /// The type of a property, and the class that declares it.
 #[derive(Clone)]
@@ -42,7 +42,7 @@ pub fn add(class: &str, parent: Option<&str>, properties: &[Property]) {
     classes.insert(class.to_owned(), Arc::new(all));
 }
 
-/// The value that a property gets when strict code sets it, or PHP's
+/// The value that a property gets when the code that runs sets it, or PHP's
 /// `TypeError`.
 pub fn check(class: &str, name: &str, value: Value) -> Outcome {
     let Some(properties) = find(class) else {
@@ -56,16 +56,19 @@ pub fn check(class: &str, name: &str, value: Value) -> Outcome {
         parent_class: None,
         called_class: class,
     };
-    types::check_strict(&declared.kind, &value, scope).map_err(|_| {
-        Thrown::new(
-            "TypeError",
-            format!(
-                "Cannot assign {} to property {}::${name} of type {}",
-                value.value_name(),
-                declared.class,
-                declared.kind.for_messages(scope),
-            ),
-            0,
-        )
+    let passed = mode::pass(mode::is_strict(), &declared.kind, &value, scope);
+    passed.map_err(|refused| {
+        refused.unwrap_or_else(|_| {
+            Thrown::new(
+                "TypeError",
+                format!(
+                    "Cannot assign {} to property {}::${name} of type {}",
+                    value.value_name(),
+                    declared.class,
+                    declared.kind.for_messages(scope),
+                ),
+                0,
+            )
+        })
     })
 }

@@ -9,8 +9,7 @@ use php2rs_doctrine_persistence::php_reflection;
 use symfony_dependency_injection::exception::to_thrown;
 use symfony_dependency_injection::service_object::{initialize_lazy_object, is_lazy_object};
 
-use crate::class::strictly;
-use crate::{Outcome, exception, native, php, property_types};
+use crate::{Outcome, exception, mode, native, php, property_types};
 
 fn error(message: String) -> Thrown {
     Thrown::new("Error", message, 0)
@@ -155,14 +154,14 @@ impl Php for Value {
         {
             return given;
         }
-        strictly(|| invoke(object, method, Call::with(&arguments)))
+        mode::call(|| invoke(object, method, Call::with(&arguments)))
     }
 
     fn call_of(&self, parent: &str, method: &str, arguments: &[&Value]) -> Outcome {
         let body = find_method(parent, method)
             .ok_or_else(|| error(format!("Call to undefined method {parent}::{method}()")))?;
         match self.as_object() {
-            Some(object) => strictly(|| body(object, Call::with(&owned(arguments)))),
+            Some(object) => mode::call(|| body(object, Call::with(&owned(arguments)))),
             None => Err(error("Using $this when not in object context".to_owned())),
         }
     }
@@ -300,7 +299,7 @@ pub fn call_static(class: &str, method: &str, arguments: &[&Value]) -> Outcome {
         .ok_or_else(|| error(format!("Call to undefined method {class}::{method}()")))?;
     let class =
         EntityObject::object(class).ok_or_else(|| error(format!("Class \"{class}\" not found")))?;
-    strictly(|| body(&class, Call::with(&owned(arguments))))
+    mode::call(|| body(&class, Call::with(&owned(arguments))))
 }
 
 /// `$a === $b`.
